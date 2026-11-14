@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/beneficiaries_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -22,7 +21,6 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/account/beneficiary_label.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 
@@ -42,7 +40,7 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 
-  void _add() => context.push(PaymentRoutes.recipientOf(PaymentChannel.bank.code));
+  void _add() => ZlMoneyNav.startAddBeneficiary(context);
 
   Future<void> _showMore(Beneficiary beneficiary) async {
     ZlHaptics.holdRecognized();
@@ -159,7 +157,10 @@ class _BeneficiaryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           child: Row(
             children: [
-              ZlAvatar(initials: beneficiary.initials, badgeAsset: PayoutCurrency.fromCountry(beneficiary.country).flagAsset),
+              ZlAvatar(
+                initials: beneficiary.initials,
+                badgeAsset: PayoutCurrency.fromCountry(beneficiary.country).flagAsset,
+              ),
               const SizedBox(width: ZlSpace.s3),
               Expanded(
                 child: Column(
@@ -191,7 +192,7 @@ class _BeneficiaryRow extends StatelessWidget {
                     dimension: 44,
                     child: Align(
                       alignment: Alignment.centerRight,
-                      child: ZlIcon(ZlIcons.moreVertical, color: c.inkSubtle),
+                      child: ZlIcon(ZlIcons.platformMore, color: c.inkSubtle),
                     ),
                   ),
                 ),

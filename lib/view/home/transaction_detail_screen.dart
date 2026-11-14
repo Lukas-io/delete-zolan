@@ -14,6 +14,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/widgets/zl_share_origin.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -37,8 +38,14 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _detail.load(widget.transactionId));
   }
 
-  Future<void> _share(TransactionRecord record) async {
-    await SharePlus.instance.share(ShareParams(text: HomeFormat.receiptOf(record), subject: HomeCopy.receiptTitle));
+  Future<void> _share(BuildContext buttonContext, TransactionRecord record) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        text: HomeFormat.receiptOf(record),
+        subject: HomeCopy.receiptTitle,
+        sharePositionOrigin: zlShareOriginOf(buttonContext),
+      ),
+    );
   }
 
   @override
@@ -66,7 +73,10 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ZlButton(label: HomeCopy.downloadReceipt, onPressed: () => _share(record)),
+        Builder(
+          builder: (buttonContext) =>
+              ZlButton(label: HomeCopy.downloadReceipt, onPressed: () => _share(buttonContext, record)),
+        ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
           label: HomeCopy.reportTransaction,

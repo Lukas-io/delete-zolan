@@ -3,6 +3,7 @@ abstract final class Copy {
   static const String loading = 'Loading';
   static const String back = 'Back';
   static const String close = 'Close';
+  static const String clear = 'Clear';
   static const String cancel = 'Cancel';
   static const String done = 'Done';
   static const String continueLabel = 'Continue';

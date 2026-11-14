@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/widgets/bar/zl_bar_motion.dart';
 
 bool get _isBuildingFrame => SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks;
@@ -147,6 +148,35 @@ class ZlBarController {
   }
 }
 
+class ZlTabScrollRegistry {
+  final Map<Object, ({BuildContext context, ModalRoute<Object?>? route, ScrollController? controller})> _entries = {};
+
+  void register(Object owner, BuildContext context, ModalRoute<Object?>? route, ScrollController? controller) {
+    _entries[owner] = (context: context, route: route, controller: controller);
+  }
+
+  void unregister(Object owner) => _entries.remove(owner);
+
+  bool scrollActiveRootToTop() {
+    for (final entry in _entries.values) {
+      final route = entry.route;
+      if (!entry.context.mounted || route == null || !route.isFirst || !route.isCurrent) continue;
+      if (!TickerMode.getValuesNotifier(entry.context).value.enabled) continue;
+      final controller = entry.controller;
+      if (controller != null && controller.hasClients && controller.offset > 0) {
+        final duration = ZlMotion.of(entry.context, ZlMotion.morph);
+        if (duration == Duration.zero) {
+          controller.jumpTo(0);
+        } else {
+          controller.animateTo(0, duration: duration, curve: ZlMotion.glideCurve);
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+}
+
 class ZlBarScope extends StatefulWidget {
   const ZlBarScope({super.key, this.hasBar = true, required this.child});
 
@@ -163,9 +193,19 @@ class ZlBarScope extends StatefulWidget {
 
 class _ZlBarScopeState extends State<ZlBarScope> {
   final ZlBarController _controller = ZlBarController();
+  ZlTabScrollRegistry? _registry;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _registry?.unregister(this);
+    _registry = context.getInheritedWidgetOfExactType<ZlBottomBarScope>()?.registry;
+    _registry?.register(this, context, ModalRoute.of(context), PrimaryScrollController.maybeOf(context));
+  }
 
   @override
   void dispose() {
+    _registry?.unregister(this);
     _controller.dispose();
     super.dispose();
   }
@@ -209,9 +249,10 @@ class _ZlBarScopeData extends InheritedWidget {
 }
 
 class ZlBottomBarScope extends InheritedWidget {
-  const ZlBottomBarScope({super.key, required this.inset, required super.child});
+  const ZlBottomBarScope({super.key, required this.inset, this.registry, required super.child});
 
   final double inset;
+  final ZlTabScrollRegistry? registry;
 
   static double insetOf(BuildContext context) {
     final inset = context.dependOnInheritedWidgetOfExactType<ZlBottomBarScope>()?.inset ?? 0;
@@ -219,5 +260,5 @@ class ZlBottomBarScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(ZlBottomBarScope oldWidget) => inset != oldWidget.inset;
+  bool updateShouldNotify(ZlBottomBarScope oldWidget) => inset != oldWidget.inset || registry != oldWidget.registry;
 }

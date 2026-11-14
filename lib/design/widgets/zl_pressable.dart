@@ -13,13 +13,14 @@ class ZlPressable extends StatefulWidget {
     this.onLongPress,
     this.feedback = ZlPressFeedback.scale,
     this.pressedScale = 0.97,
+    this.semanticLabel,
   });
 
-  const ZlPressable.row({super.key, required this.onTap, required this.child, this.onLongPress})
+  const ZlPressable.row({super.key, required this.onTap, required this.child, this.onLongPress, this.semanticLabel})
     : feedback = ZlPressFeedback.tint,
       pressedScale = 1;
 
-  const ZlPressable.text({super.key, required this.onTap, required this.child, this.onLongPress})
+  const ZlPressable.text({super.key, required this.onTap, required this.child, this.onLongPress, this.semanticLabel})
     : feedback = ZlPressFeedback.fade,
       pressedScale = 1;
 
@@ -28,6 +29,7 @@ class ZlPressable extends StatefulWidget {
   final Widget child;
   final ZlPressFeedback feedback;
   final double pressedScale;
+  final String? semanticLabel;
 
   @override
   State<ZlPressable> createState() => _ZlPressableState();
@@ -68,14 +70,21 @@ class _ZlPressableState extends State<ZlPressable> {
   @override
   Widget build(BuildContext context) {
     final isEnabled = widget.onTap != null || widget.onLongPress != null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: isEnabled ? (_) => _setPressed(true) : null,
-      onTapUp: isEnabled ? (_) => _setPressed(false) : null,
-      onTapCancel: () => _setPressed(false),
+    return Semantics(
+      button: true,
+      enabled: isEnabled,
+      label: widget.semanticLabel,
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
-      child: _feedback(context),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: isEnabled ? (_) => _setPressed(true) : null,
+        onTapUp: isEnabled ? (_) => _setPressed(false) : null,
+        onTapCancel: () => _setPressed(false),
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        child: _feedback(context),
+      ),
     );
   }
 }

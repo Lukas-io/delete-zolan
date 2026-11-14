@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -43,6 +44,7 @@ enum ZlIcons {
   lock('assets/icons/lock.svg'),
   logout('assets/icons/logout.svg'),
   mail('assets/icons/mail.svg'),
+  moreHorizontal('assets/icons/more_horizontal.svg'),
   moreVertical('assets/icons/more_vertical.svg'),
   payment('assets/icons/payment.svg'),
   paymentFilled('assets/icons/payment_filled.svg'),
@@ -57,6 +59,7 @@ enum ZlIcons {
   send('assets/icons/send.svg'),
   settings('assets/icons/settings.svg'),
   share('assets/icons/share.svg'),
+  shareAndroid('assets/icons/share_android.svg'),
   shield('assets/icons/shield.svg'),
   support('assets/icons/support.svg'),
   trash('assets/icons/trash.svg'),
@@ -70,6 +73,15 @@ enum ZlIcons {
   const ZlIcons(this.asset);
 
   final String asset;
+
+  static bool get _isCupertino =>
+      defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS;
+
+  static ZlIcons get platformBack => _isCupertino ? chevronLeft : back;
+
+  static ZlIcons get platformMore => _isCupertino ? moreHorizontal : moreVertical;
+
+  static ZlIcons get platformShare => _isCupertino ? share : shareAndroid;
 }
 
 class ZlIcon extends StatelessWidget {
@@ -86,9 +98,7 @@ class ZlIcon extends StatelessWidget {
       icon.asset,
       width: size,
       height: size,
-      colorFilter: resolved == null
-          ? null
-          : ColorFilter.mode(resolved, BlendMode.srcIn),
+      colorFilter: resolved == null ? null : ColorFilter.mode(resolved, BlendMode.srcIn),
     );
   }
 }

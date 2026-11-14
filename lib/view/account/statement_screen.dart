@@ -8,6 +8,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_date_picker.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/view/account/widgets/account_format.dart';
 
@@ -39,8 +40,7 @@ class _StatementScreenState extends State<StatementScreen> {
   }
 
   Future<DateTime?> _pick({required DateTime initial, required DateTime first}) {
-    FocusManager.instance.primaryFocus?.unfocus();
-    return showDatePicker(context: context, initialDate: initial, firstDate: first, lastDate: DateTime.now());
+    return showZlDatePicker(context, initial: initial, first: first, last: DateTime.now());
   }
 
   Future<void> _pickStart() async {

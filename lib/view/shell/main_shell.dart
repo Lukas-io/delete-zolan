@@ -6,7 +6,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/bar/zl_bar_scope.dart';
 import 'package:zolan/design/widgets/zl_tab_bar.dart';
 
-class MainShell extends StatelessWidget {
+class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
@@ -19,16 +19,26 @@ class MainShell extends StatelessWidget {
   ];
 
   @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  final ZlTabScrollRegistry _scrollRegistry = ZlTabScrollRegistry();
+
+  void _select(int index) {
+    final shell = widget.shell;
+    if (index == shell.currentIndex && _scrollRegistry.scrollActiveRootToTop()) return;
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shell = widget.shell;
     return Scaffold(
       backgroundColor: context.colors.surface0,
       extendBody: true,
-      body: ZlBottomBarScope(inset: ZlTabBar.heightOf(context), child: shell),
-      bottomNavigationBar: ZlTabBar(
-        items: _items,
-        index: shell.currentIndex,
-        onSelected: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
-      ),
+      body: ZlBottomBarScope(inset: ZlTabBar.heightOf(context), registry: _scrollRegistry, child: shell),
+      bottomNavigationBar: ZlTabBar(items: MainShell._items, index: shell.currentIndex, onSelected: _select),
     );
   }
 }

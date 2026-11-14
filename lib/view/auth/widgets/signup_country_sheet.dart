@@ -27,10 +27,8 @@ Future<ZlDialCode?> showSignupDialSheet(BuildContext context, {required ZlDialCo
   return showZlSheet<ZlDialCode>(
     context,
     title: AuthSignupCopy.dialSheetTitle,
-    builder: (sheetContext) => _SearchableCountryList(
-      selected: selected,
-      onPick: (option) => Navigator.of(sheetContext).pop(option),
-    ),
+    builder: (sheetContext) =>
+        _SearchableCountryList(selected: selected, onPick: (option) => Navigator.of(sheetContext).pop(option)),
   );
 }
 
@@ -64,6 +62,12 @@ class _SearchableCountryListState extends State<_SearchableCountryList> {
         ZlTextField(
           placeholder: AuthSignupCopy.searchPlaceholder,
           leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
+          keyboardType: TextInputType.text,
+          textInputAction: TextInputAction.search,
+          textCapitalization: TextCapitalization.none,
+          autocorrect: false,
+          enableSuggestions: false,
+          showsClear: true,
           onChanged: (value) => setState(() => _query = value),
         ),
         const SizedBox(height: ZlSpace.s3),
@@ -125,7 +129,9 @@ class _CountryRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
-        decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: context.colors.line)) : null),
+        decoration: BoxDecoration(
+          border: showsDivider ? Border(bottom: BorderSide(color: context.colors.line)) : null,
+        ),
         child: Row(
           children: [
             ZlFlag(asset: flagAsset, size: ZlSize.flagRow),

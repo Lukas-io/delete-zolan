@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
@@ -44,6 +45,7 @@ class _SignupPasswordScreenState extends State<SignupPasswordScreen> {
     final isCreated = await _controller.createAccount();
     if (!mounted) return;
     if (isCreated) {
+      TextInput.finishAutofillContext();
       await router.push(AuthRoutes.signupPin);
       return;
     }
@@ -67,37 +69,42 @@ class _SignupPasswordScreenState extends State<SignupPasswordScreen> {
         ),
       ),
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ZlPasswordField(
-              label: AuthSignupCopy.passwordLabel,
-              placeholder: AuthSignupCopy.passwordPlaceholder,
-              controller: _password,
-              autofocus: true,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.newPassword],
-              onChanged: (value) => _controller.password.value = value,
-              onSubmitted: (_) => _confirmFocus.requestFocus(),
-            ),
-            const SizedBox(height: ZlSpace.field),
-            Obx(
-              () => ZlPasswordField(
-                label: AuthSignupCopy.confirmPasswordLabel,
-                placeholder: AuthSignupCopy.confirmPasswordPlaceholder,
-                controller: _confirm,
-                focusNode: _confirmFocus,
-                textInputAction: TextInputAction.done,
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ZlPasswordField(
+                label: AuthSignupCopy.passwordLabel,
+                placeholder: AuthSignupCopy.passwordPlaceholder,
+                controller: _password,
+                autofocus: true,
+                textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                error: _controller.confirmPasswordError,
-                onChanged: (value) => _controller.confirmPassword.value = value,
-                onSubmitted: (_) => _submit(),
+                onChanged: (value) => _controller.password.value = value,
+                onSubmitted: (_) => _confirmFocus.requestFocus(),
               ),
-            ),
-          ],
+              const SizedBox(height: ZlSpace.field),
+              Obx(
+                () => ZlPasswordField(
+                  label: AuthSignupCopy.confirmPasswordLabel,
+                  placeholder: AuthSignupCopy.confirmPasswordPlaceholder,
+                  controller: _confirm,
+                  focusNode: _confirmFocus,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.newPassword],
+                  error: _controller.confirmPasswordError,
+                  onChanged: (value) => _controller.confirmPassword.value = value,
+                  onSubmitted: (_) => _submit(),
+                ),
+              ),
+            ],
+          ),
         ),
         Obx(() {
-          final met = {for (final rule in SignupPasswordRule.values) if (_controller.isRuleMet(rule)) rule};
+          final met = {
+            for (final rule in SignupPasswordRule.values)
+              if (_controller.isRuleMet(rule)) rule,
+          };
           return SignupPasswordRules(metRules: met);
         }),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -43,6 +44,7 @@ Future<bool> showZlConfirmSheet(
   String cancelLabel = Copy.cancel,
   bool isDestructive = false,
 }) async {
+  if (isDestructive) ZlHaptics.warning();
   final result = await showZlSheet<bool>(
     context,
     builder: (sheetContext) => ZlConfirmSheetBody(
@@ -142,7 +144,10 @@ class ZlSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(padding: EdgeInsets.only(top: ZlSpace.s2, bottom: ZlSpace.s1), child: _Handle()),
+              const Padding(
+                padding: EdgeInsets.only(top: ZlSpace.s2, bottom: ZlSpace.s1),
+                child: _Handle(),
+              ),
               if (title != null)
                 SizedBox(
                   height: ZlSize.topBar,
@@ -161,7 +166,7 @@ class ZlSheet extends StatelessWidget {
                             child: ZlPressable.text(
                               onTap: onClose,
                               child: SizedBox.square(
-                                dimension: 32,
+                                dimension: ZlSize.leading,
                                 child: Align(
                                   alignment: Alignment.centerRight,
                                   child: ZlIcon(ZlIcons.close, size: ZlSize.iconField, color: c.ink),
@@ -175,7 +180,9 @@ class ZlSheet extends StatelessWidget {
                 ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: padding.copyWith(bottom: padding.bottom + (media.viewInsets.bottom > 0 ? 0 : media.padding.bottom)),
+                  padding: padding.copyWith(
+                    bottom: padding.bottom + (media.viewInsets.bottom > 0 ? 0 : media.padding.bottom),
+                  ),
                   child: child,
                 ),
               ),

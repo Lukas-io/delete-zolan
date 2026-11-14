@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -55,6 +56,13 @@ abstract final class ZlTheme {
         centerTitle: true,
         titleTextStyle: type.h6,
         systemOverlayStyle: systemUi(Brightness.light),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
       ),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Colors.transparent, elevation: 0),
       dividerTheme: DividerThemeData(color: c.line, thickness: ZlSize.hairline, space: 1),

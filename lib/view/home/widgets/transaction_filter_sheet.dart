@@ -5,6 +5,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
+import 'package:zolan/design/widgets/zl_date_picker.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
@@ -19,10 +20,8 @@ Future<TransactionFilter?> showTransactionFilterSheet(BuildContext context, Tran
     context,
     title: HomeCopy.filters,
     padding: const EdgeInsets.fromLTRB(ZlSpace.s4, 0, ZlSpace.s4, ZlSpace.s6),
-    builder: (sheetContext) => _FilterSheetBody(
-      current: current,
-      onApply: (filter) => Navigator.of(sheetContext).pop(filter),
-    ),
+    builder: (sheetContext) =>
+        _FilterSheetBody(current: current, onApply: (filter) => Navigator.of(sheetContext).pop(filter)),
   );
 }
 
@@ -89,12 +88,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
   Future<void> _pickDate({required bool isFrom}) async {
     final now = DateTime.now();
     final initial = (isFrom ? _from : _to) ?? now;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial.isAfter(now) ? now : initial,
-      firstDate: _earliest,
-      lastDate: now,
-    );
+    final picked = await showZlDatePicker(context, initial: initial, first: _earliest, last: now);
     if (picked == null || !mounted) return;
     setState(() {
       _range = DateRangeOption.custom;

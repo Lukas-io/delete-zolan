@@ -46,6 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final isLoggedIn = await _controller.submit();
     if (!mounted || !isLoggedIn) return;
+    TextInput.finishAutofillContext();
     context.go(HomeRoutes.home);
   }
 
@@ -92,34 +93,36 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _form() {
     return Obx(
-      () => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ZlTextField(
-            label: AuthLoginCopy.identifierLabel,
-            placeholder: AuthLoginCopy.identifierPlaceholder,
-            controller: _identifier,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.username],
-            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
-            enabled: !_controller.isLoggingIn,
-            onChanged: _controller.setIdentifier,
-            onSubmitted: (_) => _passwordFocus.requestFocus(),
-          ),
-          const SizedBox(height: ZlSpace.field),
-          ZlPasswordField(
-            controller: _password,
-            focusNode: _passwordFocus,
-            error: _controller.loginError.value,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.password],
-            onChanged: _controller.setPassword,
-            onSubmitted: (_) {
-              if (_controller.canSubmit) _submit();
-            },
-          ),
-        ],
+      () => AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ZlTextField(
+              label: AuthLoginCopy.identifierLabel,
+              placeholder: AuthLoginCopy.identifierPlaceholder,
+              controller: _identifier,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.username, AutofillHints.email],
+              inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+              enabled: !_controller.isLoggingIn,
+              onChanged: _controller.setIdentifier,
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
+            ),
+            const SizedBox(height: ZlSpace.field),
+            ZlPasswordField(
+              controller: _password,
+              focusNode: _passwordFocus,
+              error: _controller.loginError.value,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              onChanged: _controller.setPassword,
+              onSubmitted: (_) {
+                if (_controller.canSubmit) _submit();
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

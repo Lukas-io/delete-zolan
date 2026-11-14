@@ -11,6 +11,7 @@ class ZlSwitch extends StatefulWidget {
   static const double padding = 2;
   static const double pressedStretch = 3;
   static const double disabledOpacity = 0.5;
+  static const double dragThreshold = 2;
 
   final String label;
   final bool isOn;
@@ -22,11 +23,33 @@ class ZlSwitch extends StatefulWidget {
 
 class _ZlSwitchState extends State<ZlSwitch> {
   bool _isPressed = false;
+  double _drag = 0;
+  bool _didToggleInDrag = false;
 
   void _toggle() {
     ZlHaptics.toggled();
     widget.onChanged!(!widget.isOn);
   }
+
+  void _dragStart(DragStartDetails details) {
+    _drag = 0;
+    _didToggleInDrag = false;
+    _setPressed(true);
+  }
+
+  void _dragUpdate(DragUpdateDetails details) {
+    if (_didToggleInDrag || widget.onChanged == null) return;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    _drag += isRtl ? -details.delta.dx : details.delta.dx;
+    final wantsOn = _drag > ZlSwitch.dragThreshold;
+    final wantsOff = _drag < -ZlSwitch.dragThreshold;
+    if ((wantsOn && !widget.isOn) || (wantsOff && widget.isOn)) {
+      _didToggleInDrag = true;
+      _toggle();
+    }
+  }
+
+  void _dragEnd() => _setPressed(false);
 
   void _setPressed(bool value) {
     if (_isPressed != value && widget.onChanged != null) setState(() => _isPressed = value);
@@ -47,6 +70,10 @@ class _ZlSwitchState extends State<ZlSwitch> {
         onTapUp: (_) => _setPressed(false),
         onTapCancel: () => _setPressed(false),
         onTap: widget.onChanged == null ? null : _toggle,
+        onHorizontalDragStart: widget.onChanged == null ? null : _dragStart,
+        onHorizontalDragUpdate: widget.onChanged == null ? null : _dragUpdate,
+        onHorizontalDragEnd: widget.onChanged == null ? null : (_) => _dragEnd(),
+        onHorizontalDragCancel: widget.onChanged == null ? null : _dragEnd,
         child: AnimatedOpacity(
           duration: ZlMotion.of(context, ZlMotion.quick),
           curve: ZlMotion.fadeCurve,

@@ -7,9 +7,11 @@ import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/core/validation/zl_crypto_address.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_share_origin.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/wallet/account_field.dart';
 import 'package:zolan/model/wallet/wallet.dart';
@@ -18,27 +20,30 @@ import 'package:zolan/view/wallet/widgets/wallet_info_row.dart';
 Future<void> copyToClipboard(String label, String value, {String? toast}) async {
   final isCopied = await ZlClipboard.copySensitive(value);
   if (isCopied) {
+    ZlHaptics.success();
     ZlToast.success(toast ?? WalletCopy.copied(label));
   } else {
     ZlToast.error(SecurityCopy.copyFailed);
   }
 }
 
-Future<void> shareText(String text) {
-  return SharePlus.instance.share(ShareParams(text: text));
+Future<void> shareText(String text, {Rect? origin}) {
+  return SharePlus.instance.share(ShareParams(text: text, sharePositionOrigin: origin));
 }
 
 class BankDetailsBody extends StatelessWidget {
   const BankDetailsBody({
     super.key,
     required this.fields,
-    required this.onShare,
+    this.onShare,
+    this.onShareFrom,
     this.shareLabel = WalletCopy.shareDetails,
     this.isShareLoading = false,
   });
 
   final List<AccountField> fields;
-  final VoidCallback onShare;
+  final VoidCallback? onShare;
+  final ValueChanged<Rect?>? onShareFrom;
   final String shareLabel;
   final bool isShareLoading;
 
@@ -62,7 +67,14 @@ class BankDetailsBody extends StatelessWidget {
                 : null,
           ),
         const SizedBox(height: ZlSpace.s4),
-        ZlButton(label: shareLabel, onPressed: onShare, variant: ZlButtonVariant.secondary, isLoading: isShareLoading),
+        Builder(
+          builder: (buttonContext) => ZlButton(
+            label: shareLabel,
+            onPressed: () => onShareFrom != null ? onShareFrom!(zlShareOriginOf(buttonContext)) : onShare?.call(),
+            variant: ZlButtonVariant.secondary,
+            isLoading: isShareLoading,
+          ),
+        ),
       ],
     );
   }
@@ -97,16 +109,27 @@ class StablecoinDetailsBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ZlSpace.s4),
-        Text(_address, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+        Text(
+          _address,
+          textAlign: TextAlign.center,
+          style: context.type.body.copyWith(color: c.inkSubtle),
+        ),
         if (network != null) ...[
           const SizedBox(height: ZlSpace.s2),
-          Text('${WalletCopy.network}: $network', textAlign: TextAlign.center, style: context.type.bodyMedium.copyWith(color: c.inkMuted)),
+          Text(
+            '${WalletCopy.network}: $network',
+            textAlign: TextAlign.center,
+            style: context.type.bodyMedium.copyWith(color: c.inkMuted),
+          ),
         ],
         const SizedBox(height: ZlSpace.s4),
-        ZlButton(
-          label: WalletCopy.shareDetails,
-          variant: ZlButtonVariant.secondary,
-          onPressed: () => shareText(WalletCopy.shareMessage(wallet.currency, _address)),
+        Builder(
+          builder: (buttonContext) => ZlButton(
+            label: WalletCopy.shareDetails,
+            variant: ZlButtonVariant.secondary,
+            onPressed: () =>
+                shareText(WalletCopy.shareMessage(wallet.currency, _address), origin: zlShareOriginOf(buttonContext)),
+          ),
         ),
         const SizedBox(height: ZlSpace.s2h),
         ZlButton(

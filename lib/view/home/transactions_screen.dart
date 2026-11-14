@@ -82,7 +82,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             child: ZlTextField(
               controller: _search,
               placeholder: HomeCopy.search,
+              keyboardType: TextInputType.text,
               textInputAction: TextInputAction.search,
+              textCapitalization: TextCapitalization.none,
+              autocorrect: false,
+              enableSuggestions: false,
+              showsClear: true,
               leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
               onChanged: _transactions.search,
             ),
@@ -119,12 +124,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    if (filter.currency != null)
-                      _chip(filter.currency!.code, _transactions.removeCurrency),
+                    if (filter.currency != null) _chip(filter.currency!.code, _transactions.removeCurrency),
                     if (filter.type != null)
                       _chip(TransactionTypeOption.of(filter.type).label, _transactions.removeType),
-                    if (filter.from != null || filter.to != null)
-                      _chip(_dateLabel(filter), _transactions.removeDates),
+                    if (filter.from != null || filter.to != null) _chip(_dateLabel(filter), _transactions.removeDates),
                   ],
                 ),
               ),

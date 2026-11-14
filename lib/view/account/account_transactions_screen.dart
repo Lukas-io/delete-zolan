@@ -71,7 +71,12 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
             child: ZlTextField(
               placeholder: AccountCopy.searchPlaceholder,
               leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: c.inkPlaceholder),
+              keyboardType: TextInputType.text,
               textInputAction: TextInputAction.search,
+              textCapitalization: TextCapitalization.none,
+              autocorrect: false,
+              enableSuggestions: false,
+              showsClear: true,
               onChanged: _controller.search,
             ),
           ),

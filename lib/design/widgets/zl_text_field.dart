@@ -23,6 +23,9 @@ class ZlTextField extends StatefulWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
+    this.autocorrect,
+    this.enableSuggestions,
+    this.showsClear = false,
     this.inputFormatters,
     this.maxLength,
     this.onChanged,
@@ -46,6 +49,9 @@ class ZlTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
+  final bool? autocorrect;
+  final bool? enableSuggestions;
+  final bool showsClear;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
   final ValueChanged<String>? onChanged;
@@ -61,23 +67,75 @@ class ZlTextField extends StatefulWidget {
 
 class _ZlTextFieldState extends State<ZlTextField> {
   FocusNode? _ownFocus;
+  TextEditingController? _ownController;
+  bool _hasText = false;
 
   FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  TextEditingController? get _controller =>
+      widget.controller ?? (widget.showsClear ? (_ownController ??= TextEditingController()) : null);
+
+  bool get _isPlain {
+    final index = widget.keyboardType?.index;
+    final isStructured =
+        index == TextInputType.emailAddress.index ||
+        index == TextInputType.phone.index ||
+        index == TextInputType.number.index;
+    return isStructured || widget.autofillHints != null || widget.isObscured;
+  }
+
+  bool get _autocorrect => widget.autocorrect ?? !_isPlain;
+
+  bool get _suggestions => widget.enableSuggestions ?? _autocorrect;
 
   @override
   void initState() {
     super.initState();
     _focus.addListener(_refresh);
+    _controller?.addListener(_syncText);
+    _hasText = _controller?.text.isNotEmpty ?? false;
+  }
+
+  @override
+  void didUpdateWidget(ZlTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller?.removeListener(_syncText);
+      _controller?.addListener(_syncText);
+      _syncText();
+    }
   }
 
   @override
   void dispose() {
     _focus.removeListener(_refresh);
+    _controller?.removeListener(_syncText);
     _ownFocus?.dispose();
+    _ownController?.dispose();
     super.dispose();
   }
 
   void _refresh() => setState(() {});
+
+  void _syncText() {
+    final hasText = _controller?.text.isNotEmpty ?? false;
+    if (hasText != _hasText && mounted) setState(() => _hasText = hasText);
+  }
+
+  void _clear() {
+    _controller?.clear();
+    widget.onChanged?.call('');
+  }
+
+  Widget _clearButton(BuildContext context) => Semantics(
+    button: true,
+    label: Copy.clear,
+    excludeSemantics: true,
+    child: ZlPressable.text(
+      onTap: _clear,
+      child: ZlIcon(ZlIcons.close, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +161,7 @@ class _ZlTextFieldState extends State<ZlTextField> {
                   if (widget.leading != null) ...[widget.leading!, const SizedBox(width: ZlSpace.s2h)],
                   Expanded(
                     child: TextField(
-                      controller: widget.controller,
+                      controller: _controller,
                       focusNode: _focus,
                       autofocus: widget.autofocus,
                       enabled: widget.enabled,
@@ -114,6 +172,10 @@ class _ZlTextFieldState extends State<ZlTextField> {
                       textInputAction: widget.textInputAction,
                       textCapitalization: widget.textCapitalization,
                       autofillHints: widget.autofillHints,
+                      autocorrect: _autocorrect,
+                      enableSuggestions: _suggestions,
+                      smartDashesType: _autocorrect ? SmartDashesType.enabled : SmartDashesType.disabled,
+                      smartQuotesType: _autocorrect ? SmartQuotesType.enabled : SmartQuotesType.disabled,
                       inputFormatters: widget.inputFormatters,
                       maxLength: widget.maxLength,
                       onChanged: widget.onChanged,
@@ -128,6 +190,10 @@ class _ZlTextFieldState extends State<ZlTextField> {
                       ).copyWith(counterText: ''),
                     ),
                   ),
+                  if (widget.showsClear && _hasText && widget.enabled && !widget.readOnly) ...[
+                    const SizedBox(width: ZlSpace.s2h),
+                    _clearButton(context),
+                  ],
                   if (widget.trailing != null) ...[const SizedBox(width: ZlSpace.s2h), widget.trailing!],
                 ],
               ),

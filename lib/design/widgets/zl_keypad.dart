@@ -32,7 +32,9 @@ class ZlKeypad extends StatelessWidget {
               children: [
                 for (var i = 0; i < row.length; i++) ...[
                   if (i > 0) const SizedBox(width: 6),
-                  Expanded(child: _Key(label: row[i], onTap: () => _tap(row[i]))),
+                  Expanded(
+                    child: _Key(label: row[i], onTap: () => _tap(row[i])),
+                  ),
                 ],
               ],
             ),
@@ -47,20 +49,18 @@ class ZlKeypad extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Expanded(child: _Key(label: '0', onTap: () => _tap('0'))),
+              Expanded(
+                child: _Key(label: '0', onTap: () => _tap('0')),
+              ),
               const SizedBox(width: 6),
               Expanded(
-                child: Semantics(
-                  button: true,
-                  label: Copy.backspace,
-                  excludeSemantics: true,
-                  child: _Key(
-                    icon: ZlIcons.eraser,
-                    onTap: () {
-                      ZlHaptics.selectionChanged();
-                      onDelete();
-                    },
-                  ),
+                child: _Key(
+                  icon: ZlIcons.eraser,
+                  semanticLabel: Copy.backspace,
+                  onTap: () {
+                    ZlHaptics.selectionChanged();
+                    onDelete();
+                  },
                 ),
               ),
             ],
@@ -77,23 +77,26 @@ class ZlKeypad extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({this.label, this.icon, required this.onTap});
+  const _Key({this.label, this.icon, this.semanticLabel, required this.onTap});
 
   final String? label;
   final ZlIcons? icon;
+  final String? semanticLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return ZlPressable(
       onTap: onTap,
       pressedScale: 0.92,
+      semanticLabel: semanticLabel ?? label,
       child: SizedBox(
         height: ZlSize.keypadRow,
         child: Center(
           child: icon != null
-              ? ZlIcon(icon!, size: 24, color: Colors.black)
-              : Text(label!, style: context.type.h4.copyWith(color: Colors.black)),
+              ? ZlIcon(icon!, size: 24, color: c.ink)
+              : Text(label!, style: context.type.h4.copyWith(color: c.ink)),
         ),
       ),
     );

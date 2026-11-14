@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
@@ -47,7 +48,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   Future<void> _submit() async {
     final isChanged = await _security.changePassword(current: _current.text, next: _next.text, confirm: _confirm.text);
-    if (isChanged && mounted) context.pop();
+    if (!isChanged) return;
+    TextInput.finishAutofillContext();
+    if (mounted) context.pop();
   }
 
   @override
@@ -59,38 +62,43 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           child: Obx(
-            () => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(AccountCopy.changePasswordTitle, style: context.type.h4),
-                const SizedBox(height: ZlSpace.s1),
-                Text(AccountCopy.changePasswordHint, style: context.type.body.copyWith(color: c.inkMuted)),
-                const SizedBox(height: ZlSpace.s6),
-                ZlPasswordField(
-                  label: AccountCopy.currentPasswordLabel,
-                  placeholder: AccountCopy.currentPasswordPlaceholder,
-                  controller: _current,
-                  error: _security.currentPasswordError.value,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: ZlSpace.field),
-                ZlPasswordField(
-                  label: AccountCopy.newPasswordLabel,
-                  placeholder: AccountCopy.newPasswordPlaceholder,
-                  controller: _next,
-                  error: _security.newPasswordError.value,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: ZlSpace.field),
-                ZlPasswordField(
-                  label: AccountCopy.confirmPasswordLabel,
-                  placeholder: AccountCopy.confirmPasswordPlaceholder,
-                  controller: _confirm,
-                  error: _security.confirmPasswordError.value,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _isFilled ? _submit() : null,
-                ),
-              ],
+            () => AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(AccountCopy.changePasswordTitle, style: context.type.h4),
+                  const SizedBox(height: ZlSpace.s1),
+                  Text(AccountCopy.changePasswordHint, style: context.type.body.copyWith(color: c.inkMuted)),
+                  const SizedBox(height: ZlSpace.s6),
+                  ZlPasswordField(
+                    label: AccountCopy.currentPasswordLabel,
+                    placeholder: AccountCopy.currentPasswordPlaceholder,
+                    controller: _current,
+                    error: _security.currentPasswordError.value,
+                    autofillHints: const [AutofillHints.password],
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: ZlSpace.field),
+                  ZlPasswordField(
+                    label: AccountCopy.newPasswordLabel,
+                    placeholder: AccountCopy.newPasswordPlaceholder,
+                    controller: _next,
+                    error: _security.newPasswordError.value,
+                    autofillHints: const [AutofillHints.newPassword],
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: ZlSpace.field),
+                  ZlPasswordField(
+                    label: AccountCopy.confirmPasswordLabel,
+                    placeholder: AccountCopy.confirmPasswordPlaceholder,
+                    controller: _confirm,
+                    error: _security.confirmPasswordError.value,
+                    autofillHints: const [AutofillHints.newPassword],
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _isFilled ? _submit() : null,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
@@ -33,6 +34,7 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
     final isReset = await _controller.resetPassword();
     if (!mounted) return;
     if (isReset) {
+      TextInput.finishAutofillContext();
       context.go(AuthRoutes.forgotSuccess);
       return;
     }
@@ -53,29 +55,36 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
         ),
       ),
       children: [
-        Obx(
-          () => ZlPasswordField(
-            label: AuthForgotCopy.newPasswordLabel,
-            placeholder: AuthForgotCopy.newPasswordPlaceholder,
-            error: _controller.showsPasswordTooShort ? AuthForgotCopy.passwordTooShort : null,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.newPassword],
-            autofocus: true,
-            onChanged: _controller.passwordChanged,
-            onSubmitted: (_) => _confirmFocus.requestFocus(),
-          ),
-        ),
-        const SizedBox(height: ZlSpace.s3),
-        Obx(
-          () => ZlPasswordField(
-            label: AuthForgotCopy.confirmPasswordLabel,
-            placeholder: AuthForgotCopy.confirmPasswordPlaceholder,
-            focusNode: _confirmFocus,
-            error: _controller.showsMismatch ? AuthForgotCopy.passwordMismatch : null,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.newPassword],
-            onChanged: _controller.confirmPasswordChanged,
-            onSubmitted: (_) => _controller.canReset ? _submit() : null,
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Obx(
+                () => ZlPasswordField(
+                  label: AuthForgotCopy.newPasswordLabel,
+                  placeholder: AuthForgotCopy.newPasswordPlaceholder,
+                  error: _controller.showsPasswordTooShort ? AuthForgotCopy.passwordTooShort : null,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.newPassword],
+                  autofocus: true,
+                  onChanged: _controller.passwordChanged,
+                  onSubmitted: (_) => _confirmFocus.requestFocus(),
+                ),
+              ),
+              const SizedBox(height: ZlSpace.s3),
+              Obx(
+                () => ZlPasswordField(
+                  label: AuthForgotCopy.confirmPasswordLabel,
+                  placeholder: AuthForgotCopy.confirmPasswordPlaceholder,
+                  focusNode: _confirmFocus,
+                  error: _controller.showsMismatch ? AuthForgotCopy.passwordMismatch : null,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.newPassword],
+                  onChanged: _controller.confirmPasswordChanged,
+                  onSubmitted: (_) => _controller.canReset ? _submit() : null,
+                ),
+              ),
+            ],
           ),
         ),
       ],

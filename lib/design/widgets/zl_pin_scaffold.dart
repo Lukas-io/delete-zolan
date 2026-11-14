@@ -120,6 +120,7 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   }
 
   void _submit() {
+    ZlHaptics.landed();
     final pin = _pin;
     _pin = '';
     widget.onCompleted(pin);
@@ -190,7 +191,10 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
     final inset = MediaQuery.paddingOf(context).bottom;
     final footer = widget.footer;
     return Padding(
-      padding: EdgeInsets.only(top: ZlSpace.s4, bottom: footer == null ? inset + ZlSpace.s4 : math.max(inset, ZlSpace.s4)),
+      padding: EdgeInsets.only(
+        top: ZlSpace.s4,
+        bottom: footer == null ? inset + ZlSpace.s4 : math.max(inset, ZlSpace.s4),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
