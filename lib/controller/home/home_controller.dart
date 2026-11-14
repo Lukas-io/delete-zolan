@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
@@ -52,7 +53,7 @@ class HomeController extends GetxController {
         _users.getProfile(),
       ).wait;
       if (_isClosed || generation != _generation) return;
-      snapshot.value = HomeSnapshot(total: total, wallets: wallets, recent: recent, unreadCount: unread);
+      snapshot.value = HomeSnapshot(total: total, wallets: Wallet.ranked(wallets), recent: recent, unreadCount: unread);
       firstName.value = profile.firstName;
       _applyKyc(profile.kycStatus);
       state.value = LoadState.loaded;

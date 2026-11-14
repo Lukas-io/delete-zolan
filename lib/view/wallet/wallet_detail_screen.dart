@@ -102,8 +102,13 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
               if (state == LoadState.failed) {
                 return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load, onRefresh: _wallets.load);
               }
-              if (_wallets.wallets.isEmpty) return const ZlContentSpinner();
-              return ZlPullRefresh(onRefresh: _detail.reload, child: _content());
+              final isLoading = _wallets.wallets.isEmpty;
+              return ZlHandoff(
+                value: isLoading,
+                child: isLoading
+                    ? const ZlContentSpinner()
+                    : ZlPullRefresh(onRefresh: _detail.reload, child: _content()),
+              );
             }),
           ),
         ],

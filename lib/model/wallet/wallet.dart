@@ -93,6 +93,18 @@ class Wallet {
 
   bool get hasAccount => accountDetails != null;
 
+  double get usdValue => balance.amount * currency.usdPerUnit;
+
+  static List<Wallet> ranked(Iterable<Wallet> wallets) {
+    final order = Currency.values;
+    return wallets.toList()..sort((a, b) {
+      final byValue = b.usdValue.compareTo(a.usdValue);
+      if (byValue != 0) return byValue;
+      if (a.hasAccount != b.hasAccount) return a.hasAccount ? -1 : 1;
+      return order.indexOf(a.currency).compareTo(order.indexOf(b.currency));
+    });
+  }
+
   Wallet copyWith({
     Currency? currency,
     Money? balance,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_sliver_fade_in.dart';
 import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:get/get.dart';
@@ -81,7 +82,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
             slivers: [
               SliverToBoxAdapter(child: _header(context)),
               if (visible.isNotEmpty)
-                _list(context, visible)
+                ZlSliverFadeIn(sliver: _list(context, visible))
               else
                 SliverFillRemaining(hasScrollBody: false, child: _placeholder(state)),
             ],

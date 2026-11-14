@@ -18,7 +18,7 @@ abstract final class ZolanRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     observers: zlNavigatorObservers(),
-    initialLocation: AuthRoutes.splash,
+    initialLocation: launchLocation(),
     refreshListenable: _SessionRefresh(Get.find<SessionController>()),
     redirect: _redirect,
     routes: [for (final module in zolanModules) ...module.routes],
@@ -43,6 +43,13 @@ abstract final class ZolanRouter {
 
   static const Set<String> _legalPaths = {AccountRoutes.terms, AccountRoutes.privacy};
 
+  static String launchLocation() => switch (Get.find<SessionController>().status.value) {
+    AuthStatus.onboardingRequired || AuthStatus.unknown => AuthRoutes.onboarding,
+    AuthStatus.signedOut => AuthRoutes.login,
+    AuthStatus.locked => AuthRoutes.loginPin,
+    AuthStatus.signedIn => HomeRoutes.home,
+  };
+
   static String? _redirect(BuildContext context, GoRouterState state) {
     final target = _redirectTarget(state);
     if (target != null) ZlNav.markGo();
@@ -51,9 +58,9 @@ abstract final class ZolanRouter {
 
   static String? _redirectTarget(GoRouterState state) {
     final path = state.uri.path;
-    if (path == AuthRoutes.splash || path == DebugRoutes.security) return null;
+    if (path == DebugRoutes.security) return null;
     return switch (Get.find<SessionController>().status.value) {
-      AuthStatus.unknown => AuthRoutes.splash,
+      AuthStatus.unknown => AuthRoutes.onboarding,
       AuthStatus.onboardingRequired =>
         _publicPaths.contains(path) || _legalPaths.contains(path) ? null : AuthRoutes.onboarding,
       AuthStatus.signedOut => _publicPaths.contains(path) || _legalPaths.contains(path) ? null : AuthRoutes.login,
@@ -114,7 +121,6 @@ abstract final class ZolanRouter {
     if (from == null || !from.startsWith('/') || from.startsWith('//')) return HomeRoutes.home;
     final path = Uri.tryParse(from)?.path;
     if (path == null ||
-        path == AuthRoutes.splash ||
         path == AuthRoutes.loginPin ||
         path == AuthRoutes.lock ||
         _publicPaths.contains(path)) {

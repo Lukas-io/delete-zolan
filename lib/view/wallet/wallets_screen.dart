@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:get/get.dart';
+import 'package:zolan/model/wallet/wallet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
@@ -32,6 +34,9 @@ class _WalletsScreenState extends State<WalletsScreen> {
 
   final WalletController _wallets = Get.find<WalletController>();
 
+  List<Currency> _ranked(List<Currency> currencies) =>
+      Wallet.ranked(currencies.map(_wallets.walletOf)).map((wallet) => wallet.currency).toList();
+
   @override
   void initState() {
     super.initState();
@@ -50,26 +55,36 @@ class _WalletsScreenState extends State<WalletsScreen> {
         if (state == LoadState.failed) {
           return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load);
         }
-        if (_wallets.wallets.isEmpty) return const SizedBox(height: 240, child: ZlContentSpinner());
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var group = 0; group < _order.length; group++) ...[
-              if (group > 0) const SizedBox(height: ZlSpace.group),
-              _GroupHeading(_order.keys.elementAt(group).label),
-              for (final currency in _order.values.elementAt(group))
-                _WalletRow(
-                  currency: currency,
-                  balance: _wallets.walletOf(currency).balance.formatted,
-                  showsDivider: !(group == _order.length - 1 && currency == _order.values.elementAt(group).last),
-                  onTap: () => _open(currency),
-                ),
-            ],
-          ],
+        final isLoading = _wallets.wallets.isEmpty;
+        return ZlMorph(
+          child: ZlHandoff(
+            value: isLoading,
+            sizesToActive: true,
+            child: isLoading ? const SizedBox(height: 240, child: ZlContentSpinner()) : _list(),
+          ),
         );
       }),
     ).shielded('wallets');
+  }
+
+  Widget _list() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var group = 0; group < _order.length; group++) ...[
+          if (group > 0) const SizedBox(height: ZlSpace.group),
+          _GroupHeading(_order.keys.elementAt(group).label),
+          for (final currency in _ranked(_order.values.elementAt(group)))
+            _WalletRow(
+              currency: currency,
+              balance: _wallets.walletOf(currency).balance.formatted,
+              showsDivider: !(group == _order.length - 1 && currency == _ranked(_order.values.elementAt(group)).last),
+              onTap: () => _open(currency),
+            ),
+        ],
+      ],
+    );
   }
 }
 
@@ -103,7 +118,9 @@ class _WalletRow extends StatelessWidget {
       child: ZlPressable.row(
         onTap: onTap,
         child: DecoratedBox(
-          decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+          decoration: BoxDecoration(
+            border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
             child: Row(

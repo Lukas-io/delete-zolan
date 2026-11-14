@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
@@ -35,11 +37,20 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
       onClose: context.pop,
       child: Obx(() {
         final wallet = _wallets.walletOf(widget.currency);
-        if (!wallet.hasAccount) return const SizedBox(height: 200, child: ZlContentSpinner());
-        if (widget.currency.isStablecoin) return StablecoinDetailsBody(wallet: wallet);
-        final fields = AccountField.of(wallet);
-        return BankDetailsBody(fields: fields, onShareFrom: (origin) => shareText(shareTextOf(wallet, fields), origin: origin));
+        return ZlMorph(
+          child: ZlHandoff(value: wallet.hasAccount, sizesToActive: true, child: _body(wallet)),
+        );
       }),
     ).shielded('account_details');
+  }
+
+  Widget _body(Wallet wallet) {
+    if (!wallet.hasAccount) return const SizedBox(height: 200, child: ZlContentSpinner());
+    if (widget.currency.isStablecoin) return StablecoinDetailsBody(wallet: wallet);
+    final fields = AccountField.of(wallet);
+    return BankDetailsBody(
+      fields: fields,
+      onShareFrom: (origin) => shareText(shareTextOf(wallet, fields), origin: origin),
+    );
   }
 }

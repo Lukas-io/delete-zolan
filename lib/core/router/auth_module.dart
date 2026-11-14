@@ -21,14 +21,12 @@ import 'package:zolan/view/auth/login_screen.dart';
 import 'package:zolan/view/auth/onboarding_screen.dart';
 import 'package:zolan/view/auth/signup/signup_screen.dart';
 import 'package:zolan/view/auth/signup_success_screen.dart';
-import 'package:zolan/view/auth/splash_screen.dart';
 
 class AuthModule implements ZolanModule {
   const AuthModule();
 
   @override
   List<RouteBase> get routes => [
-    ZlRoute(path: AuthRoutes.splash, builder: (context, state) => const SplashScreen()),
     ZlRoute(path: AuthRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
     ZlRoute(path: AuthRoutes.login, builder: (context, state) => const LoginScreen()),
     ZlRoute(path: AuthRoutes.loginPin, builder: (context, state) => const LoginPinScreen()),

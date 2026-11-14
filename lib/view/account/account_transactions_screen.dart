@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_sliver_fade_in.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_transactions_controller.dart';
@@ -88,14 +89,16 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
               ),
             ),
             if (hasList)
-              SliverPadding(
-                padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
-                sliver: SliverList.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => AccountTransactionRow(
-                    transaction: items[index],
-                    onTap: () => context.push(HomeRoutes.transactionDetailOf(items[index].id)),
-                  ).zlEnter(context, index: index),
+              ZlSliverFadeIn(
+                sliver: SliverPadding(
+                  padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
+                  sliver: SliverList.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) => AccountTransactionRow(
+                      transaction: items[index],
+                      onTap: () => context.push(HomeRoutes.transactionDetailOf(items[index].id)),
+                    ).zlEnter(context, index: index),
+                  ),
                 ),
               )
             else

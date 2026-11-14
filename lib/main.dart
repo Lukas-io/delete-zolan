@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/config/zl_env.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/locale/zl_locale.dart';
@@ -26,6 +28,7 @@ Future<void> main() async {
   }
   await ZlLocale.load();
   await initializeZolan();
+  await Get.find<SessionController>().bootstrap();
   ZlToast.install(rootNavigatorKey);
   runApp(const Zolan());
 }

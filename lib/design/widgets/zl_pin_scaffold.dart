@@ -185,7 +185,7 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
         container: true,
         value: '$_filled/${widget.length}',
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: widget.isCentered ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             for (var i = 0; i < widget.length; i++) ...[
               if (i > 0) const SizedBox(width: ZlSpace.s2),
@@ -196,6 +196,9 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
       ),
     );
   }
+
+  Widget _aligned(Widget child) =>
+      Align(alignment: widget.isCentered ? Alignment.center : AlignmentDirectional.centerStart, child: child);
 
   Widget _keypadArea(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).bottom;
@@ -229,9 +232,9 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
                 _cells(),
                 if (widget.error != null) ...[
                   const SizedBox(height: ZlSpace.s3),
-                  Center(child: ZlFieldHelper(error: widget.error)),
+                  _aligned(ZlFieldHelper(error: widget.error)),
                 ],
-                if (widget.accessory != null) ...[const SizedBox(height: ZlSpace.s4), Center(child: widget.accessory)],
+                if (widget.accessory != null) ...[const SizedBox(height: ZlSpace.s4), _aligned(widget.accessory!)],
               ],
             ),
           ),

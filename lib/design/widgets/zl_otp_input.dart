@@ -93,7 +93,6 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
               behavior: HitTestBehavior.opaque,
               onTap: _focus.requestFocus,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 0; i < widget.length; i++) ...[
                     if (i > 0) const SizedBox(width: ZlSpace.s2),

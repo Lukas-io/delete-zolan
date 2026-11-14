@@ -32,7 +32,7 @@ class SessionController extends GetxController {
   bool get isLocked => status.value == AuthStatus.locked;
 
   Future<void> bootstrap() async {
-    final onboarded = await _repository.isOnboarded();
+    final onboarded = await _isOnboarded();
     if (!onboarded) {
       status.value = AuthStatus.onboardingRequired;
       return;
@@ -47,10 +47,18 @@ class SessionController extends GetxController {
     status.value = AuthStatus.locked;
   }
 
+  Future<bool> _isOnboarded() async {
+    try {
+      return await _repository.isOnboarded();
+    } on Object {
+      return true;
+    }
+  }
+
   Future<UserProfile?> _restore() async {
     try {
       return await _repository.restoreSession();
-    } on ZlApiException {
+    } on Object {
       return null;
     }
   }

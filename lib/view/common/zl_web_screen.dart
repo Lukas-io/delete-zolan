@@ -119,7 +119,14 @@ class _ZlWebScreenState extends State<ZlWebScreen> {
                 child: WebViewWidget(controller: _controller),
               ),
             ),
-            if (_status == _WebStatus.loading) const ZlContentSpinner(),
+            IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _status == _WebStatus.loading ? 1 : 0,
+                duration: ZlMotion.of(context, ZlMotion.handoff),
+                curve: Curves.easeInOut,
+                child: const ZlContentSpinner(),
+              ),
+            ),
             if (_status == _WebStatus.failed) ZlStateCard(body: Copy.pageLoadFailedBody, onAction: _retry),
           ],
         ),

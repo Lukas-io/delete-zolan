@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_sliver_fade_in.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
@@ -90,7 +91,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 child: ZlReveal(isVisible: _transactions.hasChips, child: _chips()),
               ),
               if (hasList)
-                _list(items)
+                ZlSliverFadeIn(sliver: _list(items))
               else
                 SliverFillRemaining(
                   hasScrollBody: false,
