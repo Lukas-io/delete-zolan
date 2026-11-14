@@ -22,7 +22,7 @@ class ZlBackButton extends StatelessWidget {
           dimension: 44,
           child: Align(
             alignment: Alignment.centerLeft,
-            child: ZlIcon(isClose ? ZlIcons.close : ZlIcons.back, size: 24, color: context.colors.ink),
+            child: ZlIcon(isClose ? ZlIcons.close : ZlIcons.chevronLeft, size: 24, color: context.colors.ink),
           ),
         ),
       ),
