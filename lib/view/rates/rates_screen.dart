@@ -149,6 +149,7 @@ class _RatesScreenState extends State<RatesScreen> {
       return ZlHandoff(
         value: (phase, _rates.from.value),
         sizesToActive: true,
+        scales: true,
         child: switch (phase) {
           LoadState.loaded => Column(
             children: [

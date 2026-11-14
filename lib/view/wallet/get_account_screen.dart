@@ -109,6 +109,7 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
           child: ZlHandoff(
             value: _request.isCreated.value,
             sizesToActive: true,
+            scales: true,
             child: _request.isCreated.value
                 ? WalletArtSheetBody(
                     art: WalletArtKind.success,

@@ -66,7 +66,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       onClose: context.pop,
       child: Obx(
         () => ZlMorph(
-          child: ZlHandoff(value: _add.step.value, sizesToActive: true, child: _step(_add.step.value)),
+          child: ZlHandoff(value: _add.step.value, sizesToActive: true, scales: true, child: _step(_add.step.value)),
         ),
       ),
     ).shielded('add_money');

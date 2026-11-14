@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/auth_copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_step_transition.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/view/auth/widgets/onboarding_choreo.dart';
@@ -30,7 +31,7 @@ class _OnboardingStageState extends State<OnboardingStage> with TickerProviderSt
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final duration = context.reducesMotion ? ZlMotion.quick : ZlMotion.stepChange;
+    final duration = ZlStepTransition.duration(context);
     for (final step in _steps) {
       step.duration = duration;
     }
@@ -60,20 +61,39 @@ class _OnboardingStageState extends State<OnboardingStage> with TickerProviderSt
     widget.onSelect(widget.index + (direction < 0 ? 1 : -1));
   }
 
-  Widget _layers(OnboardingBeat beat, Widget Function(OnboardingSlide slide) build, {bool fill = false}) {
+  Widget _layers(
+    Widget Function(Widget child, int index) layer,
+    Widget Function(OnboardingSlide slide) build, {
+    bool fill = false,
+  }) {
     return Stack(
       alignment: Alignment.topCenter,
       fit: fill ? StackFit.expand : StackFit.loose,
       children: [
         for (var i = 0; i < OnboardingSlides.count; i++)
-          OnboardingBeatLayer(
-            key: ValueKey(i),
-            beat: beat,
-            progress: _steps[i],
-            isEntering: i == widget.index,
-            child: ExcludeSemantics(excluding: i != widget.index, child: build(OnboardingSlides.all[i])),
-          ),
+          layer(ExcludeSemantics(excluding: i != widget.index, child: build(OnboardingSlides.all[i])), i),
       ],
+    );
+  }
+
+  Widget _artLayers() {
+    return _layers(
+      (child, i) => ZlStepLayer(key: ValueKey(i), progress: _steps[i], isEntering: i == widget.index, child: child),
+      _art,
+      fill: true,
+    );
+  }
+
+  Widget _textLayers(OnboardingBeat beat, Widget Function(OnboardingSlide slide) build) {
+    return _layers(
+      (child, i) => OnboardingBeatLayer(
+        key: ValueKey(i),
+        beat: beat,
+        progress: _steps[i],
+        isEntering: i == widget.index,
+        child: child,
+      ),
+      build,
     );
   }
 
@@ -129,7 +149,7 @@ class _OnboardingStageState extends State<OnboardingStage> with TickerProviderSt
                 ZlSpace.gutter,
                 ZlSpace.gutter - OnboardingDots.slop,
               ),
-              child: _layers(OnboardingBeat.art, _art, fill: true).zlEnter(context),
+              child: _artLayers().zlEnter(context),
             ),
           ),
           Semantics(
@@ -142,9 +162,9 @@ class _OnboardingStageState extends State<OnboardingStage> with TickerProviderSt
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
             child: Column(
               children: [
-                _layers(OnboardingBeat.title, _title).zlEnter(context, index: 2),
+                _textLayers(OnboardingBeat.title, _title).zlEnter(context, index: 2),
                 const SizedBox(height: ZlSpace.s1),
-                _layers(OnboardingBeat.body, _body).zlEnter(context, index: 3),
+                _textLayers(OnboardingBeat.body, _body).zlEnter(context, index: 3),
               ],
             ),
           ),

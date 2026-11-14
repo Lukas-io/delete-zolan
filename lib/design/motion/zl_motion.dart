@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:zolan/design/motion/zl_step_transition.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
 abstract final class ZlMotion {
@@ -105,12 +106,14 @@ class ZlHandoff extends StatefulWidget {
     required this.child,
     this.alignment = Alignment.topCenter,
     this.sizesToActive = false,
+    this.scales = false,
   });
 
   final Object value;
   final Widget child;
   final AlignmentGeometry alignment;
   final bool sizesToActive;
+  final bool scales;
 
   @override
   State<ZlHandoff> createState() => _ZlHandoffState();
@@ -123,8 +126,13 @@ class _ZlHandoffState extends State<ZlHandoff> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _slots[_active].show(widget.child, duration: Duration.zero);
+    _slots[_active].show(widget.child, duration: Duration.zero, curve: _curve);
   }
+
+  Curve get _curve => widget.scales ? Curves.linear : Curves.easeInOut;
+
+  Duration _duration(BuildContext context) =>
+      widget.scales ? ZlStepTransition.duration(context) : ZlMotion.of(context, ZlMotion.handoff);
 
   @override
   void didUpdateWidget(ZlHandoff oldWidget) {
@@ -133,10 +141,10 @@ class _ZlHandoffState extends State<ZlHandoff> with TickerProviderStateMixin {
       _slots[_active].content = widget.child;
       return;
     }
-    final duration = ZlMotion.of(context, ZlMotion.handoff);
-    _slots[_active].hide(duration);
+    final duration = _duration(context);
+    _slots[_active].hide(duration, curve: _curve);
     _active = 1 - _active;
-    _slots[_active].show(widget.child, duration: duration);
+    _slots[_active].show(widget.child, duration: duration, curve: _curve);
   }
 
   void _onCleared() {
@@ -162,7 +170,7 @@ class _ZlHandoffState extends State<ZlHandoff> with TickerProviderStateMixin {
 
   Widget _slot(int index) {
     final isActive = index == _active;
-    final slot = _slots[index].build(isActive: isActive);
+    final slot = _slots[index].build(isActive: isActive, scales: widget.scales);
     if (isActive || !widget.sizesToActive) return slot;
     final isBottom = widget.alignment.resolve(TextDirection.ltr).y > 0;
     return Positioned(left: 0, right: 0, top: isBottom ? null : 0, bottom: isBottom ? 0 : null, child: slot);
@@ -182,26 +190,26 @@ class _HandoffSlot {
   Widget? content;
   bool _isActive = false;
 
-  void show(Widget child, {required Duration duration}) {
+  void show(Widget child, {required Duration duration, required Curve curve}) {
     _isActive = true;
     content = child;
     if (duration == Duration.zero) {
       fade.value = 1;
       return;
     }
-    fade.animateTo(1, duration: duration * (1 - fade.value), curve: Curves.easeInOut);
+    fade.animateTo(1, duration: duration * (1 - fade.value), curve: curve);
   }
 
-  void hide(Duration duration) {
+  void hide(Duration duration, {required Curve curve}) {
     _isActive = false;
     if (duration == Duration.zero) {
       fade.value = 0;
       return;
     }
-    fade.animateBack(0, duration: duration * fade.value, curve: Curves.easeInOut);
+    fade.animateBack(0, duration: duration * fade.value, curve: curve);
   }
 
-  Widget build({required bool isActive}) {
+  Widget build({required bool isActive, required bool scales}) {
     final child = content;
     if (child == null) return const SizedBox.shrink();
     return IgnorePointer(
@@ -210,7 +218,9 @@ class _HandoffSlot {
         excluding: !isActive,
         child: HeroMode(
           enabled: isActive,
-          child: FadeTransition(opacity: fade, child: child),
+          child: scales
+              ? ZlStepLayer(progress: fade, isEntering: isActive, child: child)
+              : FadeTransition(opacity: fade, child: child),
         ),
       ),
     );

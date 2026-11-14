@@ -11,6 +11,7 @@ import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/core/services/wallet/wallet_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_step_transition.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -219,12 +220,7 @@ class _BalanceSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => AnimatedSwitcher(
-      duration: ZlMotion.of(context, ZlMotion.standard),
-      switchInCurve: ZlMotion.fadeCurve,
-      switchOutCurve: ZlMotion.fadeExitCurve,
-      child: builder(detail.group.value),
-    ));
+    return Obx(() => ZlHandoff(value: detail.group.value, scales: true, child: builder(detail.group.value)));
   }
 }
 
@@ -267,7 +263,8 @@ class _BalancePagerState extends State<_BalancePager> {
         controller: _controller,
         itemCount: currencies.length,
         onPageChanged: widget.onPageChanged,
-        itemBuilder: (context, index) => widget.pageBuilder(currencies[index]),
+        itemBuilder: (context, index) =>
+            ZlStepPage(controller: _controller, index: index, child: widget.pageBuilder(currencies[index])),
       ),
     );
   }
