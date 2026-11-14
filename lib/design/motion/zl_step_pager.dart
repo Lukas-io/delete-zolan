@@ -15,15 +15,15 @@ class ZlPageTurn {
     this.exit = const Interval(0.2, 0.9, curve: ZlMotion.fadeExitCurve),
   });
 
-  static final ZlPageTurn page = ZlPageTurn(
+  static ZlPageTurn get page => ZlPageTurn(
     duration: ZlMotion.pageTurn,
     curve: ZlMotion.pageTurnCurve,
     shift: 52,
     scaleDrop: 0.08,
   );
 
-  static final ZlPageTurn step = ZlPageTurn(
-    duration: const Duration(milliseconds: 700),
+  static ZlPageTurn get step => ZlPageTurn(
+    duration: const Duration(milliseconds: 850),
     curve: ZlMotion.pageTurnCurve,
     shift: -20,
     rise: 12,
@@ -32,7 +32,7 @@ class ZlPageTurn {
     exit: const Interval(0.05, 0.5, curve: ZlMotion.fadeExitCurve),
   );
 
-  static final ZlPageTurn gentle = ZlPageTurn(
+  static ZlPageTurn get gentle => ZlPageTurn(
     duration: const Duration(milliseconds: 700),
     curve: Sprung(30),
     shift: 24,
