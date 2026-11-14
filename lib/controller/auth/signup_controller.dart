@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
@@ -18,7 +16,6 @@ class SignupController extends GetxController {
   static const int otpLength = 6;
   static const int pinLength = 6;
   static const Duration resendWindow = Duration(seconds: 30);
-  static const Duration resendTick = Duration(seconds: 1);
 
   static const String _scopeName = 'signup';
 
@@ -48,7 +45,7 @@ class SignupController extends GetxController {
 
   final RxnString otpError = RxnString();
   final RxInt otpFailures = 0.obs;
-  final RxInt resendRemaining = 0.obs;
+  final Rxn<DateTime> resendUntil = Rxn<DateTime>();
 
   final RxnString pinError = RxnString();
   final RxInt pinMismatches = 0.obs;
@@ -56,7 +53,8 @@ class SignupController extends GetxController {
   String? failureMessage;
 
   String _firstPin = '';
-  Timer? _ticker;
+
+  bool get isCountingDown => resendUntil.value?.isAfter(DateTime.now()) ?? false;
 
   SignupDraft get draft => SignupDraft(
     fullName: '${firstName.value.trim()} ${lastName.value.trim()}'.trim(),
@@ -123,7 +121,6 @@ class SignupController extends GetxController {
   }
 
   void reset() {
-    _ticker?.cancel();
     country.value = null;
     countryDialCode.value = SignupDraft().countryDialCode;
     email.value = '';
@@ -142,7 +139,7 @@ class SignupController extends GetxController {
     finishState.value = LoadState.idle;
     otpError.value = null;
     otpFailures.value = 0;
-    resendRemaining.value = 0;
+    resendUntil.value = null;
     pinError.value = null;
     pinMismatches.value = 0;
     failureMessage = null;
@@ -187,7 +184,7 @@ class SignupController extends GetxController {
   }
 
   Future<bool> resendOtp() async {
-    if (resendRemaining.value > 0) return false;
+    if (isCountingDown) return false;
     return requestOtp();
   }
 
@@ -270,23 +267,11 @@ class SignupController extends GetxController {
     }
   }
 
-  void _startCountdown() {
-    _ticker?.cancel();
-    resendRemaining.value = resendWindow.inSeconds;
-    _ticker = Timer.periodic(resendTick, (timer) {
-      if (resendRemaining.value <= 1) {
-        resendRemaining.value = 0;
-        timer.cancel();
-        return;
-      }
-      resendRemaining.value--;
-    });
-  }
+  void _startCountdown() => resendUntil.value = DateTime.now().add(resendWindow);
 
   @override
   void onClose() {
     ZlUserScope.unregister(_scopeName);
-    _ticker?.cancel();
     clearPasswords();
     _firstPin = '';
     super.onClose();

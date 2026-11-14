@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
@@ -25,9 +26,9 @@ class WalletArtSheetBody extends StatelessWidget {
   final String title;
   final String body;
   final String primaryLabel;
-  final VoidCallback? onPrimary;
+  final ZlTapCallback? onPrimary;
   final String? secondaryLabel;
-  final VoidCallback? onSecondary;
+  final ZlTapCallback? onSecondary;
   final bool isPrimaryLoading;
   final double? bodyMaxWidth;
 

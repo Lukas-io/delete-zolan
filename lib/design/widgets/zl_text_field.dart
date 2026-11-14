@@ -7,6 +7,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 
 class ZlTextField extends StatefulWidget {
   const ZlTextField({
@@ -88,6 +89,11 @@ class _ZlTextFieldState extends State<ZlTextField> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
     _controller?.addListener(_syncText);
     _hasText = _controller?.text.isNotEmpty ?? false;
@@ -160,7 +166,6 @@ class _ZlTextFieldState extends State<ZlTextField> {
                     child: TextField(
                       controller: _controller,
                       focusNode: _focus,
-                      autofocus: widget.autofocus,
                       enabled: widget.enabled,
                       readOnly: widget.readOnly || widget.onTap != null,
                       obscureText: widget.isObscured,

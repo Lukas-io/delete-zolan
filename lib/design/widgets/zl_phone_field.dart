@@ -7,7 +7,9 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_focus_area.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 
 @immutable
 class ZlDialCode {
@@ -77,6 +79,11 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
   }
 
@@ -116,7 +123,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null) ...[ZlFieldLabel(widget.label!), const SizedBox(height: ZlSpace.s1)],
-        TextFieldTapRegion(
+        ZlFocusArea(
           child: ZlFieldFrame(
             height: ZlSize.field,
             isFocused: _focus.hasFocus,
@@ -147,7 +154,6 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                     child: TextField(
                       controller: widget.controller,
                       focusNode: _focus,
-                      autofocus: widget.autofocus,
                       keyboardType: TextInputType.phone,
                       autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.telephoneNumberNational]),
                       autocorrect: widget.sensitivity.allowsSuggestions,

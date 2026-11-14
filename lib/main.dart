@@ -4,6 +4,8 @@ import 'package:zolan/core/config/zl_env.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/core/router/router.dart';
+import 'package:zolan/core/services/keyboard/zl_keyboard.dart';
+import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_text_scaler.dart';
 import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
@@ -17,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  ZlKeyboard.instance.install();
   if (ZlEnv.isMissingLiveConfig) {
     runApp(const StartupErrorApp());
     return;
@@ -51,10 +54,12 @@ class Zolan extends StatelessWidget {
       scrollBehavior: const ZlScrollBehavior(),
       builder: (context, child) => DebugEntry(
         child: ZlTextScale.wrap(
-          ZlTapAway(
-            child: AnnotatedRegion<SystemUiOverlayStyle>(
-              value: ZlTheme.systemUi(Brightness.light),
-              child: ZlUpdateGate(child: child!),
+          ZlInsets.keyboardAware(
+            ZlTapAway(
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: ZlTheme.systemUi(Brightness.light),
+                child: ZlUpdateGate(child: child!),
+              ),
             ),
           ),
         ),

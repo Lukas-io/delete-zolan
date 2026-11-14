@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/view/home/widgets/home_assets.dart';
@@ -25,8 +26,8 @@ class _VerifySheetBody extends StatelessWidget {
   static const double artHeight = 110;
   static const double bodyWidth = 233;
 
-  final VoidCallback onVerify;
-  final VoidCallback onLater;
+  final ZlTapCallback onVerify;
+  final ZlTapCallback onLater;
 
   @override
   Widget build(BuildContext context) {

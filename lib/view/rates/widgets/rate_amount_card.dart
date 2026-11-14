@@ -7,6 +7,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_focus_area.dart';
 import 'package:zolan/model/common/currency.dart';
 
 class RateAmountCard extends StatelessWidget {
@@ -29,7 +30,7 @@ class RateAmountCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final style = context.type.h2;
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: 14),
       decoration: BoxDecoration(
         color: c.surface1,
@@ -83,5 +84,6 @@ class RateAmountCard extends StatelessWidget {
         ],
       ),
     );
+    return readOnlyText == null ? ZlFocusArea(child: card) : card;
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 
@@ -21,7 +22,7 @@ class ZlEmptyState extends StatelessWidget {
   final String? body;
   final ZlIcons icon;
   final String? actionLabel;
-  final VoidCallback? onAction;
+  final ZlTapCallback? onAction;
   final EdgeInsets padding;
   final double? height;
 

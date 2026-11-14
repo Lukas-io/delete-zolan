@@ -5,6 +5,7 @@ import 'package:zolan/design/motion/zl_press_scale.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_palette.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
 
 enum ZlButtonVariant { primary, secondary, gray, outlined, text, destructive, danger }
@@ -29,7 +30,7 @@ class ZlButtonColors {
   final Color? border;
 }
 
-class ZlButton extends StatefulWidget {
+class ZlButton extends StatelessWidget {
   const ZlButton({
     super.key,
     required this.label,
@@ -45,7 +46,7 @@ class ZlButton extends StatefulWidget {
   });
 
   final String label;
-  final VoidCallback? onPressed;
+  final ZlTapCallback? onPressed;
   final ZlButtonVariant variant;
   final ZlButtonSize size;
   final ZlIcons? leading;
@@ -83,20 +84,36 @@ class ZlButton extends StatefulWidget {
   };
 
   @override
-  State<ZlButton> createState() => _ZlButtonState();
+  Widget build(BuildContext context) {
+    return ZlAsyncTap(
+      onTap: onPressed,
+      builder: (context, isBusy, onTap) => _ZlButtonBody(button: this, isLoading: isLoading || isBusy, onPressed: onTap),
+    );
+  }
 }
 
-class _ZlButtonState extends State<ZlButton> with SingleTickerProviderStateMixin {
+class _ZlButtonBody extends StatefulWidget {
+  const _ZlButtonBody({required this.button, required this.isLoading, required this.onPressed});
+
+  final ZlButton button;
+  final bool isLoading;
+  final VoidCallback? onPressed;
+
+  @override
+  State<_ZlButtonBody> createState() => _ZlButtonBodyState();
+}
+
+class _ZlButtonBodyState extends State<_ZlButtonBody> with SingleTickerProviderStateMixin {
   late final AnimationController _loading = AnimationController(vsync: this, value: widget.isLoading ? 1 : 0);
   late final Animation<double> _spinnerOpacity = CurvedAnimation(parent: _loading, curve: ZlMotion.fadeCurve);
   late final Animation<double> _labelOpacity = Tween<double>(begin: 1, end: 0).animate(_spinnerOpacity);
 
   bool _isPressed = false;
 
-  bool get _isEnabled => widget.onPressed != null && (widget.acceptsPressWhileLoading || !widget.isLoading);
+  bool get _isEnabled => widget.onPressed != null && (widget.button.acceptsPressWhileLoading || !widget.isLoading);
 
   @override
-  void didUpdateWidget(ZlButton oldWidget) {
+  void didUpdateWidget(_ZlButtonBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isLoading == oldWidget.isLoading) return;
     final target = widget.isLoading ? 1.0 : 0.0;
@@ -120,29 +137,29 @@ class _ZlButtonState extends State<ZlButton> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final palette = ZlButton.colorsOf(widget.variant, context.colors);
+    final palette = ZlButton.colorsOf(widget.button.variant, context.colors);
     final label = Text(
-      widget.label,
+      widget.button.label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: (widget.size == ZlButtonSize.compact ? context.type.bodyBold : context.type.bodyLgBold).copyWith(
+      style: (widget.button.size == ZlButtonSize.compact ? context.type.bodyBold : context.type.bodyLgBold).copyWith(
         color: palette.foreground,
       ),
     );
     final row = Row(
-      mainAxisSize: widget.isBlock ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisSize: widget.button.isBlock ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (widget.leading != null)
+        if (widget.button.leading != null)
           Padding(
             padding: const EdgeInsets.only(right: ZlSpace.s1h),
-            child: ZlIcon(widget.leading!, size: ZlSize.iconBar, color: palette.foreground),
+            child: ZlIcon(widget.button.leading!, size: ZlSize.iconBar, color: palette.foreground),
           ),
         Flexible(child: label),
-        if (widget.trailing != null)
+        if (widget.button.trailing != null)
           Padding(
             padding: const EdgeInsets.only(left: ZlSpace.s1h),
-            child: ZlIcon(widget.trailing!, size: ZlSize.iconBar, color: palette.foreground),
+            child: ZlIcon(widget.button.trailing!, size: ZlSize.iconBar, color: palette.foreground),
           ),
       ],
     );
@@ -167,8 +184,8 @@ class _ZlButtonState extends State<ZlButton> with SingleTickerProviderStateMixin
     return Semantics(
       button: true,
       enabled: _isEnabled,
-      label: widget.semanticLabel,
-      excludeSemantics: widget.semanticLabel != null,
+      label: widget.button.semanticLabel,
+      excludeSemantics: widget.button.semanticLabel != null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: _isEnabled ? (_) => _setPressed(true) : null,
@@ -177,7 +194,7 @@ class _ZlButtonState extends State<ZlButton> with SingleTickerProviderStateMixin
         onTap: _isEnabled ? widget.onPressed : null,
         child: ZlPressScale(
           isPressed: _isPressed,
-          pressedScale: widget.isBlock ? 0.98 : 0.97,
+          pressedScale: widget.button.isBlock ? 0.98 : 0.97,
           child: AnimatedOpacity(
             duration: ZlMotion.of(context, ZlMotion.quick),
             curve: ZlMotion.fadeCurve,
@@ -185,16 +202,16 @@ class _ZlButtonState extends State<ZlButton> with SingleTickerProviderStateMixin
             child: AnimatedContainer(
               duration: _isPressed ? Duration.zero : ZlMotion.of(context, ZlMotion.quick),
               curve: ZlMotion.fadeCurve,
-              height: widget.size.height,
-              width: widget.isBlock ? double.infinity : null,
-              padding: EdgeInsets.symmetric(horizontal: widget.size.padding),
+              height: widget.button.size.height,
+              width: widget.button.isBlock ? double.infinity : null,
+              padding: EdgeInsets.symmetric(horizontal: widget.button.size.padding),
               decoration: ShapeDecoration(
                 color: _isPressed ? palette.pressed : palette.background,
                 shape: StadiumBorder(
                   side: palette.border == null ? BorderSide.none : BorderSide(color: palette.border!),
                 ),
               ),
-              alignment: widget.isBlock ? Alignment.center : null,
+              alignment: widget.button.isBlock ? Alignment.center : null,
               child: content,
             ),
           ),

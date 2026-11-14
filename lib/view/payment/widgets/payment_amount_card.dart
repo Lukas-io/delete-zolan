@@ -5,7 +5,9 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_focus_area.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 
 class PaymentCurrencyChip extends StatelessWidget {
   const PaymentCurrencyChip({
@@ -100,6 +102,11 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
     widget.controller?.addListener(_refresh);
   }
@@ -128,7 +135,6 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
         ? TextField(
             controller: widget.controller,
             focusNode: _focus,
-            autofocus: widget.autofocus,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [ZlAmountFormatter(maxDecimals: widget.decimals)],
             onChanged: widget.onChanged,
@@ -146,49 +152,44 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
             overflow: TextOverflow.ellipsis,
             style: amountStyle,
           );
-    final card = TextFieldTapRegion(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _isEditable ? _focus.requestFocus : null,
-        child: ZlFieldFrame(
-          radius: ZlRadius.card,
-          isFocused: _focus.hasFocus,
-          hasError: widget.error != null,
-          padding: const EdgeInsets.symmetric(
-            horizontal: ZlSpace.s3,
-            vertical: 14,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+    final frame = ZlFieldFrame(
+      radius: ZlRadius.card,
+      isFocused: _focus.hasFocus,
+      hasError: widget.error != null,
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZlSpace.s3,
+        vertical: 14,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.label,
+                  style: type.bodyMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: ZlSpace.s1),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      widget.label,
-                      style: type.bodyMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: ZlSpace.s1),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(widget.symbol, style: amountStyle),
-                        Expanded(child: field),
-                      ],
-                    ),
+                    Text(widget.symbol, style: amountStyle),
+                    Expanded(child: field),
                   ],
                 ),
-              ),
-              const SizedBox(width: ZlSpace.s3),
-              widget.chip,
-            ],
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: ZlSpace.s3),
+          widget.chip,
+        ],
       ),
     );
+    final card = _isEditable ? ZlFocusArea(child: frame) : frame;
     final hasStrip = widget.balance != null;
     final stacked = Stack(
       children: [

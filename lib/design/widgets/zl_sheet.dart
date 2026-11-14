@@ -1,12 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_modal_backdrop.dart';
@@ -85,8 +85,8 @@ class ZlConfirmSheetBody extends StatelessWidget {
   final String confirmLabel;
   final String cancelLabel;
   final bool isDestructive;
-  final VoidCallback onConfirm;
-  final VoidCallback onCancel;
+  final ZlTapCallback onConfirm;
+  final ZlTapCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +138,6 @@ class ZlSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final media = MediaQuery.of(context);
-    final maxHeight = media.size.height - media.viewInsets.bottom - media.padding.top - ZlSpace.s2;
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: Semantics(
@@ -147,7 +146,7 @@ class ZlSheet extends StatelessWidget {
         explicitChildNodes: true,
         label: title,
         child: Container(
-          constraints: BoxConstraints(maxHeight: maxHeight * 0.92),
+          constraints: BoxConstraints(maxHeight: ZlInsets.sheetMaxHeight(context)),
           decoration: BoxDecoration(
             color: c.surface1,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(ZlRadius.sheet)),
@@ -192,11 +191,7 @@ class ZlSheet extends StatelessWidget {
                 ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: padding.copyWith(
-                    bottom: media.viewInsets.bottom > 0
-                        ? padding.bottom
-                        : math.max(padding.bottom, media.padding.bottom),
-                  ),
+                  padding: padding.copyWith(bottom: ZlInsets.sheetBottom(context, padding.bottom)),
                   child: child,
                 ),
               ),

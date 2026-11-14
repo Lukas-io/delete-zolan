@@ -17,6 +17,7 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_action_button.dart';
 import 'package:zolan/design/widgets/zl_amount.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
@@ -51,7 +52,6 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   final WalletController _wallets = Get.find<WalletController>();
   late final String _tag = identityHashCode(this).toString();
   late final WalletDetailController _detail = Get.put(WalletDetailController(_wallets, widget.currency), tag: _tag);
-  bool _isChecking = false;
 
   @override
   void dispose() {
@@ -60,7 +60,6 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   }
 
   Future<void> _onAccountTap(Currency currency) async {
-    if (_isChecking) return;
     if (_wallets.walletOf(currency).hasAccount) {
       context.push(WalletRoutes.accountDetailsOf(currency.code));
       return;
@@ -73,15 +72,10 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   }
 
   Future<void> _createStablecoinAddress(Currency currency) async {
-    setState(() => _isChecking = true);
-    try {
-      final isAllowed = await ZlMoneyNav.allows(context, GuardedAction.createAccount);
-      if (!isAllowed || !mounted) return;
-      await _wallets.createAccount(currency);
-      if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
-    } finally {
-      if (mounted) setState(() => _isChecking = false);
-    }
+    final isAllowed = await ZlMoneyNav.allows(context, GuardedAction.createAccount);
+    if (!isAllowed || !mounted) return;
+    await _wallets.createAccount(currency);
+    if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
   }
 
   @override
@@ -151,7 +145,6 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
         () => _BalancePage(
           wallet: _wallets.walletOf(currency),
           isHidden: _wallets.isBalanceHidden.value,
-          isBusy: _isChecking,
           onToggleHidden: _wallets.toggleBalance,
           onAccountTap: () => _onAccountTap(currency),
         ),
@@ -275,16 +268,14 @@ class _BalancePage extends StatelessWidget {
   const _BalancePage({
     required this.wallet,
     required this.isHidden,
-    required this.isBusy,
     required this.onToggleHidden,
     required this.onAccountTap,
   });
 
   final Wallet wallet;
   final bool isHidden;
-  final bool isBusy;
   final VoidCallback onToggleHidden;
-  final VoidCallback onAccountTap;
+  final ZlTapCallback onAccountTap;
 
   String get _pillLabel {
     final details = wallet.accountDetails;
@@ -320,29 +311,32 @@ class _BalancePage extends StatelessWidget {
         const SizedBox(height: ZlSpace.s1),
         ZlAmount(money: wallet.balance, isHidden: isHidden, style: context.type.h2),
         const SizedBox(height: ZlSpace.s4),
-        ZlPressable(
+        ZlAsyncTap(
           onTap: onAccountTap,
-          child: Container(
-            height: ZlSize.chip,
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
-            decoration: ShapeDecoration(color: c.brandSoft, shape: const StadiumBorder()),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isBusy)
-                  ZlSpinner(color: c.brand, size: ZlSize.iconField)
-                else
-                  ZlIcon(ZlIcons.bank, size: ZlSize.iconField, color: c.brand),
-                const SizedBox(width: ZlSpace.s1h),
-                Flexible(
-                  child: Text(
-                    _pillLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.type.bodyMedium.copyWith(color: c.brand),
+          builder: (context, isBusy, onTap) => ZlPressable(
+            onTap: onTap,
+            child: Container(
+              height: ZlSize.chip,
+              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
+              decoration: ShapeDecoration(color: c.brandSoft, shape: const StadiumBorder()),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isBusy)
+                    ZlSpinner(color: c.brand, size: ZlSize.iconField)
+                  else
+                    ZlIcon(ZlIcons.bank, size: ZlSize.iconField, color: c.brand),
+                  const SizedBox(width: ZlSpace.s1h),
+                  Flexible(
+                    child: Text(
+                      _pillLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.bodyMedium.copyWith(color: c.brand),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

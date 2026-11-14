@@ -3,6 +3,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 
 class ZlTextArea extends StatefulWidget {
   const ZlTextArea({
@@ -30,6 +31,11 @@ class _ZlTextAreaState extends State<ZlTextArea> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
   }
 
@@ -52,7 +58,6 @@ class _ZlTextAreaState extends State<ZlTextArea> {
         child: TextField(
           controller: widget.controller,
           focusNode: _focus,
-          autofocus: widget.autofocus,
           maxLines: null,
           expands: true,
           textAlignVertical: TextAlignVertical.top,

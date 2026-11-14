@@ -5,6 +5,8 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_currency_chip.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/design/widgets/zl_focus_area.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/model/common/currency.dart';
 
 class ZlAmountInput extends StatefulWidget {
@@ -49,6 +51,11 @@ class _ZlAmountInputState extends State<ZlAmountInput> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
     widget.controller?.addListener(_refresh);
   }
@@ -72,52 +79,47 @@ class _ZlAmountInputState extends State<ZlAmountInput> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextFieldTapRegion(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _focus.requestFocus,
-            child: ZlFieldFrame(
-              radius: ZlRadius.card,
-              isFocused: _focus.hasFocus,
-              hasError: widget.error != null,
-              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(widget.label, style: type.bodyMedium.copyWith(color: hasValue ? c.ink : c.inkMuted)),
-                        const SizedBox(height: ZlSpace.s1),
-                        TextField(
-                          controller: widget.controller,
-                          focusNode: _focus,
-                          autofocus: widget.autofocus,
-                          readOnly: widget.readOnly,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          autocorrect: widget.sensitivity.allowsSuggestions,
-                          enableSuggestions: widget.sensitivity.allowsSuggestions,
-                          enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
-                          inputFormatters: [
-                            ZlAmountFormatter(maxDecimals: widget.currency.decimals, grouped: false),
-                          ],
-                          onChanged: widget.onChanged,
-                          scrollPadding: ZlInput.scrollPadding,
-                          style: type.h1.copyWith(color: c.ink),
-                          cursorColor: c.brand,
-                          decoration: InputDecoration.collapsed(
-                            hintText: widget.placeholder,
-                            hintStyle: type.h1.copyWith(color: c.inkPlaceholder),
-                          ),
+        ZlFocusArea(
+          child: ZlFieldFrame(
+            radius: ZlRadius.card,
+            isFocused: _focus.hasFocus,
+            hasError: widget.error != null,
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(widget.label, style: type.bodyMedium.copyWith(color: hasValue ? c.ink : c.inkMuted)),
+                      const SizedBox(height: ZlSpace.s1),
+                      TextField(
+                        controller: widget.controller,
+                        focusNode: _focus,
+                        readOnly: widget.readOnly,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        autocorrect: widget.sensitivity.allowsSuggestions,
+                        enableSuggestions: widget.sensitivity.allowsSuggestions,
+                        enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
+                        inputFormatters: [
+                          ZlAmountFormatter(maxDecimals: widget.currency.decimals, grouped: false),
+                        ],
+                        onChanged: widget.onChanged,
+                        scrollPadding: ZlInput.scrollPadding,
+                        style: type.h1.copyWith(color: c.ink),
+                        cursorColor: c.brand,
+                        decoration: InputDecoration.collapsed(
+                          hintText: widget.placeholder,
+                          hintStyle: type.h1.copyWith(color: c.inkPlaceholder),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: ZlSpace.s3),
-                  ZlCurrencyChip(currency: widget.currency, onTap: widget.onCurrencyTap),
-                ],
-              ),
+                ),
+                const SizedBox(width: ZlSpace.s3),
+                ZlCurrencyChip(currency: widget.currency, onTap: widget.onCurrencyTap),
+              ],
             ),
           ),
         ),

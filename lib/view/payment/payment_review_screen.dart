@@ -33,23 +33,13 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
     text: _payment.description.value,
   );
 
-  bool _isOpeningPin = false;
-
   @override
   void dispose() {
     _description.dispose();
     super.dispose();
   }
 
-  Future<void> _openPin() async {
-    if (_isOpeningPin) return;
-    _isOpeningPin = true;
-    try {
-      await context.push(PaymentRoutes.pinOf(widget.channel.code));
-    } finally {
-      _isOpeningPin = false;
-    }
-  }
+  Future<void> _openPin() => context.push<Object?>(PaymentRoutes.pinOf(widget.channel.code));
 
   List<Widget> _recipientRows(PaymentRecipient recipient, PaymentPreview? held) {
     final name = held?.payeeName ?? recipient.name;

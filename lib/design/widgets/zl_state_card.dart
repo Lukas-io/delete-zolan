@@ -3,6 +3,7 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_centered_scroll.dart';
@@ -22,7 +23,7 @@ class ZlStateCard extends StatelessWidget {
   final String? body;
   final ZlIcons icon;
   final String? actionLabel;
-  final VoidCallback? onAction;
+  final ZlTapCallback? onAction;
   final Future<void> Function()? onRefresh;
 
   @override

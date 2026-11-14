@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
@@ -139,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _bottom() {
-    final isKeyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isKeyboardUp = ZlInsets.hasKeyboard(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

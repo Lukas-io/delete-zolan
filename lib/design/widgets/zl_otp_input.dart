@@ -5,6 +5,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 
 class ZlOtpInput extends StatefulWidget {
   const ZlOtpInput({
@@ -42,6 +43,11 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
     _controller.addListener(_refresh);
     _sms.start();
@@ -107,7 +113,6 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
                 child: TextField(
                   controller: _controller,
                   focusNode: _focus,
-                  autofocus: widget.autofocus,
                   keyboardType: TextInputType.number,
                   autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.oneTimeCode]),
                   autocorrect: widget.sensitivity.allowsSuggestions,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_insets.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_bar_scope.dart';
 import 'package:zolan/design/widgets/bar/zl_under_bar_region.dart';
 
@@ -39,9 +41,14 @@ class ZlScaffold extends StatelessWidget {
           ),
         ),
         if (bottom != null)
-          SafeArea(
-            top: false,
-            child: Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), child: bottom),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              ZlSpace.s4,
+              ZlSpace.s4,
+              ZlSpace.s4,
+              barInset > 0 ? ZlSpace.s4 : ZlInsets.actionBottom(context),
+            ),
+            child: bottom,
           ),
         SizedBox(height: barInset),
       ],

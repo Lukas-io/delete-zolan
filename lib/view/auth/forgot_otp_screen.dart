@@ -81,9 +81,8 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
             prompt: AuthForgotCopy.resendPrompt,
             action: AuthForgotCopy.resendAction,
             onResend: _resend,
-            countdown: _controller.isCountingDown
-                ? AuthForgotCopy.resendCountdown(_controller.resendRemaining.value)
-                : null,
+            countdownLabel: AuthForgotCopy.resendCountdown,
+            until: _controller.resendUntil.value,
           ),
         ),
       ],

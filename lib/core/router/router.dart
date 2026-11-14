@@ -9,6 +9,7 @@ import 'package:zolan/core/router/debug_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/lock_overlay.dart';
 import 'package:zolan/core/router/modules.dart';
+import 'package:zolan/core/router/route_depth.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -16,6 +17,7 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 abstract final class ZolanRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
+    observers: zlNavigatorObservers(),
     initialLocation: AuthRoutes.splash,
     refreshListenable: _SessionRefresh(Get.find<SessionController>()),
     redirect: _redirect,

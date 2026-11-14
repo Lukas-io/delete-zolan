@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 
@@ -46,8 +47,8 @@ class _GuardNoticeBody extends StatelessWidget {
   final String body;
   final String primaryLabel;
   final String? secondaryLabel;
-  final VoidCallback onPrimary;
-  final VoidCallback onSecondary;
+  final ZlTapCallback onPrimary;
+  final ZlTapCallback onSecondary;
 
   @override
   Widget build(BuildContext context) {

@@ -5,6 +5,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 
@@ -26,9 +27,9 @@ class ZlResultScreen extends StatefulWidget {
   final String title;
   final String body;
   final String primaryLabel;
-  final VoidCallback onPrimary;
+  final ZlTapCallback onPrimary;
   final String? secondaryLabel;
-  final VoidCallback? onSecondary;
+  final ZlTapCallback? onSecondary;
   final ZlResultTone tone;
   final Widget? art;
 

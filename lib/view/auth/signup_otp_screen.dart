@@ -51,7 +51,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
       ZlToast.success(AuthSignupCopy.resendSent);
       return;
     }
-    if (_controller.resendRemaining.value == 0) {
+    if (!_controller.isCountingDown) {
       ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
     }
   }
@@ -93,9 +93,8 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
             prompt: AuthSignupCopy.resendPrompt,
             action: AuthSignupCopy.resendAction,
             onResend: _resend,
-            countdown: _controller.resendRemaining.value > 0
-                ? AuthSignupCopy.resendCountdown(_controller.resendRemaining.value)
-                : null,
+            countdownLabel: AuthSignupCopy.resendCountdown,
+            until: _controller.resendUntil.value,
             textAlign: TextAlign.start,
           ),
         ),

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:get/get.dart';
 import 'package:zolan/core/copy/auth_forgot_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
@@ -10,7 +8,7 @@ import 'package:zolan/model/common/load_state.dart';
 class ForgotController extends GetxController {
   ForgotController(this._repository);
 
-  static const int resendWindowSeconds = 30;
+  static const Duration resendWindow = Duration(seconds: 30);
   static const int minPasswordLength = 8;
   static const int codeLength = 6;
   static const String _scopeName = 'forgot';
@@ -29,11 +27,10 @@ class ForgotController extends GetxController {
   final Rx<LoadState> requestState = LoadState.idle.obs;
   final Rx<LoadState> verifyState = LoadState.idle.obs;
   final Rx<LoadState> resetState = LoadState.idle.obs;
-  final RxInt resendRemaining = 0.obs;
+  final Rxn<DateTime> resendUntil = Rxn<DateTime>();
   final RxBool isResending = false.obs;
 
   String _code = '';
-  Timer? _timer;
 
   bool get isEmailValid => _emailPattern.hasMatch(email.value);
 
@@ -60,7 +57,7 @@ class ForgotController extends GetxController {
       passwordsMatch &&
       resetState.value != LoadState.loading;
 
-  bool get isCountingDown => resendRemaining.value > 0;
+  bool get isCountingDown => resendUntil.value?.isAfter(DateTime.now()) ?? false;
 
   @override
   void onInit() {
@@ -75,7 +72,6 @@ class ForgotController extends GetxController {
   }
 
   void begin() {
-    _timer?.cancel();
     _code = '';
     email.value = '';
     password.value = '';
@@ -87,7 +83,7 @@ class ForgotController extends GetxController {
     requestState.value = LoadState.idle;
     verifyState.value = LoadState.idle;
     resetState.value = LoadState.idle;
-    resendRemaining.value = 0;
+    resendUntil.value = null;
   }
 
   void touchEmail() => isEmailTouched.value = true;
@@ -172,19 +168,11 @@ class ForgotController extends GetxController {
     }
   }
 
-  void _startCountdown() {
-    _timer?.cancel();
-    resendRemaining.value = resendWindowSeconds;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      resendRemaining.value--;
-      if (resendRemaining.value <= 0) timer.cancel();
-    });
-  }
+  void _startCountdown() => resendUntil.value = DateTime.now().add(resendWindow);
 
   @override
   void onClose() {
     ZlUserScope.unregister(_scopeName);
-    _timer?.cancel();
     clearSecrets();
     super.onClose();
   }
