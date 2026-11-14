@@ -19,7 +19,8 @@ There is no backend yet. Every repository in `lib/core/data` is an abstract inte
 
 To see the error states with mock data:
 
-- PIN: six digits. Any PIN passes except all zeros (`000000`), which fails.
+- PIN: six digits. The mock checks the stored PIN: `123456` until you set your own at signup. Wrong PINs count towards a lockout that signs you out.
+- Security cases (expired or revoked session, forced update, maintenance, disabled channels, device integrity, capture): tap the small dot on the left edge in debug builds to open the security switches.
 - OTP: `0000` and `000000` fail.
 - Login: the password `wrong` fails.
 - Signup: `exists@zolan.app` is an email that is already taken.
