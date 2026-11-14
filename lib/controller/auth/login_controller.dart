@@ -1,0 +1,117 @@
+import 'package:get/get.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/core/copy/auth_login_copy.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/model/auth/login_credentials.dart';
+import 'package:zolan/model/common/load_state.dart';
+
+class LoginController extends GetxController {
+  LoginController(this._repository, this._session);
+
+  final SessionRepository _repository;
+  final SessionController _session;
+
+  final RxString identifier = ''.obs;
+  final RxString password = ''.obs;
+  final Rx<LoadState> loginState = LoadState.idle.obs;
+  final RxnString loginError = RxnString();
+
+  final Rx<LoadState> pinState = LoadState.idle.obs;
+  final RxnString pinError = RxnString();
+  final RxInt pinErrorCount = 0.obs;
+  final RxBool isLoggingOut = false.obs;
+
+  LoginCredentials get credentials => LoginCredentials(identifier: identifier.value, password: password.value);
+
+  bool get isLoggingIn => loginState.value == LoadState.loading;
+
+  bool get canSubmit => credentials.isValid && !isLoggingIn;
+
+  bool get isVerifyingPin => pinState.value == LoadState.loading;
+
+  String get firstName {
+    final name = _session.user.value?.firstName.trim() ?? '';
+    return name.isEmpty ? AuthLoginCopy.fallbackName : name;
+  }
+
+  void reset() {
+    identifier.value = '';
+    password.value = '';
+    loginState.value = LoadState.idle;
+    loginError.value = null;
+    pinState.value = LoadState.idle;
+    pinError.value = null;
+    pinErrorCount.value = 0;
+    isLoggingOut.value = false;
+  }
+
+  void setIdentifier(String value) {
+    identifier.value = value;
+    loginError.value = null;
+  }
+
+  void setPassword(String value) {
+    password.value = value;
+    loginError.value = null;
+  }
+
+  Future<bool> submit() async {
+    if (!canSubmit) return false;
+    loginState.value = LoadState.loading;
+    loginError.value = null;
+    try {
+      final profile = await _repository.login(identifier: identifier.value.trim(), password: password.value);
+      _session.signedIn(profile);
+      loginState.value = LoadState.loaded;
+      return true;
+    } on ZlApiException catch (error) {
+      loginError.value = error.message;
+    } catch (_) {
+      loginError.value = Copy.somethingWentWrong;
+    }
+    loginState.value = LoadState.failed;
+    return false;
+  }
+
+  void clearPinError() => pinError.value = null;
+
+  Future<bool> verifyPin(String pin) async {
+    if (isVerifyingPin) return false;
+    pinState.value = LoadState.loading;
+    pinError.value = null;
+    try {
+      final isCorrect = await _repository.verifyPin(pin);
+      if (isCorrect) {
+        _session.unlock();
+        pinState.value = LoadState.loaded;
+        return true;
+      }
+      _failPin(AuthLoginCopy.pinIncorrect);
+    } on ZlApiException catch (error) {
+      _failPin(error.message);
+    } catch (_) {
+      _failPin(Copy.somethingWentWrong);
+    }
+    return false;
+  }
+
+  void _failPin(String message) {
+    pinError.value = message;
+    pinErrorCount.value++;
+    pinState.value = LoadState.failed;
+  }
+
+  Future<bool> logout() async {
+    if (isLoggingOut.value) return false;
+    isLoggingOut.value = true;
+    try {
+      await _session.logout();
+      return true;
+    } catch (_) {
+      isLoggingOut.value = false;
+      return false;
+    }
+  }
+}

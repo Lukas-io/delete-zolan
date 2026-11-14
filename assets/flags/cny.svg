@@ -1,0 +1,27 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component">
+<g id="China (Round)">
+<g clip-path="url(#clip0_3318_2)">
+<rect width="24" height="24" rx="12" fill="white"/>
+<g id="Frame" clip-path="url(#clip1_3318_2)">
+<path id="Vector" d="M-6 0H30V24H-6" fill="#EE1C25"/>
+<g id="Group">
+<path id="a" d="M1.19209e-05 2.40002L2.11609 8.91242L-3.42383 4.88762H3.42385L-2.11607 8.91242L1.19209e-05 2.40002Z" fill="#FFFF00"/>
+</g>
+<path id="a_2" d="M6.46946 1.29559L6.26912 3.56931L5.09472 1.61208L7.19526 2.50527L4.97089 3.01728L6.46946 1.29559Z" fill="#FFFF00"/>
+<path id="a_3" d="M9.26134 3.96455L8.19435 5.98234L7.87151 3.72275L9.46083 5.36108L7.21208 4.96978L9.26134 3.96455Z" fill="#FFFF00"/>
+<path id="a_4" d="M9.5272 7.98846L7.72992 9.39546L8.35691 7.20073L9.13965 9.34489L7.24615 8.07028L9.5272 7.98846Z" fill="#FFFF00"/>
+<path id="a_5" d="M6.42348 9.67733L6.31757 11.9574L5.06303 10.0505L7.1988 10.8559L4.99757 11.4597L6.42348 9.67733Z" fill="#FFFF00"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_3318_2">
+<rect width="24" height="24" rx="12" fill="white"/>
+</clipPath>
+<clipPath id="clip1_3318_2">
+<rect width="36" height="24" fill="white" transform="translate(-6)"/>
+</clipPath>
+</defs>
+</svg>

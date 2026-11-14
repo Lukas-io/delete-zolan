@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/home/transactions_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_chip.dart';
+import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_empty_state.dart';
+import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_pull_refresh.dart';
+import 'package:zolan/design/widgets/zl_state_card.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/home/transaction_type_option.dart';
+import 'package:zolan/model/transaction/transaction.dart';
+import 'package:zolan/model/transaction/transaction_filter.dart';
+import 'package:zolan/view/home/widgets/home_format.dart';
+import 'package:zolan/view/home/widgets/home_tx_row.dart';
+import 'package:zolan/view/home/widgets/transaction_filter_sheet.dart';
+
+class TransactionsScreen extends StatefulWidget {
+  const TransactionsScreen({super.key});
+
+  @override
+  State<TransactionsScreen> createState() => _TransactionsScreenState();
+}
+
+class _TransactionsScreenState extends State<TransactionsScreen> {
+  final TransactionsController _transactions = Get.find<TransactionsController>();
+  final TextEditingController _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _transactions.open());
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openFilters() async {
+    final picked = await showTransactionFilterSheet(context, _transactions.filter.value);
+    if (picked != null) _transactions.apply(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: ZlAppBar(
+        title: HomeCopy.transactionsTitle,
+        trailing: Semantics(
+          button: true,
+          label: HomeCopy.filters,
+          excludeSemantics: true,
+          child: ZlPressable.text(
+            onTap: _openFilters,
+            child: SizedBox.square(
+              dimension: ZlSize.leading,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ZlIcon(ZlIcons.filter, size: ZlSize.iconBar, color: context.colors.ink),
+              ),
+            ),
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: ZlTextField(
+              controller: _search,
+              placeholder: HomeCopy.search,
+              textInputAction: TextInputAction.search,
+              leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
+              onChanged: _transactions.search,
+            ),
+          ),
+          Obx(() => ZlReveal(isVisible: _transactions.hasChips, child: _chips())),
+          Expanded(
+            child: Obx(() {
+              final state = _transactions.state.value;
+              final items = _transactions.items.toList();
+              return ZlHandoff(
+                value: (state, items.isEmpty),
+                child: switch (state) {
+                  LoadState.loaded => items.isEmpty ? _empty() : _list(items),
+                  LoadState.failed => ZlStateCard(onAction: _transactions.load),
+                  _ => const ZlContentSpinner(),
+                },
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chips() {
+    return Obx(() {
+      final filter = _transactions.filter.value;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, ZlSpace.s3),
+        child: Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    if (filter.currency != null)
+                      _chip(filter.currency!.code, _transactions.removeCurrency),
+                    if (filter.type != null)
+                      _chip(TransactionTypeOption.of(filter.type).label, _transactions.removeType),
+                    if (filter.from != null || filter.to != null)
+                      _chip(_dateLabel(filter), _transactions.removeDates),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: ZlSpace.s3),
+            ZlPressable.text(
+              onTap: _transactions.clearChips,
+              child: Text(HomeCopy.clearAll, style: context.type.bodyBold.copyWith(color: context.colors.brand)),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  String _dateLabel(TransactionFilter filter) {
+    final from = filter.from;
+    final to = filter.to;
+    if (from != null && to != null) return '${HomeFormat.filterDate(from)} - ${HomeFormat.filterDate(to)}';
+    return HomeFormat.filterDate((from ?? to)!);
+  }
+
+  Widget _chip(String label, VoidCallback onRemove) {
+    return Padding(
+      padding: const EdgeInsets.only(right: ZlSpace.s2h),
+      child: ZlChip(label: label, trailing: ZlIcons.close, onTap: onRemove),
+    );
+  }
+
+  Widget _empty() {
+    return ZlPullRefresh(
+      onRefresh: _transactions.load,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(
+              height: constraints.maxHeight,
+              child: const ZlEmptyState(
+                title: Copy.emptyTransactionsTitle,
+                body: Copy.emptyTransactionsBody,
+                padding: EdgeInsets.zero,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _list(List<TransactionRecord> items) {
+    return ZlPullRefresh(
+      onRefresh: _transactions.load,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
+        itemCount: items.length,
+        itemBuilder: (context, index) => HomeTxRow(
+          transaction: items[index],
+          showsDivider: index < items.length - 1,
+          onTap: () => context.push(HomeRoutes.transactionDetailOf(items[index].id)),
+        ),
+      ),
+    );
+  }
+}

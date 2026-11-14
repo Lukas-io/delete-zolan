@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/auth/forgot_controller.dart';
+import 'package:zolan/core/copy/auth_forgot_copy.dart';
+import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
+
+class ForgotEmailScreen extends StatefulWidget {
+  const ForgotEmailScreen({super.key});
+
+  @override
+  State<ForgotEmailScreen> createState() => _ForgotEmailScreenState();
+}
+
+class _ForgotEmailScreenState extends State<ForgotEmailScreen> {
+  final ForgotController _controller = Get.find<ForgotController>();
+  final TextEditingController _email = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.begin();
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final sent = await _controller.requestCode();
+    if (!mounted || !sent) return;
+    await context.push(AuthRoutes.forgotOtp);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AuthScaffold(
+      title: AuthForgotCopy.emailTitle,
+      subtitle: const Text(AuthForgotCopy.emailSubtitle),
+      bottom: Obx(
+        () => ZlButton(
+          label: AuthForgotCopy.requestOtp,
+          isLoading: _controller.requestState.value == LoadState.loading,
+          onPressed: _controller.canRequest ? _submit : null,
+        ),
+      ),
+      children: [
+        Obx(
+          () => ZlTextField(
+            label: AuthForgotCopy.emailLabel,
+            placeholder: AuthForgotCopy.emailPlaceholder,
+            controller: _email,
+            error: _controller.emailError.value,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.email],
+            autofocus: true,
+            onChanged: _controller.emailChanged,
+            onSubmitted: (_) => _controller.canRequest ? _submit() : null,
+          ),
+        ),
+      ],
+    );
+  }
+}

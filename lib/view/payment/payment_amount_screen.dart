@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/payment/payment_controller.dart';
+import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payment_format.dart';
+import 'package:zolan/view/payment/widgets/payment_amount_card.dart';
+import 'package:zolan/view/payment/widgets/payment_page.dart';
+import 'package:zolan/view/payment/widgets/payment_rows.dart';
+import 'package:zolan/view/payment/widgets/payment_sheets.dart';
+
+class PaymentAmountScreen extends StatefulWidget {
+  const PaymentAmountScreen({super.key, required this.channel});
+
+  final PaymentChannel channel;
+
+  @override
+  State<PaymentAmountScreen> createState() => _PaymentAmountScreenState();
+}
+
+class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
+  final PaymentController _payment = Get.find<PaymentController>();
+  late final TextEditingController _amount = TextEditingController(
+    text: _payment.amountText.value,
+  );
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickBalance() async {
+    final picked = await showBalanceSheet(
+      context,
+      wallets: _payment.wallets,
+      selected: _payment.sendCurrency.value,
+    );
+    if (picked == null) return;
+    _payment.chooseSendCurrency(picked);
+    _amount.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PaymentPage(
+      title: PaymentCopy.amountTitle,
+      bottom: Obx(
+        () => ZlButton(
+          label: PaymentCopy.continueLabel,
+          isLoading: _payment.isEstimating.value,
+          onPressed: _payment.canContinueAmount
+              ? () => context.push(PaymentRoutes.reviewOf(widget.channel.code))
+              : null,
+        ),
+      ),
+      children: [
+        PaymentRecipientHeader(recipient: _payment.recipient),
+        const SizedBox(height: ZlSpace.s6),
+        Obx(() {
+          final send = _payment.sendCurrency.value;
+          return PaymentAmountCard(
+            label: PaymentCopy.amountTitle,
+            symbol: send.symbol,
+            controller: _amount,
+            autofocus: true,
+            onChanged: _payment.setAmountText,
+            balance: PaymentCopy.balance(
+              PaymentFormat.withSymbol(
+                send.symbol,
+                _payment.balance.amount,
+                trimmed: true,
+              ),
+            ),
+            error: _payment.isInsufficient
+                ? PaymentCopy.insufficientBalance
+                : null,
+            chip: PaymentCurrencyChip(
+              code: send.code,
+              flagAsset: send.flagAsset,
+              onTap: _pickBalance,
+            ),
+          );
+        }),
+        const SizedBox(height: ZlSpace.s4),
+        Obx(() {
+          final send = _payment.sendCurrency.value;
+          final payout = _payment.payout.value;
+          final amount = _payment.amount;
+          return Column(
+            children: [
+              PaymentInfoRow(
+                label: PaymentCopy.todaysRate,
+                value:
+                    '${payout.symbol}1 = ${PaymentFormat.withSymbol(send.symbol, _payment.unitsPerPayout, trimmed: true)}',
+              ),
+              PaymentInfoRow(
+                label: PaymentCopy.fees,
+                value: PaymentFormat.withSymbol(
+                  send.symbol,
+                  _payment.fee.value,
+                ),
+              ),
+              PaymentInfoRow(
+                label: PaymentCopy.amountWeSend,
+                value: PaymentFormat.withSymbol(send.symbol, amount),
+              ),
+            ],
+          );
+        }),
+        const SizedBox(height: ZlSpace.s4),
+        Obx(() {
+          final payout = _payment.payout.value;
+          final receive = _payment.receiveAmount;
+          return PaymentAmountCard(
+            label: _payment.recipient.name,
+            symbol: payout.symbol,
+            value: _payment.amount > 0 ? PaymentFormat.compact(receive) : null,
+            chip: PaymentCurrencyChip(
+              code: payout.code,
+              flagAsset: payout.flagAsset,
+            ),
+          );
+        }),
+        const SizedBox(height: ZlSpace.s4),
+      ],
+    );
+  }
+}

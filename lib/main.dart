@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/router/router.dart';
+import 'package:zolan/design/theme/zl_text_scaler.dart';
+import 'package:zolan/design/theme/zl_theme.dart';
+import 'package:zolan/design/widgets/zl_tap_away.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/initialize.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  await initializeZolan();
+  ZlToast.install(rootNavigatorKey);
+  runApp(const Zolan());
+}
+
+class ZlScrollBehavior extends MaterialScrollBehavior {
+  const ZlScrollBehavior();
+
+  @override
+  ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(BuildContext context) =>
+      ScrollViewKeyboardDismissBehavior.onDrag;
+}
+
+class Zolan extends StatelessWidget {
+  const Zolan({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: Copy.appName,
+      debugShowCheckedModeBanner: false,
+      theme: ZlTheme.light,
+      darkTheme: ZlTheme.dark,
+      themeMode: ThemeMode.light,
+      routerConfig: ZolanRouter.router,
+      scrollBehavior: const ZlScrollBehavior(),
+      builder: (context, child) => ZlTextScale.wrap(
+        ZlTapAway(
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: ZlTheme.systemUi(Brightness.light),
+            child: child!,
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,178 @@
+import 'package:zolan/model/account/beneficiary.dart';
+import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/notification_prefs.dart';
+import 'package:zolan/model/account/user_profile.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+
+class MockAccountStore {
+  MockAccountStore() {
+    final now = DateTime.now();
+    user = UserProfile(
+      id: 'usr_1001',
+      firstName: 'Adaeze',
+      lastName: 'Okafor',
+      email: 'adaeze.okafor@example.com',
+      phone: '8034567890',
+      countryDialCode: '+234',
+      country: 'Nigeria',
+      kycStatus: KycStatus.unverified,
+      createdAt: now.subtract(const Duration(days: 75)),
+    );
+    beneficiaries = _seedBeneficiaries(now);
+  }
+
+  late UserProfile user;
+  late List<Beneficiary> beneficiaries;
+  NotificationPrefs prefs = const NotificationPrefs();
+  String password = 'Password1!';
+  String pin = '1234';
+  bool onboarded = false;
+  bool hasSession = false;
+  int _beneficiarySequence = 100;
+
+  String nextBeneficiaryId() => 'ben_${_beneficiarySequence++}';
+
+  List<Beneficiary> _seedBeneficiaries(DateTime now) {
+    DateTime ago(int days) => now.subtract(Duration(days: days));
+    return [
+      Beneficiary(
+        id: 'ben_1',
+        name: 'Chinedu Eze',
+        channel: PaymentChannel.bank,
+        bankName: 'GTBank',
+        accountNumber: '0123456789',
+        currency: Currency.ngn,
+        country: 'Nigeria',
+        createdAt: ago(70),
+      ),
+      Beneficiary(
+        id: 'ben_2',
+        name: 'Ngozi Adeyemi',
+        channel: PaymentChannel.bank,
+        bankName: 'Access Bank',
+        accountNumber: '0987654321',
+        currency: Currency.ngn,
+        country: 'Nigeria',
+        createdAt: ago(64),
+      ),
+      Beneficiary(
+        id: 'ben_3',
+        name: 'Emeka Nwosu',
+        channel: PaymentChannel.bank,
+        bankName: 'Zenith Bank',
+        accountNumber: '2034567891',
+        currency: Currency.ngn,
+        country: 'Nigeria',
+        createdAt: ago(58),
+      ),
+      Beneficiary(
+        id: 'ben_4',
+        name: 'Tunde Bakare',
+        channel: PaymentChannel.bank,
+        bankName: 'UBA',
+        accountNumber: '2112345678',
+        currency: Currency.ngn,
+        country: 'Nigeria',
+        createdAt: ago(51),
+      ),
+      Beneficiary(
+        id: 'ben_5',
+        name: 'Funke Alabi',
+        channel: PaymentChannel.bank,
+        bankName: 'First Bank',
+        accountNumber: '3045678912',
+        currency: Currency.ngn,
+        country: 'Nigeria',
+        createdAt: ago(44),
+      ),
+      Beneficiary(
+        id: 'ben_6',
+        name: 'Ibrahim Musa',
+        channel: PaymentChannel.bank,
+        bankName: 'Kuda Bank',
+        accountNumber: '2011223344',
+        currency: Currency.ngn,
+        country: 'Nigeria',
+        createdAt: ago(39),
+      ),
+      Beneficiary(
+        id: 'ben_7',
+        name: 'Li Wei',
+        channel: PaymentChannel.alipay,
+        alipayId: 'liwei.sz@163.com',
+        currency: Currency.usd,
+        country: 'China',
+        createdAt: ago(36),
+      ),
+      Beneficiary(
+        id: 'ben_8',
+        name: 'Wang Fang',
+        channel: PaymentChannel.wechat,
+        wechatId: 'wangfang_sz88',
+        currency: Currency.usd,
+        country: 'China',
+        createdAt: ago(33),
+      ),
+      Beneficiary(
+        id: 'ben_9',
+        name: 'Zhang Hua',
+        channel: PaymentChannel.bank,
+        bankName: 'ICBC',
+        accountNumber: '6222021234567890123',
+        currency: Currency.usd,
+        country: 'China',
+        createdAt: ago(29),
+      ),
+      Beneficiary(
+        id: 'ben_10',
+        name: 'Chen Mei',
+        channel: PaymentChannel.bank,
+        bankName: 'Bank of China',
+        accountNumber: '6013820012345678',
+        currency: Currency.usd,
+        country: 'China',
+        createdAt: ago(26),
+      ),
+      Beneficiary(
+        id: 'ben_11',
+        name: 'Shenzhen Huaqiang Electronics',
+        channel: PaymentChannel.alipay,
+        alipayId: 'huaqiang-sz@alipay.com',
+        currency: Currency.usd,
+        country: 'China',
+        createdAt: ago(21),
+      ),
+      Beneficiary(
+        id: 'ben_12',
+        name: 'Guangzhou Textile Co.',
+        channel: PaymentChannel.bank,
+        bankName: 'Bank of China',
+        accountNumber: '6013829988776655',
+        currency: Currency.usd,
+        country: 'China',
+        createdAt: ago(18),
+      ),
+      Beneficiary(
+        id: 'ben_13',
+        name: 'Amara Johnson',
+        channel: PaymentChannel.bank,
+        bankName: 'Barclays',
+        accountNumber: '20456789',
+        currency: Currency.gbp,
+        country: 'United Kingdom',
+        createdAt: ago(12),
+      ),
+      Beneficiary(
+        id: 'ben_14',
+        name: 'Oluwaseun Bello',
+        channel: PaymentChannel.crypto,
+        walletAddress: 'TXk3Qe9bR7vYpLm2Z4aHcN8uWd5sFj6GtB',
+        network: 'Tron (TRC20)',
+        currency: Currency.usdt,
+        country: 'Nigeria',
+        createdAt: ago(7),
+      ),
+    ];
+  }
+}

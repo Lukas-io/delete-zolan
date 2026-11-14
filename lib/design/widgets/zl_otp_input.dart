@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_field_frame.dart';
+
+class ZlOtpInput extends StatefulWidget {
+  const ZlOtpInput({
+    super.key,
+    this.length = 6,
+    this.controller,
+    this.error,
+    this.onCompleted,
+    this.onChanged,
+    this.autofocus = true,
+    this.isMasked = false,
+  });
+
+  final int length;
+  final TextEditingController? controller;
+  final String? error;
+  final ValueChanged<String>? onCompleted;
+  final ValueChanged<String>? onChanged;
+  final bool autofocus;
+  final bool isMasked;
+
+  @override
+  State<ZlOtpInput> createState() => _ZlOtpInputState();
+}
+
+class _ZlOtpInputState extends State<ZlOtpInput> {
+  late final TextEditingController _controller = widget.controller ?? TextEditingController();
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_refresh);
+    _controller.addListener(_refresh);
+  }
+
+  void _refresh() => setState(() {});
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _controller.removeListener(_refresh);
+    if (widget.controller == null) _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String value) {
+    widget.onChanged?.call(value);
+    if (value.length == widget.length) widget.onCompleted?.call(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final code = _controller.text;
+    final active = code.length.clamp(0, widget.length - 1);
+    final hasError = widget.error != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _focus.requestFocus,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < widget.length; i++) ...[
+                    if (i > 0) const SizedBox(width: ZlSpace.s2h),
+                    ZlOtpBox(
+                      digit: i < code.length ? code[i] : null,
+                      isMasked: widget.isMasked,
+                      isFocused: _focus.hasFocus && i == active,
+                      hasError: hasError,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Positioned.fill(
+              child: Opacity(
+                opacity: 0,
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  autofocus: widget.autofocus,
+                  keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(widget.length),
+                  ],
+                  showCursor: false,
+                  enableInteractiveSelection: false,
+                  onChanged: _onChanged,
+                  decoration: const InputDecoration.collapsed(hintText: ''),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (hasError) ...[
+          const SizedBox(height: ZlSpace.s2),
+          ZlFieldHelper(error: widget.error),
+        ],
+      ],
+    );
+  }
+}
+
+class ZlOtpBox extends StatelessWidget {
+  const ZlOtpBox({
+    super.key,
+    this.digit,
+    this.isMasked = false,
+    this.isFocused = false,
+    this.hasError = false,
+    this.isFilledMark = false,
+  });
+
+  final String? digit;
+  final bool isMasked;
+  final bool isFocused;
+  final bool hasError;
+  final bool isFilledMark;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final hasContent = digit != null || isFilledMark;
+    final Widget content = !hasContent
+        ? const SizedBox.shrink()
+        : (isMasked || isFilledMark)
+        ? Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: c.ink, shape: BoxShape.circle),
+          )
+        : Text(digit!, style: context.type.bodyBold.copyWith(color: c.banner));
+    return SizedBox.square(
+      dimension: ZlSize.otpBox,
+      child: ZlFieldFrame(
+        isFocused: isFocused,
+        hasError: hasError,
+        focusBorder: c.brand,
+        padding: EdgeInsets.zero,
+        child: Center(child: content),
+      ),
+    );
+  }
+}

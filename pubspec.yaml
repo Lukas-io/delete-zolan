@@ -1,0 +1,59 @@
+name: zolan
+description: "Zolan: cross-border payments and stablecoin wallet."
+
+publish_to: "none"
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get: ^4.7.3
+  go_router: ^17.0.1
+  flutter_svg: ^2.0.17
+  flutter_animate: ^4.5.2
+  lottie: ^3.8.2
+  qr_flutter: ^4.1.0
+  get_storage: ^2.1.1
+  flutter_secure_storage: ^10.3.4
+  local_auth: ^3.0.2
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  image_picker: ^1.2.4
+  intl: ^0.20.2
+  package_info_plus: ^10.2.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/
+    - assets/flags/
+    - assets/fonts/CabinetGrotesk-FFL.txt
+    - assets/images/brand/
+    - assets/images/onboarding/
+    - assets/images/auth/
+    - assets/images/home/
+    - assets/images/wallet/
+    - assets/images/payment/
+    - assets/images/account/
+    - assets/images/rates/
+    - assets/images/common/
+
+  fonts:
+    - family: Cabinet Grotesk
+      fonts:
+        - asset: assets/fonts/CabinetGrotesk-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/CabinetGrotesk-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/CabinetGrotesk-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/CabinetGrotesk-Extrabold.ttf
+          weight: 800

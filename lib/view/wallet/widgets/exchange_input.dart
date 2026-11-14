@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:zolan/core/services/wallet/wallet_format.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_currency_chip.dart';
+import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/model/common/currency.dart';
+
+class ExchangeInput extends StatefulWidget {
+  const ExchangeInput({
+    super.key,
+    required this.label,
+    required this.currency,
+    required this.onCurrencyTap,
+    this.controller,
+    this.onChanged,
+    this.displayValue,
+    this.hasError = false,
+  });
+
+  final String label;
+  final Currency currency;
+  final VoidCallback onCurrencyTap;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+  final String? displayValue;
+  final bool hasError;
+
+  bool get isEditable => controller != null;
+
+  @override
+  State<ExchangeInput> createState() => _ExchangeInputState();
+}
+
+class _ExchangeInputState extends State<ExchangeInput> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_refresh);
+    widget.controller?.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_refresh);
+    widget.controller?.removeListener(_refresh);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _refresh() => setState(() {});
+
+  bool get _hasValue => widget.isEditable ? widget.controller!.text.isNotEmpty : (widget.displayValue ?? '').isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final type = context.type;
+    final isActive = _hasValue || _focus.hasFocus;
+    final valueStyle = type.h1.copyWith(color: c.ink);
+    final symbol = Text(widget.currency.symbol, style: valueStyle.copyWith(color: isActive ? c.ink : c.inkPlaceholder));
+    final value = widget.isEditable
+        ? TextField(
+            controller: widget.controller,
+            focusNode: _focus,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [GroupedAmountFormatter()],
+            onChanged: widget.onChanged,
+            scrollPadding: ZlInput.scrollPadding,
+            style: valueStyle,
+            cursorColor: c.brand,
+            decoration: InputDecoration.collapsed(hintText: '0', hintStyle: valueStyle.copyWith(color: c.inkPlaceholder)),
+          )
+        : Text(
+            _hasValue ? widget.displayValue! : '0',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: valueStyle.copyWith(color: _hasValue ? c.ink : c.inkPlaceholder),
+          );
+    return TextFieldTapRegion(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.isEditable ? _focus.requestFocus : null,
+        child: ZlFieldFrame(
+          radius: ZlRadius.card,
+          hasError: widget.hasError,
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(widget.label, style: type.bodyMedium),
+                    const SizedBox(height: ZlSpace.s1),
+                    Row(
+                      children: [
+                        symbol,
+                        Expanded(child: value),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: ZlSpace.s3),
+              ZlCurrencyChip(currency: widget.currency, onTap: widget.onCurrencyTap),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_chip.dart';
+import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_sheet.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/home/date_range_option.dart';
+import 'package:zolan/model/home/transaction_type_option.dart';
+import 'package:zolan/model/transaction/transaction_filter.dart';
+import 'package:zolan/view/home/widgets/home_format.dart';
+
+Future<TransactionFilter?> showTransactionFilterSheet(BuildContext context, TransactionFilter current) {
+  return showZlSheet<TransactionFilter>(
+    context,
+    title: HomeCopy.filters,
+    padding: const EdgeInsets.fromLTRB(ZlSpace.s4, 0, ZlSpace.s4, ZlSpace.s6),
+    builder: (sheetContext) => _FilterSheetBody(
+      current: current,
+      onApply: (filter) => Navigator.of(sheetContext).pop(filter),
+    ),
+  );
+}
+
+class _FilterSheetBody extends StatefulWidget {
+  const _FilterSheetBody({required this.current, required this.onApply});
+
+  final TransactionFilter current;
+  final ValueChanged<TransactionFilter> onApply;
+
+  @override
+  State<_FilterSheetBody> createState() => _FilterSheetBodyState();
+}
+
+class _FilterSheetBodyState extends State<_FilterSheetBody> {
+  static final DateTime _earliest = DateTime(2020);
+
+  late Currency? _currency = widget.current.currency;
+  late TransactionTypeOption _type = TransactionTypeOption.of(widget.current.type);
+  late DateTime? _from = widget.current.from;
+  late DateTime? _to = widget.current.to;
+  late DateRangeOption _range = _rangeFor(_from, _to);
+  late final TextEditingController _fromText = TextEditingController(text: _format(_from));
+  late final TextEditingController _toText = TextEditingController(text: _format(_to));
+
+  @override
+  void dispose() {
+    _fromText.dispose();
+    _toText.dispose();
+    super.dispose();
+  }
+
+  static String _format(DateTime? value) => value == null ? '' : HomeFormat.filterDate(value);
+
+  static DateRangeOption _rangeFor(DateTime? from, DateTime? to) {
+    if (from == null && to == null) return DateRangeOption.allTime;
+    final now = DateTime.now();
+    for (final option in [DateRangeOption.lastWeek, DateRangeOption.lastMonth]) {
+      final range = option.rangeFrom(now);
+      if (range != null && range.$1 == from && range.$2 == to) return option;
+    }
+    return DateRangeOption.custom;
+  }
+
+  TransactionFilter get _draft => TransactionFilter(type: _type.type, currency: _currency, from: _from, to: _to);
+
+  bool get _hasChanges {
+    final current = widget.current;
+    return current.currency != _currency || current.type != _type.type || current.from != _from || current.to != _to;
+  }
+
+  void _pickRange(DateRangeOption option) {
+    final range = option.rangeFrom(DateTime.now());
+    setState(() {
+      _range = option;
+      if (option != DateRangeOption.custom) {
+        _from = range?.$1;
+        _to = range?.$2;
+      }
+      _fromText.text = _format(_from);
+      _toText.text = _format(_to);
+    });
+  }
+
+  Future<void> _pickDate({required bool isFrom}) async {
+    final now = DateTime.now();
+    final initial = (isFrom ? _from : _to) ?? now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isAfter(now) ? now : initial,
+      firstDate: _earliest,
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _range = DateRangeOption.custom;
+      if (isFrom) {
+        _from = picked;
+        if (_to != null && _to!.isBefore(picked)) _to = picked;
+      } else {
+        _to = picked;
+        if (_from != null && _from!.isAfter(picked)) _from = picked;
+      }
+      _fromText.text = _format(_from);
+      _toText.text = _format(_to);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _section(HomeCopy.currency, [
+          ZlChip(
+            label: HomeCopy.all,
+            style: _currency == null ? ZlChipStyle.selected : ZlChipStyle.outlined,
+            onTap: () => setState(() => _currency = null),
+          ),
+          for (final currency in Currency.values)
+            ZlChip(
+              label: currency.code,
+              leading: ZlFlag.currency(currency),
+              style: _currency == currency ? ZlChipStyle.selected : ZlChipStyle.outlined,
+              onTap: () => setState(() => _currency = currency),
+            ),
+        ]),
+        const SizedBox(height: ZlSpace.s4),
+        _section(HomeCopy.type, [
+          for (final option in TransactionTypeOption.values)
+            ZlChip(
+              label: option.label,
+              style: _type == option ? ZlChipStyle.selected : ZlChipStyle.outlined,
+              onTap: () => setState(() => _type = option),
+            ),
+        ]),
+        const SizedBox(height: ZlSpace.s4),
+        _section(HomeCopy.date, [
+          for (final option in DateRangeOption.values)
+            ZlChip(
+              label: option.label,
+              style: _range == option ? ZlChipStyle.selected : ZlChipStyle.outlined,
+              onTap: () => _pickRange(option),
+            ),
+        ]),
+        const SizedBox(height: ZlSpace.s4),
+        ZlTextField(
+          label: HomeCopy.from,
+          placeholder: HomeCopy.datePlaceholder,
+          controller: _fromText,
+          leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
+          onTap: () => _pickDate(isFrom: true),
+        ),
+        const SizedBox(height: ZlSpace.s4),
+        ZlTextField(
+          label: HomeCopy.to,
+          placeholder: HomeCopy.datePlaceholder,
+          controller: _toText,
+          leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
+          onTap: () => _pickDate(isFrom: false),
+        ),
+        const SizedBox(height: ZlSpace.s6),
+        Row(
+          children: [
+            Expanded(
+              child: ZlButton(
+                label: HomeCopy.clearAll,
+                variant: ZlButtonVariant.secondary,
+                onPressed: () => widget.onApply(TransactionFilter.empty),
+              ),
+            ),
+            const SizedBox(width: ZlSpace.s2h),
+            Expanded(
+              child: ZlButton(
+                label: HomeCopy.applyFilter,
+                onPressed: _hasChanges ? () => widget.onApply(_draft) : null,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _section(String title, List<Widget> chips) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: context.type.bodyBold),
+        const SizedBox(height: ZlSpace.s3),
+        Wrap(spacing: ZlSpace.s3, runSpacing: ZlSpace.s3, children: chips),
+      ],
+    );
+  }
+}

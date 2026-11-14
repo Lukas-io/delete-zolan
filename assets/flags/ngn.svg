@@ -1,0 +1,21 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component">
+<g id="Nigeria (Round)">
+<g clip-path="url(#clip0_3318_2)">
+<rect width="24" height="24" rx="12" fill="white"/>
+<g id="Frame" clip-path="url(#clip1_3318_2)">
+<path id="Vector" d="M-6 0H30V24H-6V0Z" fill="#008751"/>
+<path id="Vector_2" d="M6 0H18V24H6V0Z" fill="white"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_3318_2">
+<rect width="24" height="24" rx="12" fill="white"/>
+</clipPath>
+<clipPath id="clip1_3318_2">
+<rect width="36" height="24" fill="white" transform="translate(-6)"/>
+</clipPath>
+</defs>
+</svg>

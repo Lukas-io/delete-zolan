@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+
+class PaymentSearchField extends StatelessWidget {
+  const PaymentSearchField({
+    super.key,
+    required this.onChanged,
+    this.controller,
+  });
+
+  final ValueChanged<String> onChanged;
+  final TextEditingController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlTextField(
+      controller: controller,
+      placeholder: PaymentCopy.searchPlaceholder,
+      textInputAction: TextInputAction.search,
+      onChanged: onChanged,
+      leading: ZlIcon(
+        ZlIcons.search,
+        size: 24,
+        color: context.colors.inkPlaceholder,
+      ),
+    );
+  }
+}

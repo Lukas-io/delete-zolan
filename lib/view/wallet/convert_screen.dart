@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/wallet/convert_controller.dart';
+import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/router/wallet_routes.dart';
+import 'package:zolan/core/services/wallet/wallet_format.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_pickers.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/view/wallet/widgets/exchange_input.dart';
+
+class ConvertScreen extends StatefulWidget {
+  const ConvertScreen({super.key, this.currency = Currency.ngn});
+
+  final Currency currency;
+
+  @override
+  State<ConvertScreen> createState() => _ConvertScreenState();
+}
+
+class _ConvertScreenState extends State<ConvertScreen> {
+  final ConvertController _convert = Get.find<ConvertController>();
+  final TextEditingController _amount = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _convert.prepare(widget.currency);
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickFrom() async {
+    final picked = await showZlCurrencySheet(context, selected: _convert.from.value);
+    if (picked != null) _convert.setFrom(picked);
+  }
+
+  Future<void> _pickTo() async {
+    final picked = await showZlCurrencySheet(context, selected: _convert.to.value);
+    if (picked != null) _convert.setTo(picked);
+  }
+
+  Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final isConverted = await _convert.convert();
+    if (isConverted && mounted) context.pushReplacement(WalletRoutes.convertSuccess);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: const ZlAppBar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Obx(() {
+          final from = _convert.from.value;
+          final to = _convert.to.value;
+          final quote = _convert.quote.value;
+          final hasQuote = _convert.hasQuote;
+          final isInsufficient = _convert.isInsufficient;
+          final fee = hasQuote ? quote!.fee.amount : 0.0;
+          final send = hasQuote ? quote!.from.amount - quote.fee.amount : 0.0;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _BalanceInput(
+                balance: WalletCopy.balanceLine(WalletFormat.symbolAmount(_convert.balance)),
+                error: isInsufficient ? WalletCopy.insufficientBalance : null,
+                input: ExchangeInput(
+                  label: WalletCopy.amountToConvert,
+                  currency: from,
+                  controller: _amount,
+                  hasError: isInsufficient,
+                  onChanged: _convert.setAmountText,
+                  onCurrencyTap: _pickFrom,
+                ),
+              ),
+              const SizedBox(height: ZlSpace.s4),
+              _RateRow(
+                label: WalletCopy.todaysRate,
+                value: WalletFormat.inverseRate(from, to, from.usdPerUnit / to.usdPerUnit),
+              ),
+              _RateRow(label: WalletCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
+              _RateRow(label: WalletCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
+              const SizedBox(height: ZlSpace.s4),
+              ExchangeInput(
+                label: WalletCopy.amountToReceive,
+                currency: to,
+                displayValue: hasQuote ? WalletFormat.wholeOrFraction(quote!.to.amount) : null,
+                onCurrencyTap: _pickTo,
+              ),
+            ],
+          ).zlEnter(context);
+        }),
+      ),
+      bottom: Obx(
+        () => ZlButton(
+          label: WalletCopy.convert,
+          onPressed: _convert.canConvert ? _submit : null,
+          isLoading: _convert.isConverting.value,
+        ),
+      ),
+    );
+  }
+}
+
+class _BalanceInput extends StatelessWidget {
+  const _BalanceInput({required this.balance, required this.input, this.error});
+
+  final String balance;
+  final Widget input;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          decoration: BoxDecoration(color: c.fill, borderRadius: BorderRadius.circular(ZlRadius.card)),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: ZlSpace.s1),
+                child: Text(balance, textAlign: TextAlign.center, style: context.type.bodyMedium),
+              ),
+              input,
+            ],
+          ),
+        ),
+        if (error != null) ...[
+          const SizedBox(height: ZlSpace.s1),
+          Text(error!, style: context.type.small.copyWith(color: c.dangerAction)),
+        ],
+      ],
+    );
+  }
+}
+
+class _RateRow extends StatelessWidget {
+  const _RateRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle))),
+          const SizedBox(width: ZlSpace.s3),
+          Text(value, textAlign: TextAlign.right, style: context.type.bodyMedium),
+        ],
+      ),
+    );
+  }
+}

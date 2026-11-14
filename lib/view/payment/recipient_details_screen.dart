@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/payment/payment_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_select_field.dart';
+import 'package:zolan/design/widgets/zl_spinner.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payment_directory.dart';
+import 'package:zolan/model/payment/payout_currency.dart';
+import 'package:zolan/view/payment/widgets/payment_page.dart';
+import 'package:zolan/view/payment/widgets/payment_sheets.dart';
+import 'package:zolan/view/payment/widgets/payment_toggle_row.dart';
+import 'package:zolan/view/payment/widgets/payment_upload_box.dart';
+
+class RecipientDetailsScreen extends StatefulWidget {
+  const RecipientDetailsScreen({super.key, required this.channel});
+
+  final PaymentChannel channel;
+
+  @override
+  State<RecipientDetailsScreen> createState() => _RecipientDetailsScreenState();
+}
+
+class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
+  final PaymentController _payment = Get.find<PaymentController>();
+  late final TextEditingController _number = TextEditingController(
+    text: _payment.accountNumber.value,
+  );
+  late final TextEditingController _name = TextEditingController(
+    text: _payment.accountName.value,
+  );
+  late final TextEditingController _id = TextEditingController(
+    text: _payment.accountId.value,
+  );
+  final List<Worker> _workers = [];
+
+  bool get _isBank => widget.channel == PaymentChannel.bank;
+
+  @override
+  void initState() {
+    super.initState();
+    _workers.addAll([
+      ever<String>(_payment.accountName, (value) => _sync(_name, value)),
+      ever<String>(_payment.accountId, (value) => _sync(_id, value)),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    for (final worker in _workers) {
+      worker.dispose();
+    }
+    _number.dispose();
+    _name.dispose();
+    _id.dispose();
+    super.dispose();
+  }
+
+  void _sync(TextEditingController controller, String value) {
+    if (controller.text != value) controller.text = value;
+  }
+
+  Future<void> _pickCountry() async {
+    final options = _isBank
+        ? PayoutCurrency.values
+        : const [PayoutCurrency.cny];
+    final picked = await showPaymentOptionSheet<PayoutCurrency>(
+      context,
+      title: Copy.selectCountry,
+      selected: _payment.payout.value,
+      options: [
+        for (final item in options)
+          PaymentOption(
+            label: item.country,
+            value: item,
+            flagAsset: item.flagAsset,
+          ),
+      ],
+    );
+    if (picked != null) _payment.choosePayout(picked);
+  }
+
+  Future<void> _pickBank() async {
+    final picked = await showPaymentOptionSheet<String>(
+      context,
+      title: PaymentCopy.selectBankTitle,
+      selected: _payment.bank.value,
+      hasSearch: true,
+      options: [
+        for (final bank in _payment.banks)
+          PaymentOption(label: bank, value: bank),
+      ],
+    );
+    if (picked != null) _payment.chooseBank(picked);
+  }
+
+  Future<void> _pickAccountType() async {
+    final picked = await showPaymentOptionSheet<String>(
+      context,
+      title: PaymentCopy.selectAccountTypeTitle,
+      selected: _payment.accountType.value,
+      options: [
+        for (final type in PaymentDirectory.accountTypes)
+          PaymentOption(label: type, value: type),
+      ],
+    );
+    if (picked != null) _payment.chooseAccountType(picked);
+  }
+
+  List<Widget> _bankFields() {
+    return [
+      Obx(
+        () => ZlSelectField(
+          label: PaymentCopy.bankName,
+          value: _payment.bank.value,
+          placeholder: PaymentCopy.bankPlaceholder,
+          onTap: _pickBank,
+        ),
+      ),
+      const SizedBox(height: ZlSpace.field),
+      Obx(
+        () => ZlSelectField(
+          label: PaymentCopy.accountType,
+          value: _payment.accountType.value,
+          placeholder: PaymentCopy.accountTypePlaceholder,
+          onTap: _pickAccountType,
+        ),
+      ),
+      const SizedBox(height: ZlSpace.field),
+      Obx(
+        () => ZlTextField(
+          label: PaymentCopy.accountNumber,
+          placeholder: PaymentCopy.accountNumberPlaceholder,
+          controller: _number,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.next,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          maxLength: 19,
+          onChanged: _payment.setAccountNumber,
+          trailing: _payment.isResolvingName.value
+              ? ZlSpinner(
+                  color: context.colors.inkSubtle,
+                  size: ZlSize.iconField,
+                )
+              : null,
+        ),
+      ),
+      const SizedBox(height: ZlSpace.field),
+      _nameField(),
+    ];
+  }
+
+  Widget _nameField() {
+    return ZlTextField(
+      label: PaymentCopy.accountName,
+      placeholder: PaymentCopy.accountNamePlaceholder,
+      controller: _name,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.done,
+      onChanged: _payment.setAccountName,
+    );
+  }
+
+  List<Widget> _walletFields() {
+    return [
+      ZlTextField(
+        label: PaymentCopy.idLabel(widget.channel),
+        placeholder: PaymentCopy.idPlaceholder(widget.channel),
+        controller: _id,
+        textInputAction: TextInputAction.next,
+        onChanged: _payment.setAccountId,
+      ),
+      const SizedBox(height: ZlSpace.field),
+      _nameField(),
+      const SizedBox(height: ZlSpace.field),
+      const PaymentOrDivider(),
+      const SizedBox(height: ZlSpace.field),
+      Obx(
+        () => PaymentUploadBox(
+          onTap: _payment.readQrCode,
+          isLoading: _payment.isReadingQr.value,
+        ),
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PaymentPage(
+      title: PaymentCopy.detailsTitle,
+      bottom: Obx(
+        () => ZlButton(
+          label: PaymentCopy.continueLabel,
+          onPressed: _payment.canContinueDetails
+              ? () => context.push(PaymentRoutes.amountOf(widget.channel.code))
+              : null,
+        ),
+      ),
+      children: [
+        Obx(
+          () => ZlSelectField(
+            label: PaymentCopy.recipientCountry,
+            value: _payment.payout.value.country,
+            leading: ZlFlag(
+              asset: _payment.payout.value.flagAsset,
+              size: ZlSize.flagRow,
+            ),
+            onTap: _pickCountry,
+          ),
+        ),
+        const SizedBox(height: ZlSpace.field),
+        ..._isBank ? _bankFields() : _walletFields(),
+        const SizedBox(height: ZlSpace.s2),
+        Obx(
+          () => PaymentToggleRow(
+            label: PaymentCopy.saveBeneficiary,
+            isOn: _payment.savesRecipient.value,
+            onChanged: _payment.setSavesRecipient,
+          ),
+        ),
+        const SizedBox(height: ZlSpace.s4),
+      ],
+    );
+  }
+}

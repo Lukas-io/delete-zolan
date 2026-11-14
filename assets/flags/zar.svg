@@ -1,0 +1,38 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component">
+<g id="South Africa (Round)">
+<g clip-path="url(#clip0_3318_2)">
+<rect width="24" height="24" rx="12" fill="white"/>
+<g id="South Africa (ZA)" clip-path="url(#clip1_3318_2)">
+<g id="Clip path group">
+<mask id="mask0_3318_2" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="-5" y="0" width="34" height="24">
+<g id="a">
+<path id="Vector" d="M-4.00031 0H28.0006V23.9995H-4.00031V0Z" fill="white"/>
+</g>
+</mask>
+<g mask="url(#mask0_3318_2)">
+<g id="Group">
+<g id="Group_2">
+<path id="Vector_2" fill-rule="evenodd" clip-rule="evenodd" d="M-4.00021 19.1152V4.89368L6.58862 12.0045L-4.00021 19.1152Z" fill="#000001"/>
+<path id="Vector_3" fill-rule="evenodd" clip-rule="evenodd" d="M3.22305 24.0041L15.1103 16.0074H31.9943V23.9995H3.22305V24.0041Z" fill="#000C8A"/>
+<path id="Vector_4" fill-rule="evenodd" clip-rule="evenodd" d="M2.46368 -2.52155e-05H31.9943V8.00605H15.1056C15.1056 8.00605 2.61837 -0.079711 2.46368 -2.52155e-05Z" fill="#E1392D"/>
+<path id="Vector_5" fill-rule="evenodd" clip-rule="evenodd" d="M-4.00023 2.99988V4.89359L6.58861 11.9997L-4.00491 19.1152V21.0042L9.33074 12.0044L-4.00023 2.99988Z" fill="#FFB915"/>
+<path id="Vector_6" fill-rule="evenodd" clip-rule="evenodd" d="M-4.00021 2.99994V0H0.452816L14.5713 9.5623H31.999V14.4466H14.5713L0.448129 23.9995H-4.00021V21.0042L9.33075 12.0044L-3.99553 2.99994H-4.00021Z" fill="#007847"/>
+<path id="Vector_7" fill-rule="evenodd" clip-rule="evenodd" d="M0.44812 0H3.22306L15.1103 8.00139H31.9943V9.5623H14.5713L0.44812 0ZM0.44812 24.0042H3.22306L15.1103 16.0075H31.9943V14.4513H14.5713L0.44812 23.9995V24.0042Z" fill="white"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_3318_2">
+<rect width="24" height="24" rx="12" fill="white"/>
+</clipPath>
+<clipPath id="clip1_3318_2">
+<rect width="32" height="24" fill="white" transform="translate(-4)"/>
+</clipPath>
+</defs>
+</svg>

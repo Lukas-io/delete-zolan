@@ -1,0 +1,16 @@
+abstract final class AccountRoutes {
+  static const String account = '/account';
+  static const String personalDetails = '/account/personal';
+  static const String beneficiaries = '/account/beneficiaries';
+  static const String verification = '/account/verification';
+  static const String security = '/account/security';
+  static const String changePassword = '/account/security/password';
+  static const String changePin = '/account/security/pin';
+  static const String notificationSettings = '/account/notification-settings';
+  static const String activity = '/account/activity';
+  static const String statement = '/account/activity/statement';
+  static const String transactions = '/account/activity/transactions';
+  static const String support = '/account/support';
+  static const String terms = '/account/terms';
+  static const String deleteAccount = '/account/delete';
+}

@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/auth/login_controller.dart';
+import 'package:zolan/core/copy/auth_login_copy.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_link_text.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/view/auth/widgets/login_header.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final LoginController _controller = Get.find<LoginController>();
+  final TextEditingController _identifier = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+  final FocusNode _passwordFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.reset();
+  }
+
+  @override
+  void dispose() {
+    _identifier.dispose();
+    _password.dispose();
+    _passwordFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final isLoggedIn = await _controller.submit();
+    if (!mounted || !isLoggedIn) return;
+    context.go(HomeRoutes.home);
+  }
+
+  void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: ZlAppBar(onBack: _goBack),
+      bottom: _bottom(),
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: _dismissKeyboard,
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const LoginHeader(title: AuthLoginCopy.title, subtitle: AuthLoginCopy.subtitle),
+              const SizedBox(height: ZlSpace.s6),
+              _form().zlEnter(context, index: 2),
+              const SizedBox(height: ZlSpace.s4),
+              Center(
+                child: ZlTextLink(
+                  label: AuthLoginCopy.forgotPassword,
+                  onTap: () => context.push(AuthRoutes.forgotEmail),
+                ),
+              ).zlEnter(context, index: 3),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _goBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AuthRoutes.onboarding);
+    }
+  }
+
+  Widget _form() {
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ZlTextField(
+            label: AuthLoginCopy.identifierLabel,
+            placeholder: AuthLoginCopy.identifierPlaceholder,
+            controller: _identifier,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.username],
+            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+            enabled: !_controller.isLoggingIn,
+            onChanged: _controller.setIdentifier,
+            onSubmitted: (_) => _passwordFocus.requestFocus(),
+          ),
+          const SizedBox(height: ZlSpace.field),
+          ZlPasswordField(
+            controller: _password,
+            focusNode: _passwordFocus,
+            error: _controller.loginError.value,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            onChanged: _controller.setPassword,
+            onSubmitted: (_) {
+              if (_controller.canSubmit) _submit();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottom() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ZlLinkText(
+          text: AuthLoginCopy.newUserPrompt,
+          link: AuthLoginCopy.createAccount,
+          onTap: () => context.go(AuthRoutes.signupDetails),
+        ),
+        const SizedBox(height: ZlSpace.s6),
+        Obx(
+          () => ZlButton(
+            label: AuthLoginCopy.logIn,
+            isLoading: _controller.isLoggingIn,
+            onPressed: _controller.canSubmit ? _submit : null,
+          ),
+        ),
+      ],
+    );
+  }
+}

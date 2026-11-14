@@ -1,0 +1,23 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component">
+<g id="Ghana (Round)">
+<g clip-path="url(#clip0_3318_2)">
+<rect width="24" height="24" rx="12" fill="white"/>
+<g id="Frame" clip-path="url(#clip1_3318_2)">
+<path id="Vector" d="M-6 0H30V24H-6" fill="#006B3F"/>
+<path id="Vector_2" d="M-6 0H30V16H-6" fill="#FCD116"/>
+<path id="Vector_3" d="M-6 0H30V8H-6" fill="#CE1126"/>
+<path id="Vector_4" d="M12 8L14.5992 16L7.79401 11.0556H16.206L9.40081 16" fill="black"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_3318_2">
+<rect width="24" height="24" rx="12" fill="white"/>
+</clipPath>
+<clipPath id="clip1_3318_2">
+<rect width="36" height="24" fill="white" transform="translate(-6)"/>
+</clipPath>
+</defs>
+</svg>

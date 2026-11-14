@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+
+class ZlEmptyState extends StatelessWidget {
+  const ZlEmptyState({
+    super.key,
+    required this.title,
+    this.body,
+    this.icon = ZlIcons.history,
+    this.actionLabel,
+    this.onAction,
+    this.padding = const EdgeInsets.symmetric(vertical: ZlSpace.s6),
+  });
+
+  final String title;
+  final String? body;
+  final ZlIcons icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: padding,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ZlIcon(icon, size: 24, color: c.ink),
+            const SizedBox(height: ZlSpace.s3),
+            Text(title, textAlign: TextAlign.center, style: context.type.bodyBold),
+            if (body != null) ...[
+              const SizedBox(height: 4),
+              Text(body!, textAlign: TextAlign.center, style: context.type.small.copyWith(color: c.inkSubtle)),
+            ],
+            if (actionLabel != null) ...[
+              const SizedBox(height: ZlSpace.s3),
+              ZlButton(label: actionLabel!, onPressed: onAction, size: ZlButtonSize.compact, isBlock: false),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

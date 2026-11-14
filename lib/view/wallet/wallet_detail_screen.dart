@@ -1,0 +1,344 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/core/router/wallet_routes.dart';
+import 'package:zolan/core/services/wallet/wallet_format.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_action_button.dart';
+import 'package:zolan/design/widgets/zl_amount.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_empty_state.dart';
+import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/widgets/zl_page_dots.dart';
+import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_pull_refresh.dart';
+import 'package:zolan/design/widgets/zl_segmented.dart';
+import 'package:zolan/design/widgets/zl_spinner.dart';
+import 'package:zolan/design/widgets/zl_state_card.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/model/wallet/wallet_group.dart';
+import 'package:zolan/view/wallet/widgets/verify_sheet.dart';
+import 'package:zolan/view/wallet/widgets/wallet_transaction_row.dart';
+
+class WalletDetailScreen extends StatefulWidget {
+  const WalletDetailScreen({super.key, required this.currency});
+
+  final Currency currency;
+
+  @override
+  State<WalletDetailScreen> createState() => _WalletDetailScreenState();
+}
+
+class _WalletDetailScreenState extends State<WalletDetailScreen> {
+  static const int _visibleTransactions = 5;
+
+  final WalletController _wallets = Get.find<WalletController>();
+  late final String _tag = identityHashCode(this).toString();
+  late final WalletDetailController _detail = Get.put(WalletDetailController(_wallets, widget.currency), tag: _tag);
+  bool _isChecking = false;
+
+  @override
+  void dispose() {
+    Get.delete<WalletDetailController>(tag: _tag);
+    super.dispose();
+  }
+
+  Future<void> _onAccountTap(Currency currency) async {
+    if (_isChecking) return;
+    if (_wallets.walletOf(currency).hasAccount) {
+      context.push(WalletRoutes.accountDetailsOf(currency.code));
+      return;
+    }
+    setState(() => _isChecking = true);
+    final isCleared = await _wallets.isKycCleared();
+    if (!mounted) return;
+    setState(() => _isChecking = false);
+    if (!isCleared) {
+      await showWalletVerifySheet(context);
+      return;
+    }
+    if (currency.isStablecoin) {
+      await _createAddress(currency);
+      return;
+    }
+    final created = await context.push<bool>(WalletRoutes.getAccountOf(currency.code));
+    if (created == true && mounted) {
+      await showWalletAccountCreatedSheet(context, body: WalletCopy.accountCreatedBody(currency));
+    }
+  }
+
+  Future<void> _createAddress(Currency currency) async {
+    setState(() => _isChecking = true);
+    try {
+      await _wallets.createAccount(currency);
+    } finally {
+      if (mounted) setState(() => _isChecking = false);
+    }
+    if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: const ZlAppBar(),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: Obx(
+              () => ZlSegmented(
+                labels: [for (final group in WalletGroup.values) group.label],
+                index: _detail.group.value.index,
+                onChanged: (index) => _detail.selectGroup(WalletGroup.values[index]),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Obx(() {
+              final state = _wallets.state.value;
+              if (state == LoadState.failed) {
+                return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load);
+              }
+              if (_wallets.wallets.isEmpty) return const ZlContentSpinner();
+              return ZlPullRefresh(onRefresh: _detail.reload, child: _content());
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content() {
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s8, ZlSpace.gutter, ZlSpace.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _BalanceSwitcher(detail: _detail, builder: _balancePager).zlEnter(context),
+          const SizedBox(height: ZlSpace.s6),
+          Center(child: Obx(() => ZlPageDots(count: _detail.group.value.currencies.length, index: _detail.page.value))),
+          const SizedBox(height: ZlSpace.s6),
+          Obx(() => _actions(_detail.currency)).zlEnter(context, index: 1),
+          const SizedBox(height: ZlSpace.s8),
+          Obx(() => _transactions(_detail.currency)).zlEnter(context, index: 2),
+        ],
+      ),
+    );
+  }
+
+  Widget _balancePager(WalletGroup group) {
+    return _BalancePager(
+      key: ValueKey(group),
+      group: group,
+      initialPage: _detail.page.value,
+      onPageChanged: _detail.setPage,
+      pageBuilder: (currency) => Obx(
+        () => _BalancePage(
+          wallet: _wallets.walletOf(currency),
+          isHidden: _wallets.isBalanceHidden.value,
+          isBusy: _isChecking,
+          onToggleHidden: _wallets.toggleBalance,
+          onAccountTap: () => _onAccountTap(currency),
+        ),
+      ),
+    );
+  }
+
+  Widget _actions(Currency currency) {
+    return Row(
+      children: [
+        Expanded(
+          child: Center(
+            child: ZlActionButton(icon: ZlIcons.arrowUpRight, label: WalletCopy.send, onTap: () => context.go(PaymentRoutes.payment)),
+          ),
+        ),
+        SizedBox(
+          width: 101,
+          child: Center(
+            child: ZlActionButton(icon: ZlIcons.plus, label: WalletCopy.add, onTap: () => context.push(WalletRoutes.addMoney, extra: currency)),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: ZlActionButton(icon: ZlIcons.convert, label: WalletCopy.convert, onTap: () => context.push(WalletRoutes.convert, extra: currency)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _transactions(Currency currency) {
+    final records = _wallets.historyOf(currency).take(_visibleTransactions).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ZlSectionHeader(title: WalletCopy.transactions, action: Copy.seeAll, onAction: () => context.push(HomeRoutes.transactions)),
+        const SizedBox(height: ZlSpace.s4),
+        if (records.isEmpty)
+          const ZlEmptyState(
+            title: Copy.emptyTransactionsTitle,
+            body: Copy.emptyTransactionsBody,
+            padding: EdgeInsets.symmetric(vertical: ZlSpace.s12),
+          )
+        else
+          for (var i = 0; i < records.length; i++)
+            WalletTransactionRow(
+              record: records[i],
+              perspective: currency,
+              showsDivider: i < records.length - 1,
+              onTap: () => context.push(HomeRoutes.transactionDetailOf(records[i].id)),
+            ),
+      ],
+    );
+  }
+}
+
+class _BalanceSwitcher extends StatelessWidget {
+  const _BalanceSwitcher({required this.detail, required this.builder});
+
+  final WalletDetailController detail;
+  final Widget Function(WalletGroup group) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() => AnimatedSwitcher(
+      duration: ZlMotion.of(context, ZlMotion.standard),
+      switchInCurve: ZlMotion.fadeCurve,
+      switchOutCurve: ZlMotion.fadeExitCurve,
+      child: builder(detail.group.value),
+    ));
+  }
+}
+
+class _BalancePager extends StatefulWidget {
+  const _BalancePager({
+    super.key,
+    required this.group,
+    required this.initialPage,
+    required this.onPageChanged,
+    required this.pageBuilder,
+  });
+
+  static const double height = 124;
+  static const double flagSize = 32;
+
+  final WalletGroup group;
+  final int initialPage;
+  final ValueChanged<int> onPageChanged;
+  final Widget Function(Currency currency) pageBuilder;
+
+  @override
+  State<_BalancePager> createState() => _BalancePagerState();
+}
+
+class _BalancePagerState extends State<_BalancePager> {
+  late final PageController _controller = PageController(initialPage: widget.initialPage);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currencies = widget.group.currencies;
+    return SizedBox(
+      height: _BalancePager.height,
+      child: PageView.builder(
+        controller: _controller,
+        itemCount: currencies.length,
+        onPageChanged: widget.onPageChanged,
+        itemBuilder: (context, index) => widget.pageBuilder(currencies[index]),
+      ),
+    );
+  }
+}
+
+class _BalancePage extends StatelessWidget {
+  const _BalancePage({
+    required this.wallet,
+    required this.isHidden,
+    required this.isBusy,
+    required this.onToggleHidden,
+    required this.onAccountTap,
+  });
+
+  final Wallet wallet;
+  final bool isHidden;
+  final bool isBusy;
+  final VoidCallback onToggleHidden;
+  final VoidCallback onAccountTap;
+
+  String get _pillLabel {
+    final details = wallet.accountDetails;
+    if (details == null) return wallet.currency.accountActionLabel;
+    final address = details.walletAddress;
+    return address != null ? WalletFormat.shortAddress(address) : (details.accountNumber ?? '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ZlFlag.currency(wallet.currency, size: _BalancePager.flagSize),
+            const SizedBox(width: ZlSpace.s2),
+            Text(WalletCopy.balanceOf(wallet.currency), style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
+            const SizedBox(width: ZlSpace.s2),
+            Semantics(
+              button: true,
+              label: isHidden ? Copy.showBalance : Copy.hideBalance,
+              excludeSemantics: true,
+              child: ZlPressable.text(
+                onTap: onToggleHidden,
+                child: ZlIcon(isHidden ? ZlIcons.eyeOff : ZlIcons.eye, size: ZlSize.iconField, color: c.inkSubtle),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: ZlSpace.s1),
+        ZlAmount(money: wallet.balance, isHidden: isHidden, style: context.type.h2),
+        const SizedBox(height: ZlSpace.s4),
+        ZlPressable(
+          onTap: onAccountTap,
+          child: Container(
+            height: ZlSize.chip,
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
+            decoration: ShapeDecoration(color: c.brandSoft, shape: const StadiumBorder()),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isBusy)
+                  ZlSpinner(color: c.brand, size: ZlSize.iconField)
+                else
+                  ZlIcon(ZlIcons.bank, size: ZlSize.iconField, color: c.brand),
+                const SizedBox(width: ZlSpace.s1h),
+                Text(_pillLabel, style: context.type.bodyMedium.copyWith(color: c.brand)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
