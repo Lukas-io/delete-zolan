@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -6,6 +8,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_modal_backdrop.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
 Future<T?> showZlSheet<T>(
@@ -17,21 +20,25 @@ Future<T?> showZlSheet<T>(
   EdgeInsets padding = const EdgeInsets.fromLTRB(ZlSpace.s4, 0, ZlSpace.s4, ZlSpace.s4),
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
-  return showModalBottomSheet<T>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    isDismissible: isDismissible,
-    enableDrag: isDismissible,
-    backgroundColor: Colors.transparent,
-    barrierColor: context.colors.scrim,
-    sheetAnimationStyle: ZlMotion.sheet(context),
-    builder: (sheetContext) => ZlSheet(
-      title: title,
-      hasClose: hasClose && title != null,
-      padding: padding,
-      onClose: () => Navigator.of(sheetContext).pop(),
-      child: builder(sheetContext),
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final localizations = MaterialLocalizations.of(context);
+  return navigator.push(
+    ZlSheetRoute<T>(
+      isScrollControlled: true,
+      isDismissible: isDismissible,
+      enableDrag: isDismissible,
+      backgroundColor: Colors.transparent,
+      barrierLabel: localizations.scrimLabel,
+      barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
+      capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
+      sheetAnimationStyle: ZlMotion.sheet(context),
+      builder: (sheetContext) => ZlSheet(
+        title: title,
+        hasClose: hasClose && title != null,
+        padding: padding,
+        onClose: () => Navigator.of(sheetContext).pop(),
+        child: builder(sheetContext),
+      ),
     ),
   );
 }
@@ -84,7 +91,7 @@ class ZlConfirmSheetBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(top: ZlSpace.s2),
+      padding: const EdgeInsets.only(top: ZlSpace.s5),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,7 +188,9 @@ class ZlSheet extends StatelessWidget {
               Flexible(
                 child: SingleChildScrollView(
                   padding: padding.copyWith(
-                    bottom: padding.bottom + (media.viewInsets.bottom > 0 ? 0 : media.padding.bottom),
+                    bottom: media.viewInsets.bottom > 0
+                        ? padding.bottom
+                        : math.max(padding.bottom, media.padding.bottom),
                   ),
                   child: child,
                 ),
