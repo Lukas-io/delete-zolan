@@ -8,6 +8,7 @@ import 'package:zolan/design/theme/zl_type.dart';
 abstract final class ZlTheme {
   static final ThemeData dark = _build(Brightness.dark, ZlPalette.dark, ZlShadows.dark);
   static final ThemeData light = _build(Brightness.light, ZlPalette.light, ZlShadows.light);
+  static final ThemeData highContrast = _build(Brightness.light, ZlPalette.highContrast, ZlShadows.light);
 
   static ThemeData _build(Brightness brightness, ZlPalette c, ZlShadows shadows) {
     final type = ZlType.colored(c.ink);

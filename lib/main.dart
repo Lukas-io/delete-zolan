@@ -36,6 +36,7 @@ class Zolan extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ZlTheme.light,
       darkTheme: ZlTheme.dark,
+      highContrastTheme: ZlTheme.highContrast,
       themeMode: ThemeMode.light,
       routerConfig: ZolanRouter.router,
       scrollBehavior: const ZlScrollBehavior(),
