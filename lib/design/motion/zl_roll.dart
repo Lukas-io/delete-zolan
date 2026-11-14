@@ -24,20 +24,27 @@ class ZlRoll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.reducesMotion || !_countPattern.hasMatch(text)) return Text(text, style: style, maxLines: maxLines);
+    if (context.reducesMotion || !_countPattern.hasMatch(text)) {
+      final plain = Text(text, style: style, maxLines: maxLines);
+      return maxLines == 1 ? _fit(plain) : plain;
+    }
     final glyphs = text.characters.toList();
     return Semantics(
       label: text,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < glyphs.length; i++)
-            _RollGlyph(key: ValueKey(glyphs.length - 1 - i), glyph: glyphs[i], style: style),
-        ],
+      child: _fit(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < glyphs.length; i++)
+              _RollGlyph(key: ValueKey(glyphs.length - 1 - i), glyph: glyphs[i], style: style),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _fit(Widget child) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
 }
 
 class _RollGlyph extends StatefulWidget {

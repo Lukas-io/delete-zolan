@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/zl_amount_fit.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -52,24 +53,31 @@ class RateAmountCard extends StatelessWidget {
                     child: ZlRoll(text: readOnlyText!, style: style),
                   )
                 else
-                  Row(
-                    children: [
-                      Text(currency.symbol, style: style),
-                      Expanded(
-                        child: TextField(
-                          controller: controller,
-                          onChanged: onChanged,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [ZlAmountFormatter(maxDecimals: currency.decimals, grouped: false)],
-                          cursorColor: c.brand,
-                          style: style,
-                          decoration: InputDecoration.collapsed(
-                            hintText: '0',
-                            hintStyle: style.copyWith(color: c.inkPlaceholder),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller!,
+                    builder: (context, typed, _) => ZlAmountFit(
+                      text: '${currency.symbol}${typed.text.isEmpty ? '0' : typed.text}',
+                      style: style,
+                      builder: (fitted) => Row(
+                        children: [
+                          Text(currency.symbol, style: fitted),
+                          Expanded(
+                            child: TextField(
+                              controller: controller,
+                              onChanged: onChanged,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              inputFormatters: [ZlAmountFormatter(maxDecimals: currency.decimals)],
+                              cursorColor: c.brand,
+                              style: fitted,
+                              decoration: InputDecoration.collapsed(
+                                hintText: '0',
+                                hintStyle: fitted.copyWith(color: c.inkPlaceholder),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
               ],
             ),

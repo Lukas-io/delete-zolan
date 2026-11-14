@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/zl_amount_fit.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -131,7 +132,8 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
     final type = context.type;
     final tone = _hasValue ? c.ink : c.control;
     final amountStyle = type.h1.copyWith(color: tone);
-    final field = _isEditable
+    final shown = _isEditable ? widget.controller!.text : (widget.value ?? '');
+    Widget field(TextStyle amountStyle) => _isEditable
         ? TextField(
             controller: widget.controller,
             focusNode: _focus,
@@ -146,12 +148,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
               hintStyle: amountStyle.copyWith(color: c.control),
             ),
           )
-        : Text(
-            widget.value ?? '0',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: amountStyle,
-          );
+        : Text(widget.value ?? '0', maxLines: 1, style: amountStyle);
     final frame = ZlFieldFrame(
       radius: ZlRadius.card,
       isFocused: _focus.hasFocus,
@@ -174,12 +171,16 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: ZlSpace.s1),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(widget.symbol, style: amountStyle),
-                    Expanded(child: field),
-                  ],
+                ZlAmountFit(
+                  text: '${widget.symbol}${shown.isEmpty ? '0' : shown}',
+                  style: amountStyle,
+                  builder: (fitted) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(widget.symbol, style: fitted),
+                      Expanded(child: field(fitted)),
+                    ],
+                  ),
                 ),
               ],
             ),
