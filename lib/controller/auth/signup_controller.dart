@@ -18,6 +18,7 @@ class SignupController extends GetxController {
   static const Duration resendWindow = Duration(seconds: 30);
 
   static const String _scopeName = 'signup';
+  static const String defaultCountry = 'Nigeria';
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -25,7 +26,7 @@ class SignupController extends GetxController {
   final UserRepository _users;
   final SessionController _session;
 
-  final RxnString country = RxnString();
+  final RxnString country = RxnString(defaultCountry);
   final RxString countryDialCode = SignupDraft().countryDialCode.obs;
   final RxString email = ''.obs;
   final RxBool isEmailTouched = false.obs;
@@ -121,7 +122,7 @@ class SignupController extends GetxController {
   }
 
   void reset() {
-    country.value = null;
+    country.value = defaultCountry;
     countryDialCode.value = SignupDraft().countryDialCode;
     email.value = '';
     isEmailTouched.value = false;
