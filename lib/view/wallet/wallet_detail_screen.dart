@@ -132,7 +132,9 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           ).zlEnter(context, index: 1),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: Obx(() => _transactions(_detail.currency)),
+            child: Obx(
+              () => ZlHandoff(value: _detail.currency, sizesToActive: true, child: _transactions(_detail.currency)),
+            ),
           ).zlEnter(context, index: 2),
         ],
       ),
