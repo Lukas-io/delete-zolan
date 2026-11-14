@@ -25,11 +25,14 @@ abstract final class PaymentCopy {
 
   static const String currencyTitle = 'Select their currency';
   static const String popularCurrency = 'Popular Currency';
+  static const String noCurrencyTitle = 'No currency found';
+  static const String noCurrencyBody = 'Try a different name or code';
 
   static const String detailsTitle = 'Enter the recipient account details';
   static const String recipientCountry = 'Recipient country';
   static const String bankName = 'Bank name';
   static const String bankPlaceholder = 'Select bank name';
+  static const String noMatches = 'No matches found';
   static const String selectBankTitle = 'Select bank name';
   static const String accountType = 'Account type';
   static const String accountTypePlaceholder = 'Select account type';

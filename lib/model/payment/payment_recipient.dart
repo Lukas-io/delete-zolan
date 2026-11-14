@@ -1,3 +1,4 @@
+import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_format.dart';
@@ -35,7 +36,8 @@ class PaymentRecipient {
 
   bool get isBank => channel == PaymentChannel.bank;
 
-  String get holderLabel => isBank ? (bankName ?? '') : channel.label;
+  String get holderLabel =>
+      isBank ? (bankName ?? '') : PaymentCopy.reviewMethod(channel);
 
   String get fullSubtitle => PaymentFormat.pair(holderLabel, identifier);
 

@@ -25,7 +25,7 @@ class PaymentPinScreen extends StatefulWidget {
 }
 
 class _PaymentPinScreenState extends State<PaymentPinScreen> {
-  static const int _length = 4;
+  static const int _length = 6;
 
   final PaymentController _payment = Get.find<PaymentController>();
   String _pin = '';
@@ -75,11 +75,10 @@ class _PaymentPinScreenState extends State<PaymentPinScreen> {
                     container: true,
                     value: '${_pin.length}/$_length',
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        for (var i = 0; i < _length; i++) ...[
-                          if (i > 0) const SizedBox(width: ZlSpace.s2h),
+                        for (var i = 0; i < _length; i++)
                           ZlOtpBox(isFilledMark: i < _pin.length),
-                        ],
                       ],
                     ),
                   ),

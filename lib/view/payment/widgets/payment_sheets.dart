@@ -84,6 +84,17 @@ class _OptionListState<T> extends State<_OptionList<T>> {
           ),
           const SizedBox(height: ZlSpace.s2),
         ],
+        if (_visible.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: ZlSpace.s6),
+            child: Text(
+              PaymentCopy.noMatches,
+              textAlign: TextAlign.center,
+              style: context.type.bodyMedium.copyWith(
+                color: context.colors.inkSubtle,
+              ),
+            ),
+          ),
         for (final option in _visible)
           _OptionRow(
             option: option,

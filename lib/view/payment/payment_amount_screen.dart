@@ -9,6 +9,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_format.dart';
 import 'package:zolan/view/payment/widgets/payment_amount_card.dart';
+import 'package:zolan/view/payment/widgets/payment_amount_formatter.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_rows.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
@@ -25,7 +26,7 @@ class PaymentAmountScreen extends StatefulWidget {
 class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
   final PaymentController _payment = Get.find<PaymentController>();
   late final TextEditingController _amount = TextEditingController(
-    text: _payment.amountText.value,
+    text: PaymentAmountFormatter.group(_payment.amountText.value),
   );
 
   @override
@@ -94,11 +95,13 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
           return Column(
             children: [
               PaymentInfoRow(
+                isInk: true,
                 label: PaymentCopy.todaysRate,
                 value:
                     '${payout.symbol}1 = ${PaymentFormat.withSymbol(send.symbol, _payment.unitsPerPayout, trimmed: true)}',
               ),
               PaymentInfoRow(
+                isInk: true,
                 label: PaymentCopy.fees,
                 value: PaymentFormat.withSymbol(
                   send.symbol,
@@ -106,6 +109,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
                 ),
               ),
               PaymentInfoRow(
+                isInk: true,
                 label: PaymentCopy.amountWeSend,
                 value: PaymentFormat.withSymbol(send.symbol, amount),
               ),

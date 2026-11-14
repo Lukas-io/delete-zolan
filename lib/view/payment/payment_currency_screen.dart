@@ -9,6 +9,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -64,27 +65,34 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
             ),
             const SizedBox(height: ZlSpace.s4),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: ZlSpace.s6),
-                children: [
-                  Text(
-                    PaymentCopy.popularCurrency,
-                    style: context.type.bodyMedium,
-                  ),
-                  const SizedBox(height: ZlSpace.s2),
-                  for (var i = 0; i < visible.length; i++)
-                    ZlListRow(
-                      title: visible[i].code,
-                      subtitle: visible[i].name,
-                      leading: ZlFlag(
-                        asset: visible[i].flagAsset,
-                        size: ZlSize.flagLeading,
+              child: visible.isEmpty
+                  ? const Center(
+                      child: ZlEmptyState(
+                        title: PaymentCopy.noCurrencyTitle,
+                        body: PaymentCopy.noCurrencyBody,
                       ),
-                      showsChevron: false,
-                      onTap: () => _pick(visible[i]),
-                    ).zlEnter(context, index: i),
-                ],
-              ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.only(bottom: ZlSpace.s6),
+                      children: [
+                        Text(
+                          PaymentCopy.popularCurrency,
+                          style: context.type.bodyMedium,
+                        ),
+                        const SizedBox(height: ZlSpace.s2),
+                        for (var i = 0; i < visible.length; i++)
+                          ZlListRow(
+                            title: visible[i].code,
+                            subtitle: visible[i].name,
+                            leading: ZlFlag(
+                              asset: visible[i].flagAsset,
+                              size: ZlSize.flagLeading,
+                            ),
+                            showsChevron: false,
+                            onTap: () => _pick(visible[i]),
+                          ).zlEnter(context, index: i),
+                      ],
+                    ),
             ),
           ],
         ),
