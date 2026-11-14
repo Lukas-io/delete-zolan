@@ -9,6 +9,7 @@ import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/core/router/zolan_module.dart';
+import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/account_details_screen.dart';
@@ -74,7 +75,7 @@ class WalletModule implements ZolanModule {
       fenix: true,
     );
     Get.lazyPut<ConvertController>(
-      () => ConvertController(Get.find<WalletRepository>(), Get.find<WalletController>()),
+      () => ConvertController(Get.find<WalletRepository>(), Get.find<WalletController>(), Get.find<ZlMoneyIntent>()),
       fenix: true,
     );
   }

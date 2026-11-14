@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/wallet/convert_controller.dart';
+import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
@@ -12,6 +15,7 @@ class ConvertSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void finish() => context.go(HomeRoutes.home);
+    final isProcessing = Get.find<ConvertController>().isProcessing.value;
 
     return PopScope(
       canPop: false,
@@ -20,8 +24,8 @@ class ConvertSuccessScreen extends StatelessWidget {
       },
       child: ZlResultScreen(
         art: const WalletArt(WalletArtKind.convert),
-        title: WalletCopy.convertSuccessTitle,
-        body: WalletCopy.convertSuccessBody,
+        title: isProcessing ? StepUpCopy.convertProcessingTitle : WalletCopy.convertSuccessTitle,
+        body: isProcessing ? StepUpCopy.convertProcessingBody : WalletCopy.convertSuccessBody,
         primaryLabel: WalletCopy.done,
         onPrimary: finish,
       ),

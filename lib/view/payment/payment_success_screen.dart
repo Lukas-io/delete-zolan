@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
@@ -18,7 +19,9 @@ class PaymentSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final record = Get.find<PaymentController>().record.value;
+    final payment = Get.find<PaymentController>();
+    final record = payment.record.value;
+    final isProcessing = payment.isProcessing.value;
     final isSettled = record?.status == TransactionStatus.success;
     return PopScope(
       canPop: false,
@@ -27,10 +30,14 @@ class PaymentSuccessScreen extends StatelessWidget {
       },
       child: ZlResultScreen(
         art: const PaymentResultArt(),
-        title: isSettled
+        title: isProcessing
+            ? StepUpCopy.processingTitle
+            : isSettled
             ? PaymentCopy.successTitle
             : PaymentCopy.submittedTitle,
-        body: isSettled
+        body: isProcessing
+            ? StepUpCopy.processingBody
+            : isSettled
             ? PaymentCopy.successBody
             : PaymentCopy.submittedBody(channel),
         primaryLabel: PaymentCopy.done,

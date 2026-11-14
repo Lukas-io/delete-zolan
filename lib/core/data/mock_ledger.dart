@@ -38,20 +38,24 @@ class MockLedger {
     wallets[wallet.currency] = wallet;
   }
 
-  void credit(Currency currency, double amount) {
-    final current = wallet(currency);
-    putWallet(
-      current.copyWith(balance: current.balance + Money(amount, currency)),
-    );
+  void credit(Money amount) {
+    final current = wallet(amount.currency);
+    putWallet(current.copyWith(balance: current.balance + amount));
   }
 
-  void debit(Currency currency, double amount) {
-    final current = wallet(currency);
-    final next = current.balance.amount - amount;
-    if (next < -0.000001) {
+  void debit(Money amount) {
+    final current = wallet(amount.currency);
+    final next = current.balance - amount;
+    if (next.isNegative) {
       throw const ZlApiException('Insufficient balance in this wallet.');
     }
-    putWallet(current.copyWith(balance: Money(next < 0 ? 0 : next, currency)));
+    putWallet(current.copyWith(balance: next));
+  }
+
+  bool hasTransaction(String id) => transactions.any((item) => item.id == id);
+
+  bool hasPaid(String counterparty) {
+    return transactions.any((item) => item.type == TransactionType.transfer && item.counterparty == counterparty);
   }
 
   String nextTransactionId() => 'txn_${_transactionSequence++}';
@@ -109,10 +113,10 @@ class MockLedger {
 
   void _seedWallets() {
     putWallet(
-      const Wallet(
+      Wallet(
         currency: Currency.ngn,
         balance: Money(1250000, Currency.ngn),
-        accountDetails: AccountDetails(
+        accountDetails: const AccountDetails(
           accountName: 'Zolan / Adaeze Okafor',
           bankName: 'Wema Bank',
           accountNumber: '7812345690',
@@ -121,10 +125,10 @@ class MockLedger {
       ),
     );
     putWallet(
-      const Wallet(
+      Wallet(
         currency: Currency.usd,
         balance: Money(2340.50, Currency.usd),
-        accountDetails: AccountDetails(
+        accountDetails: const AccountDetails(
           accountName: 'Adaeze Okafor',
           bankName: 'Lead Bank',
           accountNumber: '9812340077',
@@ -135,16 +139,16 @@ class MockLedger {
       ),
     );
     putWallet(
-      const Wallet(currency: Currency.gbp, balance: Money(0, Currency.gbp)),
+      const Wallet(currency: Currency.gbp, balance: Money.zero(Currency.gbp)),
     );
     putWallet(
-      const Wallet(currency: Currency.eur, balance: Money(0, Currency.eur)),
+      const Wallet(currency: Currency.eur, balance: Money.zero(Currency.eur)),
     );
     putWallet(
-      const Wallet(
+      Wallet(
         currency: Currency.usdt,
         balance: Money(500, Currency.usdt),
-        accountDetails: AccountDetails(
+        accountDetails: const AccountDetails(
           accountName: 'Zolan USDT Wallet',
           walletAddress: 'TQn9Y2khDD95hRpJ8vZ3w1ZkP6Hq7sM4bX',
           network: 'Tron (TRC20)',
@@ -152,10 +156,10 @@ class MockLedger {
       ),
     );
     putWallet(
-      const Wallet(
+      Wallet(
         currency: Currency.usdc,
-        balance: Money(0, Currency.usdc),
-        accountDetails: AccountDetails(
+        balance: Money.zero(Currency.usdc),
+        accountDetails: const AccountDetails(
           accountName: 'Zolan USDC Wallet',
           walletAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
           network: 'Ethereum (ERC20)',

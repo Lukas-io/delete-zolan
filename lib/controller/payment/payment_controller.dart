@@ -1,13 +1,18 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:zolan/core/copy/step_up_copy.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_directory.dart';
+import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
@@ -43,13 +48,16 @@ class PaymentController extends GetxController {
   final RxString amountText = ''.obs;
   final RxDouble fee = 0.0.obs;
   final RxBool isEstimating = false.obs;
+  final Rxn<PaymentPreview> preview = Rxn<PaymentPreview>();
 
   final RxString description = ''.obs;
   final RxBool isSubmitting = false.obs;
   final Rxn<TransactionRecord> record = Rxn<TransactionRecord>();
   final RxnString failureMessage = RxnString();
+  final RxBool isProcessing = false.obs;
 
-  String _attemptKey = '';
+  Future<PaymentResult>? _submission;
+  String? _previewFor;
   Timer? _feeTimer;
   Timer? _lookupTimer;
   int _feeTicket = 0;
@@ -91,7 +99,9 @@ class PaymentController extends GetxController {
         accountNumber.value.trim().length >= _lookupDigits;
   }
 
-  double get amount => double.tryParse(amountText.value) ?? 0;
+  Money get sendMoney => Money.tryParse(amountText.value, sendCurrency.value) ?? Money.zero(sendCurrency.value);
+
+  double get amount => sendMoney.amount;
 
   Wallet? get sendWallet {
     for (final wallet in wallets) {
@@ -106,10 +116,13 @@ class PaymentController extends GetxController {
 
   double get receiveAmount => amount / unitsPerPayout;
 
-  bool get isInsufficient => amount > 0 && amount + fee.value > balance.amount;
+  bool get isInsufficient {
+    final send = sendMoney;
+    if (!send.isPositive) return false;
+    return send + Money(fee.value, send.currency) > balance;
+  }
 
-  bool get canContinueAmount =>
-      amount > 0 && !isInsufficient && !isEstimating.value;
+  bool get canContinueAmount => amount > 0 && !isInsufficient && !isEstimating.value && preview.value != null;
 
   void start(PaymentChannel next) {
     _cancelTimers();
@@ -126,11 +139,13 @@ class PaymentController extends GetxController {
     amountText.value = '';
     fee.value = 0;
     isEstimating.value = false;
+    preview.value = null;
+    _previewFor = null;
     description.value = '';
     isSubmitting.value = false;
+    isProcessing.value = false;
     record.value = null;
     failureMessage.value = null;
-    _attemptKey = DateTime.now().microsecondsSinceEpoch.toString();
     loadRecipients();
     loadWallets();
   }
@@ -211,6 +226,7 @@ class PaymentController extends GetxController {
 
   void setAmountText(String value) {
     amountText.value = value.replaceAll(',', '');
+    preview.value = null;
     _scheduleFee();
   }
 
@@ -220,31 +236,87 @@ class PaymentController extends GetxController {
     amountText.value = '';
     fee.value = 0;
     isEstimating.value = false;
+    preview.value = null;
     _feeTimer?.cancel();
+    _feeTicket++;
   }
 
   void setDescription(String value) => description.value = value;
 
-  Future<PaymentResult> submit(String pin) async {
-    if (isSubmitting.value) return const PaymentResult.failed('');
+  Future<PaymentResult> submit(TransactionAuth auth) {
+    final running = _submission;
+    if (running != null) return running;
+    final started = _submit(auth);
+    _submission = started;
+    return started.whenComplete(() => _submission = null);
+  }
+
+  Future<PaymentResult> _submit(TransactionAuth auth) async {
     isSubmitting.value = true;
+    isProcessing.value = false;
     try {
+      final check = await _approvedPreview();
+      final approved = check.preview;
+      if (approved == null) return _settle(check.refusal!);
       final result = await _service.submit(
-        attemptKey: _attemptKey,
-        pin: pin,
+        preview: approved,
+        auth: auth,
         recipient: recipient,
-        amount: amount,
-        currency: sendCurrency.value,
         savesRecipient: savesRecipient.value,
         note: description.value,
       );
-      record.value = result.record;
-      failureMessage.value = result.message;
-      if (result.isApproved) loadWallets();
-      return result;
+      return _settle(result);
     } finally {
       isSubmitting.value = false;
     }
+  }
+
+  PaymentResult _settle(PaymentResult result) {
+    record.value = result.record;
+    isProcessing.value = result.isPending;
+    failureMessage.value = _failureText(result);
+    if (result.isApproved) loadWallets();
+    return result;
+  }
+
+  String? _failureText(PaymentResult result) {
+    final wait = result.retryAfter;
+    if (result.status == PaymentStatus.rateLimited && wait != null) return StepUpCopy.rateLimited(wait.inSeconds);
+    return result.message;
+  }
+
+  Future<({PaymentPreview? preview, PaymentResult? refusal})> _approvedPreview() async {
+    final held = preview.value;
+    final key = _previewKey();
+    if (held != null && !held.isExpired && _previewFor == key) return _guarded(held);
+    try {
+      final fresh = await _service.preview(recipient: recipient, amount: sendMoney);
+      preview.value = fresh;
+      _previewFor = key;
+      fee.value = fresh.fee.amount;
+      if (held == null || !held.sameTerms(fresh)) {
+        return (preview: null, refusal: const PaymentResult.failed(StepUpCopy.previewChanged));
+      }
+      return _guarded(fresh);
+    } on ZlApiException catch (error) {
+      return (preview: null, refusal: PaymentResult.failed(error.message));
+    }
+  }
+
+  ({PaymentPreview? preview, PaymentResult? refusal}) _guarded(PaymentPreview approved) {
+    if (!approved.isPayeeMatch) {
+      return (preview: null, refusal: const PaymentResult.failed(StepUpCopy.payeeNotVerified));
+    }
+    if (approved.hasBlockingNotice) {
+      return (preview: null, refusal: const PaymentResult.failed(StepUpCopy.noticeBlocking));
+    }
+    return (preview: approved, refusal: null);
+  }
+
+  String _previewKey() {
+    final send = sendMoney;
+    final target = recipient;
+    return [channel.value.code, target.identifier, target.name, send.currency.code, send.minor].join('|');
   }
 
   void _clearRecipientFields() {
@@ -266,19 +338,23 @@ class PaymentController extends GetxController {
       return;
     }
     isEstimating.value = true;
-    _feeTimer = Timer(_typingPause, _estimateFee);
+    _feeTimer = Timer(_typingPause, _refreshPreview);
   }
 
-  Future<void> _estimateFee() async {
+  Future<void> _refreshPreview() async {
     final ticket = ++_feeTicket;
+    final key = _previewKey();
     try {
-      final next = await _service.estimateFee(
-        channel: channel.value,
-        amount: amount,
-        currency: sendCurrency.value,
-      );
+      final next = await _service.preview(recipient: recipient, amount: sendMoney);
       if (ticket != _feeTicket) return;
-      fee.value = next;
+      preview.value = next;
+      _previewFor = key;
+      fee.value = next.fee.amount;
+    } on ZlApiException catch (error) {
+      if (ticket != _feeTicket) return;
+      preview.value = null;
+      fee.value = 0;
+      if (!error.code.endsSession) ZlToast.error(error.message);
     } on Object {
       if (ticket != _feeTicket) return;
     }
@@ -306,6 +382,7 @@ class PaymentController extends GetxController {
       final name = await _service.lookupAccountName(
         payout: payout.value,
         accountNumber: accountNumber.value.trim(),
+        bankName: bank.value,
       );
       if (ticket != _lookupTicket) return;
       accountName.value = name;

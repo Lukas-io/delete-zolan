@@ -1,28 +1,32 @@
-import 'package:zolan/core/data/mock_latency.dart';
-import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/copy/step_up_copy.dart';
+import 'package:zolan/core/data/payee_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/security/zl_step_up.dart';
+import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/model/account/beneficiary.dart';
-import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money.dart';
+import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_directory.dart';
+import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
-import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 class PaymentService {
-  PaymentService(this._wallets, this._users, this._session);
+  PaymentService(this._wallets, this._users, this._payees, this._intent, this._guard);
 
   final WalletRepository _wallets;
   final UserRepository _users;
-  final SessionRepository _session;
-  final Map<String, TransactionRecord> _settled = {};
+  final PayeeRepository _payees;
+  final ZlMoneyIntent _intent;
+  final ZlMoneyGuard _guard;
 
-  Future<List<Beneficiary>> recipients(PaymentChannel channel) =>
-      _users.getBeneficiaries(channel: channel);
+  Future<List<Beneficiary>> recipients(PaymentChannel channel) => _users.getBeneficiaries(channel: channel);
 
   Future<void> removeRecipient(String id) => _users.deleteBeneficiary(id);
 
@@ -34,65 +38,89 @@ class PaymentService {
     ];
   }
 
-  Future<double> estimateFee({
-    required PaymentChannel channel,
-    required double amount,
-    required Currency currency,
-  }) {
-    return _wallets.estimateFee(
-      channel: channel,
-      amount: amount,
-      currency: currency,
-    );
+  Future<PaymentPreview> preview({required PaymentRecipient recipient, required Money amount}) {
+    return _wallets.preview(recipient: recipient, amount: amount);
   }
 
   Future<String> lookupAccountName({
     required PayoutCurrency payout,
     required String accountNumber,
+    String? bankName,
   }) async {
-    await MockLatency.wait();
-    return PaymentDirectory.holderFor('${payout.code}$accountNumber');
+    final payee = await _payees.resolve(
+      channel: PaymentChannel.bank,
+      payout: payout,
+      identifier: accountNumber,
+      bankName: bankName,
+    );
+    return payee.name;
   }
 
   Future<({String id, String name})> readQrCode() async {
-    await MockLatency.wait();
-    return (
-      id: PaymentDirectory.mockQrId,
-      name: PaymentDirectory.holderFor(PaymentDirectory.mockQrId),
+    final payee = await _payees.resolve(
+      channel: PaymentChannel.alipay,
+      payout: PayoutCurrency.cny,
+      identifier: PaymentDirectory.mockQrId,
     );
+    return (id: PaymentDirectory.mockQrId, name: payee.name);
   }
 
   Future<PaymentResult> submit({
-    required String attemptKey,
-    required String pin,
+    required PaymentPreview preview,
+    required TransactionAuth auth,
     required PaymentRecipient recipient,
-    required double amount,
-    required Currency currency,
     required bool savesRecipient,
     String? note,
   }) async {
-    final existing = _settled[attemptKey];
-    if (existing != null) return PaymentResult.approved(existing);
-    final isPinValid = await _session.verifyPin(pin);
-    if (!isPinValid) return const PaymentResult.wrongPin();
     try {
-      final record = await _wallets.send(
-        beneficiary: recipient.beneficiary,
-        channel: recipient.channel,
-        recipientName: recipient.name,
-        recipientDetail: recipient.fullSubtitle,
-        amount: amount,
-        currency: currency,
-        note: note,
-      );
-      _settled[attemptKey] = record;
-      if (savesRecipient && recipient.beneficiary == null) {
-        await _save(recipient);
-      }
-      return PaymentResult.approved(record);
+      await _guard.require(GuardedAction.send, channel: recipient.channel);
     } on ZlApiException catch (error) {
-      return PaymentResult.failed(error.message);
+      return _resultFor(error);
     }
+    final trimmed = note?.trim() ?? '';
+    final outcome = await _intent.run(
+      kind: ZlMoneyKind.transfer,
+      previewId: preview.id,
+      fingerprint: _fingerprint(preview, recipient, trimmed),
+      send: (key) => _wallets.send(previewId: preview.id, auth: auth, idempotencyKey: key, note: trimmed),
+    );
+    switch (outcome) {
+      case ZlMoneyApproved(:final record):
+        if (savesRecipient && recipient.beneficiary == null) await _save(recipient);
+        return PaymentResult.approved(record);
+      case ZlMoneyPending():
+        return const PaymentResult.pending();
+      case ZlMoneyRejected(:final error):
+        return _resultFor(error);
+    }
+  }
+
+  PaymentResult _resultFor(ZlApiException error) {
+    return switch (error.code) {
+      ZlErrorCode.pinIncorrect => PaymentResult.wrongPin(StepUpCopy.pinIncorrect),
+      ZlErrorCode.pinLocked => PaymentResult.pinLocked(StepUpCopy.pinLocked),
+      ZlErrorCode.rateLimited => PaymentResult.rateLimited(error.message, _retryAfterOf(error)),
+      ZlErrorCode.stepUpRequired => PaymentResult.stepUpRequired(StepUpCopy.stepUpAgain),
+      _ => PaymentResult.failed(error.message),
+    };
+  }
+
+  Duration? _retryAfterOf(ZlApiException error) {
+    final seconds = error.details['retryAfter'];
+    return seconds is int ? Duration(seconds: seconds) : null;
+  }
+
+  String _fingerprint(PaymentPreview preview, PaymentRecipient recipient, String note) {
+    return [
+      'transfer',
+      preview.id,
+      preview.channel.code,
+      recipient.identifier,
+      preview.amount.currency.code,
+      preview.amount.minor,
+      preview.fee.minor,
+      note,
+    ].join('|');
   }
 
   Future<void> _save(PaymentRecipient recipient) async {
@@ -105,9 +133,7 @@ class PaymentService {
       country: recipient.payout.country,
       createdAt: DateTime.now(),
       bankName: recipient.bankName,
-      accountNumber: channel == PaymentChannel.bank
-          ? recipient.identifier
-          : null,
+      accountNumber: channel == PaymentChannel.bank ? recipient.identifier : null,
       alipayId: channel == PaymentChannel.alipay ? recipient.identifier : null,
       wechatId: channel == PaymentChannel.wechat ? recipient.identifier : null,
     );

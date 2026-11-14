@@ -5,6 +5,7 @@ import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
@@ -13,7 +14,7 @@ enum AddMoneyStep { checking, kyc, methods, bank, crypto }
 class AddMoneyController extends GetxController {
   AddMoneyController(this._repository, this._wallets);
 
-  static const Map<Currency, double> _mockDeposits = {
+  static const Map<Currency, int> _mockDepositMajor = {
     Currency.ngn: 50000,
     Currency.usd: 100,
     Currency.gbp: 100,
@@ -21,6 +22,7 @@ class AddMoneyController extends GetxController {
     Currency.usdt: 100,
     Currency.usdc: 100,
   };
+  static const int _defaultMockDepositMajor = 100;
 
   final WalletRepository _repository;
   final WalletController _wallets;
@@ -65,8 +67,15 @@ class AddMoneyController extends GetxController {
     if (isConfirming.value) return false;
     isConfirming.value = true;
     final target = bankWallet.currency;
+    final source = _repository;
     try {
-      await _repository.deposit(currency: target, amount: _mockDeposits[target] ?? 100, channel: PaymentChannel.bank);
+      if (source case final MockDepositSource deposits) {
+        final major = _mockDepositMajor[target] ?? _defaultMockDepositMajor;
+        await deposits.deposit(amount: Money(major.toDouble(), target), channel: PaymentChannel.bank);
+      } else {
+        await _wallets.load(isQuiet: true);
+        return false;
+      }
       await _wallets.load(isQuiet: true);
       ZlToast.success(WalletCopy.paymentReceived);
       return true;

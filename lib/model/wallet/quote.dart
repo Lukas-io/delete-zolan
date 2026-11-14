@@ -2,6 +2,7 @@ import 'package:zolan/model/common/money.dart';
 
 class ConversionQuote {
   const ConversionQuote({
+    required this.id,
     required this.from,
     required this.to,
     required this.rate,
@@ -11,6 +12,7 @@ class ConversionQuote {
 
   factory ConversionQuote.fromJson(Map<String, dynamic> json) {
     return ConversionQuote(
+      id: json['id'] as String,
       from: Money.fromJson(json['from'] as Map<String, dynamic>),
       to: Money.fromJson(json['to'] as Map<String, dynamic>),
       rate: (json['rate'] as num).toDouble(),
@@ -19,6 +21,7 @@ class ConversionQuote {
     );
   }
 
+  final String id;
   final Money from;
   final Money to;
   final double rate;
@@ -33,6 +36,7 @@ class ConversionQuote {
   }
 
   ConversionQuote copyWith({
+    String? id,
     Money? from,
     Money? to,
     double? rate,
@@ -40,6 +44,7 @@ class ConversionQuote {
     DateTime? expiresAt,
   }) {
     return ConversionQuote(
+      id: id ?? this.id,
       from: from ?? this.from,
       to: to ?? this.to,
       rate: rate ?? this.rate,
@@ -49,6 +54,7 @@ class ConversionQuote {
   }
 
   Map<String, dynamic> toJson() => {
+    'id': id,
     'from': from.toJson(),
     'to': to.toJson(),
     'rate': rate,

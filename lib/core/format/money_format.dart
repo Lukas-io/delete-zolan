@@ -17,8 +17,8 @@ abstract final class ZlFormat {
   }
 
   static String money(Money value, {bool showCode = false}) {
-    final body = amount(value.amount.abs(), decimals: value.currency.decimals);
-    final sign = value.amount < 0 ? '-' : '';
+    final body = amount(value.abs().amount, decimals: value.currency.decimals);
+    final sign = value.isNegative ? '-' : '';
     final suffix = showCode ? ' ${value.currency.code}' : '';
     return '$sign${value.currency.symbol}$body$suffix';
   }
@@ -41,8 +41,8 @@ abstract final class ZlFormat {
   }
 
   static String compactMoney(Money value) {
-    final sign = value.amount < 0 ? '-' : '';
-    return '$sign${value.currency.symbol}${compact(value.amount.abs())}';
+    final sign = value.isNegative ? '-' : '';
+    return '$sign${value.currency.symbol}${compact(value.abs().amount)}';
   }
 
   static String signedMoney(Money value, {bool credit = true}) {
