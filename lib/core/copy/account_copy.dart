@@ -14,8 +14,10 @@ abstract final class AccountCopy {
   static const String activityRowBody = 'Keep track of your account.';
   static const String supportRow = 'Support';
   static const String supportRowBody = 'Get support or send feedback';
-  static const String termsRow = 'Terms & Privacy Policy';
+  static const String termsRow = 'Terms and Conditions';
   static const String termsRowBody = 'Know your rights. Stay informed.';
+  static const String privacyRow = 'Privacy Policy';
+  static const String privacyRowBody = 'How we collect, use and protect your data.';
   static const String logoutRow = 'Log out';
   static const String logoutRowBody = 'Log out of your account';
   static const String deleteRow = 'Delete Account';

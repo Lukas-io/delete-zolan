@@ -142,6 +142,12 @@ class _Menu extends StatelessWidget {
       AccountCopy.termsRowBody,
       (context) => _open(context, AccountRoutes.terms),
     ),
+    _MenuItem(
+      ZlIcons.shield,
+      AccountCopy.privacyRow,
+      AccountCopy.privacyRowBody,
+      (context) => _open(context, AccountRoutes.privacy),
+    ),
     _MenuItem(ZlIcons.logout, AccountCopy.logoutRow, AccountCopy.logoutRowBody, showLogoutSheet),
     _MenuItem(
       ZlIcons.trash,
