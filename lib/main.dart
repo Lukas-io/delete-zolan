@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zolan/core/config/zl_env.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/design/theme/zl_text_scaler.dart';
@@ -7,12 +8,17 @@ import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/initialize.dart';
+import 'package:zolan/view/common/startup_error_app.dart';
 import 'package:zolan/view/debug/debug_entry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  if (ZlEnv.isMissingLiveConfig) {
+    runApp(const StartupErrorApp());
+    return;
+  }
   await initializeZolan();
   ZlToast.install(rootNavigatorKey);
   runApp(const Zolan());

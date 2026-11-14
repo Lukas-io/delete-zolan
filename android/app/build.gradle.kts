@@ -4,6 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseSigningEnvNames = listOf(
+    "ZOLAN_KEYSTORE_PATH",
+    "ZOLAN_KEYSTORE_PASSWORD",
+    "ZOLAN_KEY_ALIAS",
+    "ZOLAN_KEY_PASSWORD",
+)
+val missingReleaseSigningEnv = releaseSigningEnvNames.filter { System.getenv(it).isNullOrBlank() }
+val hasReleaseSigning = missingReleaseSigningEnv.isEmpty()
+
 android {
     namespace = "com.zolan.mobile"
     compileSdk = flutter.compileSdkVersion
@@ -29,12 +38,33 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(System.getenv("ZOLAN_KEYSTORE_PATH"))
+                storePassword = System.getenv("ZOLAN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ZOLAN_KEY_ALIAS")
+                keyPassword = System.getenv("ZOLAN_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val releaseRequested = allTasks.any {
+        it.project == project && Regex("^(assemble|bundle|package)Release$").matches(it.name)
+    }
+    if (releaseRequested && !hasReleaseSigning) {
+        throw GradleException(
+            "Release signing is not configured. Set " + releaseSigningEnvNames.joinToString(", ") +
+                ". Missing: " + missingReleaseSigningEnv.joinToString(", ")
+        )
     }
 }
 

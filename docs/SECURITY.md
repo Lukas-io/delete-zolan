@@ -1,6 +1,6 @@
 # Zolan security plan
 
-How we build the safety and security systems for Zolan, in what order, and how we keep them working as the app grows. This is a plan: nothing here exists in code yet unless a file path says so.
+How we protect the data Zolan keeps, shares, connects to and changes, how the app enforces what the server decides, and how we keep both working as the app grows. This is a plan: nothing here exists in code unless a file path or commit says so.
 
 Path shorthands used below:
 
@@ -10,7 +10,52 @@ Path shorthands used below:
 | `OGO/` | `/Users/lukasio/SigmaProjects/Sanga/OgoDrop-mobile/` |
 | `CORE/` | `/Users/lukasio/SigmaProjects/Sanga/sanga-ride-building-blocks/packages/sanga_ride_core/lib/src/` |
 
-Priorities: **P0** before any real money moves, **P1** before public launch, **P2** later. Anything legal or regulatory, and any guess about a package or platform behaviour, is marked **to verify**.
+Priorities: **P0** before any real money moves, **P1** before public launch, **P2** later. **Needs API** marks work that cannot be finished until the backend exists. **To verify** marks legal, regulatory, package or platform points we have not confirmed.
+
+---
+
+## 0. Principles
+
+### 0.1 The server decides policy. The client enforces and reports.
+
+| The server decides | The client does |
+|---|---|
+| Who may send, convert, add money or create accounts, and on which channel (KYC gating, `pending` included) | Asks, renders the answer, blocks the action when the answer says no |
+| Limits, cool-downs, new device rules, post-reset holds | Shows the server's reason, time and amount. Never computes them |
+| When step-up is needed (PIN, biometric, OTP) and above which threshold | Collects the proof the server asks for and sends it with the request |
+| Payee name, fees, FX rate, totals | Shows the server's values on review. Client estimates are labelled as estimates and never sent as the amount to charge |
+| What happens on a rooted, jailbroken or tampered device | Reports the signal. Applies the locally selected response (default report only) and whatever the server returns |
+| Whether a version is supported, whether a channel is switched off | Shows the update or maintenance screen, disables the channel |
+
+Rules that follow:
+
+1. **No client policy.** No KYC tier tables, limits, thresholds or cool-down lengths in Dart. If a screen needs one, it comes from an API field.
+2. **Fail closed.** If the server's answer is missing, stale or unreadable, money actions are blocked with a "could not check, try again" state. Viewing stays available. A cached "no" may be shown offline; a cached "yes" never unlocks a money action past its expiry.
+3. **Report signals.** Device id, app version, platform, integrity level and (P1) attestation tokens go to the server on every request or on a dedicated call. The server decides what they mean.
+4. **Server is authoritative for money.** The amount executed is the amount the server previewed and the user approved, identified by a preview or quote id. The client never sends a fee or a total for the server to trust.
+
+### 0.2 The client's core job is protecting data
+
+Everything the app keeps, shows, copies, shares, logs or sends is classified (section 3) and handled by one shared layer, so a screen cannot leak by forgetting. These protections need no product decision and are built now:
+
+| Protection | Where |
+|---|---|
+| Secrets only in secure storage (Keychain, Keystore) | D1 |
+| Nothing sensitive persisted outside secure storage; memory-only caches | D2 |
+| Sensitive screens shielded while visible: Android blocks screenshots and recording; iOS cannot block still screenshots, so it hides sensitive values while recording or mirroring and shows a notice after a screenshot. App switcher: iOS blur, Android recents protection | D3 |
+| Overlay and keyboard defences: Android tapjacking filter, iOS third-party keyboards off, WebView rules | D16 |
+| Clipboard expiry (iOS) and sensitive flag (Android) for account numbers and addresses, set natively | D4 |
+| Keyboard hygiene on sensitive fields | D5 |
+| Short-lived PIN and password buffers | D6 |
+| Temp files and KYC images deleted after use | D7 |
+| Redacted logs, nothing sensitive in routes, analytics or crash breadcrumbs | D8 |
+| Minimal receipts and share text | D9 |
+| Wipe on logout, account switch and delete | D10 |
+| No backups of app data | D11 |
+| TLS only, then certificate pinning | D12 |
+| Request integrity: idempotency, payload-bound keys, minor units, server amounts and names | D13 |
+| Deep link and push payload validation | D14 |
+| Release hardening and dependency hygiene | D15 |
 
 ---
 
@@ -20,37 +65,39 @@ Priorities: **P0** before any real money moves, **P1** before public launch, **P
 
 | Area | Current behaviour | Evidence |
 |---|---|---|
-| Boot | `GetStorage.init()` then every module's `bind()`. No env config, no secure storage, no lifecycle observer. | `lib/initialize.dart`, `lib/main.dart` |
-| Session state | `AuthStatus { unknown, onboardingRequired, signedOut, locked, signedIn }`. `lock()` exists but nothing calls it. | `lib/controller/auth/session_controller.dart` |
-| Cold start | Splash maps status to a route once. A restored session lands on `locked` and goes to `/login/pin`. | `lib/view/auth/splash_screen.dart:33` |
-| Routing | One `GoRouter` with no `redirect` and no `refreshListenable`. Any route, including `/payment/:channel/pin`, is reachable whatever the session state. | `lib/core/router/router.dart` |
-| Data | Every repository is an interface plus a `Mock*` that keeps state in memory. The mock session resets each launch. | `lib/core/data/*`, `lib/core/data/data_module.dart` |
-| Errors | `ZlApiException(message)` only. No error code, so the app cannot tell "wrong PIN" from "session revoked" from "rate limited". | `lib/core/data/zl_api_exception.dart` |
-| PIN for transfers | The service calls `verifyPin(pin)` and then, as a second call, `send(...)` with no PIN or proof. | `lib/core/services/payment/payment_service.dart:76-79` |
-| Duplicate sends | `_attemptKey = DateTime.now().microsecondsSinceEpoch.toString()` set once per flow start, plus an in-memory `_settled` map. | `lib/controller/payment/payment_controller.dart:135`, `lib/core/services/payment/payment_service.dart:74,88` |
-| Money type | `Money.amount` is a `double`; amounts are parsed with `double.tryParse`. Repositories take `double amount`. | `lib/model/common/money.dart`, `lib/controller/payment/payment_controller.dart:96`, `lib/core/data/wallet_repository.dart:16-60` |
-| KYC gate | Only Home guards Send, Add and Convert (`_guarded`). Wallet detail, Rates and the Payment tab channel list push the same flows without a check. `pending` counts as cleared. | `lib/view/home/home_screen.dart:67-87`, `lib/view/wallet/wallet_detail_screen.dart:167-178`, `lib/view/rates/rates_screen.dart:112`, `lib/view/payment/payment_home_screen.dart:23-25`, `lib/controller/wallet/wallet_controller.dart:70-73` |
-| Payee name | The account name "lookup" is computed inside `PaymentService` from `PaymentDirectory`, not from a repository. No server contract exists. | `lib/core/services/payment/payment_service.dart:49-54` |
-| BVN | Accepted at 10 or 11 digits, and never passed on: `createAccount(currency)` drops it. | `lib/controller/wallet/account_request_controller.dart:11-31` |
-| Deposits | `WalletRepository.deposit(...)` lets the client credit a wallet ("I've paid" button). | `lib/core/data/wallet_repository.dart:25`, `lib/controller/wallet/add_money_controller.dart:69` |
-| Clipboard and share | Account numbers and wallet addresses are copied with plain `Clipboard.setData` and never cleared. | `lib/view/wallet/widgets/account_details_body.dart:14-21` |
-| Security settings | "PIN login" toggle is an in-memory `RxBool`, not persisted, not read by anything. | `lib/controller/account/security_controller.dart:15`, `lib/view/account/security_screen.dart:38-41` |
-| Delete account | Typing the keyword is enough; no PIN or password re-check. | `lib/controller/account/delete_account_controller.dart:26-40` |
-| Packages already in | `flutter_secure_storage ^10.3.4`, `local_auth ^3.0.2` (both unused), `share_plus`, `image_picker`, `url_launcher`. | `pubspec.yaml` |
-| Android | `MainActivity` is a `FlutterFragmentActivity` (good for `local_auth`). No `allowBackup`, no `dataExtractionRules`, no network security config, no `FLAG_SECURE`. Release is signed with the **debug** key. | `android/app/src/main/kotlin/com/zolan/mobile/MainActivity.kt`, `android/app/src/main/AndroidManifest.xml`, `android/app/build.gradle.kts:36` |
-| iOS | No ATS exceptions (good). Face ID, camera and photo usage strings present. No app switcher cover. | `ios/Runner/Info.plist:33-37`, `ios/Runner/SceneDelegate.swift` |
-| Logging | No `print`/`debugPrint` in `lib` today. `flutter_lints` (includes `avoid_print`) is on. | `analysis_options.yaml` |
-| Docs drift | README says "PIN: any four digits pass"; the PIN is 6 digits since bd709bf, but the mock still accepts 4 (`^(\d{4}|\d{6})$`). Mock `verifyPin` ignores the stored PIN, so lockout cannot be exercised. | `README.md`, `lib/core/data/session_repository.dart:148,225` |
+| Boot | `GetStorage.init()` then every module's `bind()` | `lib/initialize.dart`, `lib/main.dart` |
+| Session state | `AuthStatus { unknown, onboardingRequired, signedOut, locked, signedIn }`. `lock()` exists but nothing calls it | `lib/controller/auth/session_controller.dart` |
+| Routing | One `GoRouter`, no `redirect`, no `refreshListenable`. Every route is reachable in every session state | `lib/core/router/router.dart` |
+| Data | Every repository is an interface plus an in-memory `Mock*`; the mock session resets each launch | `lib/core/data/*`, `lib/core/data/data_module.dart` |
+| Error codes | **Landed (C0, 027510c).** `ZlApiException(message, {code, details})` with `ZlErrorCode` and `endsSession` | `lib/core/data/zl_api_exception.dart` |
+| Mock harness | **Landed (C0).** `MockSwitches` for session, lock timeout, PIN lockout, integrity, new device, send outcome, payee name, disabled channels, force update, maintenance, biometrics; debug-only switches screen | `lib/core/data/mock_switches.dart`, `lib/core/data/mock_latency.dart` |
+| PIN entry | One six digit `ZlPinScaffold` for login, signup, payment and change PIN (7abd3c4). The PIN is a `String _pin` in widget state | `lib/design/widgets/zl_pin_scaffold.dart:59-98` |
+| Platform, config, storage | **In progress (C1, uncommitted):** `ZlEnv`, `StartupErrorApp`, `ZlSecureStore` with install marker, `ZlSecureWindow` with per-screen `acquire/release`, `ZlLog` with redaction, backup rules, network security config | `lib/core/config/zl_env.dart`, `lib/core/security/zl_secure_store.dart`, `lib/core/security/zl_secure_window.dart:16-25`, `lib/core/log/zl_log.dart` |
+| Device list | **In progress (C8, uncommitted)** | `lib/core/data/device_repository.dart`, `lib/view/account/devices_screen.dart` |
+| Transfer PIN | Service calls `verifyPin(pin)`, then `send(...)` as a second call with no PIN | `lib/core/services/payment/payment_service.dart:76-79` |
+| Duplicate sends | `_attemptKey` is a timestamp set once per flow start; `_settled` map in memory | `lib/controller/payment/payment_controller.dart:135`, `lib/core/services/payment/payment_service.dart:74,88` |
+| Money type | `Money.amount` is a `double`; amounts parsed with `double.tryParse`; repositories take `double amount` | `lib/model/common/money.dart`, `lib/controller/payment/payment_controller.dart:96`, `lib/core/data/wallet_repository.dart:16-60` |
+| KYC gate | Client rule in Home only (`kycStatus != unverified`); Wallet detail, Rates and the Payment tab skip it | `lib/view/home/home_screen.dart:67-87`, `lib/view/wallet/wallet_detail_screen.dart:167-178`, `lib/view/rates/rates_screen.dart:112`, `lib/view/payment/payment_home_screen.dart:23-25` |
+| Payee name | Computed inside `PaymentService` from `PaymentDirectory`, not a repository | `lib/core/services/payment/payment_service.dart:49-54` |
+| BVN | Accepted at 10 or 11 digits, never passed on (`createAccount(currency)`) | `lib/controller/wallet/account_request_controller.dart:11-31` |
+| Client credit | `WalletRepository.deposit(...)` lets the app credit a wallet | `lib/core/data/wallet_repository.dart:25`, `lib/controller/wallet/add_money_controller.dart:69` |
+| Clipboard | Account numbers and addresses copied with `Clipboard.setData`, never cleared | `lib/view/wallet/widgets/account_details_body.dart:14-21,105` |
+| Text fields | `ZlTextField` exposes no `autocorrect`, `enableSuggestions` or `enableIMEPersonalizedLearning`, so Flutter defaults (on) apply to BVN, account number and name fields | `lib/design/widgets/zl_text_field.dart:105-116` |
+| Secrets in memory | Passwords sit in `RxString`s on long-lived controllers (`Get.lazyPut(..., fenix: true)`, never route-disposed under go_router); `SignupDraft.toJson` includes `password`; change-PIN keeps `_currentPin` and `_createdPin` | `lib/controller/auth/login_controller.dart:17`, `lib/controller/auth/signup_controller.dart:39`, `lib/controller/auth/forgot_controller.dart:20`, `lib/model/auth/signup_draft.dart:83`, `lib/controller/account/security_controller.dart:26-27` |
+| Receipts | Share text includes counterparty, reference and the free-text note | `lib/view/home/widgets/home_format.dart:44-56`, `lib/view/home/transaction_detail_screen.dart:39` |
+| Statements | Mock export path is the public `Downloads` folder | `lib/core/data/transaction_repository.dart:96` |
+| Persisted data | Only GetStorage (C1 install marker). No disk cache, no network images, no `path_provider` use | `lib/core/security/zl_secure_store.dart:19` |
+| Delete account | Typing the keyword is enough | `lib/controller/account/delete_account_controller.dart:26-40` |
+| Release signing | Release signed with the debug key (C1 is changing this) | `android/app/build.gradle.kts:36` at e4ad14d |
 
 ### 1.2 Biggest risks in the current code
 
-1. **Transfer authorisation is split in two calls.** If the API mirrors `verifyPin` then `send`, the send endpoint is unprotected and the PIN check is a client formality. `lib/core/services/payment/payment_service.dart:76-79`.
-2. **Idempotency key is not tied to the payload.** After a failed send the user can go back, change amount or recipient, and resubmit under the same key; a real server will either replay the old result or reject. The key is also timestamp based, not random. `lib/controller/payment/payment_controller.dart:135`.
-3. **Money as `double`.** Floating point amounts will drift on fees, FX and NGN kobo. `lib/model/common/money.dart`.
-4. **No central route or action guard.** KYC gating lives in one screen; three other entry points skip it. No router redirect means session end or lock cannot force navigation. `lib/core/router/router.dart`, `lib/view/home/home_screen.dart:67`.
-5. **No app lock, no screenshot or app switcher protection.** Balances, account numbers and PIN entry are visible in recents and screenshots. `lib/controller/auth/session_controller.dart` (`lock()` unused).
-6. **Client-side credit and client-side name lookup** would become real vulnerabilities if copied into API implementations. `lib/core/data/wallet_repository.dart:25`, `lib/core/services/payment/payment_service.dart:49`.
-7. **Release signing uses the debug key** and there are no obfuscation flags or backup exclusions. `android/app/build.gradle.kts:36`, `android/app/src/main/AndroidManifest.xml`.
+1. **Transfer authorisation split in two calls.** If the API mirrors it, the send endpoint is unprotected. `payment_service.dart:76-79`.
+2. **Idempotency key not tied to the payload.** After a failure the user can edit and resubmit under the same key. `payment_controller.dart:135`.
+3. **Money as `double`.** `lib/model/common/money.dart`.
+4. **Client-side policy and client-side truth:** KYC rule in one screen, payee name from local data, client credit endpoint. `home_screen.dart:67`, `payment_service.dart:49`, `wallet_repository.dart:25`.
+5. **No route guard and no app lock.** `router.dart`, `session_controller.dart`.
+6. **Sensitive data defaults:** keyboard learning on BVN and account fields, clipboard never cleared, passwords kept in memory for the app's life, receipts carry free text, statements written to public Downloads.
 
 ---
 
@@ -61,597 +108,576 @@ Priorities: **P0** before any real money moves, **P1** before public launch, **P
 | Asset | Where it lives | Why it matters |
 |---|---|---|
 | Wallet balances (NGN, USD, GBP, EUR, USDT, USDC) | Server ledger | Direct theft target |
-| Ability to move money (send, convert, withdraw later) | Transfer endpoints, PIN, biometric key | The thing attackers want |
-| Session tokens (access, refresh) | Secure storage on device | Full account access until revoked |
+| Ability to move money | Transfer endpoints, PIN, biometric key | The thing attackers want |
+| Session tokens | Secure storage on device | Full account access until revoked |
 | Transaction PIN and password | User memory; server hash | Step-up factors |
-| Device-bound signing key (P1) | Secure Enclave / Android Keystore | Proves "this device, this user, this transfer" |
+| Device-bound signing key (P1) | Secure Enclave, Android Keystore | Proves this device, this user, this transfer |
 | PII: name, email, phone, DOB, address, BVN, ID images, selfie | Server; transiently on device during KYC | NDPA obligations, identity theft |
-| Beneficiary list (bank accounts, Alipay, WeChat IDs) | Server; cached in controllers | Redirect target for fraud, PII of third parties |
-| Local bank account details and stablecoin deposit addresses | Server; shown and copied in app | Swap attacks via clipboard or screen overlays |
-| Statements and receipts | Server; exported files; share sheet | Financial PII |
+| Beneficiaries (bank, Alipay, WeChat) | Server; in controller memory | Fraud redirect target, third-party PII |
+| Own account details and deposit addresses | Server; shown and copied | Swap attacks via clipboard or overlays |
+| Statements and receipts | Server; files; share sheet | Financial PII |
 
 ### 2.2 Actors
 
 | Actor | Capability |
 |---|---|
-| Remote fraudster | Phished credentials, leaked email/password combos, social engineering, SIM swap |
-| Thief or nosy person with the unlocked phone | Physical access for minutes, may know the device passcode |
-| Malware on Android | Accessibility abuse, overlays, clipboard reads, screen capture |
-| Network attacker | Hostile Wi-Fi, corporate TLS interception, rogue CA |
-| Reverse engineer | Repackaged APK, Frida hooks, rooted or jailbroken device, emulator farms |
-| Scammer who convinces the user | Authorised push payment fraud (user sends willingly) |
-| Insider or compromised partner | Abuses admin tools or raw API |
-| The app itself | Leaks via logs, crash reports, analytics, backups, notifications, snapshots |
+| Remote fraudster | Phished or reused credentials, social engineering, SIM swap |
+| Person holding the unlocked phone | Minutes of access, may know the device passcode |
+| Android malware | Accessibility abuse, overlays, clipboard reads, screen capture, keyboard logging via third-party keyboards |
+| Network attacker | Hostile Wi-Fi, TLS interception, rogue CA |
+| Reverse engineer | Repackaged APK, hooks, rooted or jailbroken device, emulators |
+| Scammer who convinces the user | Authorised push payment fraud |
+| Screen-share scammer | Talks the user into a screen-sharing app or a call with screen share, then reads codes and balances or guides the user through a send |
+| Insider or compromised partner | Admin tools, raw API |
+| The app itself | Logs, crash reports, analytics, backups, notifications, snapshots, temp files |
 
-### 2.3 Top threats and the system that answers each
+### 2.3 Top threats and the controls that answer each
 
-| # | Threat | Main controls (system ids in section 3) |
-|---|---|---|
-| T1 | Account takeover from reused password | Device binding and new device verification (S8), OTP on new device, cool-down on new device (S4, S10) |
-| T2 | SIM swap and OTP interception | Email OTP primary; no SMS-only recovery; password or PIN reset triggers cool-down and alerts (S10); device binding (S8) |
-| T3 | Device theft, unlocked phone | App lock on cold start and background timeout (S3), PIN for every money action (S5), remote logout and device revoke (S2, S8) |
-| T4 | Malware, overlays, accessibility abuse | `FLAG_SECURE`, capture shield on PIN pad (S11), integrity signal with graded response (S9), signed transfers bound to amount and recipient (S5) |
-| T5 | Rooted, jailbroken, emulator, hooked | Integrity signal plus server attestation (S9), graded response in the money guard (S4) |
-| T6 | MITM | TLS only, no cleartext, ATS, then SPKI pinning with backup pins (S12) |
-| T7 | Replayed or duplicated transfers | Idempotency key bound to payload (S7), server nonce per challenge (S5) |
-| T8 | Tampered amount or recipient | Server-side PIN plus transfer in one call, signed payload binds amount and recipient (S5), integer minor units (S13) |
-| T9 | Social engineering of payouts | Confirmation of payee name from server, first payment warning, new beneficiary cool-down, scam copy (S10) |
-| T10 | Insider or raw API abuse | Server authorisation, rate limits, audit log; app sends device and version headers (S12). Mostly backend, listed for the contract |
-| T11 | Leakage via logs, crash reports, analytics | Redacted logger only, PII scrubber before any crash SDK (S14) |
-| T12 | Leakage via screenshots, recording, app switcher | `FLAG_SECURE`, iOS snapshot cover, capture shield (S11) |
-| T13 | Leakage via clipboard | Sensitive copy with auto-clear, Android sensitive flag (S11) |
-| T14 | Leakage via backups | Android backup exclusion, Keychain `this_device` only (S1, S2) |
-| T15 | Leakage via notifications | No amounts or account numbers on lock screen payloads (S16) |
-| T16 | Malicious deep link or push payload | Allow-listed routes only, server-resolved ids, no action from payload alone (S16) |
-| T17 | Lost config or stuck vulnerable build | Force update and per-channel kill switch (S15) |
+| # | Threat | Client controls | Server controls (needs API) |
+|---|---|---|---|
+| T1 | Account takeover | Device id reported (E5), app lock (E2), session wipe (D10) | New device verification, cool-downs, alerts |
+| T2 | SIM swap, OTP interception | Render server holds (E6) | Email OTP, post-reset holds |
+| T3 | Stolen unlocked phone | App lock (E2), PIN proof per transfer (E4), remote logout (E1) | Revocation, device list |
+| T4 | Malware, overlays, keyloggers, screen-share scams | Capture shield (D3), keyboard hygiene (D5), tapjacking filter and iOS keyboard extension block (D16), clipboard expiry (D4), integrity signal (E5) | Risk scoring |
+| T5 | Rooted, jailbroken, hooked | Signal plus selectable local response (E5) | Attestation and decision |
+| T6 | MITM | API client rejects non-https URLs itself, pinning mechanism to verify (D12) | HSTS, modern TLS |
+| T7 | Replay or duplicate transfer | Payload-bound idempotency keys (D13) | Key store with request hash |
+| T8 | Tampered amount or recipient | Preview id, minor units, signed payload P1 (D13, E4) | Execute only the previewed transfer |
+| T9 | Social engineering | Render payee name and notices (E6) | Payee check, first payment flags, holds |
+| T10 | Insider or raw API abuse | Version and device headers (D12) | Authz, rate limits, audit |
+| T11 | Logs, crash, analytics leaks | Redaction, no PII in routes or breadcrumbs (D8) | Log hygiene |
+| T12 | Screenshots, recording, app switcher | D3 (iOS still screenshots can only be detected, not blocked) | |
+| T13 | Clipboard | D4 | |
+| T14 | Backups | D11, D1 | |
+| T15 | Notification content | D14 | Generic push text |
+| T16 | Malicious link or push | D14 | Ids resolved server side |
+| T17 | Vulnerable build in the wild | Force update and kill switch (E7) | Config endpoint |
 
 ---
 
-## 3. Systems to build
+## 3. Data inventory
 
-Naming follows the codebase: `Zl` prefix, `abstract final class` for static holders (like `ZlData` in `lib/core/data/data_module.dart`), GetX controllers and services with constructor-injected repositories, registration in a module's `bind()`, strings in `lib/core/copy/<area>_copy.dart`.
+Every class of data the app holds or touches, and how it is treated. "Shield" means the screen holds `ZlSecureWindow.acquire()` while it is **visible** (D3). On Android that sets `FLAG_SECURE`, which blocks screenshots and recording. On iOS still screenshots cannot be blocked: `UIScreen.isCaptured` covers recording and mirroring only, so the shield hides sensitive values while captured and the app shows a short notice after a screenshot (`userDidTakeScreenshotNotification`). Per the 2026-11-14 decisions, shielded screens are balances, account details, PIN and receipts. App switcher: iOS native blur on entering the background, on by default; Android 13+ `setRecentsScreenshotEnabled(false)`; Android 12 and below `FLAG_SECURE` app-wide (the only way to hide the recents thumbnail there, so screenshots are blocked everywhere on those versions).
 
-New folders:
+### 3.1 Storage, transport and logs
 
-| Folder | Holds |
+| Data | Lives in (target) | At rest | In transit | Logs, analytics, crash |
+|---|---|---|---|---|
+| Access token | `ZlSecureStore` plus one in-memory copy for the API client | Keychain `this_device`; Keystore-backed | Authorization header, TLS, pinned | Never. Headers not logged |
+| Refresh token | `ZlSecureStore` only; read for the refresh call, not cached | As above | Body of `/auth/refresh` only | Never |
+| Transaction PIN (entry buffer) | `ZlPinScaffold` state until submit, then cleared | Never stored | Request body with the transfer (needs API) | Never; key `pin` redacted |
+| Password | Field controller until submit, then cleared | Never stored | Login, signup, change, reset bodies | Never; `password` redacted |
+| OTP | Field until submit | Never stored | Verify body | Never; `otp`, `code` redacted |
+| BVN, ID numbers, DOB | Field until submit; masked value from server afterwards | Never stored on device | KYC and account bodies | Never; `bvn`, `idNumber`, `dateOfBirth` redacted |
+| KYC images, selfie | Temp file from picker or provider SDK; deleted after upload (D7) | OS file protection while it exists | Multipart upload, TLS | File names and sizes only |
+| Own account numbers, IBANs | Controller memory from API | Not persisted | API responses | Masked (`accountNumber`, `iban` redacted) |
+| Deposit addresses | Controller memory from API | Not persisted | API responses | `walletAddress` redacted |
+| Balances | Controller memory | Not persisted | API responses | Never with user id |
+| Transactions, receipts | Controller memory; statements as server files | Not persisted; exported statement in app temp dir only, deleted after share (D7) | API | Ids only |
+| Beneficiaries (third-party PII) | Controller memory | Not persisted | API | Ids only; `alipayId`, `wechatId`, names redacted |
+| Profile PII (name, email, phone, address) | `SessionController.user` in memory | Not persisted | API | Opaque user id only |
+| Device id | `ZlSecureStore`, survives logout, not reinstall | Keychain, Keystore | `X-Device-Id` header (a spoofable signal, never proof) | Allowed (not PII on its own; to verify under NDPA) |
+| Biometric key id, enrol flag (P1) | `ZlSecureStore` | Keychain, Keystore; private key in hardware | Enrol and signing bodies | `signature`, `nonce`, `challengeId`, `publicKey` redacted |
+| Settings (onboarded, biometric unlock opt-in) | GetStorage for onboarded; `ZlSecureStore` for biometric opt-in | GetStorage is plaintext: non-sensitive flags only | n/a | Allowed |
+| Idempotency keys, preview and quote ids | Service memory; a pending key (with its fingerprint and preview id) is also written to `ZlSecureStore` until the outcome is known (P0) | Keychain, Keystore; deleted on settle and on wipe | Header | Allowed |
+| Cached API responses | Memory only (D2) | Not persisted. If a disk cache is ever needed: encrypted box (D2, P1) | n/a | n/a |
+| Images | Bundled assets only today. Remote avatars later: memory cache only, no PII in URLs | n/a | TLS | URLs without query secrets |
+| Push payloads (P2) | OS notification centre | OS | APNs, FCM | Ids only |
+| Logs | Debug console only; release drops debug logs | n/a | n/a | Redacted by `ZlLog` |
+
+### 3.2 Exposure and lifecycle
+
+| Data | On screen | Clipboard | Share and receipts | Push | Backups | Wipe: logout · switch · delete |
+|---|---|---|---|---|---|---|
+| Tokens | Never | Never | Never | Never | Excluded | Yes · yes · yes |
+| PIN | Dots only; shield inside `ZlPinScaffold` | Never | Never | Never | n/a | Buffer cleared on submit, dispose, background |
+| Password, OTP | Obscured (password); OTP visible while typed | Paste in allowed, copy out blocked for password | Never | OTP never in push | n/a | Cleared on submit and on session end |
+| BVN, ID numbers | Masked after submit | Never copied by the app | Never | Never | n/a | Memory cleared |
+| KYC images | Preview only during capture; shield | Never | Never | Never | Excluded | Temp files deleted |
+| Own account details | Shield | `ZlClipboard.copySensitive`: expires after 60 s (iOS), marked sensitive (Android) | User-initiated share of name, bank, number only | Never | Excluded | Memory cleared |
+| Deposit addresses | Shield; shown only if format matches network | `copySensitive`, as above | User-initiated share of address and network | Never | Excluded | Memory cleared |
+| Balances | Shield on Home, Wallets, Wallet detail | Never | Never | Generic only ("You received money") | n/a | Memory cleared |
+| Receipts, transaction detail | Shield | Reference only | Minimal: amount, status, date, reference, masked counterparty; no note, no full account number | Ids only | n/a | Memory cleared |
+| Statements | n/a | n/a | Share sheet from app temp dir; deleted afterwards | Never | Excluded | Temp dir cleared |
+| Beneficiaries | Masked identifiers in lists | Never | Never | Never | n/a | Memory cleared |
+| Profile PII | Personal details screen (no shield; to review) | Never | Never | Never | n/a | Memory cleared |
+| Device id | Never | Never | Never | n/a | Excluded | Kept on logout and switch; kept on delete (identifies the device, not the user; to verify) |
+| Biometric opt-in, key | Toggle only | n/a | n/a | n/a | Excluded | Cleared on logout and switch; key revoked on server then deleted on delete |
+
+"Switch" means a different user signs in on the same device. It always runs the full logout wipe first, so nothing of the previous user survives.
+
+---
+
+## 4. Systems
+
+Two groups. **D** systems protect data and need no product decision. **E** systems are thin layers that render and enforce what the server decides. Naming follows the codebase: `Zl` prefix, `abstract final class` for static holders, GetX controllers and services with constructor-injected repositories, registration in a module's `bind()`, strings in `lib/core/copy/<area>_copy.dart`.
+
+Old ids from e4ad14d map as follows: S1 to D15, S2 to D1 and E1, S3 to E2 and D3, S4 to E3, S5 to E4, S7 and S13 to D13, S8 and S9 to E5, S10 to E6, S11 to D3 and D4, S12 to D12, S14 to D8, S15 to E7, S16 to D14, S17 to E8, S18 to D7, S19 to D11 and D15, S20 landed in C0.
+
+### D1. Secure storage and token lifecycle · P0
+
+- **Status:** `ZlSecureStore` in progress in C1 (port of `CORE/net/secure_token_store.dart`: install marker deletes Keychain items that survive a reinstall; serialized writes; `read/write/delete/wipe`).
+- **Still to build:** single-flight refresh (port `CORE/net/token_refresher.dart`) and 401 handling (port the code mapping in `CORE/net/api_client.dart`). **Needs API.**
+- **Rules:** refresh token is read only for the refresh call; access token lives in one place in memory; tokens never in GetStorage, logs, routes or crash reports; WebSocket auth (if added) never in the query string (OgoDrop does at `OGO/lib/core/realtime/phoenix_socket.dart:69`).
+- **Backend contract:** rotating refresh with reuse detection, `POST /auth/logout`, `POST /auth/logout-all`, codes `session_expired`, `session_revoked`, `account_suspended`.
+
+### D2. Local cache policy · P0 (rule), P1 (encrypted box when first needed)
+
+- **Rule (P0):** nothing sensitive is persisted outside `ZlSecureStore`. API responses are cached in memory only. GetStorage holds non-sensitive flags only (onboarded, install marker); a CI grep blocks new GetStorage writes outside an allow-list.
+- **Encrypted box (P1, when first needed):** if a feature ever needs a disk cache of user data, build `ZlEncryptedBox` then: AES-GCM with a random 256-bit key kept in `ZlSecureStore`, ciphertext under the app support directory, key deleted on wipe. Not built now: nothing needs it and it adds a crypto dependency (package choice **to verify** at that time).
+
+### D3. Screen exposure · P0
+
+- **Status:** `ZlSecureWindow.acquire/release` (ref-counted `FLAG_SECURE`), `setCoverEnabled` and an `isCaptured` stream are in progress in C1 (`lib/core/security/zl_secure_window.dart:16-25`).
+- **Shield on visibility, not on mount.** The tabs are a `StatefulShellRoute.indexedStack` (`lib/core/router/shell_module.dart:14`), so Home stays mounted while another tab or a pushed route is on top. A shield that acquires on mount would keep `FLAG_SECURE` on everywhere. `ZlCaptureShield` (`lib/design/widgets/zl_capture_shield.dart`) acquires only while its screen is visible:
+  - its `ModalRoute` is current (a `RouteAware` subscription to a `RouteObserver` on the root navigator and on each shell branch navigator), and
+  - its branch is the active one (listen to `TickerMode.getNotifier(context)`; inactive `indexedStack` branches have tickers disabled, **to verify** against the go_router version in `pubspec.lock`), and
+  - the app is in the foreground.
+  When any of these turns false it calls `release()`; when all are true again it calls `acquire()`. `ZlSecureWindow` keeps the reference count, so overlapping shields never turn protection off early.
+- **Android:** `FLAG_SECURE` while a shielded screen is visible (blocks screenshots and recording). Recents: Android 13+ `setRecentsScreenshotEnabled(false)` app-wide; Android 12 and below `FLAG_SECURE` app-wide (decided 2026-11-14).
+- **iOS:** still screenshots **cannot be blocked**. `UIScreen.isCaptured` reports recording and mirroring only. While captured, the shield replaces sensitive values with a neutral surface. After a screenshot (`UIApplication.userDidTakeScreenshotNotification`) the app shows a short notice; the screenshot itself already exists (decided 2026-11-14: detect and blur).
+- **Where it is applied:** inside `ZlPinScaffold` (login, signup, payment and change PIN), Home, Wallets, Wallet detail, Account details, Add money, Transaction detail, Payment success, Convert success.
+- **App switcher:** iOS native blur view added when the app enters the background (not on resign active, so Face ID, permission alerts and Control Center do not trigger it), on by default natively, because Flutter may not paint before the snapshot (decided 2026-11-14). Android as above.
+
+### D4. Clipboard · P0
+
+- Dart timers do not run while the app is in the background, and reading the clipboard back to compare can trigger the iOS paste prompt. So expiry is native and the app never reads the clipboard:
+  - **iOS:** `UIPasteboard.general.setItems(_, options: [.localOnly: true, .expirationDate: now + 60 s])` (no Universal Clipboard, system expiry).
+  - **Android:** set the clip with `ClipDescription.EXTRA_IS_SENSITIVE` (Android 13+; the `android.content.extra.IS_SENSITIVE` extra on older versions, **to verify**) and a unique label. On resume after 60 s, check only `primaryClipDescription` (label and timestamp, not the content) and `clearPrimaryClip()` if the label is ours. That checking the description does not show the Android 12+ clipboard access toast is **to verify**; if it does, drop the clear and keep the sensitive flag only.
+- Dart API: `lib/core/security/zl_clipboard.dart`, `ZlClipboard.copySensitive(String value)` over a `zolan/clipboard` method channel. Native code in `MainActivity.kt` and `AppDelegate.swift` (C4, after C1 hands them over).
+- Replaces `copyToClipboard` in `lib/view/wallet/widgets/account_details_body.dart:14`.
+- Future crypto withdrawals: after paste, show first 6 and last 6 characters for the user to compare (clipboard hijack defence).
+
+### D5. Keyboard hygiene · P0
+
+- `ZlTextField`, `ZlOtpInput`, `ZlPhoneField` and `ZlAmountInput` gain a `ZlFieldSensitivity` with a safe default:
+
+| Sensitivity | Used for | Settings |
+|---|---|---|
+| `secret` | Password, current password | `obscureText`, `autocorrect: false`, `enableSuggestions: false`, `enableIMEPersonalizedLearning: false`, `smartDashesType` and `smartQuotesType` disabled, autofill hints only `password` or `newPassword` |
+| `financial` (default for number keyboards) | BVN, account number, ID number, amount, OTP | No suggestions, no autocorrect, no personalised learning, digits only where applicable |
+| `personal` (default for text) | Names, email, address | No suggestions, no autocorrect, no personalised learning; autofill hints allowed |
+| `free` | Payment description, support message, delete reason | Platform defaults. Each opt-in is set by the chunk that owns that screen |
+
+- Default is never `free`, so a new field cannot forget. PIN entry uses the in-app keypad, so no system keyboard sees it.
+- Third-party keyboards on Android cannot be blocked; the in-app keypad and the flags above are the mitigation.
+
+### D6. Memory hygiene · P0
+
+- Dart strings are immutable and cannot be zeroed, so the goal is **short lifetime and few copies**:
+  - PIN: lives only in `ZlPinScaffold` state; cleared on submit, on error, on dispose and when the app goes to the background.
+  - Passwords and OTPs: cleared from controllers right after submit and on session end; `LoginController`, `SignupController`, `ForgotController` and `SecurityController` reset secrets in `onClose` and on session end.
+  - `SignupDraft.toJson` drops `password` (it is sent directly in the signup request body, never serialized for anything else).
+  - No secret in string interpolation, `toString`, exception messages or route `extra`.
+- User-scoped controllers registered with `fenix: true` are reset on session end through `ZlUserScope` (D10).
+
+### D7. Temp files and KYC images · P0 (rules), P1 (provider SDK review)
+
+- `lib/core/security/zl_temp_files.dart`: `ZlTempFiles.track(File)`, `deleteAfter(Future upload, File file)`, `purge()`. Everything goes in a `zolan_tmp` folder under the temp directory; `purge()` runs on cold start and on session end.
+- Picker images are deleted after upload succeeds or the user cancels. Statements are written to `zolan_tmp`, shared, then deleted, not written to public Downloads (`lib/core/data/transaction_repository.dart:96`).
+- iOS file protection class for that folder: `complete` (**to verify** impact on uploads after lock).
+- KYC provider SDK, when chosen: review where it stores captures and whether it uploads directly (**to verify** at selection).
+
+### D8. Logs, analytics, crash reports, routes · P0
+
+- **Status:** `ZlLog` with redaction in progress in C1 (`lib/core/log/zl_log.dart`), based on `CORE/net/log_interceptor.dart` and the key list in `CORE/net/api_client.dart:33`, extended for Zolan.
+- **Rules:**
+  - `print` and `debugPrint` only inside `lib/core/log/` (CI grep).
+  - Do not port `OGO/lib/core/api/contract_recorder.dart` as is: it writes unredacted bodies to `systemTemp`.
+  - No sensitive data in route paths or query strings: ids only (transaction id, currency code, channel code are fine; never amounts, names, account numbers, addresses). The lock redirect's `from` holds a route location, which follows the same rule.
+  - Crash SDK (P1): only after a scrubber exists; opaque user id; strip route queries from breadcrumbs; scrub exception messages through `ZlLog.redactText`.
+  - Analytics (P1): event names and coarse values; no amounts tied to user ids; no recipient data.
+
+### D9. Receipt and share minimisation · P0
+
+- Receipt share text (`lib/view/home/widgets/home_format.dart:44-56`): amount, type, status, date, reference, counterparty with the identifier masked; drop the free-text note.
+- Account details share: name, bank and number only (no balance, no email).
+- Deposit address share: address and network only.
+- Share sheets are always user-initiated; nothing is shared automatically.
+
+### D10. Wipe on logout, account switch and delete · P0
+
+- `ZlSessionHub` (E1) runs registered teardowns on every session end. Teardowns registered by their owners:
+
+| Teardown | Owner |
 |---|---|
-| `lib/core/config/` | `ZlEnv` |
-| `lib/core/security/` | Secure store, session hub, app lock, biometrics, step-up, secure window, clipboard, device integrity |
-| `lib/core/guards/` | `ZlMoneyGuard`, policy, rules, `ZlMoneyNav` |
-| `lib/core/validation/` | Pure validators (NUBAN, BVN, IBAN, crypto address, CNY payout) |
-| `lib/core/log/` | `ZlLog` with redaction |
-| `lib/core/net/` | API client, interceptors, pinning (API phase) |
+| Tokens and per-user secure items (`ZlSecureStore.clear`, biometric opt-in) | D1 |
+| User-scoped controllers reset (`ZlUserScope.resetAll`) | D10 |
+| Encrypted boxes cleared, key deleted (only once D2's box exists, P1) | D2 |
+| Temp files purged | D7 |
+| Android: clip cleared if its label is ours (content never read); iOS: system expiry already applies | D4 |
+| Biometric key revoked on server (delete only, P1) | E4 |
 
-### S1. Environment and release config · P0
+- `ZlUserScope` in `lib/core/security/zl_user_scope.dart`: controllers that hold user data register a reset callback; on session end every callback runs, so the next user starts clean.
 
-- **Purpose:** one place for build-time config; release builds refuse unsafe config.
-- **Port from OgoDrop:** `OGO/lib/core/config/app_env.dart` (`isMissingLiveConfig` refuses an empty, placeholder or non-https `BASE_URL` in release) and the `StartupErrorApp` branch in `OGO/lib/main.dart:26`.
-- **Zolan shape:** `lib/core/config/zl_env.dart`
+### D11. Backups · P0
 
-```dart
-abstract final class ZlEnv {
-  static bool get isDev;
-  static Uri get apiRoot;
-  static bool get usesMocks;
-  static bool get isMissingLiveConfig;
-  static List<String> get pinnedSpkiHashes;
-}
-```
+- **Status:** C1 is adding `data_extraction_rules.xml` and `backup_rules.xml` and the manifest entries.
+- Keychain items use `this_device` accessibility so they never sync or restore elsewhere. GetStorage holds no sensitive data, so a restored GetStorage file is harmless (and the install marker logic treats it as a fresh install for secure items).
 
-- `--dart-define` names: `APP_ENV`, `BASE_URL`, `USE_MOCKS`, `PINS` (comma separated base64 SHA-256 SPKI hashes).
-- **Differs from OgoDrop:** also refuses release builds with `USE_MOCKS=true`, and `ZlData.register()` must throw in release if mocks are selected. A money app must never ship a mock ledger.
-- **Plugs into:** `lib/main.dart` (show `StartupErrorApp` before `initializeZolan()`), `lib/core/data/data_module.dart` (choose mock or API repositories).
-- **Backend contract:** none.
+### D12. Network security · P0 (TLS-only client), P1 (pinning). Needs API
 
-### S2. Session and token lifecycle · P0
+- **Port** `CORE/net/` structure into `lib/core/net/` (envelope check on 2xx, retries only for keyed mutations, timeout profiles). Port, do not depend on `sanga_ride_core` (open decision 2).
+- **The API client enforces TLS itself.** Android `network_security_config.xml` and iOS ATS do not govern `dart:io` sockets, so they are defence in depth for native SDKs only. `ZlApiClient` rejects any base URL or redirect that is not `https`, in every build mode; `ZlEnv` also refuses non-https in release (C1).
+- **Debug proxying:** `debug-overrides` in `network_security_config.xml` may trust user CAs in debug builds only; never in release.
+- **Pinning (P1), mechanism to verify.** `badCertificateCallback` only runs for certificates that already failed validation, so it cannot pin a valid chain or check an SPKI or intermediate. Candidates to evaluate:
+  - `SecurityContext(withTrustedRoots: false)` with the issuing intermediate or root bundled (certificate pinning, not SPKI; rotation needs a release).
+  - A native HTTP stack (`cronet_http` on Android, `cupertino_http` on iOS) so platform pinning applies (`<pin-set>` in network security config, `NSPinnedDomains` in `Info.plist`).
+  - A maintained pinning package (**to verify** maintenance and how it checks).
+  Whatever is chosen: at least two pins (current and next key, or two CAs), pins from `ZlEnv`, add the next pin one release before rotating, force update (E7) as the escape hatch, API host only. Pin failure maps to `ZlErrorCode.insecureConnection`.
+- Headers on every request: `X-Device-Id`, `X-App-Version`, `X-Platform`, `X-Request-Id`, plus `Idempotency-Key` on mutations. `X-Device-Id` is a spoofable signal for the server's risk model, never proof of a device; proof comes from attestation (E5, P1) and device-bound keys (E4, P1).
+- Request signing with a device HMAC is not planned; TLS, pinning and per-transfer proofs (E4) cover the money paths.
 
-- **Purpose:** tokens live only in secure storage, refresh is single flight, any session-ending response tears everything down and lands on login.
-- **Port from OgoDrop:**
-  - `CORE/net/secure_token_store.dart` (Keychain `first_unlock_this_device`, `synchronizable: false`, install marker in GetStorage that deletes Keychain tokens surviving a reinstall).
-  - `CORE/runtime/session_hub.dart` (`SessionEndReason`, `register(name, teardown)`, `generation` counter, idempotent `end()`).
-  - `CORE/net/token_refresher.dart` (single-flight `_inFlight`, proactive refresh near `exp`, only a definitive refresh rejection ends the session; network errors do not).
-  - The 401/403 code mapping in `CORE/net/api_client.dart` (`session_revoked` to `otherDevice`, `account_suspended` to `suspended`).
-- **Differs from OgoDrop:**
-  - Android: set `AndroidOptions` explicitly rather than relying on plugin defaults (OgoDrop passes none). Which options are right for `flutter_secure_storage` 10.x is **to verify**.
-  - Keychain accessibility `when_unlocked_this_device` for Zolan, not `first_unlock_this_device`: the app has no background work that needs tokens while the phone is locked. **To verify** once push and background refresh are designed.
-  - Add `SessionEndReason.pinLocked` and `SessionEndReason.deviceRevoked`.
-  - Keep refresh tokens out of any in-memory cache longer than the refresh call (OgoDrop caches both in fields).
-  - WebSocket auth (if added) must not put the token in the query string as `OGO/lib/core/realtime/phoenix_socket.dart:69` does.
-- **Zolan shape:**
+### D13. Request integrity · P0
 
-```dart
-abstract interface class ZlTokenStore {
-  String? get accessToken;
-  bool get hasSession;
-  Future<void> hydrate();
-  Future<void> save({required String accessToken, required String refreshToken});
-  Future<String?> readRefreshToken();
-  Future<void> clear();
-}
+- **Idempotency:** `lib/core/services/zl_money_intent.dart`. Port `CORE/net/idempotency_key.dart` (`Random.secure()`, header `Idempotency-Key`). Unlike OgoDrop, the key is bound to a fingerprint of everything the user approved: a changed field mints a new key; an unknown outcome keeps the key and polls status by key; the UI shows "Processing", never "Failed", for an unknown outcome. The pending key, its fingerprint and preview id are written to `ZlSecureStore` before the send (P0), so a crash or kill mid-send resumes the status check on next launch instead of allowing a second send.
+- **Minor units:** `Money` stores `int minor`; parse from strings. Source compatible: the `Money(double, currency)` constructor stays (rounding to minor units) and `.amount` stays as a display getter, so `home_format.dart`, `zl_transaction_row.dart`, `wallet_transaction_row.dart`, `account_transaction_row.dart` and `payment_amount_screen.dart` compile unchanged. Wire format integer or decimal string (**backend decision**). Stablecoin precision **to verify**.
+- **Server-authoritative amounts:** review shows the server preview (amount, fee, rate, total, payee name, notices) identified by `previewId`; the send call references `previewId`. Client fee estimates on the amount screen are labelled estimates. **Needs API** for the preview endpoint; mock now.
+- **Server-authoritative payee name:** `PayeeRepository.resolve` replaces the in-service lookup (`payment_service.dart:49`).
+- **Format validators** (`lib/core/validation/`) give early feedback only; the server re-validates. BVN exactly 11 digits; NUBAN 10 digits only (the check digit algorithm is unverified, so it is not used; payee resolve is the authority); IBAN mod-97 (P1); CNY payout fields (rules **to verify** with the partner); crypto address checksum and network match (deposit addresses shown only if they match their declared network).
+- **No client credit:** `WalletRepository.deposit` stays mock only and is removed from the production contract.
 
-enum SessionEndReason { loggedOut, expired, revoked, otherDevice, suspended, deleted, pinLocked, deviceRevoked }
+### D14. Deep links and push payloads · P2 (rules apply now)
 
-class ZlSessionHub extends GetxService {
-  int get generation;
-  Stream<SessionEndReason> get ended;
-  void register(String name, FutureOr<void> Function() teardown);
-  Future<void> end(SessionEndReason reason);
-}
-```
+- None exist yet (`AndroidManifest.xml` has only the launcher filter; no `CFBundleURLTypes`).
+- When added: port `OGO/lib/core/router/deep_link.dart` (allow-listed paths, ids resolved by the server, links held through onboarding). Links and notifications only navigate, never act. Money screens reached by link still pass E1 and E3. Push payloads carry ids, not amounts, names or account numbers. Lock-screen text is generic.
 
-- **Files:** `lib/core/security/zl_secure_store.dart`, `lib/core/security/zl_session_hub.dart`; `SessionController` listens to `ended` and sets `signedOut`.
-- **Router:** `lib/core/router/router.dart` gets `refreshListenable` bound to `SessionController.status` and a `redirect` that sends `signedOut` to `/login`, `locked` to `/login/pin?from=<location>`, and blocks every non-auth route until `signedIn`. This is the one place auth is enforced for navigation.
-- **Plugs into:** `SessionController.logout()`, `logout_sheet.dart`, `DeleteAccountController.delete()`, splash bootstrap, every API call (through S12).
-- **Backend contract:**
-  - `POST /auth/refresh` with rotation, refresh token reuse detection revokes the family.
-  - `POST /auth/logout` (this device), `POST /auth/logout-all`.
-  - Error codes `session_expired`, `session_revoked`, `account_suspended`.
-  - Short access token life (proposal: 10 to 15 minutes), refresh bound to device id.
+### D15. Release hardening and dependency hygiene · P0
 
-### S3. App lock and privacy cover · P0 (biometric unlock P1)
+| Item | Target | Status |
+|---|---|---|
+| Env config | `ZlEnv` refuses missing, placeholder or non-https `BASE_URL`, and mocks, in release | C1 in progress (`lib/core/config/zl_env.dart`) |
+| No mocks in release | Today `ZlData.register()` always registers mocks (`lib/core/data/data_module.dart:9-22`) and `main.dart` never reads `ZlEnv`. Target: `register()` branches on `ZlEnv.usesMocks`; in release with no real implementation for a repository it throws, and `main.dart` shows `StartupErrorApp`. No demo builds (decided) | Integrator (both files are integrator-owned) |
+| Signing | Release signing from env; build fails if missing (no fallback to debug as OgoDrop has) | C1 in progress |
+| Signing key custody | Upload key in a secrets manager or CI secret store, never in the repo or a laptop only; Play App Signing enrolled so Google holds the app signing key; documented recovery (**to verify** with whoever owns the Play Console) | Process |
+| Obfuscation | `--obfuscate --split-debug-info=build/symbols`, symbols archived | C9 script |
+| R8 | `isMinifyEnabled`, `isShrinkResources`, keep rules per plugin (**to verify**) | C1 in progress |
+| Debug routes | Only under `kDebugMode` (C0 did this for the switches screen) | Landed |
+| Exported components | Only `MainActivity` | Review rule |
+| Secrets | None in Dart; `gitleaks` in CI | C9 |
+| Reproducible builds | Pinned Flutter version in CI (for example a `.fvmrc` or the CI setup step); `flutter pub get --enforce-lockfile` | C9 |
+| Dependencies | `osv-scanner --lockfile=pubspec.lock`; `flutter pub outdated` reviewed; every new package reviewed for permissions and data flows | C9 and review rule |
 
-- **Purpose:** someone holding an unlocked phone cannot open Zolan, and the app switcher never shows balances.
-- **OgoDrop has none of this** (no lifecycle lock, no cover; `OGO/lib/core/security/biometric_vault.dart` only probes capability). Build it new.
-- **Behaviour:**
-  - Cold start with a stored session goes to `locked` (already true today via `restoreSession`).
-  - On `AppLifecycleState.paused`, record the time. On `resumed`, if more than the timeout passed (proposal: 60 s, **product decision**), call `SessionController.lock()`; the router redirect sends the user to `/login/pin?from=...` and back after unlock.
-  - On `inactive` and `hidden`, show a full cover. iOS needs a native view added in `sceneWillResignActive` because the system snapshot can be taken before Flutter paints. Android relies on `FLAG_SECURE` (S11), which also blanks recents.
-  - Biometric unlock with `local_auth` when the user turned it on, PIN fallback always. Changing biometrics on the device turns it off.
-  - 5 wrong unlock PINs (count from the server) end the session with `pinLocked`.
-- **Zolan shape:**
+### D16. Overlay, keyboard extension and WebView defences · P0 (tapjacking, keyboards), rules for WebView
+
+- **iOS third-party keyboards off:** `application(_:shouldAllowExtensionPointIdentifier:)` in `AppDelegate.swift` returns `false` for `.keyboard`. System keyboards (including Chinese pinyin for CNY recipient names) still work. Owned by C4.
+- **Android tapjacking:** set `filterTouchesWhenObscured` on the Flutter view (window level) in `MainActivity.kt`, so touches are dropped while another app's overlay covers the window. Android 12+ already blocks untrusted overlay touches by default (**to verify** per version). Owned by C4.
+- **WebView:** none today. If one is added: https only, no JavaScript bridges that expose tokens or user data, no file or content access, no mixed content, and no money actions inside a WebView.
+
+### E1. Session and auth routing · P0
+
+- `ZlSessionHub` (port of `CORE/runtime/session_hub.dart`): `end(reason)`, `ended`, `generation`, `register(name, teardown)`. Reasons: `loggedOut, expired, revoked, otherDevice, suspended, deleted, pinLocked, deviceRevoked`.
+- `MockLatency.onSessionEnd` (C0) and later the API client call `end` for any `ZlErrorCode.endsSession`.
+- Router: `refreshListenable` on `SessionController.status`; `redirect` sends `signedOut` to `/login`, `locked` to `/login/pin?from=<location>`, and blocks every non-auth route until `signedIn`.
+- Logout and delete go through the hub so D10 always runs.
+
+### E2. App lock · P0 (biometric unlock P1)
+
+- Decided: 60 s timeout, biometric unlock opt-in, both as named constants in one place (`ZlLockPolicy`).
+- **App lock is a privacy screen.** The session token stays valid while locked; the lock stops a person holding the phone from seeing data. Money stays protected by the server-verified PIN or signature on each transfer (E4).
+- `ZlAppLock` (lifecycle observer): records the time on `paused`; on `resumed` past the timeout calls `SessionController.lock()`; the redirect returns the user to the same route after unlock. `pauseFor(Duration)` for deliberate exits (pickers, `url_launcher` in `lib/view/account/support_screen.dart:50`).
+- `ZlBiometrics` (adapt `OGO/lib/core/security/biometric_vault.dart`, which never authenticates): `isAvailable`, `kind`, `authenticate`, `isEnabled`, `setEnabled`. Turned off when device biometrics change.
+- Unlock PIN attempts and lockout are counted by the server (`attemptsLeft`, `pin_locked`).
+- Replaces the in-memory "PIN login" toggle in `lib/controller/account/security_controller.dart:15` with the persisted biometric opt-in.
+
+### E3. Money permissions and guard · P0
+
+- **Thin layer.** No KYC or limit rules in the client. The server returns what the user may do:
 
 ```dart
-class ZlAppLock extends GetxService with WidgetsBindingObserver {
-  ZlAppLock(this._session, this._clock, {this.timeout = const Duration(seconds: 60)});
-  void pauseFor(Duration window);
+class MoneyPermissions {
+  final Map<GuardedAction, ActionPermission> actions;
+  final DateTime expiresAt;
 }
 
-class ZlBiometrics {
-  Future<bool> get isAvailable;
-  Future<ZlBiometricKind> get kind;
-  Future<bool> authenticate(String reason);
-  Future<bool> get isEnabled;
-  Future<void> setEnabled(bool value);
+class ActionPermission {
+  final bool isAllowed;
+  final ZlErrorCode? reason;
+  final Set<PaymentChannel> disabledChannels;
+  final Map<String, Object?> details;
 }
-```
 
-- `pauseFor` exists for flows that leave the app on purpose (camera or photo picker for KYC, `url_launcher` in `lib/view/account/support_screen.dart:50`). `image_picker` is in `pubspec.yaml` but not called yet; whoever wires it must call `pauseFor`.
-- **Files:** `lib/core/security/zl_app_lock.dart`, `lib/core/security/zl_biometrics.dart`, native cover in `ios/Runner/SceneDelegate.swift`.
-- **Plugs into:** `lib/view/auth/login_pin_screen.dart` and `lib/controller/auth/login_controller.dart` (unlock and return to `from`), `lib/view/account/security_screen.dart` (replace the in-memory "PIN login" toggle with a persisted "Unlock with Face ID / fingerprint" toggle), future picker call sites (call `pauseFor`).
-- **Backend contract:** unlock PIN verification `POST /auth/pin/verify` returns `attemptsLeft` and `pin_locked`.
-
-### S4. Money action guard · P0
-
-- **Purpose:** every money action checks the same requirements, from every entry point, and the service refuses if a screen forgot.
-- **Port from OgoDrop:** `OGO/lib/core/guards/access_guard.dart` (`can`, `ensure(context, action)`, re-entrancy flag), `guard_policy.dart` (action to requirement map), `requirement_rule.dart` (`met/unmet/unknown`, `refresh`, `recheck`, `resolve(context, action)`). OgoDrop enforces at call sites only (for example `OGO/lib/view/wallet/cash_out_amount_screen.dart:63`).
-- **Differs from OgoDrop:**
-  - Enforce in three layers: router redirect for session (S2), `ZlMoneyGuard.ensure` at the entry, and `ZlMoneyGuard.can` again inside the service before any money call (throws `ZlApiException` with `ZlErrorCode.guardRefused`).
-  - Entries go through one navigation facade, `ZlMoneyNav`, so screens never push money routes directly. A CI grep enforces this (section 5.4).
-  - Requirements include risk and config, not just KYC.
-- **Zolan shape:** `lib/core/guards/`
-
-```dart
 enum GuardedAction { send, convert, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
-
-enum Requirement { kycCleared, channelEnabled, appSupported, deviceTrusted, deviceIntact }
-
-class ZlMoneyGuard extends GetxService {
-  bool can(GuardedAction action, {PaymentChannel? channel});
-  Future<bool> ensure(BuildContext context, GuardedAction action, {PaymentChannel? channel});
-}
-
-abstract final class ZlMoneyNav {
-  static Future<void> startSend(BuildContext context, {PaymentChannel? channel});
-  static Future<void> startConvert(BuildContext context, {Currency? from});
-  static Future<void> startAddMoney(BuildContext context, {Currency? currency});
-  static Future<bool> startGetAccount(BuildContext context, Currency currency);
-}
 ```
 
-- **Rules:** `KycRule` (from `HomeController.kycStatus`; whether `pending` may send is a **product decision**, today it may), `ChannelEnabledRule` (S15), `AppSupportedRule` (S15), `DeviceTrustRule` (S8), `IntegrityRule` (S9).
-- **Plugs into:** replaces `_guarded` in `lib/view/home/home_screen.dart:67`; adds guards to `lib/view/wallet/wallet_detail_screen.dart:167-178`, `lib/view/rates/rates_screen.dart:112`, `lib/view/payment/payment_home_screen.dart:23`, `lib/view/wallet/add_money_screen.dart:59`; services in `lib/core/services/payment/payment_service.dart` and the convert path.
-- **Backend contract:** the server enforces the same rules and returns `kyc_required`, `channel_disabled`, `device_unverified`, `device_restricted`, `upgrade_required`. The client guard is UX; the server is the authority.
+- `ZlMoneyGuard` (shape from `OGO/lib/core/guards/access_guard.dart`): `can(action, {channel})` reads fresh permissions; `ensure(context, action, {channel})` refetches if stale, fails closed if unavailable, and hands a denial to `ZlDenialPresenter`, which maps the server's reason to UI (`kycRequired` to the existing verify sheet, `channelDisabled` to a notice, `upgradeRequired` to the update gate, `deviceRestricted` to a banner, anything else to the server message).
+- The client check is UX: it avoids sending users into a flow that will be refused. The server is the control and enforces every rule on every money call.
+- Entry points go through `ZlMoneyNav` (`startSend`, `startConvert`, `startAddMoney`, `startGetAccount`); services call `can` again before the repository and throw `guardRefused`.
+- **Backend contract:** `GET /me/permissions` (or a field on `/me`) with reasons and `expiresAt`; the server also enforces on every money call.
+- **Mock:** a `MockSwitches` map from action to denial reason, plus `permissionsUnavailable` to test fail closed.
 
-### S5. Transaction authorisation · P0 (PIN), P1 (device-bound biometric signing)
+### E4. Transaction proof and step-up · P0 (PIN), P1 (biometric signing)
 
-- **Purpose:** a transfer only happens with fresh proof from the user, verified by the server in the same request that moves the money.
-- **P0, PIN in the request:** remove the separate `verifyPin` before `send`. `WalletRepository.send` and `convert` take a `TransactionAuth`, which can only be built by `ZlStepUp`. The server verifies the PIN and executes atomically.
-- **P1, biometric signing. Port** `OGO/lib/core/services/wallet/biometric_signing_service.dart`:
-  - Hardware ECDSA P-256 key, `setInvalidatedByBiometricEnrollment: true`, enrol `POST /me/biometric-keys` with PIN, `keyId` returned.
-  - Per transfer: `POST .../challenge` returns `{nonce, challengeId}`; sign; send `{auth: {type: 'biometric', keyId, challengeId, signature}}`.
-  - Handle `biometric_key_revoked`, `pin_required`, `signature_invalid`.
-- **Differs from OgoDrop because Zolan moves more money, across borders:**
-  - Signed payload binds everything the user approved: `nonce|idempotencyKey|amountMinor|currency|channel|beneficiaryIdOrRecipientHash|payoutCurrency|quoteId`. OgoDrop signs only `nonce|amount|accountId` (`biometric_signing_service.dart:166`).
-  - No silent re-enrolment without a biometric prompt (OgoDrop re-enrols with `confirmsPresence: false` at line 135).
-  - Challenge expires in 2 minutes and is single use.
-  - Above a server-set threshold, or for a first payment to a new beneficiary, the server can require PIN even when biometric is on (`step_up_required` with `methods: ['pin']`).
-- **Zolan shape:** `lib/core/security/zl_step_up.dart`
+- The send flow collects the PIN (as designed) and the PIN travels **in the transfer request** (`TransactionAuth`); the separate `verifyPin` call goes.
+- Other actions (convert, add beneficiary, delete account) ask for proof only when the server returns `stepUpRequired` with `details.methods`. The threshold is the server's.
+- `TransactionAuth` (`PinAuth`, later `BiometricAuth`) has library-private constructors; only `ZlStepUp.authorise` mints one, so money cannot move without it (compile-time).
+- P1 biometric signing: port `OGO/lib/core/services/wallet/biometric_signing_service.dart` but sign everything approved (`nonce|idempotencyKey|previewId|amountMinor|currency|channel|recipient`), not only `nonce|amount|accountId` (OgoDrop line 166), and no silent re-enrol without a prompt (OgoDrop line 135).
 
-```dart
-sealed class TransactionAuth {
-  Map<String, Object?> toJson();
-}
+### E5. Device signals and integrity response · P0 (framework, mocks), P1 (detection and attestation)
 
-final class PinAuth extends TransactionAuth { }
-final class BiometricAuth extends TransactionAuth { }
-
-class ZlStepUp {
-  Future<TransactionAuth?> authorise(BuildContext context, StepUpRequest request);
-}
-```
-
-- `TransactionAuth` subclasses have library-private constructors so only `ZlStepUp` can mint them; any code path that sends money must have gone through it.
-- **Plugs into:** `lib/view/payment/payment_pin_screen.dart`, `PaymentController.submit`, `PaymentService.submit`, convert (`lib/controller/wallet/convert_controller.dart:101`) when the server answers `step_up_required`, delete account (S17), change PIN, add beneficiary (P1).
-- **Limits and cool-downs** are server rules surfaced in the app: `limit_exceeded` (with remaining amount), `beneficiary_cooling_off` (with `availableAt`), `new_device_cooling_off`. The app shows them; it never computes them.
-
-### S7. Idempotency and duplicate-send protection · P0
-
-- **Port from OgoDrop:** `CORE/net/idempotency_key.dart` (`IdempotencyKey.newFor(intent)`, `Random.secure()`, header `Idempotency-Key`), the retry rule in `CORE/net/api_client.dart` (mutations retry only with a key), `ApiException.outcomeUnknown` in `CORE/net/api_exception.dart:20`, and the service pattern `_key ??= IdempotencyKey.newFor('cashout')`, cleared only on a definitive outcome.
-- **Differs from OgoDrop:**
-  - The key is bound to a payload fingerprint. `ZlMoneyIntent` holds `{key, fingerprint}`; if any approved field changes, a new key is minted. OgoDrop keeps the key per service field, which is fine for its single cash-out shape but not for Zolan's editable flow.
-  - On `outcomeUnknown` the app shows "Processing" and polls `GET /transfers/by-key/:key`. It never shows "failed" and never re-mints the key.
-  - The mirrored body field (`OGO/lib/core/api/idempotency_body_key.dart`) is not needed if the backend reads the header. **Backend decision.**
-- **Zolan shape:** `lib/core/services/zl_money_intent.dart`
-
-```dart
-class ZlMoneyIntent {
-  ZlMoneyIntent(this.intent);
-  String keyFor(Object fingerprint);
-  void settle();
-  void keepForRetry();
-}
-```
-
-- **Plugs into:** replaces `_attemptKey` in `lib/controller/payment/payment_controller.dart:54,135` and `_settled` in `payment_service.dart`; convert; create account details; add beneficiary.
-- **Backend contract:** `Idempotency-Key` on every mutation; server stores key plus request hash for at least 24 hours; same key with a different hash returns `idempotency_conflict`; `GET` by key for status.
-
-### S8. Device trust and binding · P1
-
-- **Purpose:** a password alone is never enough on a new device.
-- **Behaviour:**
-  - Device id: random 128-bit, created once, stored in secure storage (pattern from OGO `deviceId` in `biometric_signing_service.dart`). Sent as `X-Device-Id`.
-  - Login on an unknown device requires email OTP plus PIN, then the device enters a cool-down (proposal 24 h: lower send limit, no new beneficiaries; **product decision**). The user gets an email alert.
-  - Account > Security > Devices: list name, platform, last seen, current device badge; revoke one or all others (step-up with PIN).
-  - P1 later: App Attest (iOS) and Play Integrity (Android) tokens on login and enrolment. **To verify** cost and availability for Nigerian Play Store users.
-- **Files:** `lib/core/data/device_repository.dart`, `lib/model/account/trusted_device.dart`, `lib/controller/account/devices_controller.dart`, `lib/view/account/devices_screen.dart`, route `AccountRoutes.devices`.
-- **Backend contract:** `GET /me/devices`, `DELETE /me/devices/:id`, `POST /auth/device/verify`, codes `device_unverified`, `new_device_cooling_off`, push of `session_revoked` to revoked devices.
-
-### S9. Device integrity · P1 (graded response framework P0 with mocks)
-
-- **Purpose:** detect rooted, jailbroken, emulator, debugger and hooking environments and respond in proportion.
-- **Detection:** local heuristics plus server attestation (S8). Candidate packages such as `freerasp` or `safe_device` are **to verify** (maintenance, false positives on Nigerian OEM ROMs, licence). Local checks are bypassable, so the server decision (from attestation) is authoritative.
-- **Graded response (proposal, product decision):**
-
-| Signal | Response |
-|---|---|
-| Clean | Normal |
-| Emulator or debugger in a release build | Allow viewing and receiving; block send, convert and withdraw; show a banner |
-| Rooted or jailbroken | Allow viewing and receiving; send capped and biometric signing disabled (PIN only); banner; server flags the account |
-| Hooking or repackaged app detected | End session (`deviceRevoked`), show a blocking screen |
-
-- **Zolan shape:** `lib/core/security/zl_device_integrity.dart`
+- `ZlDeviceSignals` reports `{deviceId, platform, appVersion, integrity}` (headers, plus attestation tokens in P1 from App Attest and Play Integrity, **to verify**). Detection package (`freerasp`, `safe_device` or native checks) **to verify**.
+- Local response is a single selected enum value; each response is its own switch branch so it can be swapped or commented out in one place (decided 2026-11-14):
 
 ```dart
 enum IntegrityLevel { clean, suspicious, compromised, tampered }
 
-abstract interface class ZlDeviceIntegrity {
-  Future<IntegrityLevel> assess();
+enum IntegrityResponse { reportOnly, warn, blockMoneyActions, signOut }
+
+abstract final class ZlIntegrityPolicy {
+  static const IntegrityResponse selected = IntegrityResponse.reportOnly;
+}
+
+Future<void> respondToIntegrity(IntegrityLevel level) async {
+  if (level == IntegrityLevel.clean) return;
+  switch (ZlIntegrityPolicy.selected) {
+    case IntegrityResponse.reportOnly:
+      await _report(level);
+    case IntegrityResponse.warn:
+      await _report(level);
+      _showBanner(level);
+    case IntegrityResponse.blockMoneyActions:
+      await _report(level);
+      _blockMoneyActions();
+    case IntegrityResponse.signOut:
+      await _report(level);
+      await _signOut();
+  }
 }
 ```
 
-- **Plugs into:** `IntegrityRule` in S4; S2 on `tampered`.
+- The server's answer is applied on top: `deviceRestricted` in permissions (E3) or a session end (E1). The effective result is the stricter of local and server.
+- Device list and revoke: C8 in progress.
 
-### S10. Fraud and abuse UX · P0 (payee name, first payment warning), P1 (rest)
+### E6. Server notices on money screens · P0 (render), needs API
 
-- **Confirmation of payee (P0):** move name lookup out of `PaymentService` into `PayeeRepository.resolve`. The review screen shows the server-returned name as read-only. For manual entry on Alipay or WeChat, where no lookup exists (**to verify** with the payout partner), the user must tick "I have confirmed this name".
-- **First payment warning (P0):** the review screen shows a short warning when the beneficiary is new or has never been paid, with a scam checklist. Copy needs design (README rule: strings come from the design).
-- **Cool-downs and limits (P1):** show `beneficiary_cooling_off` and `limit_exceeded` with a time or amount, not a generic error.
-- **Unusual activity (P1):** server can answer `step_up_required` with `reason: 'unusual_activity'`; the app shows a sheet and requires PIN plus OTP.
-- **Rate limit feedback (P0, cheap):** `rate_limited` with `retryAfter` shows "Try again in N minutes" on OTP, login, PIN and payee lookup screens instead of a generic error.
-- **After password or PIN reset (P1):** 24 h send cool-down and email alert (**product decision**), because reset is the SIM swap and email takeover path.
-- **Files:** `lib/core/data/payee_repository.dart`, `lib/view/payment/payment_review_screen.dart`, `lib/view/payment/recipient_details_screen.dart`.
-- **Backend contract:** `POST /payees/resolve {channel, payoutCurrency, bankCode, accountNumber | alipayId | wechatId}` returns `{name, matchConfidence}`; transfer response includes `isFirstPayment`.
+- The preview (D13) returns `notices: [{kind, message, details}]` such as `firstPayment`, `beneficiaryCoolingOff`, `newDeviceCoolingOff`, `limitExceeded`, `unusualActivity`. The review screen renders them with one `ZlServerNotice` widget; a notice with `blocking: true` disables continue. No client logic decides when a first-payment warning appears.
+- Payee name from the server is read-only on review; mismatch or unresolved states come from the server.
+- `rateLimited` with `details.retryAfter` shows a countdown on OTP, login, PIN and payee lookup.
 
-### S11. Sensitive screen and clipboard handling · P0 (FLAG_SECURE, iOS cover, capture shield), P1 (clipboard)
+### E7. Remote config, kill switch, force update · P0
 
-- **OgoDrop has none of this** (no `FLAG_SECURE`, no screen protection).
-- **Android:** set `FLAG_SECURE` app-wide in release from `MainActivity.kt`. Blocks screenshots, screen recording and recents thumbnails. Receipts stay shareable through the share button. App-wide versus per-screen is a **product decision**; app-wide is recommended because no screen can forget it.
-- **iOS:** screenshots cannot be blocked. Do: snapshot cover (S3); listen to `UIScreen.capturedDidChangeNotification` and blank the PIN pad and account details while recording or mirroring; optionally log `userDidTakeScreenshotNotification` (no PII).
-- **Capture shield:** `ZlCaptureShield` in `lib/design/widgets/zl_capture_shield.dart`, used inside `ZlKeypad` so every PIN pad (`signup_pin_pad.dart`, `login_pin_view.dart`, `payment_pin_screen.dart`, `account_pin_pad.dart`) is covered without touching each screen.
-- **Clipboard (P1):** `ZlClipboard.copySensitive(value, {Duration clearAfter = const Duration(seconds: 60)})` clears only if the clipboard still holds the same value; on Android 13+ marks the clip sensitive through the platform channel. Replaces `copyToClipboard` in `lib/view/wallet/widgets/account_details_body.dart:14`. For future crypto withdrawals, after paste show first 6 and last 6 characters for the user to compare (clipboard hijack defence).
-- **Share:** receipts (`lib/view/home/transaction_detail_screen.dart:39`) and account details are user-initiated; fine. Statements exported to `Downloads` (mock path in `lib/core/data/transaction_repository.dart:96`) should go to app storage and the share sheet instead (P1).
-- **Platform channel:** `zolan/secure_window` with `protectApp`, `setCoverEnabled`, `isCaptured` stream.
+- `ZlRemoteConfig` fetched on cold start and on resume (at most every 5 minutes) from `GET /config/app`: `minSupportedVersion`, `disabledChannels`, `isConvertDisabled`, `isMaintenance`, `notice`. A cached "disabled" never becomes "enabled" offline. `ZlUpdateGate` wraps the app (integrator line in `main.dart`). Server also enforces with `channel_disabled` and `upgrade_required`.
 
-### S12. Network security · P0 (TLS-only client and header contract), P1 (pinning)
+### E8. Account deletion · P0 (client), needs API
 
-- **Port from sanga_ride_core:** `CORE/net/api_client.dart` structure (envelope check even on 2xx, `RetryPolicy` only for keyed mutations, `RequestProfile` timeouts, `validateStatus: (_) => true` with explicit mapping), `CORE/net/log_interceptor.dart` (redaction), `CORE/net/token_refresher.dart`.
-- **Port or depend?** Copy into `lib/core/net/` rather than depending on `sanga_ride_core`. Zolan needs pinning, request headers and error codes that do not belong in a shared ride-hailing package, and the package is a private git dependency of another product. **Product owner decision.**
-- **Differs from OgoDrop:**
-  - Certificate pinning. `CORE` has none (no `SecurityContext`, no `badCertificateCallback`). Zolan pins SPKI SHA-256 hashes: current leaf key, next leaf key, and the issuing intermediate as backup; at least two pins always. Pins come from `ZlEnv.pinnedSpkiHashes`. Rotation: add the next key's pin one release before rotating, keep both for one release after; force update (S15) is the escape hatch. Pinning applies to the API host only, not to KYC provider SDK hosts (**to verify** with the provider).
-  - `badCertificate` maps to a distinct `ZlErrorCode.insecureConnection` (OgoDrop folds it into `offline`).
-  - Headers: `X-Device-Id`, `X-App-Version`, `X-Platform`, `X-Request-Id`, `Idempotency-Key`.
-  - Request signing (HMAC of body with a device key) is **not** planned: TLS plus pinning plus per-transfer signatures (S5) cover the money paths. Revisit if the server team wants it.
-  - Android: `network_security_config.xml` with `cleartextTrafficPermitted="false"` and no `127.0.0.1` exception in release (OgoDrop allows it, per its `network_security_config.xml`). iOS: keep ATS default (today's `Info.plist` has no exceptions).
-- **Backend contract:** error envelope `{code, message, details}` on every non-2xx and a stable list of `code` values (S20).
+- Delete collects the PIN and sends it with the request; the server refuses with `accountHasBalance` or `accountHasPending`. Success ends the session with `deleted` (D10 wipe). Retention is a server and legal matter (section 9).
 
-### S13. Input and data validation · P0
-
-- **Money:** `Money` stores integer minor units (`int minor`) and parses from strings; never `double` on the wire. Wire format: `{"amount": "12500", "currency": "NGN", "scale": 2}` or decimal strings (**backend decision**). Stablecoins use 6 decimals (**to verify** per token and network).
-- **Validators** in `lib/core/validation/`, pure functions returning a `ZlValidation` result:
-
-| Validator | Rule | Priority |
-|---|---|---|
-| `ZlBvn.check` | exactly 11 digits (fixes `minBvnLength = 10`) | P0 |
-| `ZlNuban.check` | 10 digits plus CBN NUBAN check digit against the selected bank code; server name enquiry is authoritative. Algorithm revision for 6-digit institution codes **to verify** | P0 |
-| `ZlIban.check` | ISO 13616 mod-97 and country length table (GBP, EUR payouts later) | P1 |
-| `ZlCnyPayout.check` | Recipient name in Chinese characters or pinyin as the partner requires, Alipay id is email or mainland mobile, WeChat id format, per-transaction CNY cap. All rules **to verify** with the payout partner | P0 |
-| `ZlCryptoAddress.check` | TRON base58check with `T` prefix, EVM `0x` plus EIP-55 checksum, network must match the token's network list | P1 (withdrawals); P0 sanity check before showing a deposit address |
-| Amount | `> 0`, `<= balance - fee`, minor unit precision, server min and max per channel | P0 |
-
-- Deposit addresses from the server are shown only if their format matches the declared network (`Wallet.network` in `lib/model/wallet/wallet.dart`); otherwise show an error, not the address.
-- **Plugs into:** `lib/view/payment/recipient_details_screen.dart:144-147` (today: digits only, max 19), `lib/controller/wallet/account_request_controller.dart`, `lib/controller/payment/payment_controller.dart`, `lib/view/wallet/widgets/account_details_body.dart`.
-
-### S14. Logging, crash reporting, analytics · P0 (logger), P1 (crash SDK)
-
-- **Port:** redaction set from `CORE/net/api_client.dart:33` (`pin, code, otp, password, token, ...accountNumber`), debug-only body logging (`logBodies: kDebugMode` in `OGO/lib/core/api/api.dart`).
-- **Add for Zolan:** `bvn, idNumber, dateOfBirth, address, selfie, document, signature, nonce, challengeId, publicKey, iban, alipayId, wechatId, walletAddress, email, phone`.
-- **Do not port** `OGO/lib/core/api/contract_recorder.dart` as is: it writes unredacted request and response bodies to `systemTemp`. If Zolan wants a contract recorder, it runs through the same redactor.
-- **Zolan shape:** `abstract final class ZlLog { static void debug(String event, [Map<String, Object?> data]); static void warn(...); static void error(Object error, StackTrace stack); }`. Release builds drop `debug`; all data maps pass the redactor. `print` and `debugPrint` are banned outside `lib/core/log/` (CI grep).
-- **Crash SDK rule:** none until the scrubber exists. When added: no user email or phone as user id (use opaque id), strip breadcrumbs of route query params, scrub exception messages through the redactor.
-- **Analytics:** event names and coarse values only; no amounts tied to user ids, no recipient data.
-
-### S15. Remote config, kill switch, force update · P0
-
-- **Purpose:** respond to an incident without a store release.
-- **Zolan shape:**
-
-```dart
-class AppConfig {
-  final String minSupportedVersion;
-  final String? latestVersion;
-  final Set<PaymentChannel> disabledChannels;
-  final bool isConvertDisabled;
-  final bool isMaintenance;
-  final String? notice;
-}
-
-class ZlRemoteConfig extends GetxService {
-  Rx<AppConfig> get config;
-  Future<void> refresh();
-}
-```
-
-- Fetched on cold start and on resume (at most every 5 minutes). Cached copy used offline, but a cached "disabled" never becomes "enabled" offline.
-- `ZlUpdateGate` wraps the app in `lib/main.dart`'s builder and shows a blocking update screen when below `minSupportedVersion` (uses `package_info_plus`, already in `pubspec.yaml`).
-- `ChannelEnabledRule` and `AppSupportedRule` in S4 read it. The server also enforces (`channel_disabled`, `upgrade_required`).
-- **Backend contract:** `GET /config/app?platform=&version=` (unauthenticated, cacheable).
-
-### S16. Notifications and deep links · P2 (rules apply now)
-
-- No push and no deep links exist yet (`AndroidManifest.xml` has only the launcher intent filter; `Info.plist` has no `CFBundleURLTypes`).
-- When added, port `OGO/lib/core/router/deep_link.dart` (allow-listed paths only, ids resolved by the server, links held through onboarding in `PendingLink`).
-- Rules: a link or notification can only navigate, never act (no "approve payment" from a tap); money screens reached by link still pass S2 and S4; push payloads carry an id, not amounts, names or account numbers; lock-screen text is generic ("You received money").
-
-### S17. Account deletion and data retention · P0 (step-up), P1 (retention)
-
-- Delete requires PIN (S5) and is refused by the server while balance is non-zero or transfers are pending (`account_has_balance`, `account_has_pending`).
-- On success: `ZlSessionHub.end(deleted)` wipes secure store, GetStorage, biometric key (revoke on server first, as `OGO/lib/core/services/auth/session_service.dart` does).
-- Retention: AML records kept for the statutory period after closure (Nigeria MLPPA 2022 suggests 5 years, **to verify**); account appears deleted to the user immediately. Apple requires in-app deletion (App Review 5.1.1(v), **to verify** current wording).
-
-### S18. KYC and PII storage · P0
-
-- BVN and ID numbers: sent once over TLS, never stored on device, never logged, shown masked afterwards.
-- Fix the dropped BVN: `WalletRepository.createAccountDetails(currency, {String? bvn})` and pass it from `AccountRequestController`.
-- ID and selfie images from `image_picker` are temp files: delete after upload; never put in GetStorage. A third-party KYC SDK, when chosen, must be checked for its own data flows (**to verify** at selection).
-- Cached profile (`UserProfile`) stays in memory only, as today. If a disk cache is added, it must not include BVN, DOB or address.
-- Consent text for BVN use at the point of collection (**to verify** with counsel against CBN BVN rules).
-
-### S19. Release hardening · P0
-
-| Item | Today | Target |
-|---|---|---|
-| Signing | release uses debug key (`android/app/build.gradle.kts:36`) | Release config from env; build fails if missing (do not copy OgoDrop's fallback to debug signing) |
-| Obfuscation | none | `flutter build ... --obfuscate --split-debug-info=build/symbols`, symbols uploaded to the crash tool and archived; OgoDrop's `codemagic.yaml` lacks both, do not copy |
-| R8 | default | `isMinifyEnabled = true`, `isShrinkResources = true`, keep rules for plugins (**to verify** per plugin) |
-| Backups | default on | `android:allowBackup="false"` plus `dataExtractionRules` excluding everything; Keychain `this_device` items only |
-| Debug routes | none yet | Debug screens only behind `if (kDebugMode)` in `lib/core/router/modules.dart`, as OGO does for its gallery (`OGO/lib/core/router/modules.dart:30`) |
-| Mocks | always on | Refused in release (S1) |
-| Exported components | `MainActivity` exported (needed for launcher) | No other exported components without review |
-| Secrets | none in repo | `gitleaks` in CI; no API keys in Dart (they ship in the binary) |
-| Dependencies | `pubspec.lock` committed | `osv-scanner --lockfile=pubspec.lock` and `flutter pub outdated` in CI |
-
-### S20. Error code contract · P0
-
-`ZlApiException` gains a code: `ZlApiException(String message, {ZlErrorCode code = ZlErrorCode.unknown, Map<String, Object?> details = const {}})`. Keeping `message` positional keeps every existing `throw const ZlApiException('...')` compiling.
-
-```dart
-enum ZlErrorCode {
-  unknown, validation, offline, timeout, outcomeUnknown, insecureConnection,
-  sessionExpired, sessionRevoked, accountSuspended,
-  pinIncorrect, pinLocked, stepUpRequired,
-  rateLimited, limitExceeded, beneficiaryCoolingOff, newDeviceCoolingOff,
-  deviceUnverified, deviceRestricted, guardRefused,
-  kycRequired, channelDisabled, upgradeRequired, maintenance,
-  quoteExpired, idempotencyConflict, payeeUnresolved,
-  accountHasBalance, accountHasPending,
-}
-```
-
-Server `code` strings map 1:1 in snake_case.
-
-### 3.21 Backend contract summary (proposal to agree with the API team)
+### 4.1 Backend contract summary (proposal to agree with the API team)
 
 | Need | Endpoint or field |
 |---|---|
-| Common headers | `Authorization: Bearer`, `X-Device-Id`, `X-App-Version`, `X-Platform`, `X-Request-Id`, `Idempotency-Key` on mutations |
-| Error envelope | `{code, message, details}`; `details.attemptsLeft`, `details.retryAfter`, `details.availableAt`, `details.remaining` |
+| Common headers | `Authorization`, `X-Device-Id`, `X-App-Version`, `X-Platform`, `X-Request-Id`, `Idempotency-Key` on mutations |
+| Error envelope | `{code, message, details}`; `details.attemptsLeft`, `retryAfter`, `availableAt`, `remaining`, `methods` |
 | Tokens | `POST /auth/refresh` (rotating), `POST /auth/logout`, `POST /auth/logout-all` |
-| Unlock PIN | `POST /auth/pin/verify` returns `attemptsLeft` or `pin_locked` |
+| Unlock PIN | `POST /auth/pin/verify` with `attemptsLeft` or `pin_locked` |
+| Permissions | `GET /me/permissions` with reasons and `expiresAt` |
 | Devices | `GET /me/devices`, `DELETE /me/devices/:id`, `POST /auth/device/verify` |
 | Payee | `POST /payees/resolve` |
-| Transfer | `POST /transfers {amount, currency, channel, beneficiaryId \| recipient, payoutCurrency, quoteId, note, auth}`; `GET /transfers/by-key/:key` |
-| Convert | `POST /conversions {quoteId, auth?}` with `Idempotency-Key`; `step_up_required` above threshold |
+| Preview | `POST /transfers/preview` returns `previewId`, amounts, fee, rate, total, payee name, notices, required proof |
+| Transfer | `POST /transfers {previewId, auth}`; `GET /transfers/by-key/:key` |
+| Convert | `POST /conversions {quoteId, auth?}` |
 | Biometric (P1) | `POST /me/biometric-keys`, `DELETE /me/biometric-keys/:id`, `POST /transfers/challenge` |
+| Signals (P1) | Attestation on login and enrolment |
 | Config | `GET /config/app` |
 | Deletion | `POST /me/delete {auth}` |
-| Deposits | **No client credit endpoint.** Deposits arrive from partner webhooks; the app polls or listens. `WalletRepository.deposit` stays mock only |
+| Deposits | No client credit endpoint; deposits arrive from partners |
 
 ---
 
-## 4. OgoDrop patterns: port, adapt, or do differently
+## 5. OgoDrop patterns: port, adapt, or do differently
 
 | OgoDrop piece | Path | Zolan decision |
 |---|---|---|
-| `SecureTokenStore` with install marker | `CORE/net/secure_token_store.dart` | **Port**, add explicit Android options, `when_unlocked_this_device` (to verify) |
-| `SessionHub` with generation and teardowns | `CORE/runtime/session_hub.dart` | **Port**, add `pinLocked`, `deviceRevoked` |
-| `SessionExpiry` push over stack, resume for same user | `OGO/lib/core/services/session_expiry.dart` | **Adapt**: Zolan uses a router redirect with `from` instead of pushing over the stack; money flows restart rather than resume |
-| `TokenRefresher` single flight | `CORE/net/token_refresher.dart` | **Port** |
-| `AccessGuard`, `guard_policy`, `RequirementRule` | `OGO/lib/core/guards/` | **Port and extend**: three layers, `ZlMoneyNav`, risk and config rules |
-| `BiometricVault` | `OGO/lib/core/security/biometric_vault.dart` | **Adapt** into `ZlBiometrics`, which also authenticates for app unlock (OgoDrop never calls `authenticate`) |
-| `BiometricSigningService` | `OGO/lib/core/services/wallet/biometric_signing_service.dart` | **Port with changes** (P1): bind idempotency key, currency, channel, recipient and quote; no silent re-enrol |
-| `IdempotencyKey` and keyed retries | `CORE/net/idempotency_key.dart`, `CORE/net/api_client.dart` | **Port**, bind to payload fingerprint, add status-by-key |
-| `IdempotencyBodyKey` | `OGO/lib/core/api/idempotency_body_key.dart` | Only if the backend needs the body field |
-| `RedactedLogInterceptor` | `CORE/net/log_interceptor.dart` | **Port**, extend key list |
-| `ContractRecorder` | `OGO/lib/core/api/contract_recorder.dart` | **Do differently**: redact before writing, or skip |
-| `AppEnv` release refusal | `OGO/lib/core/config/app_env.dart` | **Port**, also refuse mocks in release |
-| Deep link allow-list | `OGO/lib/core/router/deep_link.dart` | **Port** when links arrive |
-| Gallery only in debug | `OGO/lib/core/router/modules.dart:30` | **Port** pattern for the debug switches screen |
-| No pinning, no FLAG_SECURE, no app lock, no integrity checks, no obfuscation, debug-sign fallback | `CORE/net/`, `OGO/android/...`, `OGO/codemagic.yaml` | **Do differently**: Zolan builds all of these |
+| `SecureTokenStore` with install marker | `CORE/net/secure_token_store.dart` | **Ported** in C1 |
+| `SessionHub` | `CORE/runtime/session_hub.dart` | **Port** (E1), add `pinLocked`, `deviceRevoked` |
+| `SessionExpiry` | `OGO/lib/core/services/session_expiry.dart` | **Adapt**: router redirect with `from` instead of pushing over the stack |
+| `TokenRefresher` | `CORE/net/token_refresher.dart` | **Port** (D1), needs API |
+| `AccessGuard`, `guard_policy`, `RequirementRule` | `OGO/lib/core/guards/` | **Port the shape only**: rules become server reasons (E3) |
+| `BiometricVault` | `OGO/lib/core/security/biometric_vault.dart` | **Adapt** into `ZlBiometrics` that authenticates (E2) |
+| `BiometricSigningService` | `OGO/lib/core/services/wallet/biometric_signing_service.dart` | **Port with changes** (E4, P1) |
+| `IdempotencyKey`, keyed retries | `CORE/net/idempotency_key.dart`, `CORE/net/api_client.dart` | **Port**, bind to payload (D13) |
+| `RedactedLogInterceptor` | `CORE/net/log_interceptor.dart` | **Ported** into `ZlLog` in C1 |
+| `ContractRecorder` | `OGO/lib/core/api/contract_recorder.dart` | **Do differently**: redact first, or skip |
+| `AppEnv` | `OGO/lib/core/config/app_env.dart` | **Ported** in C1 as `ZlEnv`, also refuses mocks |
+| Deep link allow-list | `OGO/lib/core/router/deep_link.dart` | **Port** when links arrive (D14) |
+| Debug-only gallery | `OGO/lib/core/router/modules.dart:30` | **Ported** for the switches screen in C0 |
+| No pinning, no screen protection, no app lock, no keyboard or clipboard hygiene, no obfuscation, debug-sign fallback | `CORE/net/`, `OGO/android/...`, `OGO/codemagic.yaml` | **Do differently**: Zolan builds all of these |
 
 ---
 
-## 5. Keeping it going
+## 6. Keeping it going
 
-### 5.1 Security checklist for every feature
+### 6.1 Checklist for every feature
 
 A builder answers each line in the PR description. "N/A" needs a reason.
 
-1. **Money action?** Entry goes through `ZlMoneyNav`, the action is in `GuardedAction`, and the service calls `ZlMoneyGuard.can` before the repository.
-2. **Moves or commits money?** Repository method takes `TransactionAuth` and an idempotency key from `ZlMoneyIntent`; amounts are `Money` in minor units.
-3. **Outcome unknown handled?** Timeouts show "Processing", not "Failed".
-4. **New error states?** Mapped to a `ZlErrorCode`; the screen handles `rateLimited`, `stepUpRequired`, `sessionRevoked` through shared handlers.
-5. **New route?** Lives behind the router redirect (no public route without review); debug screens only under `kDebugMode`.
-6. **Shows or copies sensitive data?** Uses `ZlClipboard.copySensitive`; PIN entry uses `ZlKeypad` (shielded).
-7. **Stores anything?** Secrets only in `ZlSecureStore`; never PII in GetStorage; temp files deleted.
-8. **Logs anything?** Only through `ZlLog`; checked the key is in the redaction list.
-9. **Backgrounds the app (picker, browser, share)?** Calls `ZlAppLock.pauseFor`.
-10. **Input from a user, link, QR or push?** Validated in `lib/core/validation/`, server re-validates.
-11. **New package?** Licence, maintenance, permissions and data flows reviewed; added to the dependency audit.
-12. **New mock behaviour?** A switch in `MockSwitches` for each security branch so it can be seen on a simulator.
+1. **Policy?** Does the feature contain a rule (limit, tier, threshold, cool-down, warning trigger)? Move it to an API field and render it.
+2. **Fail closed?** What happens when the server answer is missing or stale? Money actions must block.
+3. **Money action?** Entry through `ZlMoneyNav`; action in `GuardedAction`; service calls `ZlMoneyGuard.can`.
+4. **Moves money?** Repository takes `TransactionAuth` and a key from `ZlMoneyIntent`; amounts are `Money` in minor units; the executed amount is the server preview.
+5. **Unknown outcome?** Shows "Processing", polls by key.
+6. **Data classified?** Every new field appears in the section 3 inventory with its storage, logs, screen, clipboard, share, push, backup and wipe treatment.
+7. **Stored?** Nothing sensitive outside `ZlSecureStore`; GetStorage for non-sensitive flags only; a disk cache of user data needs D2's encrypted box first.
+8. **On screen?** Sensitive screen wrapped in `ZlCaptureShield`.
+9. **Text input?** Uses a `Zl*` field with the right `ZlFieldSensitivity`; no raw `TextField` in views.
+10. **Secrets in memory?** Cleared after submit and registered with `ZlUserScope`.
+11. **Files?** Through `ZlTempFiles`, deleted after use.
+12. **Copied or shared?** `ZlClipboard.copySensitive`; share text minimal.
+13. **Logged, routed, tracked?** Only through `ZlLog`; no PII in route paths, query strings, analytics or breadcrumbs.
+14. **Leaves the app?** `ZlAppLock.pauseFor`.
+15. **Input from user, link, QR or push?** Format check in `lib/core/validation/`; server re-validates.
+16. **New package?** Licence, maintenance, permissions, data flows reviewed.
+17. **New branch?** A `MockSwitches` value so it can be seen on a simulator.
 
-### 5.2 Where enforcement lives so screens cannot forget
+### 6.2 Where enforcement lives so screens cannot forget
 
-| Concern | Enforced in | A screen can forget? |
+| Concern | Enforced in | Can a screen forget? |
 |---|---|---|
-| Signed in and unlocked | `lib/core/router/router.dart` redirect | No |
-| App lock on resume | `ZlAppLock` observer installed once | No |
-| Screenshots (Android), recents | `MainActivity.kt` app-wide | No |
-| PIN pad capture | inside `ZlKeypad` | No |
-| Money requirements | `ZlMoneyNav` at entry, `ZlMoneyGuard.can` in services | Entry: caught by CI grep; service: no |
-| Transfer proof | `TransactionAuth` required by repository signatures, minted only by `ZlStepUp` | No (compile error) |
+| Signed in and unlocked | Router redirect | No |
+| Lock on resume | `ZlAppLock` installed once | No |
+| App switcher | iOS native blur on entering the background (on by default); Android 13+ `setRecentsScreenshotEnabled(false)`, Android 12 and below `FLAG_SECURE` app-wide | No |
+| Overlay touches, keyboards | `filterTouchesWhenObscured` on the Flutter view; iOS keyboard extensions refused in `AppDelegate` | No |
+| PIN pad shield | Inside `ZlPinScaffold`, visibility based | No |
+| Other sensitive screens | `ZlCaptureShield` per screen, active only while visible | Yes: review checklist and the inventory |
+| Keyboard hygiene | Safe default in `Zl*` fields; raw `TextField` banned in views | No (CI grep) |
+| Money permissions | `ZlMoneyNav` at entry; `ZlMoneyGuard.can` in services | Entry: CI grep; service: no |
+| Transfer proof | `TransactionAuth` required by repository signatures | No (compile error) |
 | Idempotency | API client refuses a mutation without a key | No |
-| Session-ending errors | API client calls `ZlSessionHub.end` | No |
-| Redaction | `ZlLog` and the log interceptor | Only by using `print`, caught by lint and grep |
-| Kill switch, force update | `ZlUpdateGate` in `main.dart`, guard rules | No |
+| Session-ending errors | Hub, from mocks and the API client | No |
+| Wipe | Teardowns registered with the hub | Only if a new store skips `ZlUserScope`: review |
+| Redaction | `ZlLog` | Only via `print`: lint and grep |
 
-### 5.3 Code review checks
+### 6.3 Code review checks
 
-- Any new call to `context.go/push` with `PaymentRoutes`, `WalletRoutes.convert`, `WalletRoutes.addMoney` or `getAccountOf` outside `ZlMoneyNav`.
-- Any repository method that moves money without `TransactionAuth` and a key.
-- Any `double` used for an amount that reaches a repository.
-- Any new `ZlApiException` thrown without a code where the UI must react differently.
-- Any `Clipboard`, `SharePlus`, `FlutterSecureStorage`, `LocalAuthentication`, `GetStorage().write` outside its owning wrapper.
+- Any number, tier, threshold or duration that looks like policy in Dart.
+- Any money call without `TransactionAuth`, a key, or a preview id.
+- Any `double` amount that reaches a repository.
+- Any `Clipboard`, `SharePlus`, `FlutterSecureStorage`, `LocalAuthentication`, `GetStorage().write`, `File(` or `getTemporaryDirectory` outside its wrapper.
+- Any raw `TextField` in `lib/view`.
+- Any new route with a parameter that could carry PII.
 - Any new permission in `AndroidManifest.xml` or usage string in `Info.plist`.
-- Any change to `MockSwitches` defaults (must stay "happy path").
+- Any change to `MockSwitches` defaults (must stay on the happy path).
 
-### 5.4 CI checks
+### 6.4 CI checks
 
-`tool/security_check.sh`, run after `flutter analyze`. Each line fails the build on a match:
+`tool/security_check.sh`, run after `flutter analyze`. Each line fails on a match:
 
 | Check | Command sketch |
 |---|---|
-| Analyzer clean | `flutter analyze --fatal-infos` |
-| No print | `grep -rnE '\b(print|debugPrint)\(' lib --include='*.dart' | grep -v '^lib/core/log/'` |
-| Clipboard only in wrapper | `grep -rn 'Clipboard.setData' lib | grep -v 'lib/core/security/zl_clipboard.dart'` |
-| Secure storage only in wrapper | `grep -rn 'FlutterSecureStorage(' lib | grep -v '^lib/core/security/'` |
-| local_auth only in wrapper | `grep -rn 'LocalAuthentication(' lib | grep -v 'lib/core/security/zl_biometrics.dart'` |
-| Money routes only via nav | `grep -rnE 'PaymentRoutes\.(recipientOf|payment)|WalletRoutes\.(convert|addMoney)|getAccountOf' lib/view | grep -v '^lib/view/payment/'` (allow-list file for exceptions) |
-| No cleartext | `grep -rn "http://" lib android/app/src/main ios/Runner` |
-| No double amounts in repos | `grep -rn 'double amount' lib/core/data lib/core/services` |
-| Mocks off in release | build step: `flutter build apk --release --dart-define=USE_MOCKS=true` must fail at startup check (assert in `ZlEnv`) |
-| Release flags | release scripts use `--obfuscate --split-debug-info` |
-| Backup off | `grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml` |
-| Dependencies | `osv-scanner --lockfile=pubspec.lock`; `flutter pub outdated --no-dev-dependencies` reviewed weekly |
+| Analyzer | `flutter analyze --fatal-infos` |
+| No print | `grep -rnE '\b(print|debugPrint)\(' lib | grep -v '^lib/core/log/'` |
+| Clipboard wrapper | `grep -rn 'Clipboard.setData' lib | grep -v 'lib/core/security/zl_clipboard.dart'` |
+| Secure storage wrapper | `grep -rn 'FlutterSecureStorage(' lib | grep -v '^lib/core/security/'` |
+| Biometrics wrapper | `grep -rn 'LocalAuthentication(' lib | grep -v 'lib/core/security/zl_biometrics.dart'` |
+| GetStorage writes | `grep -rn '\.write(' lib | grep -i storage` against `tool/security_allowlist.txt` |
+| Temp files wrapper | `grep -rn 'getTemporaryDirectory\|getApplicationDocumentsDirectory' lib | grep -v 'lib/core/security/'` |
+| Raw text fields | `grep -rnE '(^|[^A-Za-z0-9_])TextField\(' lib/view` against the allow-list (today: `lib/view/rates/widgets/rate_amount_card.dart:60`, a rates calculator) |
+| Money routes via nav | `grep -rnE 'PaymentRoutes\.(recipientOf|payment)\b|WalletRoutes\.(convert|addMoney)\b|getAccountOf' lib/view | grep -v '^lib/view/payment/'` against the allow-list |
+| No cleartext | `grep -rnE 'http://' lib android/app/src/main ios/Runner | grep -vE 'schemas\.android\.com|www\.apple\.com/DTDs|xmlns'` |
+| No double amounts | `grep -rn 'double amount' lib/core/data lib/core/services` |
+| Release flags | `tool/build_release.sh` uses `--obfuscate --split-debug-info` |
+| Backups off | `grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml` |
+| Locked dependencies | `flutter pub get --enforce-lockfile` with the pinned Flutter version |
+| Dependencies | `osv-scanner --lockfile=pubspec.lock` |
 | Secrets | `gitleaks detect --no-git -s .` |
 
-Custom lints (`custom_lint` package) can replace the greps later (P2).
+### 6.5 Device verification with mocks
 
-### 5.5 Device verification with mocks
+The debug switches screen (C0) toggles `MockSwitches`; every mock call goes through `MockLatency.wait()`, which throws the selected error.
 
-`lib/core/data/mock_switches.dart` holds every security branch as a switch, reset on each launch, defaults on the happy path. A debug-only screen (`/debug/security`, registered only when `kDebugMode`) toggles them. `MockLatency.wait()` (`lib/core/data/mock_latency.dart`, called by every mock) reads them, so any mock call can throw the selected error.
+| Switch | What to see |
+|---|---|
+| `sessionOutcome` revokeNext, expireNext, suspendNext | Next call ends the session; login with the reason; back cannot return; wipe ran (clipboard, temp files, controllers) |
+| `persistSession` | Relaunch lands on PIN unlock |
+| `lockTimeout` 5 s | Background 6 s, resume: unlock, then same route |
+| `pinLockAfter` 2 | Two wrong PINs: forced logout |
+| `deviceIntegrity` | Report logged; banner or block only if `ZlIntegrityPolicy.selected` says so |
+| `isNewDevice` | Server-style notice on review (from the mock preview), no client rule |
+| `sendOutcome` | `timeoutAfterCommit` shows Processing then success, one ledger entry |
+| `payeeName` | Review shows the server name, or blocks |
+| `disabledChannels`, `forceUpdate`, `maintenance` | Channel disabled, update gate, maintenance screen |
+| `biometrics` | Toggle hidden, or turned off with a notice |
+| `deniedActions` (new, C4 adds, C5 uses) | The server's reason drives the same sheet from every entry point |
+| `permissionsUnavailable` (new, C4 adds, C5 uses) | Money actions blocked with "could not check"; viewing works |
 
-| Switch | Values | What to see on device |
-|---|---|---|
-| `sessionOutcome` | ok, expireNext, revokeNext, suspendNext | Next call ends the session; app lands on login with the reason; back button cannot return |
-| `persistSession` | off, on | On: kill and relaunch lands on the PIN unlock |
-| `lockTimeout` | 60 s, 5 s | Background for 6 s, return: unlock screen, then same route |
-| `pinLockAfter` | 5, 2 | Wrong PIN twice: `pinLocked`, forced logout |
-| `deviceIntegrity` | clean, suspicious, compromised, tampered | Banner or block per S9 table |
-| `isNewDevice` | off, on | Send capped and add beneficiary refused with cool-down copy |
-| `sendOutcome` | approve, fail, timeoutAfterCommit, rateLimited, limitExceeded, stepUpRequired | `timeoutAfterCommit` shows Processing, then success after poll, one ledger entry only |
-| `payeeName` | match, mismatch, unresolved | Review screen shows the server name or blocks |
-| `disabledChannels` | set of channels | Channel row disabled with notice; deep push still refused by service |
-| `forceUpdate`, `maintenance` | off, on | Blocking update or maintenance screen |
-| `biometrics` | available, unavailable, changed | Toggle hidden, or turned off with a notice |
+| `forceCaptured` (new, C4) | Shielded values hidden as if the screen were being recorded (the iOS simulator may not set `isCaptured`) |
 
-On iOS simulator use Features > Face ID to enrol and match. On Android emulator use Extended controls > Fingerprint. Screenshot blocking is checked on the Android emulator (screenshot is black or refused); the app switcher cover on both.
+Shield checks: on Android 13+ emulator, screenshot is black on a shielded screen and normal elsewhere, including after switching tabs away from Home (proves visibility-based shielding); recents shows no thumbnail. On Android 12 and below, screenshots are blocked everywhere. On iOS, `forceCaptured` hides shielded values on the simulator; the native `isCaptured` path, the screenshot notice and the app-switcher blur need a real device for a full check.
 
 ---
 
-## 6. Rollout plan
+## 7. Rollout plan
 
-### Phase A · now, against mocks (no backend)
+### Phase A · now, against mocks
 
-| Step | Build | Done means |
-|---|---|---|
-| A1 | Error codes (S20), `MockSwitches`, debug switches screen | `flutter analyze` clean; switches screen opens in debug only; each switch makes the next mock call throw the right code |
-| A2 | `ZlEnv`, startup refusal, `ZlSecureStore`, `ZlLog`, backup exclusion, `FLAG_SECURE`, iOS snapshot cover, release signing guard | Release build on Android emulator with `BASE_URL=http://...` shows the startup error; screenshots black on Android; app switcher shows cover on both |
-| A3 | `ZlSessionHub`, router redirect, logout and delete wipe, delete with PIN | `revokeNext` lands on login from any screen; signed out user cannot reach `/payment/bank/pin`; delete asks for PIN |
-| A4 | `ZlAppLock`, unlock with PIN then biometric, persisted toggle | Background past the timeout locks; unlock returns to the same route; picker does not lock mid-KYC |
-| A5 | `ZlMoneyGuard`, rules, `ZlMoneyNav`, remote config and `ZlUpdateGate`, integrity signal | Every entry point (Home, Wallet detail, Rates, Payment tab) shows the same KYC sheet; disabled channel refused even when the route is pushed directly |
-| A6 | `TransactionAuth`, `ZlStepUp`, `ZlMoneyIntent`, `Money` minor units, `PayeeRepository`, convert step-up | `send` without auth does not compile; `timeoutAfterCommit` produces one ledger entry; changing amount after a failure mints a new key |
-| A7 | Validators, BVN fix, review screen payee and first payment warning, capture shield, sensitive clipboard | 10-digit BVN refused; NUBAN typo flagged before lookup; clipboard cleared after 60 s |
-| A8 | Device list screen on mocks | List shows current device; revoking others asks for PIN |
-| A9 | `tool/security_check.sh` | Script passes on main |
+| Step | Build | Status | Done means |
+|---|---|---|---|
+| A1 | Error codes, mock harness | **Done** (C0, 027510c) | |
+| A2 | Env, secure store, secure window, logger, backups, signing | **In progress** (C1) | C1 done-means |
+| A3 | Device list | **In progress** (C8) | C8 done-means |
+| A4 | Session hub, router redirect, delete with PIN | C2 | Revoke from any screen lands on login; signed-out deep push refused |
+| A5 | Capture shield, native window and clipboard hardening, address check | C4 | Shielded screens black in screenshots, others normal |
+| A6 | Data protection layer (keyboard, memory, temp files, wipe, share minimisation) | C10 | Keyboard learning off on BVN; logout leaves no temp files or user state |
+| A7 | App lock and biometrics | C3 | Lock after 60 s (5 s in debug), returns to same route |
+| A8 | Permissions, guard, remote config, integrity response | C5 | Same denial from every entry; fail closed when unavailable |
+| A9 | Money pipeline (proof in request, keys, minor units, preview, payee repository) | C6 | Send without proof does not compile; one ledger entry on unknown outcome |
+| A10 | Format validators and server notices on review | C7 | 10-digit BVN refused; notices from mock preview rendered |
+| A11 | CI script | C9 | Passes on main |
 
-### Phase B · when the API arrives
+### Phase B · when the API arrives (needs API)
 
-| Step | Build | Done means |
-|---|---|---|
-| B1 | `lib/core/net/` client ported from `CORE/net/`, headers, error mapping to `ZlErrorCode`, refresh | Every API repository uses it; 401 refresh replays once; `session_revoked` ends the session |
-| B2 | API repositories behind the same interfaces, registered in `ZlData.register()` by `ZlEnv.usesMocks` | Release build cannot select mocks |
-| B3 | Transfer, convert, payee, config, devices, delete against the agreed contract (3.21) | Staging run of each `MockSwitches` scenario reproduced with real server responses |
-| B4 | Remove `deposit` from the production interface | No client credit path in API mode |
+Port `CORE/net/` into `lib/core/net/` with headers and `ZlErrorCode` mapping; API repositories behind the same interfaces, chosen by `ZlEnv`; contract in 4.1; remove `deposit` from the production interface; reproduce every mock switch scenario on staging.
 
 ### Phase C · before public launch (P1)
 
-SPKI pinning with rotation runbook; device binding and new device cool-down; biometric transfer signing; integrity detection package plus App Attest and Play Integrity; crash SDK with scrubber; clipboard hardening; IBAN and crypto withdrawal validation; unusual activity step-up; reset cool-down; statement export to app storage; external penetration test (**to schedule**).
+Pinning (mechanism chosen first, D12) with rotation runbook; attestation; detection package; biometric signing; crash SDK with scrubber; encrypted persistence of pending idempotency keys; IBAN and crypto withdrawal validation; external penetration test (**to schedule**).
 
 ### Phase D · later (P2)
 
-Push notifications and deep links with the rules in S16; custom lints replacing greps; card issuing (PCI scope review); Travel Rule data capture for crypto withdrawals.
+Push and deep links (D14); custom lints replacing greps; card issuing (PCI scope review); Travel Rule data capture.
 
 ---
 
-## 7. Compliance to verify with counsel
+## 8. Decisions needed from the product owner
+
+Decided on 2026-11-14:
+
+| Question | Decision | How it is built |
+|---|---|---|
+| Does `pending` KYC allow money actions? | The backend decides | No client rule. The server returns which money actions the user may take, the money guard reads it, and a mock switch covers every combination |
+| App lock timeout and biometric default | 60 s, biometric unlock opt-in, subject to change | Both are named constants in one place |
+| Screenshot and recording blocking | Sensitive screens only (balances, account details, PIN, receipts) | `ZlCaptureShield` per screen drives `ZlSecureWindow.acquire/release`. The iOS app-switcher cover stays app-wide |
+| Response to rooted or jailbroken devices | Undecided; must be easy to change | An enum of responses with one selected value, each response implemented in its own switch branch so it can be swapped or commented out in one place |
+
+Decided by the 2026-11-14 reframe (server decides policy): new device and post-reset cool-downs, send caps, step-up thresholds (including whether convert needs a PIN) and first-payment warnings are backend rules. The app only renders them (E3, E4, E6).
+
+Decided after the audit on 2026-11-14:
+
+| Question | Decision | How it is built |
+|---|---|---|
+| Demo builds with mock data | None. Release always refuses mocks | `ZlData.register()` branches on `ZlEnv.usesMocks` and fails loudly in release (D15) |
+| iOS screenshots | Detect and blur | Hide sensitive values while recording or mirroring; short notice after a screenshot via `userDidTakeScreenshotNotification` (D3) |
+| Old Android recents | Android 13+ `setRecentsScreenshotEnabled(false)`; Android 12 and below `FLAG_SECURE` app-wide | Native, in `MainActivity.kt` (C4) |
+| App in the background | Blur over the app in the app switcher | iOS native blur view on entering the background, on by default natively (built in C1) |
+
+Still open:
+
+1. Copy and designs for the new states (lock screen, server notices, fail-closed state, force update, maintenance, device list, integrity banner). README requires strings from the design.
+2. Port `sanga_ride_core` networking into Zolan (recommended) or depend on it.
+3. Which licence or partner carries the CNY payout and stablecoin features (drives section 9).
+4. Whether Personal details and Transactions lists also get the capture shield (not in the decided list).
+
+---
+
+## 9. Compliance to verify with counsel
 
 All rows are **to verify**. They shape server design more than the app, but the app collects the data and shows the consent.
 
 | Topic | Why it touches the app |
 |---|---|
 | Nigeria Data Protection Act 2023 and NDPC guidance (successor to NDPR 2019) | Lawful basis and consent screens, data subject rights (export, delete), breach notification (72 hours is the commonly cited window), possible registration as a data controller of major importance, DPIA for BVN and biometrics |
-| CBN licensing for the product (PSSP, MMO, IMTO for cross-border CNY payouts, or partner model) | Determines who holds funds, KYC tiers and limits the app must show |
-| CBN KYC tiers and transaction limits | Tier limits enforced server side, surfaced in the app |
+| CBN licensing for the product (PSSP, MMO, IMTO for cross-border CNY payouts, or partner model) | Determines who holds funds, KYC tiers and limits the server returns |
+| CBN KYC tiers and transaction limits | Enforced server side, rendered by the app |
 | CBN BVN usage and consent rules | Consent text and purpose limitation at BVN entry |
 | CBN Risk-Based Cybersecurity Framework and consumer protection regulations | Security controls, complaint handling, disclosures |
 | AML: MLPPA 2022 record keeping | Retention after account deletion |
@@ -659,156 +685,171 @@ All rows are **to verify**. They shape server design more than the app, but the 
 | FATF Travel Rule (Recommendation 16) | Originator and beneficiary data for crypto withdrawals above the threshold |
 | UK GDPR and EU GDPR | If GBP and EUR accounts serve UK or EU residents |
 | China PIPL and partner rules | Collecting CNY recipient names and ids |
-| PCI DSS | Only if cards are added; keep card data out of the app via a provider SDK |
+| PCI DSS | Only if cards are added; card data stays in a provider SDK |
 | Apple and Google store rules | In-app account deletion; crypto features require licensing in the regions offered |
+| Cross-border transfer of BVN, ID data and images to KYC vendors | Vendor location, transfer basis under NDPA, CBN rules on BVN sharing, consent wording at collection |
+| Store data-safety declarations | Play Data safety form and App Store privacy labels must match the section 3 inventory and every SDK added |
 
 ---
 
-## 8. Decisions needed from the product owner
+## 10. Build chunks
 
-1. Does `pending` KYC allow sending? Today it does (`lib/controller/wallet/wallet_controller.dart:73`).
-2. App lock timeout (proposed 60 s) and whether biometric unlock is on by default.
-3. `FLAG_SECURE` app-wide (recommended) or only on sensitive screens.
-4. Graded response to rooted or jailbroken devices (S9 table), given how common rooted Android devices are in the target market.
-5. New device and post-reset cool-down length and the send cap during it.
-6. Does convert need a PIN by default, or only above a threshold (`step_up_required`)?
-7. Copy and designs for the new states (lock screen, cool-downs, first payment warning, force update, maintenance, device list). README requires strings from the design.
-8. Port `sanga_ride_core` networking into Zolan (recommended) or depend on it.
-9. Which licence or partner carries the CNY payout and stablecoin features (drives section 7).
+Work packages for parallel builders. Each chunk owns its files outright; no two chunks own the same file. A chunk may read any file not owned by a running chunk. A landed chunk's files can be handed to a later chunk (C4 takes over `mock_switches.dart` and the debug screen from C0, and the native window files from C1 once C1 lands).
 
----
+### 10.1 Integrator-owned files
 
-## 9. Build chunks
-
-Work packages for parallel builders. Each chunk owns its files outright; no two chunks own the same file. A chunk may read any file not owned by a running chunk.
-
-### 9.1 Integrator-owned files
-
-These shared wiring files are owned by the integrator (the coordinating session), not by any chunk. Each chunk ends its report with the exact lines to add; the integrator applies them right after the chunk lands, before on-device checks.
+Owned by the integrator (the coordinating session). Each chunk ends its report with the exact lines to add; the integrator applies them right after the chunk lands, before on-device checks.
 
 `lib/main.dart`, `lib/initialize.dart`, `lib/core/router/modules.dart`, `lib/core/router/app_module.dart`, `lib/core/data/data_module.dart`, `pubspec.yaml`, `README.md`.
 
-### 9.2 Rules for every chunk
+Integrator task from the audit (D15): make `ZlData.register()` branch on `ZlEnv.usesMocks` and throw in release when a repository has no real implementation; have `main.dart` read `ZlEnv` and show `StartupErrorApp` on that failure. Do it once C1 lands.
+
+### 10.2 Rules for every chunk
 
 - No code comments (repo rule), no em dashes, `Zl` prefix, absolute `package:zolan/...` imports, durations from `ZlMotion`, colours and type from the theme.
-- New user-facing strings go in the chunk's own copy file and are marked in the report as needing design copy.
-- Every security branch gets a `MockSwitches` value (defined by C0) so it can be checked on a simulator.
+- No client policy: no limits, tiers, thresholds or cool-down lengths. Render what the (mock) server returns; fail closed when it returns nothing.
+- New user-facing strings go in the chunk's own copy file and are flagged in the report as needing design copy.
+- Every security branch has a `MockSwitches` value; C4 owns `mock_switches.dart` and adds the remaining switches, other chunks read them.
+- PIN entry is `lib/design/widgets/zl_pin_scaffold.dart` (7abd3c4). `account_pin_pad.dart`, `login_pin_view.dart` and `signup_pin_pad.dart` no longer exist; chunks needing a PIN use `ZlPinScaffold` read-only.
 - `flutter analyze` clean before reporting.
 - Report: files changed, integrator lines, how each "done means" was checked, anything not done.
 
-### 9.3 Chunks
+### 10.3 Landed and in-progress chunks
 
-#### C0 · Error contract and mock harness · P0
+#### C0 · Error contract and mock harness · P0 · **Landed** (027510c)
 
-- **Goal:** `ZlErrorCode` (S20), `MockSwitches` with every switch in section 5.5, `MockLatency.wait()` throwing the selected error, debug switches screen.
-- **Owns:** `lib/core/data/zl_api_exception.dart`, `lib/core/data/mock_latency.dart`, `lib/core/data/mock_switches.dart` (new), `lib/core/router/debug_module.dart` (new), `lib/core/router/debug_routes.dart` (new), `lib/view/debug/security_switches_screen.dart` (new), `lib/view/debug/debug_entry.dart` (new, small floating entry shown only in debug), `lib/core/copy/debug_copy.dart` (new).
-- **Reads only:** `lib/core/data/*_repository.dart`, `lib/design/widgets/*`.
-- **Creates:** `ZlErrorCode`, `ZlApiException(message, {code, details})`, `abstract final class MockSwitches` (static `Rx` values), `MockLatency.onSessionEnd` callback (`void Function(ZlErrorCode)?`) that C2 wires to the hub.
-- **Integrator lines:** `if (kDebugMode) const DebugModule()` in `modules.dart`; `DebugEntry` in the `main.dart` builder under `kDebugMode`.
-- **Depends on:** nothing.
-- **Done means:** analyze clean; every existing `throw const ZlApiException('...')` still compiles; debug entry opens the switches screen; setting `sessionOutcome = revokeNext` makes the next mock call throw `sessionRevoked`; release build tree has no debug route.
+- **Owned:** `lib/core/data/zl_api_exception.dart`, `lib/core/data/mock_latency.dart`, `lib/core/data/mock_switches.dart`, `lib/core/router/debug_module.dart`, `lib/core/router/debug_routes.dart`, `lib/view/debug/security_switches_screen.dart`, `lib/view/debug/debug_entry.dart`, `lib/core/copy/debug_copy.dart`.
+- **Handover:** `mock_switches.dart`, `security_switches_screen.dart` and `debug_copy.dart` pass to C4, which adds the remaining switches. The rest stays read-only for later chunks.
 
-#### C1 · Platform, config and storage · P0
+#### C1 · Platform, config and storage · P0 · **In progress** (definition from e4ad14d, scope unchanged)
 
-- **Goal:** S1, secure store part of S2, `ZlLog` (S14), backup exclusion and signing guard (S19), `FLAG_SECURE`, iOS snapshot cover and capture channel (S11).
-- **Owns:** `lib/core/config/zl_env.dart` (new), `lib/view/common/startup_error_app.dart` (new), `lib/core/security/zl_secure_store.dart` (new), `lib/core/security/zl_secure_window.dart` (new), `lib/core/log/zl_log.dart` (new), `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/data_extraction_rules.xml` (new), `android/app/src/main/res/xml/backup_rules.xml` (new), `android/app/src/main/res/xml/network_security_config.xml` (new), `android/app/src/main/kotlin/com/zolan/mobile/MainActivity.kt`, `android/app/build.gradle.kts`, `ios/Runner/SceneDelegate.swift`, `ios/Runner/AppDelegate.swift`.
+- **Goal:** S1, secure store part of S2, `ZlLog` (S14), backup exclusion and signing guard (S19), screen blocking, iOS snapshot cover and capture channel (S11). Screen blocking is per screen via `ZlSecureWindow.acquire/release`, not app-wide `FLAG_SECURE`.
+- **Owns:** `lib/core/config/zl_env.dart` (new), `lib/view/common/startup_error_app.dart` (new), `lib/core/copy/startup_copy.dart` (new), `lib/core/security/zl_secure_store.dart` (new), `lib/core/security/zl_secure_window.dart` (new), `lib/core/log/zl_log.dart` (new), `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/xml/data_extraction_rules.xml` (new), `android/app/src/main/res/xml/backup_rules.xml` (new), `android/app/src/main/res/xml/network_security_config.xml` (new), `android/app/src/main/kotlin/com/zolan/mobile/MainActivity.kt`, `android/app/build.gradle.kts`, `ios/Runner/SceneDelegate.swift`, `ios/Runner/AppDelegate.swift`.
 - **Reads only:** `OGO/lib/core/config/app_env.dart`, `CORE/net/secure_token_store.dart`, `CORE/net/log_interceptor.dart`.
-- **Creates:** `ZlEnv`, `StartupErrorApp`, `ZlTokenStore` and `ZlSecureStore` (`hydrate`, `save`, `readRefreshToken`, `clear`, plus generic `read/write/delete` for other secrets such as the biometric toggle and device id), `ZlSecureWindow` (`protectApp()`, `setCoverEnabled(bool)`, `Stream<bool> isCaptured`), `ZlLog` with the redaction set.
+- **Creates:** `ZlEnv`, `StartupErrorApp`, `ZlTokenStore` and `ZlSecureStore` (`hydrate`, `save`, `readRefreshToken`, `clear`, `read/write/delete/wipe`), `ZlSecureWindow` (`protectApp`, `acquire/release`, `setCoverEnabled`, `isCaptured`), `ZlLog` with the redaction set.
 - **Integrator lines:** `if (ZlEnv.isMissingLiveConfig) runApp(const StartupErrorApp())` branch in `main.dart`; `await ZlSecureStore.instance.hydrate()` and `await ZlSecureWindow.protectApp()` in `initialize.dart`.
-- **Depends on:** nothing (can run alongside C0).
-- **Done means:** analyze clean; Android emulator: screenshot is black or refused and recents shows a blank card; iOS simulator: app switcher shows the cover; release build on Android with `--dart-define=BASE_URL=http://example.com` opens the startup error; `assembleRelease` fails without release signing env (by design, document the env names in the report); reinstall clears stored tokens (check by writing a token, uninstalling, reinstalling, `hydrate` reports no session).
+- **Depends on:** nothing.
+- **Done means:** analyze clean; Android emulator: screenshot is black on a screen holding `acquire()`; iOS simulator: app switcher shows the cover; release build on Android with `--dart-define=BASE_URL=http://example.com` opens the startup error; `assembleRelease` fails without release signing env; reinstall clears stored tokens.
+- **Handover after it lands:** `MainActivity.kt`, `AppDelegate.swift`, `SceneDelegate.swift` and `zl_secure_window.dart` pass to C4 for the 2026-11-14 decisions (recents, blur, screenshot notice, clipboard channel, tapjacking, keyboard extensions). The manifest, XML resources, `build.gradle.kts`, `zl_env.dart`, `zl_secure_store.dart` and `zl_log.dart` stay C1's, read-only for others.
 
-#### C2 · Session lifecycle and router guard · P0
+#### C8 · Device list on mocks · P1 · **In progress** (definition from e4ad14d, one required correction)
 
-- **Goal:** `ZlSessionHub` (S2), router redirect, logout and delete wipe, delete account with PIN (S17), mock session persistence switch.
+- **Goal:** S8 client side (now E5 device list).
+- **Owns:** `lib/core/data/device_repository.dart`, `lib/model/account/trusted_device.dart`, `lib/controller/account/devices_controller.dart`, `lib/view/account/devices_screen.dart`, `lib/core/copy/device_copy.dart` (all new), `lib/core/router/account_routes.dart`, `lib/core/router/account_module.dart`.
+- **Reads only:** `ZlSecureStore` (device id), `MockSwitches`, `ZlPinScaffold` (replaces the removed `account_pin_pad.dart`), `lib/design/widgets/*`.
+- **Creates:** `DeviceRepository` (`list`, `revoke(id, pin)`, `revokeOthers(pin)`), `AccountRoutes.devices`.
+- **Required correction (policy leak):** `lib/core/copy/device_copy.dart:7` ("Sending limits are lower on a new device for 24 hours.") invents policy. The device screen renders a message provided by the server (a `notice` field on the device list response, mocked from `MockSwitches.isNewDevice`); no limit or duration in copy.
+- **Integrator lines:** register `DeviceRepository` mock in `data_module.dart`.
+- **Depends on:** C0 (C1 for the device id).
+- **Done means:** analyze clean; `/account/security/devices` lists the current device first with a badge and two mock others; revoking asks for the PIN and removes the row; revoking the current device is not offered; the new-device message appears only when the mock returns one.
+
+### 10.4 Chunks still to build
+
+#### C2 · Session hub and auth routing · P0
+
+- **Goal:** E1, E8 client side, the hub side of D10.
 - **Owns:** `lib/core/security/zl_session_hub.dart` (new), `lib/controller/auth/session_controller.dart`, `lib/core/data/session_repository.dart`, `lib/core/data/mock_account_store.dart`, `lib/core/router/router.dart`, `lib/view/auth/splash_screen.dart`, `lib/view/account/logout_sheet.dart`, `lib/controller/account/delete_account_controller.dart`, `lib/view/account/delete_account_screen.dart`, `lib/core/copy/session_copy.dart` (new).
-- **Reads only:** C0 and C1 outputs, `lib/view/account/widgets/account_pin_pad.dart`, `lib/core/router/*_routes.dart`.
-- **Creates:** `ZlSessionHub` (`end(reason)`, `ended`, `generation`, `register`), `SessionRepository.deleteAccount({required String pin})`, `SessionRepository.logoutEverywhere()`, mock `verifyPin` checks the stored PIN and counts attempts (`MockSwitches.pinLockAfter`), router `redirect` with `from` for `locked`.
-- **Integrator lines:** `Get.put(ZlSessionHub(...), permanent: true)` before `SessionController` in `app_module.dart`; `MockLatency.onSessionEnd = ...` wiring.
-- **Depends on:** C0, C1. Wait until the device verifiers are done with `lib/view/account`.
-- **Done means:** analyze clean; `revokeNext` from Home, Wallet detail and the payment PIN screen lands on login with a reason toast and back does not return; signed-out `context.go('/payment/bank/pin')` lands on login; logout clears the secure store; delete asks for the PIN, wrong PIN shows the error, success lands on onboarding or login with storage wiped; `persistSession = on` relaunch lands on `/login/pin`.
+- **Reads only:** C0, C1 outputs, `ZlPinScaffold`, `ZlFieldSensitivity` (C10, if landed), route constants.
+- **Creates:** `ZlSessionHub` (`end`, `ended`, `generation`, `register`); router `redirect` with `from`; `SessionRepository.deleteAccount({required String pin})`, `logoutEverywhere()`; mock `verifyPin` checks the stored PIN and counts attempts against `MockSwitches.pinLockAfter`; mock session persists when `persistSession` is on; the delete "other reason" field opts into `free` once C10 lands (otherwise left for a follow-up).
+- **Integrator lines:** `Get.put(ZlSessionHub(...), permanent: true)` before `SessionController` in `app_module.dart`; `MockLatency.onSessionEnd = hub.endFor`; hub teardown `tokens` registered to `ZlSecureStore.clear`.
+- **Depends on:** C1.
+- **Done means:** analyze clean; `revokeNext` from Home, Wallet detail and the payment PIN screen lands on login with the reason and back cannot return; signed out, `context.go('/payment/bank/pin')` lands on login; delete asks for the PIN, wrong PIN shows the error, success wipes and lands on login; `persistSession` relaunch lands on PIN unlock.
+
+#### C4 · Screen, clipboard and native hardening · P0
+
+- **Adjusted after the Fable re-check (2026-11-14).** Already built in C1, do not rebuild: Android 13+ `setRecentsScreenshotEnabled(false)` and `FLAG_SECURE` app-wide on 12 and below (`MainActivity.kt`), `filterTouchesWhenObscured` on the decor view, the iOS blur cover on entering the background (on by default, independent of Dart, `AppDelegate.swift`), the iOS screenshot notification and `ZlSecureWindow.screenshotTaken`, iOS `isCaptured` events, and the third-party keyboard block. The `SceneDelegate.swift` handover is not needed. C4 keeps: the visibility-based `ZlCaptureShield` with route and branch visibility, the screenshot notice UI, `debugForceCaptured` and its mock switches, the clipboard channel on both platforms and `ZlClipboard`, PIN buffer clearing, shield placements and the address check. C4 also owns one fix in `lib/core/security/zl_secure_window.dart`: `isCaptured` and `screenshotTaken` each become a single shared broadcast stream (today every access calls `receiveBroadcastStream()`, so a second listener replaces the first and any cancel silences all of them); `isCaptured` replays its latest value to new listeners.
+- **Known side effects to accept or tune:** `filterTouchesWhenObscured` makes the app ignore taps while screen dimmer or chat bubble overlays are drawn; the keyboard block also applies to free-text fields.
+
+
+- **Goal:** D3 (visibility-based shield and the 2026-11-14 platform decisions), D4 (native clipboard), D16 (tapjacking, keyboard extensions), deposit address format check (D13), and the remaining mock switches.
+- **Owns:**
+  - New: `lib/design/widgets/zl_capture_shield.dart`, `lib/core/security/zl_clipboard.dart`, `lib/core/security/zl_route_visibility.dart` (the `RouteObserver` instances and helpers), `lib/core/validation/zl_validation.dart` (shared result type), `lib/core/validation/zl_crypto_address.dart`.
+  - Existing: `lib/design/widgets/zl_pin_scaffold.dart`, `lib/design/widgets/zl_keypad.dart`, `lib/view/wallet/widgets/account_details_body.dart`, `lib/view/wallet/account_details_screen.dart`, `lib/view/wallet/wallets_screen.dart`, `lib/view/home/transaction_detail_screen.dart`, `lib/core/router/shell_module.dart` (attach branch observers).
+  - Handed over from C1 after it lands: `android/app/src/main/kotlin/com/zolan/mobile/MainActivity.kt`, `ios/Runner/AppDelegate.swift`, `ios/Runner/SceneDelegate.swift`, `lib/core/security/zl_secure_window.dart`.
+  - Handed over from C0: `lib/core/data/mock_switches.dart`, `lib/view/debug/security_switches_screen.dart`, `lib/core/copy/debug_copy.dart`.
+- **Reads only:** `ZlLog`, `lib/model/wallet/wallet.dart`, `lib/core/router/router.dart` (C2 owns; the root observer is passed in by the integrator).
+- **Creates:**
+  - `ZlCaptureShield({required Widget child})`, acquiring only while its route is current, its branch active and the app foregrounded; PIN buffer cleared on submit, error, dispose and background inside `ZlPinScaffold`.
+  - `ZlSecureWindow` additions: `screenshotTaken` stream (iOS), `debugForceCaptured`.
+  - Native: Android 13+ `setRecentsScreenshotEnabled(false)`, Android 12 and below `FLAG_SECURE` app-wide, `filterTouchesWhenObscured` on the Flutter view, clipboard channel with the sensitive extra; iOS blur view on entering the background (on by default), screenshot notification, `isCaptured` events, keyboard extensions refused, clipboard `localOnly` plus `expirationDate`.
+  - `ZlClipboard.copySensitive` with no read-back.
+  - `MockSwitches.forceCaptured`, `deniedActions` (keyed by a `MockMoneyAction` enum), `permissionsUnavailable`, shown on the switches screen.
+- **Integrator lines:** pass `ZlRouteVisibility.rootObserver` to `GoRouter(observers: ...)` (in `router.dart`, owned by C2: hand the line to C2 if C2 has not landed, otherwise the integrator applies it).
+- **Depends on:** C1 landed (handover).
+- **Done means:** analyze clean; all five PIN screens still work; Android 13+ emulator: screenshot black on PIN, Wallets, Account details and Transaction detail, normal on Rates and Account home, and normal on another tab after leaving Home; recents shows no thumbnail; iOS simulator: `forceCaptured` hides shielded values; a mock address that does not match its network shows an error instead of the QR; copying an account number never triggers a paste prompt. Needs a real device (noted in the report, not blocking): native `isCaptured` during recording, the screenshot notice, the app-switcher blur, the Android clipboard sensitive preview, the overlay touch filter.
+
+#### C10 · Data protection layer · P0
+
+- **Goal:** D5 (field defaults), D6 (signup and forgot), D7, D9 (receipts), D10 (`ZlUserScope`). No encrypted box (D2 is P1, when first needed).
+- **Owns:** `lib/core/security/zl_temp_files.dart` (new), `lib/core/security/zl_user_scope.dart` (new), `lib/design/widgets/zl_text_field.dart`, `lib/design/widgets/zl_text_area.dart`, `lib/design/widgets/zl_otp_input.dart`, `lib/design/widgets/zl_phone_field.dart`, `lib/design/widgets/zl_amount_input.dart`, `lib/controller/auth/signup_controller.dart`, `lib/controller/auth/forgot_controller.dart`, `lib/model/auth/signup_draft.dart`, `lib/view/home/widgets/home_format.dart`, `lib/core/data/transaction_repository.dart` (mock statement path into `ZlTempFiles`), `lib/controller/account/statement_controller.dart`.
+- **Does not edit views.** Fields that should keep suggestions opt into `free` in the chunk that owns the screen: payment description (`lib/view/payment/payment_review_screen.dart:103`, C7), delete "other reason" (`delete_account_screen.dart`, C2).
+- **Reads only:** `ZlSecureStore`, `ZlSessionHub`, `ZlLog`.
+- **Creates:** `ZlFieldSensitivity` with safe defaults (`free` never the default); `ZlTempFiles.track/deleteAfter/purge`; `ZlUserScope.register/resetAll`; minimal receipt text; `SignupDraft.toJson` without `password`.
+- **Integrator lines:** `ZlTempFiles.purge()` on cold start in `initialize.dart`; hub teardowns `userScope` and `tempFiles`.
+- **Depends on:** C1, C2.
+- **Done means:** analyze clean; on a device keyboard, BVN, account number and name fields show no suggestions and the password field none at all; statement share works and leaves no file in `zolan_tmp`; after logout and login as another mock user no previous name, recipient or amount appears on any screen; shared receipt text has a masked counterparty and no note.
 
 #### C3 · App lock and biometrics · P0 (biometric unlock P1)
 
-- **Goal:** S3.
-- **Owns:** `lib/core/security/zl_app_lock.dart` (new), `lib/core/security/zl_biometrics.dart` (new), `lib/controller/auth/login_controller.dart`, `lib/view/auth/login_pin_screen.dart`, `lib/view/auth/widgets/login_pin_view.dart`, `lib/controller/account/security_controller.dart`, `lib/view/account/security_screen.dart`, `lib/core/copy/lock_copy.dart` (new).
-- **Reads only:** `SessionController`, `ZlSessionHub`, `ZlSecureStore`, `ZlSecureWindow`, `MockSwitches`, `AccountRoutes` (for the Devices row from C8).
-- **Creates:** `ZlAppLock` (`pauseFor`), `ZlBiometrics` (`isAvailable`, `kind`, `authenticate`, `isEnabled`, `setEnabled`); Security screen rows "Unlock with biometrics" and "Devices".
+- **Resume gap (from the Fable re-check):** the iOS blur cover lifts when the app becomes active, before the lock redirect paints. C3 must make sure no sensitive frame shows on resume (show the lock surface before the cover lifts, or keep the cover until the lock screen has painted).
+
+- **Goal:** E2, D6 for the login and change-PIN controllers.
+- **Owns:** `lib/core/security/zl_app_lock.dart` (new, includes `ZlLockPolicy` constants), `lib/core/security/zl_biometrics.dart` (new), `lib/controller/auth/login_controller.dart`, `lib/view/auth/login_pin_screen.dart`, `lib/controller/account/security_controller.dart`, `lib/view/account/security_screen.dart`, `lib/view/account/support_screen.dart` (`pauseFor` around `launchUrl`), `lib/core/copy/lock_copy.dart` (new).
+- **Reads only:** `SessionController`, `ZlSessionHub`, `ZlSecureStore`, `ZlSecureWindow`, `ZlUserScope` (C10), `MockSwitches`, `AccountRoutes.devices` (C8).
+- **Creates:** `ZlAppLock` (`pauseFor`), `ZlBiometrics`; Security rows "Unlock with biometrics" and "Devices"; secrets cleared after submit and registered with `ZlUserScope`.
 - **Integrator lines:** `Get.put(ZlAppLock(...), permanent: true)` after session setup.
-- **Depends on:** C1, C2, C8 (Devices route constant).
-- **Done means:** analyze clean; with `lockTimeout = 5 s`, background 6 s then resume shows the unlock screen and returns to the same route; under 5 s does not lock; enabling biometrics on the iOS simulator (Face ID enrolled) unlocks with a match and falls back to PIN on non-match; the toggle survives a relaunch with `persistSession = on`; `pinLockAfter = 2` forces logout after two wrong PINs.
+- **Depends on:** C1, C2, C8, C10.
+- **Done means:** analyze clean; `lockTimeout = 5 s`, background 6 s, resume shows unlock and returns to the same route; under 5 s no lock; Face ID on the iOS simulator unlocks on match and falls back to PIN; opt-in survives relaunch with `persistSession`; `pinLockAfter = 2` forces logout; opening Support's external link and returning within the pause does not lock.
 
-#### C4 · Capture shield and sensitive clipboard · P0 (shield), P1 (clipboard)
+#### C5 · Money permissions, guard, remote config, integrity response · P0
 
-- **Goal:** S11 widgets, plus the deposit address format check from S13 (inside `StablecoinDetailsBody`).
-- **Owns:** `lib/design/widgets/zl_capture_shield.dart` (new), `lib/design/widgets/zl_keypad.dart`, `lib/core/security/zl_clipboard.dart` (new), `lib/core/validation/zl_crypto_address.dart` (new), `lib/view/wallet/widgets/account_details_body.dart` (holds `BankDetailsBody` and `StablecoinDetailsBody`, used by `account_details_screen.dart` and `add_money_screen.dart`).
-- **Reads only:** `ZlSecureWindow`, `ZlLog`.
-- **Creates:** `ZlCaptureShield({required Widget child})`, `ZlClipboard.copySensitive(String value, {Duration clearAfter})`, `ZlCryptoAddress.check(address, network)` returning the same `ZlValidation` shape as C7 (C4 defines its own small result type in the same file if C7 has not landed; C7 then reuses it).
+- **Goal:** E3, E5 framework, E7.
+- **Owns:** `lib/core/guards/zl_money_guard.dart`, `lib/core/guards/zl_money_nav.dart`, `lib/core/guards/zl_denial_presenter.dart`, `lib/model/common/money_permissions.dart`, `lib/core/data/permissions_repository.dart`, `lib/core/data/config_repository.dart`, `lib/model/common/app_config.dart`, `lib/core/services/zl_remote_config.dart`, `lib/core/security/zl_device_signals.dart`, `lib/core/security/zl_integrity_policy.dart`, `lib/view/common/update_gate.dart`, `lib/core/copy/guard_copy.dart` (all new); call sites `lib/view/home/home_screen.dart`, `lib/view/wallet/wallet_detail_screen.dart`, `lib/view/rates/rates_screen.dart`, `lib/view/payment/payment_home_screen.dart`, `lib/view/wallet/add_money_screen.dart`.
+- **Reads only:** `OGO/lib/core/guards/*`, `lib/view/home/widgets/home_verify_sheet.dart`, `ZlCaptureShield` (C4), `MockSwitches` (C4 adds `deniedActions` and `permissionsUnavailable`), `ZlApiException`.
+- **Creates:** `MoneyPermissions`, `GuardedAction`, `ZlMoneyGuard.can/ensure`, `ZlDenialPresenter`, `ZlMoneyNav.*`, `ZlRemoteConfig`, `ZlUpdateGate`, `IntegrityResponse` with `ZlIntegrityPolicy.selected = reportOnly` and one switch branch per response. Wraps Home, Wallet detail and Add money in `ZlCaptureShield`.
+- **Integrator lines:** register `PermissionsRepository` and `ConfigRepository` mocks in `data_module.dart`; `Get.put` for `ZlRemoteConfig`, `ZlDeviceSignals`, `ZlMoneyGuard` in `app_module.dart`; wrap the router child with `ZlUpdateGate` in `main.dart`.
+- **Depends on:** C0 (landed), C4.
+- **Done means:** analyze clean; the client KYC rule in `home_screen.dart` is gone; `deniedActions = {send: kycRequired}` shows the same verify sheet from Home, Wallet detail, Rates and a Payment channel; `permissionsUnavailable` blocks money actions with a retry state while balances stay visible; `disabledChannels = {alipay}` disables the row; `forceUpdate` shows the gate on launch and resume; changing `ZlIntegrityPolicy.selected` to each value with `deviceIntegrity = compromised` produces the matching branch; the money-route grep finds no direct pushes outside `lib/view/payment/` and `ZlMoneyNav`.
+
+#### C6 · Money pipeline · P0
+
+- **Goal:** E4 (PIN in request, step-up when the server asks), D13 (keys bound to payload and persisted while pending, minor units, preview, payee repository, no client credit).
+- **Owns:** `lib/core/security/zl_step_up.dart` (new), `lib/design/widgets/zl_pin_sheet.dart` (new, built on `ZlPinScaffold` read-only), `lib/core/services/zl_money_intent.dart` (new), `lib/core/data/payee_repository.dart` (new), `lib/model/payment/payment_preview.dart` (new, includes `ServerNotice`), `lib/core/copy/step_up_copy.dart` (new), `lib/model/common/money.dart`, `lib/core/format/money_format.dart`, `lib/model/payment/payment_result.dart`, `lib/core/data/wallet_repository.dart`, `lib/core/data/mock_ledger.dart`, `lib/core/services/payment/payment_service.dart`, `lib/controller/payment/payment_controller.dart`, `lib/view/payment/payment_pin_screen.dart`, `lib/view/payment/payment_success_screen.dart`, `lib/view/payment/payment_failed_screen.dart`, `lib/controller/wallet/convert_controller.dart`, `lib/view/wallet/convert_screen.dart`, `lib/view/wallet/convert_success_screen.dart`, `lib/controller/wallet/add_money_controller.dart`, `lib/core/router/payment_module.dart`, `lib/core/router/wallet_module.dart`.
+- **Must stay source compatible:** `Money(double, currency)` and `.amount` keep working, so `lib/view/home/widgets/home_format.dart` (C10), `lib/design/widgets/zl_transaction_row.dart`, `lib/view/wallet/widgets/wallet_transaction_row.dart`, `lib/view/account/widgets/account_transaction_row.dart` and `lib/view/payment/payment_amount_screen.dart` compile without edits. C6 does not own them.
+- **Reads only:** `ZlPinScaffold`, `ZlCaptureShield` (C4), `ZlSecureStore`, `MockSwitches`, `ZlApiException`, `CORE/net/idempotency_key.dart`, `OGO/lib/core/services/wallet/*`.
+- **Creates:** `TransactionAuth` and `ZlStepUp.authorise`; `ZlMoneyIntent` (persists the pending key, fingerprint and preview id in `ZlSecureStore`; on launch a pending key triggers `transferByKey`); `Money.minor`, `Money.parse`; `WalletRepository.preview(...)`, `send({previewId, auth, idempotencyKey})`, `transferByKey`, `convert({quoteId, auth?, idempotencyKey})`, `createAccountDetails(currency, {String? bvn})`; `PaymentStatus.pending`, `pinLocked`, `rateLimited`, `stepUpRequired`; `PaymentController.preview` exposing server amounts, payee name and notices for C7. The mock preview emits `firstPayment` and `newDeviceCoolingOff` notices from `MockSwitches`, standing in for the server. Wraps Payment success and Convert success in `ZlCaptureShield`.
+- **Integrator lines:** register `PayeeRepository` mock in `data_module.dart`; call `ZlMoneyIntent.resumePending()` after session restore.
+- **Depends on:** C0 (landed), C1, C4.
+- **Done means:** analyze clean; `send` without `TransactionAuth` does not compile; no `verifyPin` call remains in the send path; `timeoutAfterCommit` shows pending then success with exactly one ledger entry; killing the app on the pending screen and relaunching resumes the status check and still yields one entry; editing the amount after a failure uses a new key; `stepUpRequired` on convert opens the PIN sheet; `0.1 + 0.2` style NGN sums show exact kobo; the five source-compatible files are untouched.
+
+#### C7 · Format validators and review rendering · P0
+
+- **Goal:** D13 format checks (BVN, NUBAN length and digits, CNY, IBAN P1), E6 rendering, BVN fix, payment description opt-in.
+- **Owns:** `lib/core/validation/zl_bvn.dart`, `lib/core/validation/zl_nuban.dart`, `lib/core/validation/zl_iban.dart`, `lib/core/validation/zl_cny_payout.dart`, `lib/design/widgets/zl_server_notice.dart`, `lib/core/copy/payment_safety_copy.dart` (all new), `lib/view/payment/recipient_details_screen.dart`, `lib/view/payment/payment_review_screen.dart`, `lib/controller/wallet/account_request_controller.dart`, `lib/view/wallet/get_account_screen.dart`, `lib/controller/wallet/wallet_controller.dart`.
+- **Reads only:** `PaymentController`, `PayeeRepository`, `WalletRepository` (C6), `ZlValidation` (C4), `ZlFieldSensitivity` (C10), `lib/model/payment/*`.
+- **Creates:** validators returning `ZlValidation` (NUBAN: 10 digits only; no check digit, payee resolve is the authority); `ZlServerNotice`; review shows server amounts, read-only server payee name and notices; blocking notices disable continue; the description field (`payment_review_screen.dart:103`) uses `ZlFieldSensitivity.free`.
 - **Integrator lines:** none.
-- **Depends on:** C1.
-- **Done means:** analyze clean; every PIN pad still works; iOS simulator screen recording (or `isCaptured` forced by a debug switch) blanks the keypad; copying an account number then waiting 60 s leaves the clipboard empty; copying, then copying something else, does not clear the newer value; a stablecoin wallet whose mock address does not match its network shows an error instead of the QR and address.
+- **Depends on:** C4, C6, C10.
+- **Done means:** analyze clean; a 10-digit BVN cannot submit and an 11-digit BVN reaches the mock repository; a 9-digit or non-numeric account number shows an inline error before lookup; `payeeName = mismatch` blocks continue; `isNewDevice` shows the mock server's notice on review; no notice appears without one in the mock preview; the description field keeps keyboard suggestions.
 
-#### C5 · Money guard, entry facade, remote config, integrity signal · P0
+#### C9 · Security CI and release scripts · P0
 
-- **Goal:** S4, S15, the P0 framework part of S9.
-- **Owns:** `lib/core/guards/zl_money_guard.dart`, `lib/core/guards/guard_policy.dart`, `lib/core/guards/requirement_rule.dart`, `lib/core/guards/rules/kyc_rule.dart`, `lib/core/guards/rules/channel_enabled_rule.dart`, `lib/core/guards/rules/app_supported_rule.dart`, `lib/core/guards/rules/device_trust_rule.dart`, `lib/core/guards/rules/integrity_rule.dart`, `lib/core/guards/zl_money_nav.dart`, `lib/core/data/config_repository.dart`, `lib/model/common/app_config.dart`, `lib/core/services/zl_remote_config.dart`, `lib/core/security/zl_device_integrity.dart`, `lib/view/common/update_gate.dart`, `lib/core/copy/guard_copy.dart` (all new), plus call sites `lib/view/home/home_screen.dart`, `lib/view/wallet/wallet_detail_screen.dart`, `lib/view/rates/rates_screen.dart`, `lib/view/payment/payment_home_screen.dart`, `lib/view/wallet/add_money_screen.dart`.
-- **Reads only:** `OGO/lib/core/guards/*`, `HomeController`, `lib/view/home/widgets/home_verify_sheet.dart`, `MockSwitches`, route constants.
-- **Creates:** `GuardedAction`, `Requirement`, `ZlMoneyGuard.can/ensure`, `ZlMoneyNav.startSend/startConvert/startAddMoney/startGetAccount`, `ZlRemoteConfig`, `ZlDeviceIntegrity` (mock-backed impl), `ZlUpdateGate`.
-- **Integrator lines:** register `ConfigRepository` mock in `data_module.dart`; `Get.put` for `ZlRemoteConfig`, `ZlDeviceIntegrity`, `ZlMoneyGuard` in `app_module.dart`; wrap the router child with `ZlUpdateGate` in `main.dart`.
-- **Depends on:** C0. Wait until the verifiers are done with `lib/view/payment`.
-- **Done means:** analyze clean; with KYC unverified, Send from Home, Wallet detail, Rates and a Payment tab channel all show the same verify sheet; `disabledChannels = {alipay}` disables the Alipay row; `forceUpdate = on` shows the blocking screen on launch and on resume; `deviceIntegrity = compromised` blocks send with a banner while balances stay visible; the section 5.4 money-route grep finds no direct pushes outside `lib/view/payment/` and `ZlMoneyNav`.
-
-#### C6 · Money pipeline: step-up, idempotency, minor units, payee repository · P0
-
-- **Goal:** S5 (PIN path), S7, the `Money` part of S13, `PayeeRepository` (S10 data side), BVN parameter on `createAccountDetails` (S18), `deposit` marked mock only.
-- **Owns:** `lib/core/security/zl_step_up.dart` (new), `lib/design/widgets/zl_pin_sheet.dart` (new), `lib/core/services/zl_money_intent.dart` (new), `lib/core/data/payee_repository.dart` (new), `lib/core/copy/step_up_copy.dart` (new), `lib/model/common/money.dart`, `lib/core/format/money_format.dart`, `lib/model/payment/payment_result.dart`, `lib/core/data/wallet_repository.dart`, `lib/core/data/mock_ledger.dart`, `lib/core/services/payment/payment_service.dart`, `lib/controller/payment/payment_controller.dart`, `lib/view/payment/payment_pin_screen.dart`, `lib/view/payment/payment_success_screen.dart`, `lib/view/payment/payment_failed_screen.dart`, `lib/controller/wallet/convert_controller.dart`, `lib/view/wallet/convert_screen.dart`, `lib/controller/wallet/add_money_controller.dart`, `lib/core/router/payment_module.dart`, `lib/core/router/wallet_module.dart`.
-- **Reads only:** `ZlKeypad` (C4 owns), `MockSwitches`, `ZlApiException`, `OGO/lib/core/services/wallet/*`, `CORE/net/idempotency_key.dart`.
-- **Creates:**
-  - `TransactionAuth` (`PinAuth`, library-private constructors) and `ZlStepUp.authorise(context, request)`.
-  - `ZlMoneyIntent.keyFor(fingerprint)`, `settle`, `keepForRetry`.
-  - `Money.minor`, `Money.parse(String, Currency)`, `amount` kept as a display getter so rows and formats outside this chunk compile.
-  - `WalletRepository.send/convert` taking `TransactionAuth` and `String idempotencyKey`; `transferByKey(String key)`; `createAccountDetails(currency, {String? bvn})`.
-  - `PaymentStatus` gains `pending`, `pinLocked`, `rateLimited`, `stepUpRequired`.
-  - `PayeeRepository.resolve(...)` mock using `PaymentDirectory` and `MockSwitches.payeeName`; `PaymentController` exposes `payeeCheck` and `isFirstPayment` for C7.
-- **Integrator lines:** register `PayeeRepository` mock in `data_module.dart`.
-- **Depends on:** C0. Wait until the verifiers are done with `lib/view/payment`.
-- **Done means:** analyze clean; a `send` call without `TransactionAuth` does not compile; `sendOutcome = timeoutAfterCommit` shows a pending state, then success, with exactly one new ledger entry; after a failure, editing the amount and resubmitting uses a new key (visible in the debug switches screen's last-key readout or mock ledger); wrong PIN shows attempts left; `pinLockAfter = 2` ends the session through `MockLatency.onSessionEnd`; convert with `stepUpRequired` asks for the PIN sheet; NGN 0.1 + 0.2 style sums show exact kobo values.
-
-#### C7 · Validation and payee safety UX · P0 (IBAN and crypto P1)
-
-- **Goal:** S13 validators, S10 review screen, BVN fix.
-- **Owns:** `lib/core/validation/zl_validation.dart`, `zl_bvn.dart`, `zl_nuban.dart`, `zl_iban.dart`, `zl_cny_payout.dart` (all new, under `lib/core/validation/`), `lib/core/copy/payment_safety_copy.dart` (new), `lib/view/payment/recipient_details_screen.dart`, `lib/view/payment/payment_review_screen.dart`, `lib/controller/wallet/account_request_controller.dart`, `lib/view/wallet/get_account_screen.dart`, `lib/controller/wallet/wallet_controller.dart`.
-- **Reads only:** `PaymentController` and `PayeeRepository` (C6), `WalletRepository` (C6), `lib/model/payment/*`, `lib/model/wallet/wallet.dart`.
-- **Creates:** validators returning `ZlValidation`; review screen payee confirmation and first payment warning.
-- **Integrator lines:** none.
-- **Depends on:** C6.
-- **Done means:** analyze clean; 10-digit BVN cannot submit and an 11-digit BVN reaches the mock repository; a NUBAN with a wrong check digit shows an inline error before lookup; `payeeName = mismatch` blocks continue on review; first payment to a new recipient shows the warning, a saved recipient with history does not.
-
-#### C8 · Device list on mocks · P1 (buildable now)
-
-- **Goal:** S8 client side.
-- **Owns:** `lib/core/data/device_repository.dart`, `lib/model/account/trusted_device.dart`, `lib/controller/account/devices_controller.dart`, `lib/view/account/devices_screen.dart`, `lib/core/copy/device_copy.dart` (all new), `lib/core/router/account_routes.dart`, `lib/core/router/account_module.dart`.
-- **Reads only:** `ZlSecureStore` (device id), `MockSwitches`, `lib/view/account/widgets/account_pin_pad.dart`, `lib/design/widgets/*`.
-- **Creates:** `DeviceRepository` (`list`, `revoke(id, pin)`, `revokeOthers(pin)`), `AccountRoutes.devices`.
-- **Integrator lines:** register `DeviceRepository` mock in `data_module.dart`.
-- **Depends on:** C0 (C1 for the device id; can stub with a constant until C1 lands, then switch).
-- **Done means:** analyze clean; `/account/security/devices` lists the current device first with a badge and two mock others; revoking asks for the PIN and removes the row; revoking the current device is not offered.
-
-#### C9 · Security CI script · P0
-
-- **Goal:** section 5.4 as `tool/security_check.sh` plus `tool/build_release.sh` with `--obfuscate --split-debug-info`.
-- **Owns:** `tool/security_check.sh` (new), `tool/build_release.sh` (new), `tool/security_allowlist.txt` (new), `analysis_options.yaml`.
+- **Goal:** section 6.4, the D15 build items (obfuscation, enforced lockfile, pinned Flutter version).
+- **Owns:** `tool/security_check.sh`, `tool/build_release.sh`, `tool/security_allowlist.txt`, `.fvmrc` or the equivalent pin file (all new), `analysis_options.yaml`.
 - **Reads only:** everything.
-- **Depends on:** C0 to C8 merged (the script must pass on the result).
-- **Done means:** `bash tool/security_check.sh` exits 0 on main; introducing a `Clipboard.setData` in a view, a `print(`, or a direct `context.push(WalletRoutes.convert)` from a view each makes it exit non-zero.
+- **Depends on:** all other chunks landed.
+- **Done means:** `bash tool/security_check.sh` exits 0 on main; adding a `Clipboard.setData` in a view, a `print(`, a raw `TextField(` in a view (but not `ZlTextField(`), an `http://` URL in `lib`, or a direct `context.push(WalletRoutes.convert)` each makes it exit non-zero; the manifest's `xmlns` and the plist DOCTYPE do not trigger the cleartext check.
 
-### 9.4 Order
+### 10.5 Order
 
 ```
-Wave 1: C0, C1                    (parallel)
-Wave 2: C2 (C0,C1)  C4 (C1)  C5 (C0)  C6 (C0)  C8 (C0)   (parallel; C2, C5, C6 wait for the device verifiers)
-Wave 3: C3 (C1,C2,C8)  C7 (C6)    (parallel)
-Wave 4: C9 (all)
+In progress: C1, C8
+Wave 2: C2 (C1)   C4 (C1 landed, handover)               parallel
+Wave 3: C10 (C1,C2)   C5 (C4)   C6 (C1,C4)                parallel
+Wave 4: C3 (C1,C2,C8,C10)   C7 (C4,C6,C10)                parallel
+Wave 5: C9 (all)
 ```
 
-Phase B (API client, real repositories) and Phase C (pinning, biometric signing, integrity package, crash SDK) are not chunked yet: they need the backend contract in section 3.21 agreed first.
+C2 to C7 touch `lib/view/account`, `lib/view/payment`, `lib/view/wallet` or `lib/view/home`; dispatch them only when no device verifier is editing those folders.
+
+Phase B (API client with https enforcement, real repositories) and Phase C (pinning, attestation, biometric signing, crash SDK) are not chunked: they need the contract in 4.1 agreed and the pinning mechanism chosen first.

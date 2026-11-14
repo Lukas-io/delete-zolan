@@ -4,10 +4,12 @@ import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/account/account_transactions_controller.dart';
 import 'package:zolan/controller/account/beneficiaries_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
+import 'package:zolan/controller/account/devices_controller.dart';
 import 'package:zolan/controller/account/notification_settings_controller.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/controller/account/statement_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
@@ -21,6 +23,7 @@ import 'package:zolan/view/account/beneficiaries_screen.dart';
 import 'package:zolan/view/account/change_password_screen.dart';
 import 'package:zolan/view/account/change_pin_screen.dart';
 import 'package:zolan/view/account/delete_account_screen.dart';
+import 'package:zolan/view/account/devices_screen.dart';
 import 'package:zolan/view/account/notification_settings_screen.dart';
 import 'package:zolan/view/account/personal_details_screen.dart';
 import 'package:zolan/view/account/security_screen.dart';
@@ -44,6 +47,7 @@ class AccountModule implements ZolanModule {
     GoRoute(path: AccountRoutes.security, builder: (context, state) => const SecurityScreen()),
     GoRoute(path: AccountRoutes.changePassword, builder: (context, state) => const ChangePasswordScreen()),
     GoRoute(path: AccountRoutes.changePin, builder: (context, state) => const ChangePinScreen()),
+    GoRoute(path: AccountRoutes.devices, builder: (context, state) => const DevicesScreen()),
     GoRoute(path: AccountRoutes.notificationSettings, builder: (context, state) => const NotificationSettingsScreen()),
     GoRoute(path: AccountRoutes.activity, builder: (context, state) => const AccountActivityScreen()),
     GoRoute(path: AccountRoutes.statement, builder: (context, state) => const StatementScreen()),
@@ -65,6 +69,7 @@ class AccountModule implements ZolanModule {
       fenix: true,
     );
     Get.lazyPut<SecurityController>(() => SecurityController(Get.find<SessionRepository>()), fenix: true);
+    Get.lazyPut<DevicesController>(() => DevicesController(Get.find<DeviceRepository>()), fenix: true);
     Get.lazyPut<StatementController>(() => StatementController(Get.find<TransactionRepository>()), fenix: true);
     Get.lazyPut<AccountTransactionsController>(
       () => AccountTransactionsController(Get.find<TransactionRepository>()),

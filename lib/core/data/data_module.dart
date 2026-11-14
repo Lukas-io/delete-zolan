@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:zolan/core/config/zl_env.dart';
+import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/session_repository.dart';
@@ -8,11 +10,16 @@ import 'package:zolan/core/data/wallet_repository.dart';
 
 abstract final class ZlData {
   static void register() {
+    if (!ZlEnv.usesMocks) {
+      throw StateError('No live data layer is registered yet. Build with USE_MOCKS or add the live repositories.');
+    }
     final ledger = MockLedger();
     final store = MockAccountStore();
     Get.put<MockLedger>(ledger, permanent: true);
     Get.put<MockAccountStore>(store, permanent: true);
-    Get.put<SessionRepository>(MockSessionRepository(store), permanent: true);
+    final session = MockSessionRepository(store);
+    Get.put<SessionRepository>(session, permanent: true);
+    Get.put<DeviceRepository>(MockDeviceRepository(session), permanent: true);
     Get.put<UserRepository>(MockUserRepository(store, ledger), permanent: true);
     Get.put<WalletRepository>(MockWalletRepository(ledger), permanent: true);
     Get.put<TransactionRepository>(
