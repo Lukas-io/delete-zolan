@@ -75,39 +75,55 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: ZlTextField(
-              controller: _search,
-              placeholder: HomeCopy.search,
-              keyboardType: TextInputType.text,
-              textInputAction: TextInputAction.search,
-              textCapitalization: TextCapitalization.none,
-              autocorrect: false,
-              enableSuggestions: false,
-              showsClear: true,
-              leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
-              onChanged: _transactions.search,
-            ),
+      body: Obx(() {
+        final state = _transactions.state.value;
+        final items = _transactions.items.toList();
+        final hasList = state == LoadState.loaded && items.isNotEmpty;
+        return ZlPullRefresh(
+          onRefresh: _transactions.load,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(child: _searchField()),
+              SliverToBoxAdapter(
+                child: ZlReveal(isVisible: _transactions.hasChips, child: _chips()),
+              ),
+              if (hasList)
+                _list(items)
+              else
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: ZlHandoff(
+                    value: (state, items.isEmpty),
+                    child: switch (state) {
+                      LoadState.loaded => _empty(),
+                      LoadState.failed => ZlStateCard(onAction: _transactions.load),
+                      _ => const ZlContentSpinner(),
+                    },
+                  ),
+                ),
+            ],
           ),
-          Obx(() => ZlReveal(isVisible: _transactions.hasChips, child: _chips())),
-          Expanded(
-            child: Obx(() {
-              final state = _transactions.state.value;
-              final items = _transactions.items.toList();
-              return ZlHandoff(
-                value: (state, items.isEmpty),
-                child: switch (state) {
-                  LoadState.loaded => items.isEmpty ? _empty() : _list(items),
-                  LoadState.failed => ZlStateCard(onAction: _transactions.load, onRefresh: _transactions.load),
-                  _ => const ZlContentSpinner(),
-                },
-              );
-            }),
-          ),
-        ],
+        );
+      }),
+    );
+  }
+
+  Widget _searchField() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s2),
+      child: ZlTextField(
+        controller: _search,
+        placeholder: HomeCopy.search,
+        keyboardType: TextInputType.text,
+        textInputAction: TextInputAction.search,
+        textCapitalization: TextCapitalization.none,
+        autocorrect: false,
+        enableSuggestions: false,
+        showsClear: true,
+        leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
+        onChanged: _transactions.search,
       ),
     );
   }
@@ -167,28 +183,21 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Widget _empty() {
-    return ZlPullRefresh(
-      onRefresh: _transactions.load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          ZlEmptyState(
-            title: Copy.emptyTransactionsTitle,
-            body: Copy.emptyTransactionsBody,
-            padding: EdgeInsets.zero,
-            height: ZlSize.emptyBlock,
-          ),
-        ],
+    return const Align(
+      alignment: Alignment.topCenter,
+      child: ZlEmptyState(
+        title: Copy.emptyTransactionsTitle,
+        body: Copy.emptyTransactionsBody,
+        padding: EdgeInsets.zero,
+        height: ZlSize.emptyBlock,
       ),
     );
   }
 
   Widget _list(List<TransactionRecord> items) {
-    return ZlPullRefresh(
-      onRefresh: _transactions.load,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
+      sliver: SliverList.builder(
         itemCount: items.length,
         itemBuilder: (context, index) => HomeTxRow(
           transaction: items[index],
