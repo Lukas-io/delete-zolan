@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
@@ -25,7 +26,8 @@ class AppModule implements ZolanModule {
     ZlData.register();
     final hub = Get.put(ZlSessionHub(), permanent: true);
     hub.register('tokens', (_) => ZlSecureStore.instance.clear());
-    hub.register('login_form', (_) => _resetLoginForm());
+    ZlUserScope.register('login_form', _resetLoginForm);
+    hub.register('userScope', (_) => ZlUserScope.resetAll());
     MockLatency.onSessionEnd = hub.endFor;
     Get.put(SessionController(Get.find<SessionRepository>(), hub), permanent: true);
     final signals = Get.put(ZlDeviceSignals(Get.find<PermissionsRepository>()), permanent: true);
