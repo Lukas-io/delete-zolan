@@ -5,6 +5,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_frosted_surface.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
 class ZlTabItem {
@@ -22,35 +23,30 @@ class ZlTabBar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onSelected;
 
+  static double heightOf(BuildContext context) => ZlSize.tabBar + MediaQuery.paddingOf(context).bottom;
+
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface1,
-        border: Border(top: BorderSide(color: c.line)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: SizedBox(
-          height: ZlSize.tabBar,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4, vertical: ZlSpace.s2),
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _TabButton(
-                      item: items[i],
-                      isActive: i == index,
-                      onTap: () {
-                        if (i != index) ZlHaptics.selectionChanged();
-                        onSelected(i);
-                      },
-                    ),
+    return ZlFrostedSurface(
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      child: SizedBox(
+        height: ZlSize.tabBar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4, vertical: ZlSpace.s2),
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: _TabButton(
+                    item: items[i],
+                    isActive: i == index,
+                    onTap: () {
+                      if (i != index) ZlHaptics.selectionChanged();
+                      onSelected(i);
+                    },
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),

@@ -15,6 +15,7 @@ import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_action_button.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
@@ -316,12 +317,16 @@ class _BalanceBlock extends StatelessWidget {
           ],
         ),
         const SizedBox(height: ZlSpace.s1),
-        Obx(
-          () => ZlRoll(
-            text: home.isBalanceHidden.value ? HomeCopy.hiddenBalance : snapshot.total.formatted,
+        Obx(() {
+          final text = home.isBalanceHidden.value ? HomeCopy.hiddenBalance : snapshot.total.formatted;
+          return ZlLargeTitle(
+            text,
+            align: ZlLargeTitleAlign.center,
             style: context.type.h2,
-          ),
-        ),
+            stretches: false,
+            child: ZlRoll(text: text, style: context.type.h2),
+          );
+        }),
         const SizedBox(height: ZlSpace.s4),
         Row(
           children: [

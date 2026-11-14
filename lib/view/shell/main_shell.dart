@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/widgets/bar/zl_bar_scope.dart';
 import 'package:zolan/design/widgets/zl_tab_bar.dart';
 
 class MainShell extends StatelessWidget {
@@ -21,7 +22,8 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.colors.surface0,
-      body: shell,
+      extendBody: true,
+      body: ZlBottomBarScope(inset: ZlTabBar.heightOf(context), child: shell),
       bottomNavigationBar: ZlTabBar(
         items: _items,
         index: shell.currentIndex,

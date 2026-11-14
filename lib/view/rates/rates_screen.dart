@@ -6,9 +6,9 @@ import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
-import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
@@ -59,31 +59,21 @@ class _RatesScreenState extends State<RatesScreen> {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(ZlSpace.s4),
-            child: Semantics(header: true, child: Text(RatesCopy.title, style: context.type.h4)),
-          ),
-          Expanded(
-            child: ZlPullRefresh(
-              onRefresh: _rates.reload,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, ZlSpace.s6),
-                children: [
-                  _converter().zlEnter(context),
-                  const SizedBox(height: ZlSpace.s8),
-                  _filters().zlEnter(context, index: 1),
-                  const SizedBox(height: ZlSpace.group),
-                  _rateList().zlEnter(context, index: 2),
-                ],
-              ),
-            ),
-          ),
-        ],
+      appBar: const ZlAppBar(title: RatesCopy.title, showsBack: false, leadingTitle: true),
+      body: ZlPullRefresh(
+        onRefresh: _rates.reload,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, ZlSpace.s6),
+          children: [
+            _converter().zlEnter(context),
+            const SizedBox(height: ZlSpace.s8),
+            _filters().zlEnter(context, index: 1),
+            const SizedBox(height: ZlSpace.group),
+            _rateList().zlEnter(context, index: 2),
+          ],
+        ),
       ),
     );
   }

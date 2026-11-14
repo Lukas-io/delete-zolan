@@ -8,6 +8,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/model/account/user_profile.dart';
@@ -34,7 +35,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.homeTitle, showsBack: false, leadingTitle: true),
+      appBar: const ZlAppBar(showsBack: false),
       body: Obx(() {
         final profile = _account.profile.value;
         return ListView(
@@ -62,7 +63,10 @@ class _Header extends StatelessWidget {
       children: [
         const AccountSvgIcon(AccountAsset.avatar, size: 80),
         const SizedBox(height: ZlSpace.s4),
-        Text(profile?.fullName ?? '', textAlign: TextAlign.center, style: context.type.h5),
+        SizedBox(
+          width: double.infinity,
+          child: ZlLargeTitle(profile?.fullName ?? '', align: ZlLargeTitleAlign.center, style: context.type.h5),
+        ),
         const SizedBox(height: 2),
         Text(
           profile?.email ?? '',
