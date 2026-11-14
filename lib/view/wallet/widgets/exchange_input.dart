@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/services/wallet/wallet_format.dart';
+import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_currency_chip.dart';
@@ -66,7 +66,7 @@ class _ExchangeInputState extends State<ExchangeInput> {
             controller: widget.controller,
             focusNode: _focus,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [GroupedAmountFormatter()],
+            inputFormatters: [ZlAmountFormatter(maxDecimals: widget.currency.decimals)],
             onChanged: widget.onChanged,
             scrollPadding: ZlInput.scrollPadding,
             style: valueStyle,

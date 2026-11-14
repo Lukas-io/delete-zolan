@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_currency_chip.dart';
@@ -100,7 +100,7 @@ class _ZlAmountInputState extends State<ZlAmountInput> {
                           enableSuggestions: widget.sensitivity.allowsSuggestions,
                           enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                            ZlAmountFormatter(maxDecimals: widget.currency.decimals, grouped: false),
                           ],
                           onChanged: widget.onChanged,
                           scrollPadding: ZlInput.scrollPadding,

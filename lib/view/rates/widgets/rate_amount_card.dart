@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
+import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -24,8 +24,6 @@ class RateAmountCard extends StatelessWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final String? readOnlyText;
-
-  static final TextInputFormatter _decimals = FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'));
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +59,7 @@ class RateAmountCard extends StatelessWidget {
                           controller: controller,
                           onChanged: onChanged,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [_decimals],
+                          inputFormatters: [ZlAmountFormatter(maxDecimals: currency.decimals, grouped: false)],
                           cursorColor: c.brand,
                           style: style,
                           decoration: InputDecoration.collapsed(

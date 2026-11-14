@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
+import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/rate.dart';
@@ -55,7 +56,7 @@ class RatesController extends GetxController {
   Future<void> reload() => load(force: true);
 
   void setAmount(String text) {
-    amount.value = double.tryParse(text.replaceAll(',', '')) ?? 0;
+    amount.value = ZlAmountEntry.toDouble(text);
   }
 
   Future<void> setFrom(Currency next) async {

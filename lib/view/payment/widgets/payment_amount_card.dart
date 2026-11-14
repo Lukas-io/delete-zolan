@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
-import 'package:zolan/view/payment/widgets/payment_amount_formatter.dart';
 
 class PaymentCurrencyChip extends StatelessWidget {
   const PaymentCurrencyChip({
@@ -70,6 +70,7 @@ class PaymentAmountCard extends StatefulWidget {
     this.value,
     this.error,
     this.autofocus = false,
+    this.decimals = 2,
   });
 
   final String label;
@@ -82,6 +83,7 @@ class PaymentAmountCard extends StatefulWidget {
   final String? value;
   final String? error;
   final bool autofocus;
+  final int decimals;
 
   @override
   State<PaymentAmountCard> createState() => _PaymentAmountCardState();
@@ -129,7 +131,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
             focusNode: _focus,
             autofocus: widget.autofocus,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [PaymentAmountFormatter()],
+            inputFormatters: [ZlAmountFormatter(maxDecimals: widget.decimals)],
             onChanged: widget.onChanged,
             scrollPadding: ZlInput.scrollPadding,
             style: amountStyle,

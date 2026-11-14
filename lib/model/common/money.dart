@@ -1,4 +1,5 @@
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/model/common/currency.dart';
 
 class Money {
@@ -22,7 +23,7 @@ class Money {
   }
 
   static Money? tryParse(String text, Currency currency) {
-    final cleaned = text.trim().replaceAll(',', '');
+    final cleaned = ZlAmountEntry.canonical(text);
     final match = RegExp(r'^(-)?(\d*)(?:\.(\d*))?$').firstMatch(cleaned);
     if (match == null) return null;
     final whole = match.group(2) ?? '';

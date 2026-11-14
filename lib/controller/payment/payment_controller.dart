@@ -225,7 +225,7 @@ class PaymentController extends GetxController {
   }
 
   void setAmountText(String value) {
-    amountText.value = value.replaceAll(',', '');
+    amountText.value = value;
     preview.value = null;
     _scheduleFee();
   }

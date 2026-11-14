@@ -9,7 +9,6 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_format.dart';
 import 'package:zolan/view/payment/widgets/payment_amount_card.dart';
-import 'package:zolan/view/payment/widgets/payment_amount_formatter.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_rows.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
@@ -26,7 +25,7 @@ class PaymentAmountScreen extends StatefulWidget {
 class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
   final PaymentController _payment = Get.find<PaymentController>();
   late final TextEditingController _amount = TextEditingController(
-    text: PaymentAmountFormatter.group(_payment.amountText.value),
+    text: _payment.amountText.value,
   );
 
   @override
@@ -67,6 +66,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
           return PaymentAmountCard(
             label: PaymentCopy.amountTitle,
             symbol: send.symbol,
+            decimals: send.decimals,
             controller: _amount,
             autofocus: true,
             onChanged: _payment.setAmountText,

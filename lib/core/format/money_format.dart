@@ -178,6 +178,8 @@ abstract final class ZlFormat {
 
   static String decimalSeparator() => NumberFormat.decimalPattern(ZlLocale.tag).symbols.DECIMAL_SEP;
 
+  static String groupSeparator() => NumberFormat.decimalPattern(ZlLocale.tag).symbols.GROUP_SEP;
+
   static DateFormat _dateFormat(String designPattern, DateFormat Function(String tag) localized) {
     final tag = ZlLocale.tag;
     return ZlLocale.isEnglish ? DateFormat(designPattern, tag) : localized(tag);
