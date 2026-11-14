@@ -13,8 +13,10 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
+import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
@@ -95,10 +97,40 @@ class _RecipientScreenState extends State<RecipientScreen> {
                 onChanged: (value) => _payment.query.value = value,
               ),
               const SizedBox(height: ZlSpace.s4),
+              if (_payment.hasRecipientCurrencyFilter) ...[
+                _currencyFilters(),
+                const SizedBox(height: ZlSpace.s4),
+              ],
               Expanded(child: _content(context, state)),
             ],
           );
         }),
+      ),
+    );
+  }
+
+  Widget _currencyFilters() {
+    final selected = _payment.activeRecipientCurrency;
+    return SizedBox(
+      height: ZlSize.chip,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          ZlChip(
+            label: PaymentCopy.allCurrencies,
+            style: selected == null ? ZlChipStyle.active : ZlChipStyle.outlined,
+            onTap: () => _payment.pickRecipientCurrency(null),
+          ),
+          for (final currency in _payment.recipientCurrencies) ...[
+            const SizedBox(width: ZlSpace.s3),
+            ZlChip(
+              label: currency.code,
+              leading: ZlFlag.currency(currency),
+              style: selected == currency ? ZlChipStyle.active : ZlChipStyle.outlined,
+              onTap: () => _payment.pickRecipientCurrency(currency),
+            ),
+          ],
+        ],
       ),
     );
   }

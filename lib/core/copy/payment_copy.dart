@@ -18,6 +18,7 @@ abstract final class PaymentCopy {
   static const String noRecipientTitle = 'No recipient';
   static const String noRecipientBody = 'Your recipient will appear here';
   static const String sendToNewRecipient = 'Send to new recipient';
+  static const String allCurrencies = 'All';
   static const String allRecipients = 'All recipients';
   static const String moreTitle = 'More';
   static const String removeRecipientTitle = 'Remove recipient';

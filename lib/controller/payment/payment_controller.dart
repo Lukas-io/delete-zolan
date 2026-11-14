@@ -31,6 +31,7 @@ class PaymentController extends GetxController {
   final Rx<LoadState> recipientsState = LoadState.idle.obs;
   final RxList<Beneficiary> recipients = <Beneficiary>[].obs;
   final RxString query = ''.obs;
+  final Rxn<Currency> recipientCurrency = Rxn<Currency>();
   final Rxn<Beneficiary> selected = Rxn<Beneficiary>();
 
   final Rx<PayoutCurrency> payout = PayoutCurrency.cny.obs;
@@ -65,13 +66,27 @@ class PaymentController extends GetxController {
 
   bool get isBank => channel.value == PaymentChannel.bank;
 
+  bool get hasRecipientCurrencyFilter => channel.value == PaymentChannel.alipay && recipientCurrencies.length > 1;
+
+  List<Currency> get recipientCurrencies {
+    final present = {for (final item in recipients) item.currency};
+    return [for (final currency in Currency.values) if (present.contains(currency)) currency];
+  }
+
+  Currency? get activeRecipientCurrency {
+    final picked = recipientCurrency.value;
+    return hasRecipientCurrencyFilter && recipientCurrencies.contains(picked) ? picked : null;
+  }
+
+  void pickRecipientCurrency(Currency? next) => recipientCurrency.value = next;
+
   List<Beneficiary> get filteredRecipients {
     final needle = query.value.trim().toLowerCase();
-    if (needle.isEmpty) return recipients;
+    final currency = activeRecipientCurrency;
     return [
       for (final item in recipients)
-        if (item.name.toLowerCase().contains(needle) ||
-            item.identifier.contains(needle))
+        if ((currency == null || item.currency == currency) &&
+            (needle.isEmpty || item.name.toLowerCase().contains(needle) || item.identifier.contains(needle)))
           item,
     ];
   }
@@ -130,6 +145,7 @@ class PaymentController extends GetxController {
     recipients.clear();
     recipientsState.value = LoadState.idle;
     query.value = '';
+    recipientCurrency.value = null;
     selected.value = null;
     payout.value = next == PaymentChannel.bank
         ? PayoutCurrency.ngn

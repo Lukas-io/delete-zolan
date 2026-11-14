@@ -40,6 +40,7 @@ class ZlButton extends StatefulWidget {
     this.trailing,
     this.isBlock = true,
     this.isLoading = false,
+    this.acceptsPressWhileLoading = false,
     this.semanticLabel,
   });
 
@@ -51,6 +52,7 @@ class ZlButton extends StatefulWidget {
   final ZlIcons? trailing;
   final bool isBlock;
   final bool isLoading;
+  final bool acceptsPressWhileLoading;
   final String? semanticLabel;
 
   static ZlButtonColors colorsOf(ZlButtonVariant variant, ZlPalette c) => switch (variant) {
@@ -84,11 +86,33 @@ class ZlButton extends StatefulWidget {
   State<ZlButton> createState() => _ZlButtonState();
 }
 
-class _ZlButtonState extends State<ZlButton> {
+class _ZlButtonState extends State<ZlButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _loading = AnimationController(vsync: this, value: widget.isLoading ? 1 : 0);
+  late final Animation<double> _spinnerOpacity = CurvedAnimation(parent: _loading, curve: ZlMotion.fadeCurve);
+  late final Animation<double> _labelOpacity = Tween<double>(begin: 1, end: 0).animate(_spinnerOpacity);
 
   bool _isPressed = false;
 
-  bool get _isEnabled => widget.onPressed != null && !widget.isLoading;
+  bool get _isEnabled => widget.onPressed != null && (widget.acceptsPressWhileLoading || !widget.isLoading);
+
+  @override
+  void didUpdateWidget(ZlButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isLoading == oldWidget.isLoading) return;
+    final target = widget.isLoading ? 1.0 : 0.0;
+    final duration = ZlMotion.of(context, ZlMotion.quick);
+    if (duration == Duration.zero) {
+      _loading.value = target;
+      return;
+    }
+    _loading.animateTo(target, duration: duration);
+  }
+
+  @override
+  void dispose() {
+    _loading.dispose();
+    super.dispose();
+  }
 
   void _setPressed(bool value) {
     if (_isPressed != value) setState(() => _isPressed = value);
@@ -105,7 +129,6 @@ class _ZlButtonState extends State<ZlButton> {
         color: palette.foreground,
       ),
     );
-    final fade = ZlMotion.of(context, ZlMotion.quick);
     final row = Row(
       mainAxisSize: widget.isBlock ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -123,24 +146,22 @@ class _ZlButtonState extends State<ZlButton> {
           ),
       ],
     );
-    final content = Stack(
-      alignment: Alignment.center,
-      children: [
-        AnimatedOpacity(
-          duration: fade,
-          curve: ZlMotion.fadeCurve,
-          opacity: widget.isLoading ? 0 : 1,
-          child: row,
-        ),
-        IgnorePointer(
-          child: AnimatedOpacity(
-            duration: fade,
-            curve: ZlMotion.fadeCurve,
-            opacity: widget.isLoading ? 1 : 0,
-            child: ZlSpinner(color: palette.foreground, size: 18),
-          ),
-        ),
-      ],
+    final content = AnimatedBuilder(
+      animation: _loading,
+      child: FadeTransition(opacity: _labelOpacity, child: row),
+      builder: (context, labelled) => Stack(
+        alignment: Alignment.center,
+        children: [
+          labelled!,
+          if (_loading.value > 0)
+            IgnorePointer(
+              child: FadeTransition(
+                opacity: _spinnerOpacity,
+                child: ZlSpinner(color: palette.foreground, size: 18),
+              ),
+            ),
+        ],
+      ),
     );
     final dimmed = widget.onPressed == null && !widget.isLoading;
     return Semantics(

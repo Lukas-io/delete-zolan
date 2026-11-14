@@ -131,8 +131,8 @@ class _ConvertScreenState extends State<ConvertScreen> {
       bottom: Obx(
         () => ZlButton(
           label: WalletCopy.convert,
-          onPressed: _convert.canConvert ? _submit : null,
-          isLoading: _convert.isConverting.value,
+          onPressed: _convert.canConvert && !_convert.isQuoting.value ? _submit : null,
+          isLoading: _convert.isConverting.value || _convert.isQuoting.value,
         ),
       ),
     );

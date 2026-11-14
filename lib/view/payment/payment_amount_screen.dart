@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/core/services/zl_deferred_press.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -28,8 +29,21 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
     text: _payment.amountText.value,
   );
 
+  final ZlDeferredPress _continuePress = ZlDeferredPress();
+
+  bool get _isWaitingForEstimate => _payment.isEstimating.value && _payment.amount > 0 && !_payment.isInsufficient;
+
+  void _continue() {
+    _continuePress.run(
+      isBusy: _payment.isEstimating,
+      canProceed: () => mounted && _payment.canContinueAmount,
+      proceed: () => context.push(PaymentRoutes.reviewOf(widget.channel.code)),
+    );
+  }
+
   @override
   void dispose() {
+    _continuePress.cancel();
     _amount.dispose();
     super.dispose();
   }
@@ -53,9 +67,8 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
         () => ZlButton(
           label: PaymentCopy.continueLabel,
           isLoading: _payment.isEstimating.value,
-          onPressed: _payment.canContinueAmount
-              ? () => context.push(PaymentRoutes.reviewOf(widget.channel.code))
-              : null,
+          acceptsPressWhileLoading: true,
+          onPressed: _payment.canContinueAmount || _isWaitingForEstimate ? _continue : null,
         ),
       ),
       children: [

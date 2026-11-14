@@ -30,6 +30,7 @@ class ConvertController extends GetxController {
   final RxString amountText = ''.obs;
   final Rxn<ConversionQuote> quote = Rxn<ConversionQuote>();
   final RxBool isConverting = false.obs;
+  final RxBool isQuoting = false.obs;
   final RxBool isProcessing = false.obs;
   final RxnString failureMessage = RxnString();
   final Rxn<TransactionRecord> result = Rxn<TransactionRecord>();
@@ -65,6 +66,7 @@ class ConvertController extends GetxController {
     quote.value = null;
     result.value = null;
     isConverting.value = false;
+    isQuoting.value = false;
     isProcessing.value = false;
     failureMessage.value = null;
     if (_wallets.wallets.isEmpty) _wallets.load(isQuiet: true);
@@ -93,7 +95,11 @@ class ConvertController extends GetxController {
     _cancelTimers();
     _ticket++;
     quote.value = null;
-    if (!money.isPositive || isInsufficient) return;
+    if (!money.isPositive || isInsufficient) {
+      isQuoting.value = false;
+      return;
+    }
+    isQuoting.value = true;
     _debounce = Timer(quoteDelay, _fetchQuote);
   }
 
@@ -108,6 +114,7 @@ class ConvertController extends GetxController {
     } catch (_) {
       if (ticket == _ticket) ZlToast.error(WalletCopy.quoteFailed);
     }
+    if (ticket == _ticket) isQuoting.value = false;
   }
 
   Future<ConvertOutcome> convert({TransactionAuth? auth}) async {
