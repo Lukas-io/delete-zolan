@@ -31,14 +31,22 @@ class _MainShellState extends State<MainShell> {
     shell.goBranch(index, initialLocation: index == shell.currentIndex);
   }
 
+  void _onPopInvoked(bool didPop, Object? result) {
+    if (!didPop) widget.shell.goBranch(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final shell = widget.shell;
-    return Scaffold(
-      backgroundColor: context.colors.surface0,
-      extendBody: true,
-      body: ZlBottomBarScope(inset: ZlTabBar.heightOf(context), registry: _scrollRegistry, child: shell),
-      bottomNavigationBar: ZlTabBar(items: MainShell._items, index: shell.currentIndex, onSelected: _select),
+    return PopScope(
+      canPop: shell.currentIndex == 0,
+      onPopInvokedWithResult: _onPopInvoked,
+      child: Scaffold(
+        backgroundColor: context.colors.surface0,
+        extendBody: true,
+        body: ZlBottomBarScope(inset: ZlTabBar.heightOf(context), registry: _scrollRegistry, child: shell),
+        bottomNavigationBar: ZlTabBar(items: MainShell._items, index: shell.currentIndex, onSelected: _select),
+      ),
     );
   }
 }
