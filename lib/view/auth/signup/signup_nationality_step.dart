@@ -1,32 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_phone_field.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
-import 'package:zolan/model/auth/signup_step.dart';
+import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
-import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
 
-class SignupDetailsScreen extends StatefulWidget {
-  const SignupDetailsScreen({super.key});
+class SignupNationalityStep extends StatelessWidget {
+  const SignupNationalityStep({super.key});
 
-  @override
-  State<SignupDetailsScreen> createState() => _SignupDetailsScreenState();
-}
-
-class _SignupDetailsScreenState extends State<SignupDetailsScreen> {
-  final SignupController _controller = Get.find<SignupController>();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.reset();
-  }
+  SignupController get _controller => Get.find<SignupController>();
 
   ZlDialCode? get _selected {
     final name = _controller.country.value;
@@ -34,7 +20,7 @@ class _SignupDetailsScreenState extends State<SignupDetailsScreen> {
     return ZlDialCode.all.firstWhere((option) => option.country == name, orElse: () => ZlDialCode.nigeria);
   }
 
-  Future<void> _pickCountry() async {
+  Future<void> _pickCountry(BuildContext context) async {
     final picked = await showSignupCountrySheet(context, selected: _selected);
     if (picked == null) return;
     _controller.selectCountry(picked.country, picked.dial);
@@ -42,13 +28,12 @@ class _SignupDetailsScreenState extends State<SignupDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SignupScaffold(
-      step: SignupStep.nationality,
+    return SignupStepLayout(
       title: AuthSignupCopy.nationalityTitle,
-      bottom: Obx(
+      button: Obx(
         () => ZlButton(
           label: AuthSignupCopy.continueLabel,
-          onPressed: _controller.canContinueNationality ? () => context.push(AuthRoutes.signupEmail) : null,
+          onPressed: _controller.canContinueNationality ? _controller.goNext : null,
         ),
       ),
       children: [
@@ -59,7 +44,7 @@ class _SignupDetailsScreenState extends State<SignupDetailsScreen> {
             placeholder: AuthSignupCopy.countryPlaceholder,
             value: selected?.country,
             leading: selected == null ? null : ZlFlag(asset: selected.flagAsset),
-            onTap: _pickCountry,
+            onTap: () => _pickCountry(context),
           );
         }),
       ],

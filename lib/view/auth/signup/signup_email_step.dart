@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/model/auth/signup_step.dart';
-import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
+import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 
-class SignupEmailScreen extends StatefulWidget {
-  const SignupEmailScreen({super.key});
+class SignupEmailStep extends StatefulWidget {
+  const SignupEmailStep({super.key});
 
   @override
-  State<SignupEmailScreen> createState() => _SignupEmailScreenState();
+  State<SignupEmailStep> createState() => _SignupEmailStepState();
 }
 
-class _SignupEmailScreenState extends State<SignupEmailScreen> {
+class _SignupEmailStepState extends State<SignupEmailStep> {
   final SignupController _controller = Get.find<SignupController>();
   late final TextEditingController _email = TextEditingController(text: _controller.email.value);
   final FocusNode _focus = FocusNode();
@@ -41,15 +38,14 @@ class _SignupEmailScreenState extends State<SignupEmailScreen> {
 
   void _next() {
     if (!_controller.canContinueEmail) return;
-    context.push(AuthRoutes.signupOtp);
+    _controller.goNext();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SignupScaffold(
-      step: SignupStep.email,
+    return SignupStepLayout(
       title: AuthSignupCopy.emailTitle,
-      bottom: Obx(
+      button: Obx(
         () => ZlButton(
           label: AuthSignupCopy.continueLabel,
           onPressed: _controller.canContinueEmail ? _next : null,

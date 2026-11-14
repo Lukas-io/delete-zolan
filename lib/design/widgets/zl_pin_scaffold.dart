@@ -30,6 +30,7 @@ class ZlPinScaffold extends StatefulWidget {
     this.onBack,
     this.showsBack = true,
     this.appBarBottom,
+    this.isEmbedded = false,
   });
 
   final String title;
@@ -47,6 +48,7 @@ class ZlPinScaffold extends StatefulWidget {
   final VoidCallback? onBack;
   final bool showsBack;
   final Widget? appBarBottom;
+  final bool isEmbedded;
 
   @override
   State<ZlPinScaffold> createState() => ZlPinScaffoldState();
@@ -152,14 +154,14 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
         Semantics(
           header: true,
           child: Text(widget.title, textAlign: align, style: widget.isCentered ? context.type.h5 : context.type.h4),
-        ).zlEnter(context),
+        ).zlEnter(context, isActive: !widget.isEmbedded),
         if (widget.subtitle != null) ...[
           const SizedBox(height: ZlSpace.s1),
           Text(
             widget.subtitle!,
             textAlign: align,
             style: context.type.body.copyWith(color: context.colors.inkMuted),
-          ).zlEnter(context, index: 1),
+          ).zlEnter(context, index: 1, isActive: !widget.isEmbedded),
         ],
       ],
     );
@@ -207,38 +209,43 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
     );
   }
 
+  Widget _body(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _header(context),
+                const SizedBox(height: ZlSpace.s6),
+                _cells(),
+                if (widget.error != null) ...[
+                  const SizedBox(height: ZlSpace.s3),
+                  Center(child: ZlFieldHelper(error: widget.error)),
+                ],
+                if (widget.accessory != null) ...[
+                  const SizedBox(height: ZlSpace.s4),
+                  Center(child: widget.accessory),
+                ],
+              ],
+            ),
+          ),
+        ),
+        _keypadArea(context),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.isEmbedded) return ZlCaptureShield(debugLabel: 'pin', child: _body(context));
     return ZlCaptureShield(
       debugLabel: 'pin',
       child: ZlScaffold(
         appBar: ZlAppBar(showsBack: widget.showsBack, onBack: widget.onBack, bottom: widget.appBarBottom),
-        body: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _header(context),
-                    const SizedBox(height: ZlSpace.s6),
-                    _cells(),
-                    if (widget.error != null) ...[
-                      const SizedBox(height: ZlSpace.s3),
-                      Center(child: ZlFieldHelper(error: widget.error)),
-                    ],
-                    if (widget.accessory != null) ...[
-                      const SizedBox(height: ZlSpace.s4),
-                      Center(child: widget.accessory),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            _keypadArea(context),
-          ],
-        ),
+        body: _body(context),
       ),
     );
   }

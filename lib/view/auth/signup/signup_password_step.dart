@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
@@ -12,19 +10,17 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/widgets/signup_password_rules.dart';
-import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
 
-class SignupPasswordScreen extends StatefulWidget {
-  const SignupPasswordScreen({super.key});
+class SignupPasswordStep extends StatefulWidget {
+  const SignupPasswordStep({super.key});
 
   @override
-  State<SignupPasswordScreen> createState() => _SignupPasswordScreenState();
+  State<SignupPasswordStep> createState() => _SignupPasswordStepState();
 }
 
-class _SignupPasswordScreenState extends State<SignupPasswordScreen> {
-  static const int stepsBackToEmail = 3;
-
+class _SignupPasswordStepState extends State<SignupPasswordStep> {
   final SignupController _controller = Get.find<SignupController>();
   late final TextEditingController _password = TextEditingController(text: _controller.password.value);
   late final TextEditingController _confirm = TextEditingController(text: _controller.confirmPassword.value);
@@ -39,29 +35,25 @@ class _SignupPasswordScreenState extends State<SignupPasswordScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_controller.canContinuePassword) return;
+    if (!_controller.canContinuePassword || _controller.signUpState.value == LoadState.loading) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    final router = GoRouter.of(context);
     final isCreated = await _controller.createAccount();
     if (!mounted) return;
     if (isCreated) {
       TextInput.finishAutofillContext();
-      await router.push(AuthRoutes.signupPin);
+      _controller.goNext();
       return;
     }
     ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
-    for (var i = 0; i < stepsBackToEmail && router.canPop(); i++) {
-      router.pop();
-    }
+    _controller.goTo(SignupStep.email);
   }
 
   @override
   Widget build(BuildContext context) {
-    return SignupScaffold(
-      step: SignupStep.password,
+    return SignupStepLayout(
       title: AuthSignupCopy.passwordTitle,
       subtitle: AuthSignupCopy.supporting,
-      bottom: Obx(
+      button: Obx(
         () => ZlButton(
           label: AuthSignupCopy.continueLabel,
           isLoading: _controller.signUpState.value == LoadState.loading,

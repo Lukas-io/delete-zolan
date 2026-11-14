@@ -3,22 +3,19 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
-import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
-import 'package:zolan/design/widgets/zl_progress_bar.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
-import 'package:zolan/model/auth/signup_step.dart';
-import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/model/common/load_state.dart';
 
-class SignupPinConfirmScreen extends StatefulWidget {
-  const SignupPinConfirmScreen({super.key});
+class SignupPinConfirmStep extends StatefulWidget {
+  const SignupPinConfirmStep({super.key});
 
   @override
-  State<SignupPinConfirmScreen> createState() => _SignupPinConfirmScreenState();
+  State<SignupPinConfirmStep> createState() => _SignupPinConfirmStepState();
 }
 
-class _SignupPinConfirmScreenState extends State<SignupPinConfirmScreen> {
+class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
   final SignupController _controller = Get.find<SignupController>();
   final GlobalKey<ZlPinScaffoldState> _pad = GlobalKey<ZlPinScaffoldState>();
 
@@ -39,13 +36,12 @@ class _SignupPinConfirmScreenState extends State<SignupPinConfirmScreen> {
     return Obx(
       () => ZlPinScaffold(
         key: _pad,
+        isEmbedded: true,
         title: AuthSignupCopy.pinConfirmTitle,
         subtitle: AuthSignupCopy.pinConfirmSubtitle,
         length: SignupController.pinLength,
         error: _controller.pinError.value,
         errorSignal: _controller.pinMismatches.value,
-        onBack: () => SignupScaffold.goBack(context),
-        appBarBottom: ZlProgressBar(value: SignupStep.pinConfirm.progress),
         isLoading: _controller.pinState.value == LoadState.loading,
         onChanged: _controller.clearPinError,
         onCompleted: _completed,

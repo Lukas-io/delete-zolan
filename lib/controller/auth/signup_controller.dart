@@ -8,6 +8,7 @@ import 'package:zolan/core/format/zl_phone_format.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
+import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 class SignupController extends GetxController {
@@ -26,6 +27,7 @@ class SignupController extends GetxController {
   final UserRepository _users;
   final SessionController _session;
 
+  final Rx<SignupStep> step = SignupStep.nationality.obs;
   final RxnString country = RxnString(defaultCountry);
   final RxString countryDialCode = SignupDraft().countryDialCode.obs;
   final RxString email = ''.obs;
@@ -54,6 +56,8 @@ class SignupController extends GetxController {
   String? failureMessage;
 
   String _firstPin = '';
+
+  bool get isFirstStep => step.value.previous == null;
 
   bool get isCountingDown => resendUntil.value?.isAfter(DateTime.now()) ?? false;
 
@@ -122,6 +126,7 @@ class SignupController extends GetxController {
   }
 
   void reset() {
+    step.value = SignupStep.nationality;
     country.value = defaultCountry;
     countryDialCode.value = SignupDraft().countryDialCode;
     email.value = '';
@@ -146,6 +151,18 @@ class SignupController extends GetxController {
     failureMessage = null;
     _firstPin = '';
   }
+
+  void goNext() {
+    final next = step.value.next;
+    if (next != null) step.value = next;
+  }
+
+  void goBack() {
+    final previous = step.value.previous;
+    if (previous != null) step.value = previous;
+  }
+
+  void goTo(SignupStep target) => step.value = target;
 
   void selectCountry(String name, String dialCode) {
     country.value = name;

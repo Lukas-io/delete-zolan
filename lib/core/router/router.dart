@@ -36,13 +36,7 @@ abstract final class ZolanRouter {
   static const Set<String> _publicPaths = {
     AuthRoutes.onboarding,
     AuthRoutes.login,
-    AuthRoutes.signupDetails,
-    AuthRoutes.signupPhone,
-    AuthRoutes.signupEmail,
-    AuthRoutes.signupOtp,
-    AuthRoutes.signupPassword,
-    AuthRoutes.signupPin,
-    AuthRoutes.signupPinConfirm,
+    AuthRoutes.signup,
     AuthRoutes.signupSuccess,
     ..._recoveryPaths,
   };

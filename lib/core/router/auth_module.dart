@@ -19,13 +19,7 @@ import 'package:zolan/view/auth/forgot_success_screen.dart';
 import 'package:zolan/view/auth/login_pin_screen.dart';
 import 'package:zolan/view/auth/login_screen.dart';
 import 'package:zolan/view/auth/onboarding_screen.dart';
-import 'package:zolan/view/auth/signup_details_screen.dart';
-import 'package:zolan/view/auth/signup_email_screen.dart';
-import 'package:zolan/view/auth/signup_otp_screen.dart';
-import 'package:zolan/view/auth/signup_password_screen.dart';
-import 'package:zolan/view/auth/signup_phone_screen.dart';
-import 'package:zolan/view/auth/signup_pin_confirm_screen.dart';
-import 'package:zolan/view/auth/signup_pin_screen.dart';
+import 'package:zolan/view/auth/signup/signup_screen.dart';
 import 'package:zolan/view/auth/signup_success_screen.dart';
 import 'package:zolan/view/auth/splash_screen.dart';
 
@@ -47,13 +41,7 @@ class AuthModule implements ZolanModule {
         child: const PopScope(canPop: false, child: LoginPinScreen(isOverlay: true)),
       ),
     ),
-    ZlRoute(path: AuthRoutes.signupDetails, builder: (context, state) => const SignupDetailsScreen()),
-    ZlRoute(path: AuthRoutes.signupPhone, builder: (context, state) => const SignupPhoneScreen()),
-    ZlRoute(path: AuthRoutes.signupEmail, builder: (context, state) => const SignupEmailScreen()),
-    ZlRoute(path: AuthRoutes.signupOtp, builder: (context, state) => const SignupOtpScreen()),
-    ZlRoute(path: AuthRoutes.signupPassword, builder: (context, state) => const SignupPasswordScreen()),
-    ZlRoute(path: AuthRoutes.signupPin, builder: (context, state) => const SignupPinScreen()),
-    ZlRoute(path: AuthRoutes.signupPinConfirm, builder: (context, state) => const SignupPinConfirmScreen()),
+    ZlRoute(path: AuthRoutes.signup, builder: (context, state) => const SignupScreen()),
     ZlRoute(path: AuthRoutes.signupSuccess, builder: (context, state) => const SignupSuccessScreen()),
     ZlRoute(path: AuthRoutes.forgotEmail, builder: (context, state) => const ForgotEmailScreen()),
     ZlRoute(path: AuthRoutes.forgotOtp, builder: (context, state) => const ForgotOtpScreen()),

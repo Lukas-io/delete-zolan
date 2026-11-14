@@ -10,4 +10,17 @@ enum SignupStep {
   const SignupStep(this.progress);
 
   final double progress;
+
+  bool get usesKeyboard => switch (this) {
+    email || otp || details || password => true,
+    nationality || pin || pinConfirm => false,
+  };
+
+  SignupStep? get next => index + 1 < values.length ? values[index + 1] : null;
+
+  SignupStep? get previous => switch (this) {
+    nationality => null,
+    details => email,
+    _ => values[index - 1],
+  };
 }

@@ -1,26 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
-import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
-import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
 import 'package:zolan/view/auth/widgets/signup_shake.dart';
 
-class SignupOtpScreen extends StatefulWidget {
-  const SignupOtpScreen({super.key});
+class SignupOtpStep extends StatefulWidget {
+  const SignupOtpStep({super.key});
 
   @override
-  State<SignupOtpScreen> createState() => _SignupOtpScreenState();
+  State<SignupOtpStep> createState() => _SignupOtpStepState();
 }
 
-class _SignupOtpScreenState extends State<SignupOtpScreen> {
+class _SignupOtpStepState extends State<SignupOtpStep> {
   final SignupController _controller = Get.find<SignupController>();
   final TextEditingController _code = TextEditingController();
 
@@ -61,7 +58,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
     final isValid = await _controller.verifyOtp(code);
     if (!mounted) return;
     if (isValid) {
-      await context.push(AuthRoutes.signupPhone);
+      _controller.goNext();
       return;
     }
     ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.invalidCode);
@@ -71,8 +68,7 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SignupScaffold(
-      step: SignupStep.otp,
+    return SignupStepLayout(
       title: AuthSignupCopy.otpTitle,
       subtitle: AuthSignupCopy.otpSubtitle(_controller.email.value.trim()),
       children: [

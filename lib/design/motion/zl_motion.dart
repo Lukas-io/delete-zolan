@@ -107,6 +107,7 @@ class ZlHandoff extends StatefulWidget {
     this.alignment = Alignment.topCenter,
     this.sizesToActive = false,
     this.scales = false,
+    this.onSettled,
   });
 
   final Object value;
@@ -114,19 +115,25 @@ class ZlHandoff extends StatefulWidget {
   final AlignmentGeometry alignment;
   final bool sizesToActive;
   final bool scales;
+  final VoidCallback? onSettled;
 
   @override
   State<ZlHandoff> createState() => _ZlHandoffState();
 }
 
 class _ZlHandoffState extends State<ZlHandoff> with TickerProviderStateMixin {
-  late final List<_HandoffSlot> _slots = [_HandoffSlot(this, _onCleared), _HandoffSlot(this, _onCleared)];
+  late final List<_HandoffSlot> _slots = [
+    _HandoffSlot(this, _onCleared, _onShown),
+    _HandoffSlot(this, _onCleared, _onShown),
+  ];
   int _active = 0;
+  bool _isFirstShow = true;
 
   @override
   void initState() {
     super.initState();
     _slots[_active].show(widget.child, duration: Duration.zero, curve: _curve);
+    _isFirstShow = false;
   }
 
   Curve get _curve => widget.scales ? Curves.linear : Curves.easeInOut;
@@ -149,6 +156,10 @@ class _ZlHandoffState extends State<ZlHandoff> with TickerProviderStateMixin {
 
   void _onCleared() {
     if (mounted) setState(() {});
+  }
+
+  void _onShown() {
+    if (!_isFirstShow && mounted) widget.onSettled?.call();
   }
 
   @override
@@ -178,8 +189,10 @@ class _ZlHandoffState extends State<ZlHandoff> with TickerProviderStateMixin {
 }
 
 class _HandoffSlot {
-  _HandoffSlot(TickerProvider vsync, VoidCallback onCleared) : fade = AnimationController(vsync: vsync) {
+  _HandoffSlot(TickerProvider vsync, VoidCallback onCleared, VoidCallback onShown)
+    : fade = AnimationController(vsync: vsync) {
     fade.addStatusListener((status) {
+      if (status == AnimationStatus.completed && _isActive) onShown();
       if (status != AnimationStatus.dismissed || content == null || _isActive) return;
       content = null;
       onCleared();

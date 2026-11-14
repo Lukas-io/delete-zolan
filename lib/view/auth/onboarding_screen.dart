@@ -48,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _finish(OnboardingExit exit) async {
     final isDone = await _controller.finish(exit);
     if (!isDone || !mounted) return;
-    context.push(exit == OnboardingExit.createAccount ? AuthRoutes.signupDetails : AuthRoutes.login);
+    context.push(exit == OnboardingExit.createAccount ? AuthRoutes.signup : AuthRoutes.login);
   }
 
   @override
