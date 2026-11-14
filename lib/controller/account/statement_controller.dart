@@ -50,12 +50,12 @@ class StatementController extends GetxController {
 
   void setEnd(DateTime value) => end.value = value;
 
-  Future<void> download() async {
+  Future<void> download({Rect? shareOrigin}) async {
     if (!canDownload) return;
     isDownloading.value = true;
     try {
       final path = await _transactions.exportStatement(from: start.value, to: end.value);
-      await _share(File(path));
+      await _share(File(path), shareOrigin);
     } on ZlApiException catch (error) {
       ZlToast.error(error.message);
     } finally {
@@ -63,18 +63,11 @@ class StatementController extends GetxController {
     }
   }
 
-  Future<void> _share(File file) async {
+  Future<void> _share(File file, Rect? shareOrigin) async {
     try {
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], sharePositionOrigin: _shareOrigin()));
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], sharePositionOrigin: shareOrigin));
     } finally {
       await ZlTempFiles.discard(file);
     }
-  }
-
-  Rect? _shareOrigin() {
-    final context = Get.context;
-    if (context == null) return null;
-    final size = MediaQuery.sizeOf(context);
-    return Rect.fromLTWH(size.width / 2, size.height, 1, 1);
   }
 }

@@ -90,9 +90,14 @@ class _StatementScreenState extends State<StatementScreen> {
         () => ZlButton(
           label: AccountCopy.downloadStatement,
           isLoading: _statement.isDownloading.value,
-          onPressed: _statement.hasRange ? _statement.download : null,
+          onPressed: _statement.hasRange ? () => _statement.download(shareOrigin: _shareOrigin(context)) : null,
         ),
       ),
     );
+  }
+
+  Rect _shareOrigin(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return Rect.fromLTWH(size.width / 2, size.height, 1, 1);
   }
 }

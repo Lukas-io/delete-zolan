@@ -154,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ZlLinkText(
                     text: AuthLoginCopy.newUserPrompt,
                     link: AuthLoginCopy.createAccount,
-                    onTap: () => context.go(AuthRoutes.signupDetails),
+                    onTap: () => context.push(AuthRoutes.signupDetails),
                   ),
                 ),
         ),
