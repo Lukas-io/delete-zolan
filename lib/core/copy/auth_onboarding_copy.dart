@@ -11,7 +11,7 @@ abstract final class AuthOnboardingCopy {
 
   static const String stablecoinsTitle = 'Send and receive Stablecoins';
   static const String stablecoinsBody =
-      'Hold, convert, send and receive USDT and USDC with ease. Withdraw directly to your local bank account in minutes.';
+      'Hold, convert and send USDT and USDC. Withdraw to your local bank in minutes.';
 
   static const String createAccount = 'Create account';
   static const String logIn = 'Log in';

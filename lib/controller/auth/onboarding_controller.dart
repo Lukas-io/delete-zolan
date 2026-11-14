@@ -13,19 +13,19 @@ class OnboardingController extends GetxController {
 
   static const int pageCount = 4;
   static const Duration autoAdvanceInterval = Duration(seconds: 4);
+  static const int firstPage = pageCount * 1000;
 
   final SessionController _session;
 
-  final PageController pages = PageController();
+  final PageController pages = PageController(initialPage: firstPage);
   final RxInt page = 0.obs;
   final Rx<LoadState> state = LoadState.idle.obs;
   final Rxn<OnboardingExit> exit = Rxn<OnboardingExit>();
 
   Timer? _timer;
+  int _position = firstPage;
   Duration _pageDuration = Duration.zero;
   bool _isHeld = false;
-
-  bool get isLast => page.value == pageCount - 1;
 
   bool get isBusy => state.value == LoadState.loading;
 
@@ -50,7 +50,8 @@ class OnboardingController extends GetxController {
   }
 
   void onPageChanged(int index) {
-    page.value = index;
+    _position = index;
+    page.value = index % pageCount;
     _schedule();
   }
 
@@ -71,13 +72,13 @@ class OnboardingController extends GetxController {
 
   void _schedule() {
     _timer?.cancel();
-    if (_isHeld || isLast || _pageDuration == Duration.zero) return;
+    if (_isHeld || _pageDuration == Duration.zero) return;
     _timer = Timer(autoAdvanceInterval, _advance);
   }
 
   void _advance() {
-    if (!pages.hasClients || isLast) return;
-    pages.animateToPage(page.value + 1, duration: _pageDuration, curve: ZlMotion.springSmooth);
+    if (!pages.hasClients) return;
+    pages.animateToPage(_position + 1, duration: _pageDuration, curve: ZlMotion.springSmooth);
   }
 
   @override

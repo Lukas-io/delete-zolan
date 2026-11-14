@@ -26,41 +26,41 @@ abstract final class OnboardingSlides {
       title: AuthOnboardingCopy.asiaTitle,
       body: AuthOnboardingCopy.asiaBody,
       bodyWidth: 285,
-      artSize: const Size(343, 343),
-      art: Image.asset('$_root/onboarding_asia.png', width: 343, height: 343, fit: BoxFit.cover),
+      artSize: const Size(343, 288),
+      art: Image.asset('$_root/onboarding_asia.png', width: 343, height: 288, fit: BoxFit.cover),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.globallyTitle,
       body: AuthOnboardingCopy.globallyBody,
       bodyWidth: 219,
-      artSize: const Size(291, 388),
-      art: Image.asset('$_root/onboarding_globally.png', width: 291, height: 388, fit: BoxFit.cover),
+      artSize: const Size(291, 280),
+      art: Image.asset('$_root/onboarding_globally.png', width: 291, height: 280, fit: BoxFit.cover),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.africaTitle,
       body: AuthOnboardingCopy.africaBody,
       bodyWidth: 260,
-      artSize: const Size(400, 358),
-      art: Image.asset('$_root/onboarding_africa.png', width: 400, height: 358, fit: BoxFit.cover),
+      artSize: const Size(400, 275),
+      art: Image.asset('$_root/onboarding_africa.png', width: 400, height: 275, fit: BoxFit.cover),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.stablecoinsTitle,
       body: AuthOnboardingCopy.stablecoinsBody,
       bodyWidth: 277,
-      artSize: const Size(400, 358),
+      artSize: const Size(400, 278),
       art: const SizedBox(
         width: 400,
-        height: 358,
+        height: 278,
         child: Stack(
           children: [
             Positioned(
               left: 157.5,
-              top: 44,
+              top: 8,
               child: _Coin(asset: '$_root/onboarding_usdc.png'),
             ),
             Positioned(
               left: 53.5,
-              top: 124,
+              top: 88,
               child: _Coin(asset: '$_root/onboarding_usdt.png'),
             ),
           ],
@@ -68,6 +68,8 @@ abstract final class OnboardingSlides {
       ),
     ),
   ];
+
+  static const double artHeight = 288;
 
   static int get count {
     assert(all.length == OnboardingController.pageCount);

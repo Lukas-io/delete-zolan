@@ -79,13 +79,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(
                     child: PageView.builder(
                       controller: _controller.pages,
-                      itemCount: OnboardingSlides.count,
                       onPageChanged: _controller.onPageChanged,
                       itemBuilder: (context, index) => OnboardingPage(
-                        slide: OnboardingSlides.all[index],
+                        slide: OnboardingSlides.all[index % OnboardingSlides.count],
                         index: index,
                         pages: _controller.pages,
-                        entersOnOpen: index == 0 && !_hasInteracted,
+                        entersOnOpen: index == OnboardingController.firstPage && !_hasInteracted,
                       ),
                     ),
                   ),
