@@ -14,6 +14,7 @@ class OnboardingController extends GetxController {
   static const int pageCount = 4;
   static const Duration autoAdvanceInterval = Duration(seconds: 6);
   static const Duration autoAdvanceSlide = Duration(milliseconds: 800);
+  static final Curve _autoAdvanceCurve = Sprung(30);
   static const int firstPage = pageCount * 1000;
 
   final SessionController _session;
@@ -79,7 +80,7 @@ class OnboardingController extends GetxController {
 
   void _advance() {
     if (!pages.hasClients) return;
-    pages.animateToPage(_position + 1, duration: _pageDuration, curve: Sprung.overDamped);
+    pages.animateToPage(_position + 1, duration: _pageDuration, curve: _autoAdvanceCurve);
   }
 
   @override
