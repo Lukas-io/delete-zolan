@@ -43,6 +43,7 @@ class _ChangePinScreenState extends State<ChangePinScreen> {
         error: _security.pinError.value,
         errorSignal: _security.pinErrorCount.value,
         isLoading: _security.isCheckingPin.value,
+        onChanged: _security.clearPinError,
         onCompleted: _submit,
       );
     });

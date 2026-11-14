@@ -23,6 +23,7 @@ import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/account/beneficiary_label.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 
 class BeneficiariesScreen extends StatefulWidget {
@@ -158,7 +159,7 @@ class _BeneficiaryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           child: Row(
             children: [
-              ZlAvatar(initials: beneficiary.initials, badgeAsset: beneficiary.currency.flagAsset),
+              ZlAvatar(initials: beneficiary.initials, badgeAsset: PayoutCurrency.fromCountry(beneficiary.country).flagAsset),
               const SizedBox(width: ZlSpace.s3),
               Expanded(
                 child: Column(

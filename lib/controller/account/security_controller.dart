@@ -57,6 +57,8 @@ class SecurityController extends GetxController {
     }
   }
 
+  void clearPinError() => pinError.value = null;
+
   void resetPin() {
     pinStep.value = PinStep.current;
     pinError.value = null;
