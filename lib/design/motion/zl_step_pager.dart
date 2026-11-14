@@ -24,7 +24,7 @@ class ZlPageTurn {
 
   static ZlPageTurn get step => ZlPageTurn(
     duration: const Duration(milliseconds: 850),
-    curve: ZlMotion.pageTurnCurve,
+    curve: Sprung(30),
     shift: -20,
     rise: 12,
     lift: 6,
