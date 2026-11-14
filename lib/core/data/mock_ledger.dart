@@ -77,17 +77,17 @@ class MockLedger {
 
   void addNotification({
     required String title,
-    required String body,
     required NotificationKind kind,
+    String? transactionId,
   }) {
     notifications.insert(
       0,
       AppNotification(
         id: 'ntf_${_notificationSequence++}',
         title: title,
-        body: body,
         createdAt: DateTime.now(),
         kind: kind,
+        transactionId: transactionId,
       ),
     );
   }
@@ -102,12 +102,6 @@ class MockLedger {
       final record = transactions[index];
       if (record.status != TransactionStatus.pending) return;
       transactions[index] = record.copyWith(status: TransactionStatus.success);
-      addNotification(
-        title: 'Transfer delivered',
-        body:
-            '${record.amount.formatted} to ${record.counterparty} has been delivered.',
-        kind: NotificationKind.transaction,
-      );
     });
   }
 
@@ -529,95 +523,37 @@ class MockLedger {
 
   void _seedNotifications() {
     final now = DateTime.now();
-    AppNotification note(
-      int id,
-      Duration age,
-      NotificationKind kind,
-      String title,
-      String body, {
-      bool read = false,
-    }) {
+
+    AppNotification about(int id, TransactionType type) {
+      final record = transactions.firstWhere((item) => item.type == type);
+      return AppNotification(
+        id: 'ntf_$id',
+        title: record.title,
+        createdAt: record.createdAt,
+        kind: NotificationKind.transaction,
+        transactionId: record.id,
+      );
+    }
+
+    AppNotification event(int id, Duration age, NotificationKind kind, String title) {
       return AppNotification(
         id: 'ntf_$id',
         title: title,
-        body: body,
         createdAt: now.subtract(age),
         kind: kind,
-        read: read,
+        read: true,
       );
     }
 
     notifications
       ..clear()
       ..addAll([
-        note(
-          1,
-          const Duration(minutes: 22),
-          NotificationKind.transaction,
-          'Deposit received',
-          '₦250,000.00 from GTBank has been added to your Naira wallet.',
-        ),
-        note(
-          2,
-          const Duration(hours: 3),
-          NotificationKind.transaction,
-          'Transfer pending',
-          'Your \$450.00 transfer to Wang Fang on WeChat is being processed.',
-        ),
-        note(
-          3,
-          const Duration(hours: 20),
-          NotificationKind.rate,
-          'Naira is moving',
-          'USD to NGN is up 1.2% in the last 24 hours. Convert now?',
-        ),
-        note(
-          4,
-          const Duration(days: 1, hours: 4),
-          NotificationKind.transaction,
-          'Conversion complete',
-          'You converted ₦650,000.00 to \$420.39.',
-        ),
-        note(
-          5,
-          const Duration(days: 2),
-          NotificationKind.security,
-          'New sign-in detected',
-          'We noticed a sign-in from a new device in Lagos, Nigeria.',
-          read: true,
-        ),
-        note(
-          6,
-          const Duration(days: 3, hours: 6),
-          NotificationKind.transaction,
-          'Payment sent',
-          '\$1,250.00 to Shenzhen Huaqiang Electronics was delivered via Alipay.',
-          read: true,
-        ),
-        note(
-          7,
-          const Duration(days: 6),
-          NotificationKind.promotion,
-          'Send to China for less',
-          'Enjoy reduced fees on Alipay and WeChat transfers this month.',
-          read: true,
-        ),
-        note(
-          8,
-          const Duration(days: 9),
-          NotificationKind.transaction,
-          'Transfer failed',
-          'Your ₦30,000.00 transfer to Ibrahim Musa could not be completed.',
-          read: true,
-        ),
-        note(
-          9,
-          const Duration(days: 20),
-          NotificationKind.system,
-          'Welcome to Zolan',
-          'Verify your identity to unlock higher limits and global accounts.',
-          read: true,
-        ),
+        about(1, TransactionType.deposit),
+        about(2, TransactionType.transfer),
+        about(3, TransactionType.conversion),
+        event(4, const Duration(hours: 20), NotificationKind.rate, 'USD to NGN is up 1.2%'),
+        event(5, const Duration(days: 2), NotificationKind.signIn, 'New sign-in'),
+        event(6, const Duration(days: 9), NotificationKind.verified, 'Identity verified'),
       ]);
   }
 

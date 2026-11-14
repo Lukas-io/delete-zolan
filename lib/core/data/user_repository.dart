@@ -161,8 +161,7 @@ class MockUserRepository implements UserRepository {
     _store.user = _store.user.copyWith(kycStatus: KycStatus.verified);
     _ledger.addNotification(
       title: 'Identity verified',
-      body: 'Your account is now verified. Higher limits and global accounts are unlocked.',
-      kind: NotificationKind.security,
+      kind: NotificationKind.verified,
     );
   }
 }

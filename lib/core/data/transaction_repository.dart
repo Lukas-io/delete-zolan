@@ -68,8 +68,10 @@ class MockTransactionRepository implements TransactionRepository {
   @override
   Future<List<AppNotification>> getNotifications() async {
     await MockLatency.wait();
-    final sorted = [..._ledger.notifications]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final byId = {for (final record in _ledger.transactions) record.id: record};
+    final sorted = [
+      for (final item in _ledger.notifications) item.copyWith(transaction: byId[item.transactionId]),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return List<AppNotification>.unmodifiable(sorted);
   }
 

@@ -188,8 +188,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     _ledger.putWallet(created);
     _ledger.addNotification(
       title: '${currency.code} account ready',
-      body: 'Your ${currency.name} account details are ready to receive funds.',
-      kind: NotificationKind.system,
+      kind: NotificationKind.accountReady,
     );
     return created;
   }
@@ -217,10 +216,9 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: 'Deposit received',
-      body:
-          '${record.amount.formatted} has been added to your ${amount.currency.name} wallet.',
+      title: record.title,
       kind: NotificationKind.transaction,
+      transactionId: record.id,
     );
     _ledger.notifyChanged();
     return record;
@@ -466,10 +464,9 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: settlesInstantly ? 'Transfer successful' : 'Transfer in progress',
-      body:
-          '${record.amount.formatted} to ${record.counterparty} via ${preview.channel.label}.',
+      title: record.title,
       kind: NotificationKind.transaction,
+      transactionId: record.id,
     );
     if (!settlesInstantly) _ledger.settleLater(record.id);
     _ledger.notifyChanged();
@@ -526,9 +523,9 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: 'Conversion complete',
-      body: 'You converted ${quote.from.formatted} to ${quote.to.formatted}.',
+      title: record.title,
       kind: NotificationKind.transaction,
+      transactionId: record.id,
     );
     _ledger.notifyChanged();
     return _entry(

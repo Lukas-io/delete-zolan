@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/notifications_controller.dart';
 import 'package:zolan/core/copy/home_copy.dart';
-import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
-import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
@@ -16,6 +16,9 @@ import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
+import 'package:zolan/view/home/widgets/home_entry_row.dart';
+import 'package:zolan/view/home/widgets/home_format.dart';
+import 'package:zolan/view/home/widgets/home_tx_row.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -56,18 +59,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return ZlPullRefresh(
       onRefresh: _notifications.load,
       child: items.isEmpty
-          ? ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.5,
-                  child: const ZlEmptyState(
-                    title: HomeCopy.noNotifications,
-                    body: HomeCopy.noNotificationsBody,
-                    icon: ZlIcons.bell,
+          ? LayoutBuilder(
+              builder: (context, constraints) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(
+                    height: constraints.maxHeight,
+                    child: const ZlEmptyState(
+                      title: HomeCopy.noNotifications,
+                      body: HomeCopy.noNotificationsBody,
+                      padding: EdgeInsets.zero,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -76,7 +81,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               itemBuilder: (context, index) => _NotificationRow(
                 notification: items[index],
                 showsDivider: index < items.length - 1,
-              ).zlEnter(context, index: index),
+              ),
             ),
     );
   }
@@ -88,76 +93,32 @@ class _NotificationRow extends StatelessWidget {
   final AppNotification notification;
   final bool showsDivider;
 
-  static ZlIcons iconOf(NotificationKind kind) => switch (kind) {
-    NotificationKind.transaction => ZlIcons.arrowUpRight,
-    NotificationKind.security => ZlIcons.shield,
+  static ZlIcons glyphOf(NotificationKind kind) => switch (kind) {
+    NotificationKind.transaction => ZlIcons.bell,
+    NotificationKind.accountReady => ZlIcons.wallet,
+    NotificationKind.verified => ZlIcons.shield,
+    NotificationKind.signIn => ZlIcons.lock,
     NotificationKind.rate => ZlIcons.rates,
-    NotificationKind.promotion => ZlIcons.info,
-    NotificationKind.system => ZlIcons.bell,
   };
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final n = notification;
-    return Semantics(
-      container: true,
-      label: '${n.title}, ${n.body}, ${ZlFormat.relativeTime(n.createdAt)}',
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: ZlSize.row),
-        child: Row(
-          children: [
-            ZlAvatar(icon: iconOf(n.kind)),
-            const SizedBox(width: ZlSpace.s3),
-            Expanded(
-              child: DecoratedBox(
-                decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(n.title, style: context.type.bodyMedium),
-                            const SizedBox(height: ZlSpace.s1),
-                            Text(
-                              n.body,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.type.body.copyWith(color: c.inkMuted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: ZlSpace.s3),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(ZlFormat.relativeTime(n.createdAt), style: context.type.small.copyWith(color: c.inkSubtle)),
-                          if (!n.read) ...[
-                            const SizedBox(height: ZlSpace.s1h),
-                            Container(
-                              width: ZlSpace.s2,
-                              height: ZlSpace.s2,
-                              decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final transaction = n.transaction;
+    if (transaction != null) {
+      return HomeTxRow(
+        transaction: transaction,
+        showsDivider: showsDivider,
+        onTap: () => context.push(HomeRoutes.transactionDetailOf(transaction.id)),
+      );
+    }
+    final date = HomeFormat.date(n.createdAt);
+    return HomeEntryRow(
+      avatar: ZlAvatar(icon: glyphOf(n.kind)),
+      title: n.title,
+      subtitle: date,
+      semanticsLabel: '${n.title}, $date',
+      showsDivider: showsDivider,
     );
   }
 }
