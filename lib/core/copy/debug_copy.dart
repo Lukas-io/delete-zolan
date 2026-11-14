@@ -1,0 +1,71 @@
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
+
+abstract final class DebugCopy {
+  static const String title = 'Security switches';
+  static const String entryLabel = 'Open security switches';
+  static const String reset = 'Reset all';
+  static const String resetNote = 'Switches also reset on every launch.';
+
+  static const String sectionSession = 'Session';
+  static const String sectionDevice = 'Device';
+  static const String sectionPayments = 'Payments';
+  static const String sectionApp = 'App';
+
+  static const String sessionOutcome = 'Session outcome';
+  static const String persistSession = 'Persist session';
+  static const String lockTimeout = 'Lock timeout';
+  static const String pinLockAfter = 'PIN lock after wrong attempts';
+  static const String deviceIntegrity = 'Device integrity';
+  static const String isNewDevice = 'New device';
+  static const String sendOutcome = 'Send outcome';
+  static const String payeeName = 'Payee name';
+  static const String disabledChannels = 'Disabled channels';
+  static const String forceUpdate = 'Force update';
+  static const String maintenance = 'Maintenance';
+  static const String biometrics = 'Biometrics';
+
+  static const String seconds5 = '5 s';
+  static const String seconds60 = '60 s';
+  static const String attempts2 = '2';
+  static const String attempts5 = '5';
+
+  static const String sessionExpired = 'Your session has expired. Log in again.';
+  static const String sessionRevoked = 'You were signed out because your account was used on another device.';
+  static const String accountSuspended = 'Your account is suspended. Contact support.';
+  static const String maintenanceMessage = 'Zolan is down for maintenance. Try again shortly.';
+  static const String upgradeRequired = 'Update the app to continue.';
+
+  static String messageFor(ZlErrorCode code) => switch (code) {
+    ZlErrorCode.sessionExpired => sessionExpired,
+    ZlErrorCode.sessionRevoked => sessionRevoked,
+    ZlErrorCode.accountSuspended => accountSuspended,
+    ZlErrorCode.maintenance => maintenanceMessage,
+    ZlErrorCode.upgradeRequired => upgradeRequired,
+    _ => Copy.somethingWentWrong,
+  };
+
+  static String label(Enum value) => switch (value.name) {
+    'ok' => 'OK',
+    'expireNext' => 'Expire next',
+    'revokeNext' => 'Revoke next',
+    'suspendNext' => 'Suspend next',
+    'clean' => 'Clean',
+    'suspicious' => 'Suspicious',
+    'compromised' => 'Compromised',
+    'tampered' => 'Tampered',
+    'approve' => 'Approve',
+    'fail' => 'Fail',
+    'timeoutAfterCommit' => 'Timeout after commit',
+    'rateLimited' => 'Rate limited',
+    'limitExceeded' => 'Limit exceeded',
+    'stepUpRequired' => 'Step-up required',
+    'match' => 'Match',
+    'mismatch' => 'Mismatch',
+    'unresolved' => 'Unresolved',
+    'available' => 'Available',
+    'unavailable' => 'Unavailable',
+    'changed' => 'Changed',
+    _ => value.name,
+  };
+}

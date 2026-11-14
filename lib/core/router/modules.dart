@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:zolan/core/router/account_module.dart';
 import 'package:zolan/core/router/app_module.dart';
 import 'package:zolan/core/router/auth_module.dart';
+import 'package:zolan/core/router/debug_module.dart';
 import 'package:zolan/core/router/home_module.dart';
 import 'package:zolan/core/router/payment_module.dart';
 import 'package:zolan/core/router/rates_module.dart';
@@ -17,4 +19,5 @@ final List<ZolanModule> zolanModules = [
   const PaymentModule(),
   const AccountModule(),
   const ShellModule(),
+  if (kDebugMode) const DebugModule(),
 ];

@@ -7,6 +7,7 @@ import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/initialize.dart';
+import 'package:zolan/view/debug/debug_entry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,11 +39,13 @@ class Zolan extends StatelessWidget {
       themeMode: ThemeMode.light,
       routerConfig: ZolanRouter.router,
       scrollBehavior: const ZlScrollBehavior(),
-      builder: (context, child) => ZlTextScale.wrap(
-        ZlTapAway(
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: ZlTheme.systemUi(Brightness.light),
-            child: child!,
+      builder: (context, child) => DebugEntry(
+        child: ZlTextScale.wrap(
+          ZlTapAway(
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: ZlTheme.systemUi(Brightness.light),
+              child: child!,
+            ),
           ),
         ),
       ),

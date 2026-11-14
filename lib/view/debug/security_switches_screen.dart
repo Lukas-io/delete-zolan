@@ -1,0 +1,262 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:zolan/core/copy/debug_copy.dart';
+import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_chip.dart';
+import 'package:zolan/design/widgets/zl_divider.dart';
+import 'package:zolan/design/widgets/zl_switch.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+
+class SecuritySwitchesScreen extends StatelessWidget {
+  const SecuritySwitchesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: const ZlAppBar(title: DebugCopy.title),
+      bottom: ZlButton(label: DebugCopy.reset, variant: ZlButtonVariant.outlined, onPressed: MockSwitches.reset),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+        children: [
+          const _SectionHeader(DebugCopy.sectionSession),
+          Obx(
+            () => _ChoiceRow<MockSessionOutcome>(
+              title: DebugCopy.sessionOutcome,
+              values: MockSessionOutcome.values,
+              selected: MockSwitches.sessionOutcome.value,
+              labelOf: DebugCopy.label,
+              onSelect: (value) => MockSwitches.sessionOutcome.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.persistSession,
+              isOn: MockSwitches.persistSession.value,
+              onChanged: (value) => MockSwitches.persistSession.value = value,
+            ),
+          ),
+          Obx(
+            () => _ChoiceRow<Duration>(
+              title: DebugCopy.lockTimeout,
+              values: const [MockSwitches.lockTimeoutDefault, MockSwitches.lockTimeoutShort],
+              selected: MockSwitches.lockTimeout.value,
+              labelOf: (value) => value == MockSwitches.lockTimeoutShort ? DebugCopy.seconds5 : DebugCopy.seconds60,
+              onSelect: (value) => MockSwitches.lockTimeout.value = value,
+            ),
+          ),
+          Obx(
+            () => _ChoiceRow<int>(
+              title: DebugCopy.pinLockAfter,
+              values: const [MockSwitches.pinLockAfterDefault, MockSwitches.pinLockAfterShort],
+              selected: MockSwitches.pinLockAfter.value,
+              labelOf: (value) => value == MockSwitches.pinLockAfterShort ? DebugCopy.attempts2 : DebugCopy.attempts5,
+              onSelect: (value) => MockSwitches.pinLockAfter.value = value,
+            ),
+          ),
+          const _SectionHeader(DebugCopy.sectionDevice),
+          Obx(
+            () => _ChoiceRow<MockDeviceIntegrity>(
+              title: DebugCopy.deviceIntegrity,
+              values: MockDeviceIntegrity.values,
+              selected: MockSwitches.deviceIntegrity.value,
+              labelOf: DebugCopy.label,
+              onSelect: (value) => MockSwitches.deviceIntegrity.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.isNewDevice,
+              isOn: MockSwitches.isNewDevice.value,
+              onChanged: (value) => MockSwitches.isNewDevice.value = value,
+            ),
+          ),
+          Obx(
+            () => _ChoiceRow<MockBiometrics>(
+              title: DebugCopy.biometrics,
+              values: MockBiometrics.values,
+              selected: MockSwitches.biometrics.value,
+              labelOf: DebugCopy.label,
+              onSelect: (value) => MockSwitches.biometrics.value = value,
+            ),
+          ),
+          const _SectionHeader(DebugCopy.sectionPayments),
+          Obx(
+            () => _ChoiceRow<MockSendOutcome>(
+              title: DebugCopy.sendOutcome,
+              values: MockSendOutcome.values,
+              selected: MockSwitches.sendOutcome.value,
+              labelOf: DebugCopy.label,
+              onSelect: (value) => MockSwitches.sendOutcome.value = value,
+            ),
+          ),
+          Obx(
+            () => _ChoiceRow<MockPayeeName>(
+              title: DebugCopy.payeeName,
+              values: MockPayeeName.values,
+              selected: MockSwitches.payeeName.value,
+              labelOf: DebugCopy.label,
+              onSelect: (value) => MockSwitches.payeeName.value = value,
+            ),
+          ),
+          Obx(
+            () => _MultiChoiceRow<PaymentChannel>(
+              title: DebugCopy.disabledChannels,
+              values: PaymentChannel.values,
+              selected: MockSwitches.disabledChannels.value,
+              labelOf: (channel) => channel.label,
+              onToggle: MockSwitches.toggleChannel,
+            ),
+          ),
+          const _SectionHeader(DebugCopy.sectionApp),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.forceUpdate,
+              isOn: MockSwitches.forceUpdate.value,
+              onChanged: (value) => MockSwitches.forceUpdate.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.maintenance,
+              isOn: MockSwitches.maintenance.value,
+              onChanged: (value) => MockSwitches.maintenance.value = value,
+            ),
+          ),
+          const SizedBox(height: ZlSpace.s4),
+          Text(DebugCopy.resetNote, style: context.type.small.copyWith(color: context.colors.inkSubtle)),
+          const SizedBox(height: ZlSpace.s4),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: ZlSpace.group, bottom: ZlSpace.s2),
+      child: Text(title, style: context.type.h6.copyWith(color: context.colors.brand)),
+    );
+  }
+}
+
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({required this.title, required this.isOn, required this.onChanged});
+
+  final String title;
+  final bool isOn;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: context.type.bodyBold)),
+              ZlSwitch(label: title, isOn: isOn, onChanged: onChanged),
+            ],
+          ),
+        ),
+        const ZlDivider(),
+      ],
+    );
+  }
+}
+
+class _ChoiceRow<T> extends StatelessWidget {
+  const _ChoiceRow({
+    required this.title,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onSelect,
+  });
+
+  final String title;
+  final List<T> values;
+  final T selected;
+  final String Function(T value) labelOf;
+  final ValueChanged<T> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ChipGroup(
+      title: title,
+      chips: [
+        for (final value in values)
+          ZlChip(
+            label: labelOf(value),
+            style: value == selected ? ZlChipStyle.selected : ZlChipStyle.outlined,
+            onTap: () => onSelect(value),
+          ),
+      ],
+    );
+  }
+}
+
+class _MultiChoiceRow<T> extends StatelessWidget {
+  const _MultiChoiceRow({
+    required this.title,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onToggle,
+  });
+
+  final String title;
+  final List<T> values;
+  final Set<T> selected;
+  final String Function(T value) labelOf;
+  final ValueChanged<T> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ChipGroup(
+      title: title,
+      chips: [
+        for (final value in values)
+          ZlChip(
+            label: labelOf(value),
+            style: selected.contains(value) ? ZlChipStyle.selected : ZlChipStyle.outlined,
+            onTap: () => onToggle(value),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChipGroup extends StatelessWidget {
+  const _ChipGroup({required this.title, required this.chips});
+
+  final String title;
+  final List<Widget> chips;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: ZlSpace.s3, bottom: ZlSpace.s2),
+          child: Text(title, style: context.type.bodyBold),
+        ),
+        Wrap(spacing: ZlSpace.s2, runSpacing: ZlSpace.s2, children: chips),
+        const SizedBox(height: ZlSpace.s3),
+        const ZlDivider(),
+      ],
+    );
+  }
+}
