@@ -32,6 +32,7 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
   @override
   void initState() {
     super.initState();
+    _controller.resetFilters();
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 
@@ -55,7 +56,10 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
             onTap: _openFilter,
             child: SizedBox.square(
               dimension: 44,
-              child: Align(alignment: Alignment.centerRight, child: ZlIcon(ZlIcons.filter, color: c.ink)),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ZlIcon(ZlIcons.filter, color: c.ink),
+              ),
             ),
           ),
         ),
@@ -87,7 +91,9 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
         return ZlStateCard(onAction: _controller.load);
       case LoadState.loaded:
         final items = _controller.items;
-        if (items.isEmpty) return const ZlEmptyState(title: AccountCopy.noTransactionsTitle, body: AccountCopy.noTransactionsBody);
+        if (items.isEmpty) {
+          return const ZlEmptyState(title: AccountCopy.noTransactionsTitle, body: AccountCopy.noTransactionsBody);
+        }
         return ListView.builder(
           padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
           itemCount: items.length,

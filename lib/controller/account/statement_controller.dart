@@ -17,6 +17,12 @@ class StatementController extends GetxController {
 
   bool get canDownload => hasRange && !isDownloading.value;
 
+  void reset() {
+    start.value = null;
+    end.value = null;
+    isDownloading.value = false;
+  }
+
   void setStart(DateTime value) {
     start.value = value;
     final currentEnd = end.value;

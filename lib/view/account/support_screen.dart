@@ -57,6 +57,7 @@ class SupportScreen extends StatelessWidget {
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.supportTitle),
       body: ListView(
+        padding: EdgeInsets.zero,
         children: [
           for (var i = 0; i < _contacts.length; i++)
             AccountSimpleRow(

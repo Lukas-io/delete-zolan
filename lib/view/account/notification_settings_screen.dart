@@ -34,6 +34,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       body: Obx(() {
         final isReady = _controller.prefs.value != null;
         return ListView(
+          padding: EdgeInsets.zero,
           children: [
             for (final toggle in NotificationToggle.values)
               AccountSimpleRow(

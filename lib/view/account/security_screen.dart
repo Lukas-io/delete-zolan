@@ -22,6 +22,7 @@ class SecurityScreen extends StatelessWidget {
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.securityTitle),
       body: ListView(
+        padding: EdgeInsets.zero,
         children: [
           AccountSimpleRow(
             title: AccountCopy.changePassword,

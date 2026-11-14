@@ -36,7 +36,9 @@ class AccountTransactionRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
             child: Row(
               children: [
-                _isConversion ? const ZlAvatar(icon: ZlIcons.convert) : ZlAvatar(initials: ZlFormat.initials(t.counterparty)),
+                _isConversion
+                    ? const ZlAvatar(icon: ZlIcons.convert)
+                    : ZlAvatar(initials: ZlFormat.initials(t.counterparty)),
                 const SizedBox(width: ZlSpace.s3),
                 Expanded(
                   child: Column(

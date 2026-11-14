@@ -13,7 +13,10 @@ class TransactionFilterResult {
   final TransactionType? type;
 }
 
-Future<TransactionFilterResult?> showTransactionFilterSheet(BuildContext context, {required TransactionType? selected}) {
+Future<TransactionFilterResult?> showTransactionFilterSheet(
+  BuildContext context, {
+  required TransactionType? selected,
+}) {
   return showZlSheet<TransactionFilterResult>(
     context,
     title: AccountCopy.filterTitle,
@@ -50,7 +53,9 @@ class _FilterRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
-        decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+        decoration: BoxDecoration(
+          border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+        ),
         child: Row(
           children: [
             Expanded(child: Text(label, style: context.type.bodyBold)),

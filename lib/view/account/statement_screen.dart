@@ -26,6 +26,12 @@ class _StatementScreenState extends State<StatementScreen> {
   final TextEditingController _endField = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _statement.reset();
+  }
+
+  @override
   void dispose() {
     _startField.dispose();
     _endField.dispose();
@@ -53,7 +59,8 @@ class _StatementScreenState extends State<StatementScreen> {
     _endField.text = AccountFormat.fieldDate(picked);
   }
 
-  Widget _calendar(BuildContext context) => ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: context.colors.inkSubtle);
+  Widget _calendar(BuildContext context) =>
+      ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: context.colors.inkSubtle);
 
   @override
   Widget build(BuildContext context) {

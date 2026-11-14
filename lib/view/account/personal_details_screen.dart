@@ -6,7 +6,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
-import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/view/account/widgets/account_rows.dart';
 
 class PersonalDetailsScreen extends StatelessWidget {
   const PersonalDetailsScreen({super.key});
@@ -31,7 +31,7 @@ class PersonalDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
           children: [
             for (var i = 0; i < rows.length; i++)
-              ZlDetailRow(label: rows[i].$1, value: rows[i].$2, showsDivider: false).zlEnter(context, index: i),
+              AccountDetailRow(label: rows[i].$1, value: rows[i].$2).zlEnter(context, index: i),
           ],
         );
       }),

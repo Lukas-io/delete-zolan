@@ -63,6 +63,7 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
       body: Obx(() {
         final items = _account.verification;
         return ListView(
+          padding: EdgeInsets.zero,
           children: [
             for (var i = 0; i < items.length; i++)
               AccountSimpleRow(

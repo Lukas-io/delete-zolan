@@ -27,6 +27,12 @@ class AccountTransactionsController extends GetxController {
     super.onClose();
   }
 
+  void resetFilters() {
+    _debounce?.cancel();
+    _query = '';
+    type.value = null;
+  }
+
   Future<void> load() async {
     if (items.isEmpty) state.value = LoadState.loading;
     try {

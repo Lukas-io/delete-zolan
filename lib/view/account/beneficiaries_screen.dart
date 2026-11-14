@@ -12,6 +12,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_dim_overlay.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
@@ -65,7 +66,10 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
             onTap: _add,
             child: SizedBox.square(
               dimension: 44,
-              child: Align(alignment: Alignment.centerRight, child: ZlIcon(ZlIcons.plus, color: context.colors.ink)),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ZlIcon(ZlIcons.plus, color: context.colors.ink),
+              ),
             ),
           ),
         ),
@@ -91,12 +95,25 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
       case LoadState.idle:
         return SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.8,
-          child: ZlEmptyState(
-            icon: ZlIcons.document,
-            title: AccountCopy.beneficiariesEmptyTitle,
-            body: AccountCopy.beneficiariesEmptyBody,
-            actionLabel: AccountCopy.addBeneficiary,
-            onAction: _add,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const ZlEmptyState(
+                icon: ZlIcons.document,
+                title: AccountCopy.beneficiariesEmptyTitle,
+                body: AccountCopy.beneficiariesEmptyBody,
+                padding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: ZlSpace.s3),
+              IntrinsicWidth(
+                child: ZlButton(
+                  label: AccountCopy.addBeneficiary,
+                  onPressed: _add,
+                  size: ZlButtonSize.compact,
+                  isBlock: false,
+                ),
+              ),
+            ],
           ),
         );
       case LoadState.loading:
@@ -148,7 +165,12 @@ class _BeneficiaryRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(beneficiary.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
+                    Text(
+                      beneficiary.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.bodyMedium,
+                    ),
                     Text(
                       beneficiary.listDetail,
                       maxLines: 1,
@@ -166,7 +188,10 @@ class _BeneficiaryRow extends StatelessWidget {
                   onTap: onMore,
                   child: SizedBox.square(
                     dimension: 44,
-                    child: Align(alignment: Alignment.centerRight, child: ZlIcon(ZlIcons.moreVertical, color: c.inkSubtle)),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: ZlIcon(ZlIcons.moreVertical, color: c.inkSubtle),
+                    ),
                   ),
                 ),
               ),

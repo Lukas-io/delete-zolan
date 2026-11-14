@@ -20,7 +20,7 @@ class AccountPinPad extends StatefulWidget {
     required this.errorCount,
     this.error,
     this.isLoading = false,
-    this.length = 4,
+    this.length = 6,
     this.onBack,
   });
 
@@ -99,11 +99,7 @@ class _AccountPinPadState extends State<AccountPinPad> with SingleTickerProvider
                       children: [
                         for (var i = 0; i < widget.length; i++) ...[
                           if (i > 0) const SizedBox(width: ZlSpace.s2),
-                          ZlOtpBox(
-                            digit: i < _pin.length ? _pin[i] : null,
-                            isFocused: i == active,
-                            hasError: hasError,
-                          ),
+                          ZlOtpBox(digit: i < _pin.length ? _pin[i] : null, isFocused: i == active, hasError: hasError),
                         ],
                       ],
                     ),

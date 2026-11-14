@@ -41,7 +41,9 @@ class AccountMenuRow extends StatelessWidget {
         const SizedBox(width: ZlSpace.s3),
         Expanded(
           child: DecoratedBox(
-            decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+            decoration: BoxDecoration(
+              border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Row(
@@ -51,7 +53,10 @@ class AccountMenuRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(title, style: context.type.bodyMedium.copyWith(color: hasDestructiveTitle ? c.danger : c.ink)),
+                        Text(
+                          title,
+                          style: context.type.bodyMedium.copyWith(color: hasDestructiveTitle ? c.danger : c.ink),
+                        ),
                         Text(subtitle, style: context.type.body.copyWith(color: c.inkSubtle)),
                       ],
                     ),
@@ -73,14 +78,25 @@ class AccountMenuRow extends StatelessWidget {
       excludeSemantics: true,
       child: ZlPressable.row(
         onTap: onTap,
-        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: ZlSize.row), child: row),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: ZlSize.row),
+          child: row,
+        ),
       ),
     );
   }
 }
 
 class AccountSimpleRow extends StatelessWidget {
-  const AccountSimpleRow({super.key, required this.title, this.leading, this.trailing, this.onTap, this.showsChevron = false, this.height = defaultHeight});
+  const AccountSimpleRow({
+    super.key,
+    required this.title,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.showsChevron = false,
+    this.height = defaultHeight,
+  });
 
   final String title;
   final Widget? leading;
@@ -103,7 +119,9 @@ class AccountSimpleRow extends StatelessWidget {
         child: Row(
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: ZlSpace.s3)],
-            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium)),
+            Expanded(
+              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
+            ),
             if (end != null) ...[const SizedBox(width: ZlSpace.s3), end],
           ],
         ),
@@ -114,6 +132,35 @@ class AccountSimpleRow extends StatelessWidget {
       label: title,
       excludeSemantics: onTap != null,
       child: onTap == null ? row : ZlPressable.row(onTap: onTap, child: row),
+    );
+  }
+}
+
+class AccountDetailRow extends StatelessWidget {
+  const AccountDetailRow({super.key, required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
+          const SizedBox(width: ZlSpace.s4),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: context.type.bodyMedium.copyWith(color: c.ink),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -75,7 +75,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   isVisible: _controller.reason.value?.isOthers ?? false,
                   child: Padding(
                     padding: const EdgeInsets.only(top: ZlSpace.s2),
-                    child: AccountTextArea(controller: _otherText, onChanged: (value) => _controller.otherText.value = value),
+                    child: AccountTextArea(
+                      controller: _otherText,
+                      onChanged: (value) => _controller.otherText.value = value,
+                    ),
                   ),
                 ),
               ],

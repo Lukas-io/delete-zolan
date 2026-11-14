@@ -172,7 +172,7 @@ class _ZlButtonState extends State<ZlButton> {
                   side: palette.border == null ? BorderSide.none : BorderSide(color: palette.border!),
                 ),
               ),
-              alignment: Alignment.center,
+              alignment: widget.isBlock ? Alignment.center : null,
               child: content,
             ),
           ),

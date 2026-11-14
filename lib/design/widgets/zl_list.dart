@@ -195,18 +195,19 @@ class ZlDetailRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(label, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
-            ),
+            Text(label, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
             const SizedBox(width: ZlSpace.s4),
-            Flexible(
-              child:
-                  valueWidget ??
-                  Text(
-                    value ?? '',
-                    textAlign: TextAlign.right,
-                    style: context.type.bodyMedium.copyWith(color: valueColor ?? c.ink),
-                  ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topRight,
+                child:
+                    valueWidget ??
+                    Text(
+                      value ?? '',
+                      textAlign: TextAlign.right,
+                      style: context.type.bodyMedium.copyWith(color: valueColor ?? c.ink),
+                    ),
+              ),
             ),
           ],
         ),

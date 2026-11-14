@@ -70,9 +70,9 @@ abstract final class AccountCopy {
   static const String passwordChanged = 'Password changed';
 
   static const String currentPinTitle = 'Enter your current PIN';
-  static const String currentPinBody = 'Enter your current 4 digit PIN';
+  static const String currentPinBody = 'Enter your current 6 digit PIN';
   static const String newPinTitle = 'Create a new PIN';
-  static const String newPinBody = 'Enter a new 4 digit PIN';
+  static const String newPinBody = 'Enter a new 6 digit PIN';
   static const String confirmPinTitle = 'Confirm your PIN';
   static const String confirmPinBody = 'Enter the same pin you just created';
   static const String pinIncorrect = 'Your current PIN is incorrect.';

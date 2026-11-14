@@ -64,7 +64,11 @@ class _Header extends StatelessWidget {
         const SizedBox(height: ZlSpace.s4),
         Text(profile?.fullName ?? '', textAlign: TextAlign.center, style: context.type.h5),
         const SizedBox(height: 2),
-        Text(profile?.email ?? '', textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+        Text(
+          profile?.email ?? '',
+          textAlign: TextAlign.center,
+          style: context.type.body.copyWith(color: c.inkSubtle),
+        ),
       ],
     );
   }

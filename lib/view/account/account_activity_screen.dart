@@ -18,6 +18,7 @@ class AccountActivityScreen extends StatelessWidget {
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.activityTitle),
       body: ListView(
+        padding: EdgeInsets.zero,
         children: [
           AccountSimpleRow(
             title: AccountCopy.statementOfAccount,
