@@ -1,13 +1,12 @@
 import 'package:intl/intl.dart';
+import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 
 abstract final class ZlFormat {
-  static const String _locale = 'en_US';
-
   static String amount(double value, {int decimals = 2}) {
     final format = NumberFormat.decimalPatternDigits(
-      locale: _locale,
+      locale: ZlLocale.tag,
       decimalDigits: decimals,
     );
     final text = format.format(value.abs());
@@ -52,7 +51,7 @@ abstract final class ZlFormat {
 
   static String percent(double value, {bool signed = true, int decimals = 2}) {
     final sign = signed && value > 0 ? '+' : '';
-    return '$sign${value.toStringAsFixed(decimals)}%';
+    return '$sign${_localized(value.toStringAsFixed(decimals))}%';
   }
 
   static String rate(double value) {
@@ -67,19 +66,32 @@ abstract final class ZlFormat {
   }
 
   static String date(DateTime value) {
-    return DateFormat('d MMM yyyy', _locale).format(value);
+    return _dateFormat('d MMM yyyy', DateFormat.yMMMd).format(value);
   }
 
   static String time(DateTime value) {
-    return DateFormat('h:mm a', _locale).format(value);
+    return _dateFormat('h:mm a', DateFormat.jm).format(value);
   }
 
   static String dateTime(DateTime value) {
-    return DateFormat('d MMM yyyy, h:mm a', _locale).format(value);
+    return _dateFormat('d MMM yyyy, h:mm a', (tag) => DateFormat.yMMMd(tag).add_jm()).format(value);
   }
 
   static String monthYear(DateTime value) {
-    return DateFormat('MMMM yyyy', _locale).format(value);
+    return _dateFormat('MMMM yyyy', DateFormat.yMMMM).format(value);
+  }
+
+  static String monthYearShort(DateTime value) {
+    return _dateFormat('MMM yyyy', DateFormat.yMMM).format(value);
+  }
+
+  static String numericDate(DateTime value) {
+    return _dateFormat('dd-MM-yyyy', DateFormat.yMd).format(value);
+  }
+
+  static String ordinalDate(DateTime value) {
+    if (!ZlLocale.isEnglish) return date(value);
+    return '${value.day}${_ordinalSuffix(value.day)} ${monthYearShort(value)}';
   }
 
   static String relativeDay(DateTime value, {DateTime? now}) {
@@ -164,8 +176,27 @@ abstract final class ZlFormat {
     return '${currency.code} · ${currency.name}';
   }
 
+  static String decimalSeparator() => NumberFormat.decimalPattern(ZlLocale.tag).symbols.DECIMAL_SEP;
+
+  static DateFormat _dateFormat(String designPattern, DateFormat Function(String tag) localized) {
+    final tag = ZlLocale.tag;
+    return ZlLocale.isEnglish ? DateFormat(designPattern, tag) : localized(tag);
+  }
+
+  static String _ordinalSuffix(int day) {
+    if (day >= 11 && day <= 13) return 'th';
+    return switch (day % 10) {
+      1 => 'st',
+      2 => 'nd',
+      3 => 'rd',
+      _ => 'th',
+    };
+  }
+
+  static String _localized(String plain) => plain.replaceFirst('.', decimalSeparator());
+
   static String _trim(double value) {
     final text = value.toStringAsFixed(1);
-    return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+    return _localized(text.endsWith('.0') ? text.substring(0, text.length - 2) : text);
   }
 }

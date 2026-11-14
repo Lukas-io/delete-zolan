@@ -168,7 +168,7 @@ class _RecipientTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(ZlSpace.s1),
             child: ZlIcon(
-              ZlIcons.moreVertical,
+              ZlIcons.platformMore,
               size: ZlSize.iconField,
               color: context.colors.inkSubtle,
             ),

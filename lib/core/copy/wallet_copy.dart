@@ -89,7 +89,7 @@ abstract final class WalletCopy {
   static const String conversionFailed = 'We could not complete this conversion';
   static const String quoteFailed = 'We could not get a rate right now';
   static const String convertSuccessTitle = 'Conversion successful';
-  static const String convertSuccessBody = "Your money has been sent successfully to the recipient's bank account.";
+  static const String convertSuccessBody = 'Your money has been converted and is now in your wallet.';
 
   static String balanceLine(String amount) => 'Balance: $amount';
 }

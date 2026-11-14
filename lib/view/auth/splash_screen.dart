@@ -12,7 +12,7 @@ import 'package:zolan/design/theme/zl_theme.dart';
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
-  static const Duration minimumShow = Duration(milliseconds: 1400);
+  static const Duration minimumShow = Duration(milliseconds: 400);
   static const double logoWidth = 190;
 
   @override

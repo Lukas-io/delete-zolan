@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zolan/core/config/zl_env.dart';
 import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/design/theme/zl_text_scaler.dart';
 import 'package:zolan/design/theme/zl_theme.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
     runApp(const StartupErrorApp());
     return;
   }
+  await ZlLocale.load();
   await initializeZolan();
   ZlToast.install(rootNavigatorKey);
   runApp(const Zolan());

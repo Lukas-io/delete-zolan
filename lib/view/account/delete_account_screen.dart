@@ -44,7 +44,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   Future<void> _continue() {
     _controller.resetPin();
     return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => _DeletePinScreen(controller: _controller)),
+      MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => _DeletePinScreen(controller: _controller)),
     );
   }
 

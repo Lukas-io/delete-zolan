@@ -3,7 +3,8 @@ import 'package:zolan/core/format/money_format.dart';
 abstract final class PaymentFormat {
   static String compact(double value) {
     final text = ZlFormat.amount(value);
-    return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
+    final emptyFraction = '${ZlFormat.decimalSeparator()}00';
+    return text.endsWith(emptyFraction) ? text.substring(0, text.length - emptyFraction.length) : text;
   }
 
   static String withSymbol(

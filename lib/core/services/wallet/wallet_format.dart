@@ -4,21 +4,7 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 
 abstract final class WalletFormat {
-  static const List<String> _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-  static String ordinalDate(DateTime value) {
-    return '${value.day}${_suffix(value.day)} ${_months[value.month - 1]} ${value.year}';
-  }
-
-  static String _suffix(int day) {
-    if (day >= 11 && day <= 13) return 'th';
-    return switch (day % 10) {
-      1 => 'st',
-      2 => 'nd',
-      3 => 'rd',
-      _ => 'th',
-    };
-  }
+  static String ordinalDate(DateTime value) => ZlFormat.ordinalDate(value);
 
   static String wholeOrFraction(double value) {
     final isWhole = double.parse(value.toStringAsFixed(2)) == value.roundToDouble();

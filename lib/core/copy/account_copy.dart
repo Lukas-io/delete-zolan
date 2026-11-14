@@ -126,8 +126,4 @@ abstract final class AccountCopy {
   static const String reasonNotSatisfied = 'I\'m not satisfied with the service.';
   static const String reasonTrouble = 'I\'m having trouble using the app.';
   static const String reasonOthers = 'Others';
-  static const String deleteSheetTitle = 'Delete account?';
-  static const String deleteSheetBody = 'Type \'delete\' below to confirm that you really want to delete your account';
-  static const String deleteKeyword = 'delete';
-  static const String deleteConfirm = 'Delete account';
 }

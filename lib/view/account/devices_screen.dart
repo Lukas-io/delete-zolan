@@ -66,6 +66,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
     _controller.resetPin();
     return Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
+        fullscreenDialog: true,
         builder: (_) =>
             _DevicePinScreen(controller: _controller, submit: submit),
       ),
