@@ -34,7 +34,8 @@ abstract final class WalletCopy {
 
   static String requestAccountTitle(Currency currency) => 'Request for ${currency.code} account';
 
-  static String requestAccountBody(Currency currency) => 'Get started with a ${currency.code} account for seamless transactions.';
+  static String requestAccountBody(Currency currency) =>
+      'Get started with ${currency == Currency.eur ? 'an' : 'a'} ${currency.code} account for seamless transactions.';
 
   static String accountCreatedBody(Currency currency) =>
       'Your ${currency.code} bank account has been created. You can now view your account details to receive money';

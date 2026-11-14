@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     ZolanRouter.router.routerDelegate.addListener(_onRouteChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _home.load());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _home.reload());
   }
 
   @override

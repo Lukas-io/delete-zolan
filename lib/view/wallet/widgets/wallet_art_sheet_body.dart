@@ -38,7 +38,10 @@ class WalletArtSheetBody extends StatelessWidget {
         const SizedBox(height: ZlSpace.s5),
         Text(title, textAlign: TextAlign.center, style: context.type.h5),
         const SizedBox(height: ZlSpace.s1),
-        Text(body, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s8),
+          child: Text(body, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+        ),
         const SizedBox(height: ZlSpace.s6),
         ZlButton(label: primaryLabel, onPressed: onPrimary, isLoading: isPrimaryLoading),
         if (secondaryLabel != null) ...[

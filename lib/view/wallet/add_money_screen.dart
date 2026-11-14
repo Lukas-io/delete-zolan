@@ -42,19 +42,22 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
 
   void _verify() => context.pushReplacement(HomeRoutes.kyc);
 
-  void _openBank() {
+  Future<void> _openBank() async {
     final wallet = _add.bankWallet;
     if (!wallet.hasAccount) return _requestAccount(wallet);
     _add.showBank();
   }
 
-  void _openCrypto() {
+  Future<void> _openCrypto() async {
     final wallet = _add.cryptoWallet;
     if (!wallet.hasAccount) return _requestAccount(wallet);
     _add.showCrypto();
   }
 
-  void _requestAccount(Wallet wallet) => context.pushReplacement(WalletRoutes.walletDetailOf(wallet.currency.code));
+  Future<void> _requestAccount(Wallet wallet) async {
+    if (wallet.currency.isStablecoin) return _add.createAddress(wallet.currency);
+    context.pushReplacement(WalletRoutes.getAccountOf(wallet.currency.code));
+  }
 
   Future<void> _confirmPaid() async {
     final isConfirmed = await _add.confirmPaid();

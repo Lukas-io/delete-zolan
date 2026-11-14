@@ -333,7 +333,14 @@ class _BalancePage extends StatelessWidget {
                 else
                   ZlIcon(ZlIcons.bank, size: ZlSize.iconField, color: c.brand),
                 const SizedBox(width: ZlSpace.s1h),
-                Text(_pillLabel, style: context.type.bodyMedium.copyWith(color: c.brand)),
+                Flexible(
+                  child: Text(
+                    _pillLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.bodyMedium.copyWith(color: c.brand),
+                  ),
+                ),
               ],
             ),
           ),

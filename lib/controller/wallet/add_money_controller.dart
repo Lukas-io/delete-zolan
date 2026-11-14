@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
@@ -46,6 +47,17 @@ class AddMoneyController extends GetxController {
   void showBank() => step.value = AddMoneyStep.bank;
 
   void showCrypto() => step.value = AddMoneyStep.crypto;
+
+  Future<void> createAddress(Currency target) async {
+    step.value = AddMoneyStep.checking;
+    try {
+      await _wallets.createAccount(target);
+      step.value = AddMoneyStep.crypto;
+    } catch (_) {
+      ZlToast.error(Copy.somethingWentWrong);
+      step.value = AddMoneyStep.methods;
+    }
+  }
 
   void showCardNotice() => ZlToast.show(WalletCopy.cardComingSoon);
 

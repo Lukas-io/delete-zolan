@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/home/home_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
@@ -10,7 +12,10 @@ class ConvertSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void finish() => context.go(HomeRoutes.home);
+    void finish() {
+      context.go(HomeRoutes.home);
+      if (Get.isRegistered<HomeController>()) Get.find<HomeController>().reload();
+    }
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
