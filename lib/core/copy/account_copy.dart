@@ -115,6 +115,7 @@ abstract final class AccountCopy {
   static const String supportTwitterUrl = 'https://x.com/zolan';
 
   static const String termsTitle = 'Terms and Conditions';
+  static const String privacyTitle = 'Privacy Policy';
 
   static const String deleteTitle = 'Delete account';
   static const String deleteIntroBefore = 'We\'re sorry to see you go, ';

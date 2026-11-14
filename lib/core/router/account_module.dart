@@ -9,6 +9,8 @@ import 'package:zolan/controller/account/notification_settings_controller.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/controller/account/statement_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/core/config/zl_links.dart';
+import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
@@ -29,7 +31,7 @@ import 'package:zolan/view/account/personal_details_screen.dart';
 import 'package:zolan/view/account/security_screen.dart';
 import 'package:zolan/view/account/statement_screen.dart';
 import 'package:zolan/view/account/support_screen.dart';
-import 'package:zolan/view/account/terms_screen.dart';
+import 'package:zolan/view/common/zl_web_screen.dart';
 
 class AccountModule implements ZolanModule {
   const AccountModule();
@@ -53,7 +55,14 @@ class AccountModule implements ZolanModule {
     GoRoute(path: AccountRoutes.statement, builder: (context, state) => const StatementScreen()),
     GoRoute(path: AccountRoutes.transactions, builder: (context, state) => const AccountTransactionsScreen()),
     GoRoute(path: AccountRoutes.support, builder: (context, state) => const SupportScreen()),
-    GoRoute(path: AccountRoutes.terms, builder: (context, state) => const TermsScreen()),
+    GoRoute(
+      path: AccountRoutes.terms,
+      builder: (context, state) => const ZlWebScreen(title: AccountCopy.termsTitle, url: ZlLinks.terms),
+    ),
+    GoRoute(
+      path: AccountRoutes.privacy,
+      builder: (context, state) => const ZlWebScreen(title: AccountCopy.privacyTitle, url: ZlLinks.privacy),
+    ),
     GoRoute(path: AccountRoutes.deleteAccount, builder: (context, state) => const DeleteAccountScreen()),
   ];
 

@@ -24,6 +24,8 @@ abstract final class Copy {
   static const String hideBalance = 'Hide balance';
   static const String backspace = 'Delete';
   static const String somethingWentWrong = 'Something went wrong';
+  static const String pageLoadFailedBody = 'We could not load this page. Check your connection and try again.';
+  static const String linkUnavailable = 'Could not open this link';
   static const String selectCountry = 'Select country';
   static const String selectCurrency = 'Select currency';
   static const String getAccount = 'Get account';

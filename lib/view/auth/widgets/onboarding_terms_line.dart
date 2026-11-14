@@ -15,10 +15,12 @@ class OnboardingTermsLine extends StatefulWidget {
 }
 
 class _OnboardingTermsLineState extends State<OnboardingTermsLine> {
-  late final TapGestureRecognizer _terms = TapGestureRecognizer()..onTap = _open;
-  late final TapGestureRecognizer _privacy = TapGestureRecognizer()..onTap = _open;
+  late final TapGestureRecognizer _terms = TapGestureRecognizer()..onTap = _openTerms;
+  late final TapGestureRecognizer _privacy = TapGestureRecognizer()..onTap = _openPrivacy;
 
-  void _open() => context.push(AccountRoutes.terms);
+  void _openTerms() => context.push(AccountRoutes.terms);
+
+  void _openPrivacy() => context.push(AccountRoutes.privacy);
 
   @override
   void dispose() {

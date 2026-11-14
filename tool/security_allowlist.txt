@@ -1,4 +1,4 @@
 raw-textfield lib/view/rates/widgets/rate_amount_card.dart Rates calculator amount, not a sensitive field and styled as a large display value
 raw-textfield lib/view/payment/widgets/payment_amount_card.dart Grouped amount entry with a custom display style, amount only
 raw-textfield lib/view/wallet/widgets/exchange_input.dart Grouped conversion amount entry with a custom display style, amount only
-gitleaks ios/Podfile.lock:generic-api-key:47 CocoaPods checksum for local_auth_darwin, not a secret
+gitleaks ios/Podfile.lock:generic-api-key:53 CocoaPods checksum for local_auth_darwin, not a secret

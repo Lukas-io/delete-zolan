@@ -13,5 +13,6 @@ abstract final class AccountRoutes {
   static const String transactions = '/account/activity/transactions';
   static const String support = '/account/support';
   static const String terms = '/account/terms';
+  static const String privacy = '/account/privacy';
   static const String deleteAccount = '/account/delete';
 }

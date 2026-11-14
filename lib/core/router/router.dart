@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/debug_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
@@ -42,13 +43,16 @@ abstract final class ZolanRouter {
     ..._recoveryPaths,
   };
 
+  static const Set<String> _legalPaths = {AccountRoutes.terms, AccountRoutes.privacy};
+
   static String? _redirect(BuildContext context, GoRouterState state) {
     final path = state.uri.path;
     if (path == AuthRoutes.splash || path == DebugRoutes.security) return null;
     return switch (Get.find<SessionController>().status.value) {
       AuthStatus.unknown => AuthRoutes.splash,
-      AuthStatus.onboardingRequired => _publicPaths.contains(path) ? null : AuthRoutes.onboarding,
-      AuthStatus.signedOut => _publicPaths.contains(path) ? null : AuthRoutes.login,
+      AuthStatus.onboardingRequired =>
+        _publicPaths.contains(path) || _legalPaths.contains(path) ? null : AuthRoutes.onboarding,
+      AuthStatus.signedOut => _publicPaths.contains(path) || _legalPaths.contains(path) ? null : AuthRoutes.login,
       AuthStatus.locked => ZlLockOverlay.isPresented ? _lockedOverlayTarget(path) : _lockedTarget(state),
       AuthStatus.signedIn => _signedInTarget(state),
     };
