@@ -22,8 +22,8 @@ abstract final class AuthForgotCopy {
   static const String passwordMismatch = 'Passwords do not match';
   static const String continueLabel = 'Continue';
 
-  static const String successTitle = 'PIN created successfully';
-  static const String successBody = 'Your transaction PIN is ready.';
+  static const String successTitle = 'Password reset successfully';
+  static const String successBody = 'You can now log in with your new password.';
   static const String done = 'Done';
 
   static String otpSubtitle(String email) => 'Enter the 6-digit code that was sent to your $email';

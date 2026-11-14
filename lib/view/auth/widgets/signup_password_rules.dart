@@ -6,9 +6,9 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
 
 class SignupPasswordRules extends StatelessWidget {
-  const SignupPasswordRules({super.key, required this.isMet});
+  const SignupPasswordRules({super.key, required this.metRules});
 
-  final bool Function(SignupPasswordRule rule) isMet;
+  final Set<SignupPasswordRule> metRules;
 
   static const double _rowGap = 12;
 
@@ -19,7 +19,7 @@ class SignupPasswordRules extends StatelessWidget {
       children: [
         for (var i = 0; i < SignupPasswordRule.values.length; i++) ...[
           if (i > 0) const SizedBox(height: _rowGap),
-          _RuleRow(label: SignupPasswordRule.values[i].label, isMet: isMet(SignupPasswordRule.values[i])),
+          _RuleRow(label: SignupPasswordRule.values[i].label, isMet: metRules.contains(SignupPasswordRule.values[i])),
         ],
       ],
     );

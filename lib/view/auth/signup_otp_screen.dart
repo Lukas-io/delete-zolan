@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/auth/signup_step.dart';
@@ -42,6 +43,8 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
   }
 
   Future<void> _resend() async {
+    _controller.clearOtpError();
+    _code.clear();
     final isSent = await _controller.resendOtp();
     if (!mounted) return;
     if (isSent) {
@@ -61,8 +64,9 @@ class _SignupOtpScreenState extends State<SignupOtpScreen> {
       await context.push(AuthRoutes.signupPhone);
       return;
     }
-    _code.clear();
     ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.invalidCode);
+    await Future<void>.delayed(ZlMotion.morph);
+    if (mounted) _code.clear();
   }
 
   @override

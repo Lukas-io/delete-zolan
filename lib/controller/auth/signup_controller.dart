@@ -14,7 +14,7 @@ class SignupController extends GetxController {
   SignupController(this._repository, this._users, this._session);
 
   static const int otpLength = 6;
-  static const int pinLength = 4;
+  static const int pinLength = 6;
   static const int minPhoneDigits = 7;
   static const int maxPhoneDigits = 11;
   static const Duration resendWindow = Duration(seconds: 30);

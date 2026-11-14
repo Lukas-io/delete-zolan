@@ -138,6 +138,9 @@ class MockSessionRepository implements SessionRepository {
     if (!_isValidPin(pin)) {
       throw const ZlApiException('Your PIN must be 6 digits.');
     }
+    if (_isRejectedPin(pin)) {
+      throw const ZlApiException('Choose a PIN that is harder to guess.');
+    }
     _store.pin = pin;
   }
 

@@ -8,6 +8,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/widgets/signup_password_rules.dart';
@@ -95,7 +96,10 @@ class _SignupPasswordScreenState extends State<SignupPasswordScreen> {
             ),
           ],
         ),
-        Obx(() => SignupPasswordRules(isMet: _controller.isRuleMet)),
+        Obx(() {
+          final met = {for (final rule in SignupPasswordRule.values) if (_controller.isRuleMet(rule)) rule};
+          return SignupPasswordRules(metRules: met);
+        }),
       ],
     );
   }

@@ -44,7 +44,7 @@ abstract final class AuthSignupCopy {
   static const String ruleSymbol = r'Must include a symbol ($?!,% etc)';
 
   static const String pinTitle = 'Create a new PIN';
-  static const String pinSubtitle = 'Create a new 4-digit code';
+  static const String pinSubtitle = 'Create a new 6-digit code';
   static const String pinConfirmTitle = 'Confirm your PIN';
   static const String pinConfirmSubtitle = 'Enter the same pin you just created';
   static const String pinMismatch = 'PINs do not match. Try again.';

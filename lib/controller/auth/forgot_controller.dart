@@ -119,6 +119,7 @@ class ForgotController extends GetxController {
   Future<({bool sent, String message})?> resendCode() async {
     if (isCountingDown || isResending.value) return null;
     isResending.value = true;
+    otpError.value = null;
     try {
       await _repository.requestPasswordReset(email.value);
       _startCountdown();

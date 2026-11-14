@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_press_scale.dart';
-import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_palette.dart';
@@ -85,7 +84,6 @@ class ZlButton extends StatefulWidget {
 }
 
 class _ZlButtonState extends State<ZlButton> {
-  static const String _loadingLead = 'loading';
 
   bool _isPressed = false;
 
@@ -106,30 +104,41 @@ class _ZlButtonState extends State<ZlButton> {
         color: palette.foreground,
       ),
     );
-    final lead = widget.isLoading
-        ? ZlSpinner(color: palette.foreground, size: 18)
-        : widget.leading == null
-        ? null
-        : ZlIcon(widget.leading!, size: ZlSize.iconBar, color: palette.foreground);
-    final content = Row(
+    final fade = ZlMotion.of(context, ZlMotion.quick);
+    final row = Row(
       mainAxisSize: widget.isBlock ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ZlMorph(
-          alignment: Alignment.center,
-          child: ZlSwap(
-            value: widget.isLoading ? _loadingLead : widget.leading,
-            child: lead == null
-                ? const SizedBox.shrink()
-                : Padding(padding: const EdgeInsets.only(right: ZlSpace.s1h), child: lead),
+        if (widget.leading != null)
+          Padding(
+            padding: const EdgeInsets.only(right: ZlSpace.s1h),
+            child: ZlIcon(widget.leading!, size: ZlSize.iconBar, color: palette.foreground),
           ),
-        ),
         Flexible(child: label),
         if (widget.trailing != null)
           Padding(
             padding: const EdgeInsets.only(left: ZlSpace.s1h),
             child: ZlIcon(widget.trailing!, size: ZlSize.iconBar, color: palette.foreground),
           ),
+      ],
+    );
+    final content = Stack(
+      alignment: Alignment.center,
+      children: [
+        AnimatedOpacity(
+          duration: fade,
+          curve: ZlMotion.fadeCurve,
+          opacity: widget.isLoading ? 0 : 1,
+          child: row,
+        ),
+        IgnorePointer(
+          child: AnimatedOpacity(
+            duration: fade,
+            curve: ZlMotion.fadeCurve,
+            opacity: widget.isLoading ? 1 : 0,
+            child: ZlSpinner(color: palette.foreground, size: 18),
+          ),
+        ),
       ],
     );
     final dimmed = widget.onPressed == null && !widget.isLoading;

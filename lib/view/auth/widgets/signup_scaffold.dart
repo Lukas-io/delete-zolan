@@ -38,7 +38,10 @@ class SignupScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: ZlAppBar(onBack: () => goBack(context), bottom: ZlProgressBar(value: step.progress)),
+      appBar: ZlAppBar(
+        onBack: () => goBack(context),
+        bottom: step == SignupStep.nationality ? null : ZlProgressBar(value: step.progress),
+      ),
       bottom: bottom,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,

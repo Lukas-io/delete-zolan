@@ -25,7 +25,7 @@ class LoginPinView extends StatefulWidget {
     required this.onChanged,
     required this.onForgot,
     required this.onLogout,
-    this.length = 4,
+    this.length = 6,
   });
 
   final String name;
@@ -48,6 +48,7 @@ class _LoginPinViewState extends State<LoginPinView> with SingleTickerProviderSt
 
   late final AnimationController _shake = AnimationController(vsync: this, duration: ZlMotion.morph);
   String _pin = '';
+  bool _isFailed = false;
 
   @override
   void didUpdateWidget(LoginPinView oldWidget) {
@@ -63,12 +64,19 @@ class _LoginPinViewState extends State<LoginPinView> with SingleTickerProviderSt
 
   void _fail() {
     ZlHaptics.error();
-    _pin = '';
+    _isFailed = true;
     if (!context.reducesMotion) _shake.forward(from: 0);
   }
 
+  void _restart() {
+    _pin = '';
+    _isFailed = false;
+  }
+
   void _digit(String digit) {
-    if (widget.isLoading || _pin.length >= widget.length) return;
+    if (widget.isLoading) return;
+    if (_isFailed) _restart();
+    if (_pin.length >= widget.length) return;
     widget.onChanged();
     setState(() => _pin += digit);
     if (_pin.length == widget.length) widget.onCompleted(_pin);
@@ -77,10 +85,14 @@ class _LoginPinViewState extends State<LoginPinView> with SingleTickerProviderSt
   void _delete() {
     if (widget.isLoading || _pin.isEmpty) return;
     widget.onChanged();
+    if (_isFailed) {
+      setState(_restart);
+      return;
+    }
     setState(() => _pin = _pin.substring(0, _pin.length - 1));
   }
 
-  bool _isFocused(int index) => !widget.isLoading && _pin.isNotEmpty && index == _pin.length;
+  bool _isFocused(int index) => !widget.isLoading && !_isFailed && _pin.isNotEmpty && index == _pin.length;
 
   @override
   Widget build(BuildContext context) {
