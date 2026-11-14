@@ -5,7 +5,6 @@ import 'package:zolan/controller/wallet/add_money_controller.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
-import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/core/router/zolan_module.dart';
@@ -52,22 +51,29 @@ class WalletModule implements ZolanModule {
     ),
     GoRoute(
       path: WalletRoutes.accountDetails,
-      pageBuilder: (context, state) =>
-          WalletSheetPage<void>(key: state.pageKey, child: AccountDetailsScreen(currency: _currencyOf(state))),
+      pageBuilder: (context, state) => WalletSheetPage<void>(
+        key: state.pageKey,
+        child: AccountDetailsScreen(currency: _currencyOf(state)),
+      ),
     ),
     GoRoute(
       path: WalletRoutes.addMoney,
-      pageBuilder: (context, state) =>
-          WalletSheetPage<void>(key: state.pageKey, child: AddMoneyScreen(currency: _extraCurrency(state))),
+      pageBuilder: (context, state) => WalletSheetPage<void>(
+        key: state.pageKey,
+        child: AddMoneyScreen(currency: _extraCurrency(state)),
+      ),
     ),
-    GoRoute(path: WalletRoutes.convert, builder: (context, state) => ConvertScreen(currency: _extraCurrency(state))),
+    GoRoute(
+      path: WalletRoutes.convert,
+      builder: (context, state) => ConvertScreen(currency: _extraCurrency(state)),
+    ),
     GoRoute(path: WalletRoutes.convertSuccess, builder: (context, state) => const ConvertSuccessScreen()),
   ];
 
   @override
   void bind() {
     Get.lazyPut<WalletController>(
-      () => WalletController(Get.find<WalletRepository>(), Get.find<TransactionRepository>(), Get.find<UserRepository>()),
+      () => WalletController(Get.find<WalletRepository>(), Get.find<TransactionRepository>()),
       fenix: true,
     );
     Get.lazyPut<AddMoneyController>(

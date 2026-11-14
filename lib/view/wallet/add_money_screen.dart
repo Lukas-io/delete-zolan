@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
-import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -17,8 +16,6 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/account_field.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/view/wallet/widgets/account_details_body.dart';
-import 'package:zolan/view/wallet/widgets/wallet_art.dart';
-import 'package:zolan/view/wallet/widgets/wallet_art_sheet_body.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_header.dart';
 
 class AddMoneyScreen extends StatefulWidget {
@@ -40,8 +37,6 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     super.initState();
     _add.prepare(widget.currency);
   }
-
-  void _verify() => context.pushReplacement(HomeRoutes.kyc);
 
   Future<void> _openBank() async {
     final wallet = _add.bankWallet;
@@ -80,13 +75,6 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   Widget _step(AddMoneyStep step) {
     return switch (step) {
       AddMoneyStep.checking => const SizedBox(height: _loadingHeight, child: ZlContentSpinner()),
-      AddMoneyStep.kyc => WalletArtSheetBody(
-        art: WalletArtKind.verify,
-        title: WalletCopy.kycIncompleteTitle,
-        body: WalletCopy.kycBody,
-        primaryLabel: WalletCopy.verify,
-        onPrimary: _verify,
-      ),
       AddMoneyStep.methods => _methods(),
       AddMoneyStep.bank => _bank(),
       AddMoneyStep.crypto => _crypto(),

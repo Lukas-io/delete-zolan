@@ -6,6 +6,7 @@ import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/common/load_state.dart';
@@ -19,6 +20,8 @@ class SignupController extends GetxController {
   static const int maxPhoneDigits = 11;
   static const Duration resendWindow = Duration(seconds: 30);
   static const Duration resendTick = Duration(seconds: 1);
+
+  static const String _scopeName = 'signup';
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final RegExp _nonDigits = RegExp(r'\D');
@@ -101,6 +104,17 @@ class SignupController extends GetxController {
     final typed = confirmPassword.value;
     if (typed.isEmpty || passwordsMatch || typed.length < password.value.length) return null;
     return AuthSignupCopy.passwordMismatch;
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    ZlUserScope.register(_scopeName, reset);
+  }
+
+  void clearPasswords() {
+    password.value = '';
+    confirmPassword.value = '';
   }
 
   void reset() {
@@ -189,6 +203,7 @@ class SignupController extends GetxController {
     signUpState.value = LoadState.loading;
     try {
       await _repository.signUp(draft);
+      clearPasswords();
       signUpState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
@@ -216,6 +231,7 @@ class SignupController extends GetxController {
     pinState.value = LoadState.loading;
     try {
       await _repository.setPin(pin);
+      _firstPin = '';
       pinState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
@@ -255,7 +271,10 @@ class SignupController extends GetxController {
 
   @override
   void onClose() {
+    ZlUserScope.unregister(_scopeName);
     _ticker?.cancel();
+    clearPasswords();
+    _firstPin = '';
     super.onClose();
   }
 }

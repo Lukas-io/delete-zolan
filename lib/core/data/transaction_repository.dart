@@ -1,6 +1,7 @@
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_temp_files.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
@@ -93,8 +94,11 @@ class MockTransactionRepository implements TransactionRepository {
     await MockLatency.wait();
     final end = to ?? DateTime.now();
     final start = from ?? end.subtract(const Duration(days: 30));
-    return '/storage/emulated/0/Download/zolan_statement_${_stamp(start)}_${_stamp(end)}.pdf';
+    final file = await ZlTempFiles.create('zolan_statement_${_stamp(start)}_${_stamp(end)}.pdf', _mockStatementBytes);
+    return file.path;
   }
+
+  static final List<int> _mockStatementBytes = '%PDF-1.4\n%%EOF\n'.codeUnits;
 
   static String _stamp(DateTime value) {
     final month = value.month.toString().padLeft(2, '0');

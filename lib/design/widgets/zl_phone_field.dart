@@ -5,6 +5,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
@@ -48,6 +49,7 @@ class ZlPhoneField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
+    this.sensitivity = ZlFieldSensitivity.financial,
   });
 
   final String? label;
@@ -61,6 +63,7 @@ class ZlPhoneField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
+  final ZlFieldSensitivity sensitivity;
 
   @override
   State<ZlPhoneField> createState() => _ZlPhoneFieldState();
@@ -128,7 +131,10 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                       focusNode: _focus,
                       autofocus: widget.autofocus,
                       keyboardType: TextInputType.phone,
-                      autofillHints: const [AutofillHints.telephoneNumberNational],
+                      autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.telephoneNumberNational]),
+                      autocorrect: widget.sensitivity.allowsSuggestions,
+                      enableSuggestions: widget.sensitivity.allowsSuggestions,
+                      enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(15)],
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,

@@ -92,7 +92,6 @@ abstract final class AccountCopy {
   static const String endDate = 'End date';
   static const String datePlaceholder = 'DD-MM-YYYY';
   static const String downloadStatement = 'Download statement';
-  static const String statementDownloaded = 'Statement downloaded';
   static const String transactionsTitle = 'Transactions';
   static const String noTransactionsTitle = 'No transactions';
   static const String noTransactionsBody = 'Your transaction will appear here';

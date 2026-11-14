@@ -63,12 +63,12 @@ abstract final class ZolanRouter {
 
   static String? _signedInTarget(GoRouterState state) {
     final path = state.uri.path;
-    if (path == AuthRoutes.loginPin) return _returnTarget(state.uri.queryParameters[_fromKey]);
+    if (path == AuthRoutes.loginPin) return returnTarget(state.uri.queryParameters[_fromKey]);
     if (path == AuthRoutes.login || path == AuthRoutes.onboarding) return HomeRoutes.home;
     return null;
   }
 
-  static String _returnTarget(String? from) {
+  static String returnTarget(String? from) {
     if (from == null || !from.startsWith('/') || from.startsWith('//')) return HomeRoutes.home;
     final path = Uri.tryParse(from)?.path;
     if (path == null || path == AuthRoutes.splash || path == AuthRoutes.loginPin || _publicPaths.contains(path)) {
@@ -86,7 +86,7 @@ class _SessionRefresh extends ChangeNotifier {
   late final Worker _worker;
 
   void _onStatus(AuthStatus status) {
-    if (status == AuthStatus.signedOut) _dismissOverlays();
+    if (status == AuthStatus.signedOut || status == AuthStatus.locked) _dismissOverlays();
     notifyListeners();
   }
 

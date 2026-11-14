@@ -46,7 +46,10 @@ final class ZolanEventStream: NSObject, FlutterStreamHandler {
 
 final class ZolanSecureWindow: NSObject {
   private static let coverTag = 0x5A4C
+  private static let coverFallbackSeconds: TimeInterval = 1.5
   private var coverEnabled = true
+  private var holdsCoverOnResume = false
+  private var coverFallback: Timer?
   private let captured = ZolanEventStream()
   private let screenshots = ZolanEventStream()
 
@@ -62,6 +65,8 @@ final class ZolanSecureWindow: NSObject {
   func register(with messenger: FlutterBinaryMessenger) {
     FlutterMethodChannel(name: "zolan/secure_window", binaryMessenger: messenger)
       .setMethodCallHandler { [weak self] call, result in self?.handle(call, result) }
+    FlutterMethodChannel(name: "zolan/app_lock", binaryMessenger: messenger)
+      .setMethodCallHandler { [weak self] call, result in self?.handleAppLock(call, result) }
     FlutterEventChannel(name: "zolan/secure_window/captured", binaryMessenger: messenger)
       .setStreamHandler(captured)
     FlutterEventChannel(name: "zolan/secure_window/screenshot", binaryMessenger: messenger)
@@ -81,6 +86,19 @@ final class ZolanSecureWindow: NSObject {
       result(nil)
     case "isCaptured":
       result(isCaptured)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func handleAppLock(_ call: FlutterMethodCall, _ result: FlutterResult) {
+    switch call.method {
+    case "holdCoverOnResume":
+      holdsCoverOnResume = true
+      result(nil)
+    case "releaseCover":
+      releaseCover()
+      result(nil)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -110,6 +128,19 @@ final class ZolanSecureWindow: NSObject {
   }
 
   @objc private func sceneDidActivate(_ notification: Notification) {
+    guard holdsCoverOnResume else {
+      removeCovers()
+      return
+    }
+    coverFallback?.invalidate()
+    coverFallback = Timer.scheduledTimer(withTimeInterval: Self.coverFallbackSeconds, repeats: false) { [weak self] _ in
+      self?.removeCovers()
+    }
+  }
+
+  private func releaseCover() {
+    coverFallback?.invalidate()
+    coverFallback = nil
     removeCovers()
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
@@ -78,6 +79,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     padding: const EdgeInsets.only(top: ZlSpace.s2),
                     child: ZlTextArea(
                       controller: _otherText,
+                      sensitivity: ZlFieldSensitivity.free,
                       onChanged: (value) => _controller.otherText.value = value,
                     ),
                   ),

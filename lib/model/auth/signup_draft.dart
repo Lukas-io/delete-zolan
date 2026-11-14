@@ -17,7 +17,6 @@ class SignupDraft {
       phone: json['phone'] as String? ?? '',
       countryDialCode: json['countryDialCode'] as String? ?? '+234',
       country: json['country'] as String? ?? 'Nigeria',
-      password: json['password'] as String? ?? '',
       referralCode: json['referralCode'] as String? ?? '',
       acceptedTerms: json['acceptedTerms'] as bool? ?? false,
     );
@@ -80,7 +79,6 @@ class SignupDraft {
     'phone': phone,
     'countryDialCode': countryDialCode,
     'country': country,
-    'password': password,
     'referralCode': referralCode,
     'acceptedTerms': acceptedTerms,
   };

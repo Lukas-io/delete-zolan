@@ -2,13 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 
 class ZlTextArea extends StatefulWidget {
-  const ZlTextArea({super.key, required this.controller, this.onChanged, this.autofocus = false});
+  const ZlTextArea({
+    super.key,
+    required this.controller,
+    this.onChanged,
+    this.autofocus = false,
+    this.sensitivity = ZlFieldSensitivity.personal,
+  });
 
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final bool autofocus;
+  final ZlFieldSensitivity sensitivity;
 
   static const double height = 112;
 
@@ -50,6 +58,11 @@ class _ZlTextAreaState extends State<ZlTextArea> {
           textAlignVertical: TextAlignVertical.top,
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,
+          autocorrect: widget.sensitivity.allowsSuggestions,
+          enableSuggestions: widget.sensitivity.allowsSuggestions,
+          enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
+          smartDashesType: widget.sensitivity.smartDashes,
+          smartQuotesType: widget.sensitivity.smartQuotes,
           onChanged: widget.onChanged,
           scrollPadding: ZlInput.scrollPadding,
           style: context.type.bodyMedium,

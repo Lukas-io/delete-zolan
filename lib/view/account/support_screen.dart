@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/security/zl_app_lock.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -47,6 +48,7 @@ class SupportScreen extends StatelessWidget {
   ];
 
   Future<void> _open(_Contact contact) async {
+    ZlAppLock.pauseFor(ZlLockPolicy.externalLinkPause);
     final isOpened = await launchUrl(Uri.parse(contact.url), mode: LaunchMode.externalApplication);
     if (!isOpened) ZlToast.error(AccountCopy.supportUnavailable);
   }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/account_request_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/validation/zl_bvn.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -29,6 +30,7 @@ class GetAccountScreen extends StatefulWidget {
 
 class _GetAccountScreenState extends State<GetAccountScreen> {
   late final String _tag = identityHashCode(this).toString();
+  final FocusNode _bvnFocus = FocusNode();
   late final AccountRequestController _request = Get.put(
     AccountRequestController(widget.currency, Get.find<WalletController>()),
     tag: _tag,
@@ -36,6 +38,7 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
 
   @override
   void dispose() {
+    _bvnFocus.dispose();
     Get.delete<AccountRequestController>(tag: _tag);
     super.dispose();
   }
@@ -50,6 +53,13 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
     return widget.currency.needsBvn ? _bvnForm() : _requestSheet();
   }
 
+  String? get _bvnError {
+    final isEditing = _bvnFocus.hasFocus;
+    final validation = _request.bvnValidation;
+    if (isEditing || _request.bvn.value.isEmpty || validation.isValid) return null;
+    return validation.message;
+  }
+
   Widget _bvnForm() {
     final c = context.colors;
     return ZlScaffold(
@@ -61,16 +71,23 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
           const SizedBox(height: ZlSpace.s2),
           Text(WalletCopy.bvnBody, style: context.type.body.copyWith(color: c.inkSubtle)),
           const SizedBox(height: ZlSpace.s6),
-          ZlTextField(
-            label: WalletCopy.bvnLabel,
-            placeholder: WalletCopy.bvnPlaceholder,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.done,
-            maxLength: AccountRequestController.maxBvnLength,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: _request.setBvn,
-            onSubmitted: (_) => _request.canSubmit ? _submit() : null,
-            autofocus: true,
+          ListenableBuilder(
+            listenable: _bvnFocus,
+            builder: (context, _) => Obx(
+              () => ZlTextField(
+                label: WalletCopy.bvnLabel,
+                placeholder: WalletCopy.bvnPlaceholder,
+                focusNode: _bvnFocus,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                maxLength: ZlBvn.length,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: _request.setBvn,
+                onSubmitted: (_) => _request.canSubmit ? _submit() : null,
+                autofocus: true,
+                error: _bvnError,
+              ),
+            ),
           ),
         ],
       ).zlEnter(context),

@@ -4,6 +4,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_currency_chip.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/model/common/currency.dart';
 
 class ZlAmountInput extends StatefulWidget {
@@ -20,6 +21,7 @@ class ZlAmountInput extends StatefulWidget {
     this.readOnly = false,
     this.autofocus = false,
     this.placeholder = '0',
+    this.sensitivity = ZlFieldSensitivity.financial,
   });
 
   final String label;
@@ -33,6 +35,7 @@ class ZlAmountInput extends StatefulWidget {
   final bool readOnly;
   final bool autofocus;
   final String placeholder;
+  final ZlFieldSensitivity sensitivity;
 
   @override
   State<ZlAmountInput> createState() => _ZlAmountInputState();
@@ -93,6 +96,9 @@ class _ZlAmountInputState extends State<ZlAmountInput> {
                           autofocus: widget.autofocus,
                           readOnly: widget.readOnly,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          autocorrect: widget.sensitivity.allowsSuggestions,
+                          enableSuggestions: widget.sensitivity.allowsSuggestions,
+                          enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                           ],

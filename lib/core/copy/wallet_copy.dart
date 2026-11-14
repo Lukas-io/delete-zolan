@@ -30,7 +30,6 @@ abstract final class WalletCopy {
   static const String bvnLabel = 'BVN';
   static const String bvnPlaceholder = 'BVN';
   static const String verify = 'Verify';
-  static const String bvnInvalid = 'Enter a valid BVN';
 
   static String requestAccountTitle(Currency currency) => 'Request for ${currency.code} account';
 
@@ -46,7 +45,6 @@ abstract final class WalletCopy {
   static const String verifyAccountTitle = 'Verify your account';
   static const String kycBody = 'In order to proceed, we need you to complete our kyc process';
   static const String doThisLater = 'Do this later';
-  static const String kycIncompleteTitle = 'Your KYC is Incomplete';
 
   static String accountDetailsTitle(Currency currency) => '${currency.code} Account details';
 

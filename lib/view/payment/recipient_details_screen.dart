@@ -6,6 +6,9 @@ import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/core/validation/zl_cny_payout.dart';
+import 'package:zolan/core/validation/zl_nuban.dart';
+import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -41,6 +44,8 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   late final TextEditingController _id = TextEditingController(
     text: _payment.accountId.value,
   );
+  final FocusNode _numberFocus = FocusNode();
+  final FocusNode _idFocus = FocusNode();
   final List<Worker> _workers = [];
 
   bool get _isBank => widget.channel == PaymentChannel.bank;
@@ -59,10 +64,35 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     for (final worker in _workers) {
       worker.dispose();
     }
+    _numberFocus.dispose();
+    _idFocus.dispose();
     _number.dispose();
     _name.dispose();
     _id.dispose();
     super.dispose();
+  }
+
+  ZlValidation _accountNumberCheck(String value) {
+    return switch (_payment.payout.value) {
+      PayoutCurrency.ngn => ZlNuban.validate(value),
+      PayoutCurrency.cny => ZlCnyPayout.validateAccount(value),
+      _ => const ZlValidation.valid(),
+    };
+  }
+
+  int get _accountNumberLimit => switch (_payment.payout.value) {
+    PayoutCurrency.ngn => ZlNuban.length,
+    _ => ZlCnyPayout.maxAccountLength,
+  };
+
+  String? _errorOf(FocusNode focus, String value, ZlValidation validation) {
+    if (focus.hasFocus || value.isEmpty || validation.isValid) return null;
+    return validation.message;
+  }
+
+  bool get _areFormatsValid {
+    if (!_isBank) return ZlCnyPayout.validateWalletId(_payment.accountId.value.trim()).isValid;
+    return _accountNumberCheck(_payment.accountNumber.value.trim()).isValid;
   }
 
   void _sync(TextEditingController controller, String value) {
@@ -136,23 +166,29 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
         ),
       ),
       const SizedBox(height: ZlSpace.field),
-      Obx(
-        () => ZlTextField(
-          label: PaymentCopy.accountNumber,
-          placeholder: PaymentCopy.accountNumberPlaceholder,
-          controller: _number,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.next,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          maxLength: 19,
-          onChanged: _payment.setAccountNumber,
-          trailing: _payment.isResolvingName.value
-              ? ZlSpinner(
-                  color: context.colors.inkSubtle,
-                  size: ZlSize.iconField,
-                )
-              : null,
-        ),
+      ListenableBuilder(
+        listenable: _numberFocus,
+        builder: (context, _) => Obx(() {
+          final value = _payment.accountNumber.value.trim();
+          return ZlTextField(
+            label: PaymentCopy.accountNumber,
+            placeholder: PaymentCopy.accountNumberPlaceholder,
+            controller: _number,
+            focusNode: _numberFocus,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            maxLength: _accountNumberLimit,
+            onChanged: _payment.setAccountNumber,
+            error: _errorOf(_numberFocus, value, _accountNumberCheck(value)),
+            trailing: _payment.isResolvingName.value
+                ? ZlSpinner(
+                    color: context.colors.inkSubtle,
+                    size: ZlSize.iconField,
+                  )
+                : null,
+          );
+        }),
       ),
       const SizedBox(height: ZlSpace.field),
       _nameField(),
@@ -172,12 +208,20 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
 
   List<Widget> _walletFields() {
     return [
-      ZlTextField(
-        label: PaymentCopy.idLabel(widget.channel),
-        placeholder: PaymentCopy.idPlaceholder(widget.channel),
-        controller: _id,
-        textInputAction: TextInputAction.next,
-        onChanged: _payment.setAccountId,
+      ListenableBuilder(
+        listenable: _idFocus,
+        builder: (context, _) => Obx(() {
+          final value = _payment.accountId.value.trim();
+          return ZlTextField(
+            label: PaymentCopy.idLabel(widget.channel),
+            placeholder: PaymentCopy.idPlaceholder(widget.channel),
+            controller: _id,
+            focusNode: _idFocus,
+            textInputAction: TextInputAction.next,
+            onChanged: _payment.setAccountId,
+            error: _errorOf(_idFocus, value, ZlCnyPayout.validateWalletId(value)),
+          );
+        }),
       ),
       const SizedBox(height: ZlSpace.field),
       _nameField(),
@@ -200,7 +244,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       bottom: Obx(
         () => ZlButton(
           label: PaymentCopy.continueLabel,
-          onPressed: _payment.canContinueDetails
+          onPressed: _payment.canContinueDetails && _areFormatsValid
               ? () => context.push(PaymentRoutes.amountOf(widget.channel.code))
               : null,
         ),

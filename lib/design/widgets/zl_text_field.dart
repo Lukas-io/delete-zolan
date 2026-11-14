@@ -5,6 +5,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
 class ZlTextField extends StatefulWidget {
@@ -19,6 +20,7 @@ class ZlTextField extends StatefulWidget {
     this.leading,
     this.trailing,
     this.isObscured = false,
+    this.sensitivity,
     this.keyboardType,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
@@ -45,6 +47,7 @@ class ZlTextField extends StatefulWidget {
   final Widget? leading;
   final Widget? trailing;
   final bool isObscured;
+  final ZlFieldSensitivity? sensitivity;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
@@ -75,18 +78,12 @@ class _ZlTextFieldState extends State<ZlTextField> {
   TextEditingController? get _controller =>
       widget.controller ?? (widget.showsClear ? (_ownController ??= TextEditingController()) : null);
 
-  bool get _isPlain {
-    final index = widget.keyboardType?.index;
-    final isStructured =
-        index == TextInputType.emailAddress.index ||
-        index == TextInputType.phone.index ||
-        index == TextInputType.number.index;
-    return isStructured || widget.autofillHints != null || widget.isObscured;
-  }
+  ZlFieldSensitivity get _sensitivity =>
+      widget.sensitivity ?? ZlFieldSensitivity.forKeyboard(widget.keyboardType, isObscured: widget.isObscured);
 
-  bool get _autocorrect => widget.autocorrect ?? !_isPlain;
+  bool get _autocorrect => _sensitivity.allowsSuggestions && (widget.autocorrect ?? true);
 
-  bool get _suggestions => widget.enableSuggestions ?? _autocorrect;
+  bool get _suggestions => _sensitivity.allowsSuggestions && (widget.enableSuggestions ?? _autocorrect);
 
   @override
   void initState() {
@@ -171,11 +168,12 @@ class _ZlTextFieldState extends State<ZlTextField> {
                       keyboardType: widget.keyboardType,
                       textInputAction: widget.textInputAction,
                       textCapitalization: widget.textCapitalization,
-                      autofillHints: widget.autofillHints,
+                      autofillHints: _sensitivity.allowedHints(widget.autofillHints),
                       autocorrect: _autocorrect,
                       enableSuggestions: _suggestions,
-                      smartDashesType: _autocorrect ? SmartDashesType.enabled : SmartDashesType.disabled,
-                      smartQuotesType: _autocorrect ? SmartQuotesType.enabled : SmartQuotesType.disabled,
+                      enableIMEPersonalizedLearning: _sensitivity.learnsFromInput,
+                      smartDashesType: _autocorrect ? _sensitivity.smartDashes : SmartDashesType.disabled,
+                      smartQuotesType: _autocorrect ? _sensitivity.smartQuotes : SmartQuotesType.disabled,
                       inputFormatters: widget.inputFormatters,
                       maxLength: widget.maxLength,
                       onChanged: widget.onChanged,
@@ -254,6 +252,7 @@ class _ZlPasswordFieldState extends State<ZlPasswordField> {
       helper: widget.helper,
       error: widget.error,
       isObscured: _isHidden,
+      sensitivity: ZlFieldSensitivity.secret,
       textInputAction: widget.textInputAction,
       autofillHints: widget.autofillHints,
       onChanged: widget.onChanged,

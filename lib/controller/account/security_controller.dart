@@ -1,18 +1,27 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_biometrics.dart';
+import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/account/pin_step.dart';
 
 class SecurityController extends GetxController {
-  SecurityController(this._session);
+  SecurityController(this._session, {ZlBiometrics? biometrics}) : _biometrics = biometrics ?? Get.find<ZlBiometrics>();
+
+  static const String _scopeName = 'security_secrets';
 
   static const int minPasswordLength = 8;
 
   final SessionRepository _session;
+  final ZlBiometrics _biometrics;
 
-  final RxBool pinLoginEnabled = true.obs;
+  final RxBool isBiometricAvailable = false.obs;
+  final RxBool isChangingBiometrics = false.obs;
 
   final RxBool isSavingPassword = false.obs;
   final RxnString currentPasswordError = RxnString();
@@ -26,7 +35,42 @@ class SecurityController extends GetxController {
   String _currentPin = '';
   String _createdPin = '';
 
-  void setPinLogin(bool value) => pinLoginEnabled.value = value;
+  RxBool get isBiometricEnabled => _biometrics.isEnabled;
+
+  String get biometricTitle => LockCopy.unlockWith(_biometrics.kind.value.label);
+
+  @override
+  void onInit() {
+    super.onInit();
+    ZlUserScope.register(_scopeName, resetPin);
+    unawaited(_loadBiometrics());
+  }
+
+  @override
+  void onClose() {
+    ZlUserScope.unregister(_scopeName);
+    resetPin();
+    super.onClose();
+  }
+
+  Future<void> _loadBiometrics() async {
+    await _biometrics.load();
+    isBiometricAvailable.value = await _biometrics.isAvailable() || _biometrics.isEnabled.value;
+  }
+
+  Future<void> setBiometricUnlock(bool value) async {
+    if (isChangingBiometrics.value) return;
+    isChangingBiometrics.value = true;
+    try {
+      if (!value) {
+        await _biometrics.disable();
+        return;
+      }
+      if (!await _biometrics.enable()) ZlToast.error(LockCopy.enableFailed);
+    } finally {
+      isChangingBiometrics.value = false;
+    }
+  }
 
   void clearPasswordErrors() {
     currentPasswordError.value = null;
@@ -113,6 +157,8 @@ class SecurityController extends GetxController {
     isCheckingPin.value = true;
     try {
       await _session.changePin(current: _currentPin, next: pin);
+      _currentPin = '';
+      _createdPin = '';
       ZlToast.success(AccountCopy.pinChanged);
       return true;
     } on ZlApiException catch (error) {

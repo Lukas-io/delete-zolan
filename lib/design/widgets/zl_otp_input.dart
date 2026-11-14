@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:zolan/core/services/zl_sms_autofill.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 
 class ZlOtpInput extends StatefulWidget {
   const ZlOtpInput({
@@ -15,6 +17,7 @@ class ZlOtpInput extends StatefulWidget {
     this.autofocus = true,
     this.isMasked = false,
     this.showsErrorText = true,
+    this.sensitivity = ZlFieldSensitivity.financial,
   });
 
   final int length;
@@ -25,6 +28,7 @@ class ZlOtpInput extends StatefulWidget {
   final bool autofocus;
   final bool isMasked;
   final bool showsErrorText;
+  final ZlFieldSensitivity sensitivity;
 
   @override
   State<ZlOtpInput> createState() => _ZlOtpInputState();
@@ -33,18 +37,30 @@ class ZlOtpInput extends StatefulWidget {
 class _ZlOtpInputState extends State<ZlOtpInput> {
   late final TextEditingController _controller = widget.controller ?? TextEditingController();
   final FocusNode _focus = FocusNode();
+  late final ZlSmsAutofill _sms = ZlSmsAutofill(codeLength: widget.length, onCode: _onSmsCode);
 
   @override
   void initState() {
     super.initState();
     _focus.addListener(_refresh);
     _controller.addListener(_refresh);
+    _sms.start();
   }
 
-  void _refresh() => setState(() {});
+  void _refresh() {
+    if (_controller.text.isEmpty) _sms.start();
+    setState(() {});
+  }
+
+  void _onSmsCode(String code) {
+    if (!mounted || _controller.text.length == widget.length) return;
+    _controller.value = TextEditingValue(text: code, selection: TextSelection.collapsed(offset: code.length));
+    _onChanged(code);
+  }
 
   @override
   void dispose() {
+    _sms.stop();
     _focus.dispose();
     _controller.removeListener(_refresh);
     if (widget.controller == null) _controller.dispose();
@@ -93,7 +109,10 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
                   focusNode: _focus,
                   autofocus: widget.autofocus,
                   keyboardType: TextInputType.number,
-                  autofillHints: const [AutofillHints.oneTimeCode],
+                  autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.oneTimeCode]),
+                  autocorrect: widget.sensitivity.allowsSuggestions,
+                  enableSuggestions: widget.sensitivity.allowsSuggestions,
+                  enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(widget.length),

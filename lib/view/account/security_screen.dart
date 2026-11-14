@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -30,22 +31,32 @@ class SecurityScreen extends StatelessWidget {
             onTap: () => context.push(AccountRoutes.changePassword),
           ).zlEnter(context),
           Obx(
-            () => AccountSimpleRow(
-              title: AccountCopy.loginWithPin,
-              leading: ZlIcon(ZlIcons.key, color: brand),
-              trailing: ZlSwitch(
-                label: AccountCopy.loginWithPin,
-                isOn: security.pinLoginEnabled.value,
-                onChanged: security.setPinLogin,
-              ),
-              onTap: () => security.setPinLogin(!security.pinLoginEnabled.value),
-            ),
+            () => security.isBiometricAvailable.value
+                ? AccountSimpleRow(
+                    title: security.biometricTitle,
+                    leading: ZlIcon(ZlIcons.fingerprint, color: brand),
+                    trailing: ZlSwitch(
+                      label: security.biometricTitle,
+                      isOn: security.isBiometricEnabled.value,
+                      onChanged: security.isChangingBiometrics.value ? null : security.setBiometricUnlock,
+                    ),
+                    onTap: security.isChangingBiometrics.value
+                        ? null
+                        : () => security.setBiometricUnlock(!security.isBiometricEnabled.value),
+                  )
+                : const SizedBox.shrink(),
           ).zlEnter(context, index: 1),
           AccountSimpleRow(
             title: AccountCopy.changePin,
             leading: ZlIcon(ZlIcons.dialpad, color: brand),
             onTap: () => context.push(AccountRoutes.changePin),
           ).zlEnter(context, index: 2),
+          AccountSimpleRow(
+            title: LockCopy.devicesRowTitle,
+            leading: ZlIcon(ZlIcons.phone, color: brand),
+            showsChevron: true,
+            onTap: () => context.push(AccountRoutes.devices),
+          ).zlEnter(context, index: 3),
         ],
       ),
     );

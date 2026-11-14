@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
-import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/money.dart';
@@ -12,13 +10,12 @@ import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 class WalletController extends GetxController {
-  WalletController(this._wallets, this._transactions, this._users);
+  WalletController(this._wallets, this._transactions);
 
   static const int historyLimit = 200;
 
   final WalletRepository _wallets;
   final TransactionRepository _transactions;
-  final UserRepository _users;
 
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<Wallet> wallets = <Wallet>[].obs;
@@ -78,17 +75,8 @@ class WalletController extends GetxController {
     }
   }
 
-  Future<void> createAccount(Currency currency) async {
-    await _wallets.createAccountDetails(currency);
+  Future<void> createAccount(Currency currency, {String? bvn}) async {
+    await _wallets.createAccountDetails(currency, bvn: bvn);
     await refreshWallet(currency);
-  }
-
-  Future<bool> isKycCleared() async {
-    try {
-      final status = await _users.getKycStatus();
-      return status != KycStatus.unverified;
-    } catch (_) {
-      return false;
-    }
   }
 }

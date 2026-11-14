@@ -9,7 +9,7 @@ import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
-enum AddMoneyStep { checking, kyc, methods, bank, crypto }
+enum AddMoneyStep { checking, methods, bank, crypto }
 
 class AddMoneyController extends GetxController {
   AddMoneyController(this._repository, this._wallets);
@@ -40,8 +40,7 @@ class AddMoneyController extends GetxController {
     isConfirming.value = false;
     step.value = AddMoneyStep.checking;
     if (_wallets.wallets.isEmpty) await _wallets.load(isQuiet: true);
-    final isCleared = await _wallets.isKycCleared();
-    step.value = isCleared ? AddMoneyStep.methods : AddMoneyStep.kyc;
+    step.value = AddMoneyStep.methods;
   }
 
   void showMethods() => step.value = AddMoneyStep.methods;

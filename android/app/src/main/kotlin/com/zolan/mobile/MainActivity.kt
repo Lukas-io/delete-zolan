@@ -3,12 +3,15 @@ package com.zolan.mobile
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
 import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -22,6 +25,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var clipSetAt = 0L
     private var clipLifetimeMillis = DEFAULT_CLIP_LIFETIME_MILLIS
     private var clipSetCount = 0
+    private var holdsCoverOnResume = false
+    private var resumeCover: View? = null
+    private val dropCoverRunnable = Runnable { dropResumeCover() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         hideFromRecents()
@@ -35,13 +41,56 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result -> handleSecureWindow(call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CLIPBOARD_CHANNEL)
             .setMethodCallHandler { call, result -> handleClipboard(call, result) }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_LOCK_CHANNEL)
+            .setMethodCallHandler { call, result -> handleAppLock(call, result) }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (holdsCoverOnResume) raiseResumeCover()
     }
 
     override fun onResume() {
         super.onResume()
+        if (resumeCover != null) {
+            handler.removeCallbacks(dropCoverRunnable)
+            handler.postDelayed(dropCoverRunnable, COVER_FALLBACK_MILLIS)
+        }
         if (clipLabel != null && SystemClock.elapsedRealtime() - clipSetAt >= clipLifetimeMillis) {
             clearClipboardIfOurs()
         }
+    }
+
+    private fun handleAppLock(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "holdCoverOnResume" -> {
+                holdsCoverOnResume = true
+                result.success(null)
+            }
+            "releaseCover" -> {
+                dropResumeCover()
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun raiseResumeCover() {
+        if (resumeCover != null) return
+        val cover = View(this)
+        cover.setBackgroundColor(Color.WHITE)
+        addContentView(
+            cover,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+        )
+        resumeCover = cover
+    }
+
+    private fun dropResumeCover() {
+        handler.removeCallbacks(dropCoverRunnable)
+        val cover = resumeCover ?: return
+        (cover.parent as? ViewGroup)?.removeView(cover)
+        resumeCover = null
     }
 
     private fun handleClipboard(call: MethodCall, result: MethodChannel.Result) {
@@ -141,6 +190,8 @@ class MainActivity : FlutterFragmentActivity() {
     private companion object {
         const val SECURE_WINDOW_CHANNEL = "zolan/secure_window"
         const val CLIPBOARD_CHANNEL = "zolan/clipboard"
+        const val APP_LOCK_CHANNEL = "zolan/app_lock"
+        const val COVER_FALLBACK_MILLIS = 1_500L
         const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
         const val DEFAULT_CLIP_LIFETIME_MILLIS = 60_000L
     }

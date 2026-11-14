@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:zolan/core/copy/auth_forgot_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 class ForgotController extends GetxController {
@@ -12,6 +13,8 @@ class ForgotController extends GetxController {
   static const int resendWindowSeconds = 30;
   static const int minPasswordLength = 8;
   static const int codeLength = 6;
+  static const String _scopeName = 'forgot';
+
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final SessionRepository _repository;
@@ -51,6 +54,18 @@ class ForgotController extends GetxController {
       resetState.value != LoadState.loading;
 
   bool get isCountingDown => resendRemaining.value > 0;
+
+  @override
+  void onInit() {
+    super.onInit();
+    ZlUserScope.register(_scopeName, begin);
+  }
+
+  void clearSecrets() {
+    _code = '';
+    password.value = '';
+    confirmPassword.value = '';
+  }
 
   void begin() {
     _timer?.cancel();
@@ -137,6 +152,7 @@ class ForgotController extends GetxController {
     resetError.value = null;
     try {
       await _repository.resetPassword(email: email.value, code: _code, newPassword: password.value);
+      clearSecrets();
       resetState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
@@ -157,7 +173,9 @@ class ForgotController extends GetxController {
 
   @override
   void onClose() {
+    ZlUserScope.unregister(_scopeName);
     _timer?.cancel();
+    clearSecrets();
     super.onClose();
   }
 }

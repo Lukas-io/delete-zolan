@@ -3,7 +3,9 @@ import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/model/auth/login_credentials.dart';
 import 'package:zolan/model/common/load_state.dart';
 
@@ -12,6 +14,7 @@ class LoginController extends GetxController {
 
   final SessionRepository _repository;
   final SessionController _session;
+  late final ZlBiometrics _biometrics = Get.find<ZlBiometrics>();
 
   final RxString identifier = ''.obs;
   final RxString password = ''.obs;
@@ -22,6 +25,8 @@ class LoginController extends GetxController {
   final RxnString pinError = RxnString();
   final RxInt pinErrorCount = 0.obs;
   final RxBool isLoggingOut = false.obs;
+  final RxBool canUseBiometrics = false.obs;
+  final RxBool isCheckingBiometrics = false.obs;
 
   LoginCredentials get credentials => LoginCredentials(identifier: identifier.value, password: password.value);
 
@@ -30,6 +35,8 @@ class LoginController extends GetxController {
   bool get canSubmit => credentials.isValid && !isLoggingIn;
 
   bool get isVerifyingPin => pinState.value == LoadState.loading;
+
+  String get biometricLabel => LockCopy.unlockWith(_biometrics.kind.value.label);
 
   String get firstName {
     final name = _session.user.value?.firstName.trim() ?? '';
@@ -45,6 +52,8 @@ class LoginController extends GetxController {
     pinError.value = null;
     pinErrorCount.value = 0;
     isLoggingOut.value = false;
+    canUseBiometrics.value = false;
+    isCheckingBiometrics.value = false;
   }
 
   void setIdentifier(String value) {
@@ -64,6 +73,7 @@ class LoginController extends GetxController {
     try {
       final profile = await _repository.login(identifier: identifier.value.trim(), password: password.value);
       _session.signedIn(profile);
+      password.value = '';
       loginState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
@@ -76,6 +86,22 @@ class LoginController extends GetxController {
   }
 
   void clearPinError() => pinError.value = null;
+
+  Future<void> prepareBiometrics() async {
+    canUseBiometrics.value = await _biometrics.isUsable();
+  }
+
+  Future<bool> unlockWithBiometrics() async {
+    if (!canUseBiometrics.value || isCheckingBiometrics.value || isVerifyingPin) return false;
+    isCheckingBiometrics.value = true;
+    try {
+      final isMatch = await _biometrics.authenticate(LockCopy.unlockReason);
+      if (isMatch) _session.unlock();
+      return isMatch && !_session.isLocked;
+    } finally {
+      isCheckingBiometrics.value = false;
+    }
+  }
 
   Future<bool> verifyPin(String pin) async {
     if (isVerifyingPin) return false;
@@ -101,6 +127,12 @@ class LoginController extends GetxController {
     pinError.value = message;
     pinErrorCount.value++;
     pinState.value = LoadState.failed;
+  }
+
+  @override
+  void onClose() {
+    reset();
+    super.onClose();
   }
 
   Future<bool> logout() async {

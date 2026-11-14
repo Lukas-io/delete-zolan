@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
-import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/core/router/router.dart';
+import 'package:zolan/core/security/zl_app_lock.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 
@@ -22,12 +24,30 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
   void initState() {
     super.initState();
     _controller.reset();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onFirstFrame());
+  }
+
+  Future<void> _onFirstFrame() async {
+    ZlAppLock.lockSurfacePainted();
+    await _controller.prepareBiometrics();
+    if (mounted && _controller.canUseBiometrics.value) await _unlockWithBiometrics();
   }
 
   Future<void> _verify(String pin) async {
     final isUnlocked = await _controller.verifyPin(pin);
     if (!mounted || !isUnlocked) return;
-    context.go(HomeRoutes.home);
+    _returnToPreviousRoute();
+  }
+
+  Future<void> _unlockWithBiometrics() async {
+    final isUnlocked = await _controller.unlockWithBiometrics();
+    if (!mounted || !isUnlocked) return;
+    _returnToPreviousRoute();
+  }
+
+  void _returnToPreviousRoute() {
+    final from = GoRouterState.of(context).uri.queryParameters['from'];
+    context.go(ZolanRouter.returnTarget(from));
   }
 
   Future<void> _logout() async {
@@ -50,7 +70,16 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
         isLoading: _controller.isVerifyingPin,
         onCompleted: _verify,
         onChanged: _controller.clearPinError,
-        accessory: ZlTextLink(label: AuthLoginCopy.pinForgotPassword, onTap: () => context.push(AuthRoutes.forgotEmail)),
+        accessory: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_controller.canUseBiometrics.value) ...[
+              ZlTextLink(label: _controller.biometricLabel, onTap: _unlockWithBiometrics),
+              const SizedBox(height: ZlSpace.s3),
+            ],
+            ZlTextLink(label: AuthLoginCopy.pinForgotPassword, onTap: () => context.push(AuthRoutes.forgotEmail)),
+          ],
+        ),
         footer: ZlLinkText(text: AuthLoginCopy.notYourAccount, link: AuthLoginCopy.logOut, onTap: _logout),
       ),
     );
