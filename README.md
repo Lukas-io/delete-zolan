@@ -15,7 +15,7 @@ iOS bundle id and Android application id are both `com.zolan.mobile`. The app is
 
 ## Data
 
-There is no backend yet. Every repository in `lib/core/data` is an abstract interface with a `Mock*` implementation that keeps state in memory and adds a short delay, so balances, conversions, payments and transactions behave like the real thing for one app session. Swap each mock for an API-backed implementation in its module's `bind()` when the API is ready. Screens and controllers do not change.
+There is no backend yet. Every repository in `lib/core/data` is an abstract interface with a `Mock*` implementation that keeps state in memory and adds a short delay, so balances, conversions, payments and transactions behave like the real thing for one app session. All of them are registered in one place, `ZlData.register()` in `lib/core/data/data_module.dart`. Screens and controllers only see the interfaces, so they do not change when the API arrives.
 
 To see the error states with mock data:
 
@@ -26,6 +26,32 @@ To see the error states with mock data:
 - Signup: `exists@zolan.app` is an email that is already taken.
 
 The mock session resets on every launch, so the app always opens on onboarding.
+
+## Going live
+
+1. Write an API-backed implementation of each interface in `lib/core/data` and register it in `data_module.dart` when `ZlEnv.usesMocks` is false. Errors map to `ZlApiException` and its `ZlErrorCode`s, which every screen already handles.
+2. Set `ZlEnv.hasLiveDataLayer` to `true` in `lib/core/config/zl_env.dart`. Until then a release build shows the startup error screen instead of running on mocks.
+3. Run against the server with `--dart-define=USE_MOCKS=false --dart-define=BASE_URL=https://... --dart-define=PINS=<spki hashes>`.
+4. Release builds go through `tool/build_release.sh` (see Security).
+
+## Switches
+
+Behaviour that may change is kept behind one constant each:
+
+| Switch | File | Does |
+|---|---|---|
+| `ZlLocale.mode` | `lib/core/locale/zl_locale.dart` | `device` formats and types numbers and dates in the phone's locale. `fixed` uses `en_US` everywhere |
+| `ZlIntegrityPolicy.selected` | `lib/core/security/zl_integrity_policy.dart` | What happens on a rooted or jailbroken device: `reportOnly`, `warn`, `blockMoneyActions` or `signOut` |
+| `ZlLockPolicy.lockTimeout` | `lib/core/security/zl_app_lock.dart` | Time in the background before the app asks for the PIN again (60 s). Biometric unlock is opt in from Security |
+| `ZlSmsAutofill.isEnabled` | `lib/core/services/zl_sms_autofill.dart` | Android SMS code autofill with the User Consent prompt |
+
+## Security
+
+The plan, threat model and what each part protects are in `docs/SECURITY.md`. In short: sessions end in one place (`ZlSessionHub`) and wipe tokens, user state (`ZlUserScope`) and temp files; money actions pass `ZlMoneyGuard` before navigation and again at submit; sends are previewed by the server, idempotent and resume after a crash; sensitive screens hide from screenshots and the app switcher; every text field has a sensitivity that sets keyboard suggestions.
+
+- `bash tool/security_check.sh` runs analyze and the static checks (banned APIs outside their wrappers, raw inputs and money routes in views, cleartext URLs, lockfile, osv-scanner and gitleaks when installed). CI should run it on every change.
+- `bash tool/build_release.sh appbundle|apk|ipa` builds an obfuscated release and refuses mocks, an http `BASE_URL`, missing `PINS` or missing Android signing (`ZOLAN_KEYSTORE_PATH`, `ZOLAN_KEYSTORE_PASSWORD`, `ZOLAN_KEY_ALIAS`, `ZOLAN_KEY_PASSWORD`).
+- The Flutter version is pinned in `.fvmrc`.
 
 ## Structure
 
@@ -41,7 +67,9 @@ Layer first, with one folder per flow inside each layer:
 | `lib/core/data/` | Repository interfaces and mock implementations |
 | `lib/core/router/` | `<flow>_routes.dart` (path constants) and `<flow>_module.dart` (routes and `bind()`) per flow |
 | `lib/core/copy/` | Every user-facing string |
-| `lib/core/format/` | Money and date formatting |
+| `lib/core/format/` | Money, date and amount entry formatting, all through `ZlLocale` |
+| `lib/core/security/`, `lib/core/guards/` | Secure storage, session hub, app lock, biometrics, capture shield, clipboard, temp files, money guard |
+| `lib/core/validation/` | Format checks for BVN, NUBAN, IBAN and CNY payouts |
 | `lib/design/theme/` | `ZlPalette`, `ZlType`, `ZlShadows` theme extensions and spacing, radius and size constants. Read them with `context.colors` and `context.type` |
 | `lib/design/motion/` | Duration and curve tokens (`ZlMotion`) and animation primitives (`.zlEnter`, `ZlHandoff`, `ZlReveal`, `ZlPressScale`, `ZlHaptics`) |
 | `lib/design/widgets/` | Shared `Zl*` widgets: buttons, fields, PIN keypad, sheets, toasts, list rows, wallet cards, transaction rows |
@@ -63,4 +91,6 @@ Flows: `auth`, `home`, `wallet`, `rates`, `payment`, `account`.
 - Colors, type and spacing come from the theme. No hard-coded hex values in views.
 - Absolute `package:zolan/...` imports only.
 - No code comments. Names and small widgets carry the meaning.
-- `flutter analyze` must be clean before a change goes in.
+- Loaders and pull to refresh are adaptive (`ZlSpinner`, `ZlPullRefresh`), so each platform gets its native look.
+- Text inputs use the shared `Zl*` fields with a `ZlFieldSensitivity`. Money navigation goes through `ZlMoneyNav`.
+- `flutter analyze` and `bash tool/security_check.sh` must be clean before a change goes in.
