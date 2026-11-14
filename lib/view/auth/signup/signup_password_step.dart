@@ -4,13 +4,14 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
+import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_password_rules.dart';
 
 class SignupPasswordStep extends StatefulWidget {
@@ -20,11 +21,17 @@ class SignupPasswordStep extends StatefulWidget {
   State<SignupPasswordStep> createState() => _SignupPasswordStepState();
 }
 
-class _SignupPasswordStepState extends State<SignupPasswordStep> {
+class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStepAction<SignupPasswordStep> {
   final SignupController _controller = Get.find<SignupController>();
   late final TextEditingController _password = TextEditingController(text: _controller.password.value);
   late final TextEditingController _confirm = TextEditingController(text: _controller.confirmPassword.value);
   final FocusNode _confirmFocus = FocusNode();
+
+  @override
+  SignupStep get actionStep => SignupStep.password;
+
+  @override
+  ZlTapCallback get action => _submit;
 
   @override
   void dispose() {
@@ -53,13 +60,6 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> {
     return SignupStepLayout(
       title: AuthSignupCopy.passwordTitle,
       subtitle: AuthSignupCopy.supporting,
-      button: Obx(
-        () => ZlButton(
-          label: AuthSignupCopy.continueLabel,
-          isLoading: _controller.signUpState.value == LoadState.loading,
-          onPressed: _controller.canContinuePassword ? _submit : null,
-        ),
-      ),
       children: [
         AutofillGroup(
           child: Column(

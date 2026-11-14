@@ -16,6 +16,11 @@ enum SignupStep {
     nationality || pin || pinConfirm => false,
   };
 
+  bool get hasContinue => switch (this) {
+    nationality || email || details || password => true,
+    otp || pin || pinConfirm => false,
+  };
+
   SignupStep? get next => index + 1 < values.length ? values[index + 1] : null;
 
   SignupStep? get previous => switch (this) {

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
+import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 
 class SignupEmailStep extends StatefulWidget {
   const SignupEmailStep({super.key});
@@ -13,10 +15,16 @@ class SignupEmailStep extends StatefulWidget {
   State<SignupEmailStep> createState() => _SignupEmailStepState();
 }
 
-class _SignupEmailStepState extends State<SignupEmailStep> {
+class _SignupEmailStepState extends State<SignupEmailStep> with SignupStepAction<SignupEmailStep> {
   final SignupController _controller = Get.find<SignupController>();
   late final TextEditingController _email = TextEditingController(text: _controller.email.value);
   final FocusNode _focus = FocusNode();
+
+  @override
+  SignupStep get actionStep => SignupStep.email;
+
+  @override
+  ZlTapCallback get action => _next;
 
   @override
   void initState() {
@@ -45,12 +53,6 @@ class _SignupEmailStepState extends State<SignupEmailStep> {
   Widget build(BuildContext context) {
     return SignupStepLayout(
       title: AuthSignupCopy.emailTitle,
-      button: Obx(
-        () => ZlButton(
-          label: AuthSignupCopy.continueLabel,
-          onPressed: _controller.canContinueEmail ? _next : null,
-        ),
-      ),
       children: [
         Obx(
           () => ZlTextField(

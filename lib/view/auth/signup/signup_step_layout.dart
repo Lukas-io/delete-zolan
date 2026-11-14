@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
-import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 
 class SignupStepLayout extends StatelessWidget {
@@ -9,19 +8,16 @@ class SignupStepLayout extends StatelessWidget {
     required this.title,
     required this.children,
     this.subtitle,
-    this.button,
     this.gap = ZlSpace.s6,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> children;
-  final Widget? button;
   final double gap;
 
   @override
   Widget build(BuildContext context) {
-    final action = button;
     return Column(
       children: [
         Expanded(
@@ -45,11 +41,6 @@ class SignupStepLayout extends StatelessWidget {
             ),
           ),
         ),
-        if (action != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s4, ZlSpace.s4, ZlInsets.actionBottom(context)),
-            child: action,
-          ),
       ],
     );
   }

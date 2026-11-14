@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
+import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_step_pager.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/theme/zl_insets.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_progress_bar.dart';
 import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/model/auth/signup_step.dart';
@@ -19,6 +24,7 @@ import 'package:zolan/view/auth/signup/signup_otp_step.dart';
 import 'package:zolan/view/auth/signup/signup_password_step.dart';
 import 'package:zolan/view/auth/signup/signup_pin_confirm_step.dart';
 import 'package:zolan/view/auth/signup/signup_pin_step.dart';
+import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -29,6 +35,7 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   final SignupController _controller = Get.find<SignupController>();
+  final SignupStepActions _actions = SignupStepActions();
   final ValueNotifier<bool> _isFocusOpen = ValueNotifier<bool>(true);
   late final Worker _stepWatch;
   SignupStep _shown = SignupStep.nationality;
@@ -86,15 +93,41 @@ class _SignupScreenState extends State<SignupScreen> {
             children: [
               ZlScaffold(
                 appBar: ZlAppBar(onBack: _back, bottom: ZlProgressBar(value: step.progress)),
-                body: ZlHandoff(
-                  value: step,
-                  scales: true,
-                  onSettled: _onSettled,
-                  child: KeyedSubtree(key: ValueKey(step), child: _step(step)),
+                body: SignupActionScope(
+                  actions: _actions,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ZlStepPager(
+                          index: step.index,
+                          onSettled: _onSettled,
+                          child: KeyedSubtree(key: ValueKey(step), child: _step(step)),
+                        ),
+                      ),
+                      _continueBar(),
+                    ],
+                  ),
                 ),
               ),
               if (_hasEdgeBack && !isFirst) SignupEdgeBack(onBack: _back),
             ],
+          ),
+        ),
+      );
+    });
+  }
+
+  Widget _continueBar() {
+    return Obx(() {
+      final step = _controller.step.value;
+      return ZlReveal(
+        isVisible: step.hasContinue,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s4, ZlSpace.s4, ZlInsets.actionBottom(context)),
+          child: ZlButton(
+            label: AuthSignupCopy.continueLabel,
+            isLoading: _controller.isContinueLoading(step),
+            onPressed: _controller.canContinue(step) ? () => _actions.run(step) : null,
           ),
         ),
       );

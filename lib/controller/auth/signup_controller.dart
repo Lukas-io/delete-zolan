@@ -108,6 +108,16 @@ class SignupController extends GetxController {
 
   bool get canContinuePassword => areRulesMet && passwordsMatch;
 
+  bool canContinue(SignupStep target) => switch (target) {
+    SignupStep.nationality => canContinueNationality,
+    SignupStep.email => canContinueEmail,
+    SignupStep.details => canContinueDetails,
+    SignupStep.password => canContinuePassword,
+    SignupStep.otp || SignupStep.pin || SignupStep.pinConfirm => false,
+  };
+
+  bool isContinueLoading(SignupStep target) => target == SignupStep.password && signUpState.value == LoadState.loading;
+
   String? get confirmPasswordError {
     final typed = confirmPassword.value;
     if (typed.isEmpty || passwordsMatch || typed.length < password.value.length) return null;

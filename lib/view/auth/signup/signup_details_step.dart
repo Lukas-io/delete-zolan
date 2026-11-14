@@ -3,10 +3,12 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_phone_field.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
+import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
 
 class SignupDetailsStep extends StatefulWidget {
@@ -16,13 +18,19 @@ class SignupDetailsStep extends StatefulWidget {
   State<SignupDetailsStep> createState() => _SignupDetailsStepState();
 }
 
-class _SignupDetailsStepState extends State<SignupDetailsStep> {
+class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAction<SignupDetailsStep> {
   final SignupController _controller = Get.find<SignupController>();
   late final TextEditingController _firstName = TextEditingController(text: _controller.firstName.value);
   late final TextEditingController _lastName = TextEditingController(text: _controller.lastName.value);
   late final TextEditingController _phone = TextEditingController(text: _controller.phone.value);
   final FocusNode _lastNameFocus = FocusNode();
   final FocusNode _phoneFocus = FocusNode();
+
+  @override
+  SignupStep get actionStep => SignupStep.details;
+
+  @override
+  ZlTapCallback get action => _next;
 
   @override
   void initState() {
@@ -66,12 +74,6 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> {
     return SignupStepLayout(
       title: AuthSignupCopy.detailsTitle,
       subtitle: AuthSignupCopy.supporting,
-      button: Obx(
-        () => ZlButton(
-          label: AuthSignupCopy.continueLabel,
-          onPressed: _controller.canContinueDetails ? _next : null,
-        ),
-      ),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
