@@ -1,9 +1,11 @@
 import Flutter
 import UIKit
+import UniformTypeIdentifiers
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let secureWindow = ZolanSecureWindow()
+  private let clipboard = ZolanClipboard()
 
   override func application(
     _ application: UIApplication,
@@ -23,6 +25,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let messenger = engineBridge.pluginRegistry.registrar(forPlugin: "ZolanSecureWindow")?.messenger() {
       secureWindow.register(with: messenger)
+      clipboard.register(with: messenger)
     }
   }
 }
@@ -124,5 +127,64 @@ final class ZolanSecureWindow: NSObject {
     cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     cover.tag = Self.coverTag
     return cover
+  }
+}
+
+final class ZolanClipboard: NSObject {
+  private var changeCount: Int?
+  private var setCount = 0
+  private var lifetime: TimeInterval = 60
+
+  func register(with messenger: FlutterBinaryMessenger) {
+    FlutterMethodChannel(name: "zolan/clipboard", binaryMessenger: messenger)
+      .setMethodCallHandler { [weak self] call, result in self?.handle(call, result) }
+  }
+
+  private func handle(_ call: FlutterMethodCall, _ result: FlutterResult) {
+    switch call.method {
+    case "copySensitive":
+      guard let arguments = call.arguments as? [String: Any], let value = arguments["value"] as? String else {
+        result(FlutterError(code: "bad_arguments", message: "value is required", details: nil))
+        return
+      }
+      lifetime = (arguments["lifetimeSeconds"] as? Double) ?? 60
+      copySensitive(value)
+      result(nil)
+    case "clearIfOurs":
+      clearIfOurs()
+      result(nil)
+    case "debugReadout":
+      result(readout())
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func copySensitive(_ value: String) {
+    let pasteboard = UIPasteboard.general
+    pasteboard.setItems(
+      [[UTType.utf8PlainText.identifier: value]],
+      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(lifetime)]
+    )
+    changeCount = pasteboard.changeCount
+    setCount += 1
+  }
+
+  private func clearIfOurs() {
+    guard let changeCount, UIPasteboard.general.changeCount == changeCount else { return }
+    UIPasteboard.general.items = []
+    self.changeCount = nil
+  }
+
+  private func readout() -> [String: Any] {
+    let isOurs = changeCount.map { UIPasteboard.general.changeCount == $0 } ?? false
+    return [
+      "platform": "ios",
+      "setCount": setCount,
+      "isOurs": isOurs,
+      "localOnly": true,
+      "expires": true,
+      "lifetimeSeconds": Int(lifetime),
+    ]
   }
 }

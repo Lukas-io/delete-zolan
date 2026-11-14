@@ -5,6 +5,7 @@ import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -39,6 +40,6 @@ class PaymentSuccessScreen extends StatelessWidget {
             ? null
             : () => context.push(HomeRoutes.transactionDetailOf(record.id)),
       ),
-    );
+    ).shielded('payment_success');
   }
 }

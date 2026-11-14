@@ -9,6 +9,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
@@ -73,7 +74,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
           child: ZlHandoff(value: _add.step.value, sizesToActive: true, child: _step(_add.step.value)),
         ),
       ),
-    );
+    ).shielded('add_money');
   }
 
   Widget _step(AddMoneyStep step) {

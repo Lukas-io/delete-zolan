@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/security/zl_clipboard.dart';
+import 'package:zolan/core/validation/zl_crypto_address.dart';
+import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -12,8 +16,12 @@ import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/view/wallet/widgets/wallet_info_row.dart';
 
 Future<void> copyToClipboard(String label, String value, {String? toast}) async {
-  await Clipboard.setData(ClipboardData(text: value));
-  ZlToast.success(toast ?? WalletCopy.copied(label));
+  final isCopied = await ZlClipboard.copySensitive(value);
+  if (isCopied) {
+    ZlToast.success(toast ?? WalletCopy.copied(label));
+  } else {
+    ZlToast.error(SecurityCopy.copyFailed);
+  }
 }
 
 Future<void> shareText(String text) {
@@ -67,12 +75,14 @@ class StablecoinDetailsBody extends StatelessWidget {
 
   final Wallet wallet;
 
-  String get _address => wallet.accountDetails?.walletAddress ?? '';
+  String get _address => MockSwitches.depositAddressOf(wallet.accountDetails?.walletAddress ?? '');
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final network = wallet.accountDetails?.network;
+    final check = ZlCryptoAddress.validate(address: _address, network: network);
+    if (!check.isValid) return _AddressRefused(check: check);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,6 +115,24 @@ class StablecoinDetailsBody extends StatelessWidget {
           onPressed: () => copyToClipboard(WalletCopy.walletAddress, _address, toast: WalletCopy.addressCopied),
         ),
       ],
+    );
+  }
+}
+
+class _AddressRefused extends StatelessWidget {
+  const _AddressRefused({required this.check});
+
+  final ZlValidation check;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s6),
+      child: Text(
+        check.message ?? '',
+        textAlign: TextAlign.center,
+        style: context.type.body.copyWith(color: context.colors.danger),
+      ),
     );
   }
 }

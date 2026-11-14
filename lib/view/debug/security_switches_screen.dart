@@ -127,6 +127,36 @@ class SecuritySwitchesScreen extends StatelessWidget {
               onChanged: (value) => MockSwitches.maintenance.value = value,
             ),
           ),
+          const _SectionHeader(DebugCopy.sectionScreen),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.forceCaptured,
+              isOn: MockSwitches.forceCaptured.value,
+              onChanged: (value) => MockSwitches.forceCaptured.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.mismatchedAddress,
+              isOn: MockSwitches.mismatchedDepositAddress.value,
+              onChanged: (value) => MockSwitches.mismatchedDepositAddress.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.permissionsUnavailable,
+              isOn: MockSwitches.permissionsUnavailable.value,
+              onChanged: (value) => MockSwitches.permissionsUnavailable.value = value,
+            ),
+          ),
+          for (final action in MockMoneyAction.values)
+            Obx(
+              () => _DenialRow(
+                action: action,
+                selected: MockSwitches.deniedActions.value[action],
+                onSelect: (reason) => MockSwitches.setDenial(action, reason),
+              ),
+            ),
           const SizedBox(height: ZlSpace.s4),
           Text(DebugCopy.resetNote, style: context.type.small.copyWith(color: context.colors.inkSubtle)),
           const SizedBox(height: ZlSpace.s4),
@@ -201,6 +231,34 @@ class _ChoiceRow<T> extends StatelessWidget {
             label: labelOf(value),
             style: value == selected ? ZlChipStyle.selected : ZlChipStyle.outlined,
             onTap: () => onSelect(value),
+          ),
+      ],
+    );
+  }
+}
+
+class _DenialRow extends StatelessWidget {
+  const _DenialRow({required this.action, required this.selected, required this.onSelect});
+
+  final MockMoneyAction action;
+  final MockDenialReason? selected;
+  final ValueChanged<MockDenialReason?> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ChipGroup(
+      title: '${DebugCopy.deniedActions}: ${DebugCopy.label(action)}',
+      chips: [
+        ZlChip(
+          label: DebugCopy.allowed,
+          style: selected == null ? ZlChipStyle.selected : ZlChipStyle.outlined,
+          onTap: () => onSelect(null),
+        ),
+        for (final reason in MockDenialReason.values)
+          ZlChip(
+            label: DebugCopy.label(reason),
+            style: reason == selected ? ZlChipStyle.selected : ZlChipStyle.outlined,
+            onTap: () => onSelect(reason),
           ),
       ],
     );

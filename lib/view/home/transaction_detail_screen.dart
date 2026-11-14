@@ -11,6 +11,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
@@ -58,7 +59,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
               : const ZlContentSpinner(),
         ),
       );
-    });
+    }).shielded('transaction_detail');
   }
 
   Widget _actions(TransactionRecord record) {

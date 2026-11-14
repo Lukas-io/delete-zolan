@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -39,6 +40,6 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
         final fields = AccountField.of(wallet);
         return BankDetailsBody(fields: fields, onShare: () => shareText(shareTextOf(wallet, fields)));
       }),
-    );
+    ).shielded('account_details');
   }
 }

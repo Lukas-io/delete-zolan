@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
 enum MockSessionOutcome { ok, expireNext, revokeNext, suspendNext }
@@ -10,6 +11,19 @@ enum MockSendOutcome { approve, fail, timeoutAfterCommit, rateLimited, limitExce
 enum MockPayeeName { match, mismatch, unresolved }
 
 enum MockBiometrics { available, unavailable, changed }
+
+enum MockMoneyAction { send, convert, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
+
+enum MockDenialReason {
+  kycRequired(ZlErrorCode.kycRequired),
+  channelDisabled(ZlErrorCode.channelDisabled),
+  deviceRestricted(ZlErrorCode.deviceRestricted),
+  upgradeRequired(ZlErrorCode.upgradeRequired);
+
+  const MockDenialReason(this.code);
+
+  final ZlErrorCode code;
+}
 
 abstract final class MockSwitches {
   static const Duration lockTimeoutDefault = Duration(seconds: 60);
@@ -29,6 +43,24 @@ abstract final class MockSwitches {
   static final RxBool forceUpdate = false.obs;
   static final RxBool maintenance = false.obs;
   static final Rx<MockBiometrics> biometrics = MockBiometrics.available.obs;
+  static final RxBool forceCaptured = false.obs;
+  static final Rx<Map<MockMoneyAction, MockDenialReason>> deniedActions = Rx<Map<MockMoneyAction, MockDenialReason>>({});
+  static final RxBool permissionsUnavailable = false.obs;
+  static final RxBool mismatchedDepositAddress = false.obs;
+
+  static const String mismatchedAddressSample = 'not-a-valid-address';
+
+  static String depositAddressOf(String address) => mismatchedDepositAddress.value ? mismatchedAddressSample : address;
+
+  static void setDenial(MockMoneyAction action, MockDenialReason? reason) {
+    final next = {...deniedActions.value};
+    if (reason == null) {
+      next.remove(action);
+    } else {
+      next[action] = reason;
+    }
+    deniedActions.value = next;
+  }
 
   static void toggleChannel(PaymentChannel channel) {
     final next = {...disabledChannels.value};
@@ -49,5 +81,9 @@ abstract final class MockSwitches {
     forceUpdate.value = false;
     maintenance.value = false;
     biometrics.value = MockBiometrics.available;
+    forceCaptured.value = false;
+    deniedActions.value = {};
+    permissionsUnavailable.value = false;
+    mismatchedDepositAddress.value = false;
   }
 }

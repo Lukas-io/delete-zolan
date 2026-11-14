@@ -7,6 +7,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_keypad.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
@@ -51,19 +52,33 @@ class ZlPinScaffold extends StatefulWidget {
   State<ZlPinScaffold> createState() => ZlPinScaffoldState();
 }
 
-class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderStateMixin {
+class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const int _wobbleHalfTurns = 4;
   static const double _wobbleReach = 10;
 
   late final AnimationController _shake = AnimationController(vsync: this, duration: ZlMotion.morph);
   String _pin = '';
+  int _filled = 0;
   bool _isFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   void clear() => setState(_reset);
 
   void _reset() {
     _pin = '';
+    _filled = 0;
     _isFailed = false;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final isHidden = state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
+    if (isHidden && _filled > 0) setState(_reset);
   }
 
   @override
@@ -75,16 +90,19 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pin = '';
     _shake.dispose();
     super.dispose();
   }
 
   void _fail() {
     ZlHaptics.error();
+    _pin = '';
     if (widget.keepsPinOnError) {
       _isFailed = true;
     } else {
-      _pin = '';
+      _filled = 0;
     }
     if (!context.reducesMotion) _shake.forward(from: 0);
   }
@@ -92,26 +110,36 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   void _digit(String digit) {
     if (widget.isLoading) return;
     if (_isFailed) _reset();
-    if (_pin.length >= widget.length) return;
+    if (_filled >= widget.length) return;
     widget.onChanged?.call();
-    setState(() => _pin += digit);
-    if (_pin.length == widget.length) widget.onCompleted(_pin);
+    setState(() {
+      _pin += digit;
+      _filled = _pin.length;
+    });
+    if (_filled == widget.length) _submit();
+  }
+
+  void _submit() {
+    final pin = _pin;
+    _pin = '';
+    widget.onCompleted(pin);
   }
 
   void _delete() {
-    if (widget.isLoading || _pin.isEmpty) return;
+    if (widget.isLoading || _filled == 0) return;
     widget.onChanged?.call();
     setState(() {
-      if (_isFailed) {
+      if (_isFailed || _pin.isEmpty) {
         _reset();
       } else {
         _pin = _pin.substring(0, _pin.length - 1);
+        _filled = _pin.length;
       }
     });
   }
 
   bool _isFocused(int index) {
-    final active = _pin.length.clamp(0, widget.length - 1);
+    final active = _filled.clamp(0, widget.length - 1);
     return !widget.isLoading && widget.error == null && index == active;
   }
 
@@ -146,12 +174,12 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
       },
       child: Semantics(
         container: true,
-        value: '${_pin.length}/${widget.length}',
+        value: '$_filled/${widget.length}',
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (var i = 0; i < widget.length; i++)
-              ZlOtpBox(isFilledMark: i < _pin.length, isFocused: _isFocused(i), hasError: hasError),
+              ZlOtpBox(isFilledMark: i < _filled, isFocused: _isFocused(i), hasError: hasError),
           ],
         ),
       ),
@@ -175,33 +203,36 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
 
   @override
   Widget build(BuildContext context) {
-    return ZlScaffold(
-      appBar: ZlAppBar(showsBack: widget.showsBack, onBack: widget.onBack, bottom: widget.appBarBottom),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _header(context),
-                  const SizedBox(height: ZlSpace.s6),
-                  _cells(),
-                  if (widget.error != null) ...[
-                    const SizedBox(height: ZlSpace.s3),
-                    Center(child: ZlFieldHelper(error: widget.error)),
+    return ZlCaptureShield(
+      debugLabel: 'pin',
+      child: ZlScaffold(
+        appBar: ZlAppBar(showsBack: widget.showsBack, onBack: widget.onBack, bottom: widget.appBarBottom),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _header(context),
+                    const SizedBox(height: ZlSpace.s6),
+                    _cells(),
+                    if (widget.error != null) ...[
+                      const SizedBox(height: ZlSpace.s3),
+                      Center(child: ZlFieldHelper(error: widget.error)),
+                    ],
+                    if (widget.accessory != null) ...[
+                      const SizedBox(height: ZlSpace.s4),
+                      Center(child: widget.accessory),
+                    ],
                   ],
-                  if (widget.accessory != null) ...[
-                    const SizedBox(height: ZlSpace.s4),
-                    Center(child: widget.accessory),
-                  ],
-                ],
+                ),
               ),
             ),
-          ),
-          _keypadArea(context),
-        ],
+            _keypadArea(context),
+          ],
+        ),
       ),
     );
   }

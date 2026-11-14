@@ -11,6 +11,7 @@ abstract final class DebugCopy {
   static const String sectionDevice = 'Device';
   static const String sectionPayments = 'Payments';
   static const String sectionApp = 'App';
+  static const String sectionScreen = 'Screen and permissions';
 
   static const String sessionOutcome = 'Session outcome';
   static const String persistSession = 'Persist session';
@@ -24,6 +25,11 @@ abstract final class DebugCopy {
   static const String forceUpdate = 'Force update';
   static const String maintenance = 'Maintenance';
   static const String biometrics = 'Biometrics';
+  static const String forceCaptured = 'Force screen capture';
+  static const String permissionsUnavailable = 'Permissions unavailable';
+  static const String mismatchedAddress = 'Mismatched deposit address';
+  static const String deniedActions = 'Denied actions';
+  static const String allowed = 'Allowed';
 
   static const String seconds5 = '5 s';
   static const String seconds60 = '60 s';
@@ -66,6 +72,17 @@ abstract final class DebugCopy {
     'available' => 'Available',
     'unavailable' => 'Unavailable',
     'changed' => 'Changed',
+    'send' => 'Send',
+    'convert' => 'Convert',
+    'addMoney' => 'Add money',
+    'createAccount' => 'Create account',
+    'addBeneficiary' => 'Add beneficiary',
+    'exportStatement' => 'Export statement',
+    'withdrawCrypto' => 'Withdraw crypto',
+    'kycRequired' => 'KYC required',
+    'channelDisabled' => 'Channel disabled',
+    'deviceRestricted' => 'Device restricted',
+    'upgradeRequired' => 'Upgrade required',
     _ => value.name,
   };
 }

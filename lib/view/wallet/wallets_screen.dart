@@ -6,6 +6,7 @@ import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
@@ -68,7 +69,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
           ],
         );
       }),
-    );
+    ).shielded('wallets');
   }
 }
 

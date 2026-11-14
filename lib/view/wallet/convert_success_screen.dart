@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 
@@ -24,6 +25,6 @@ class ConvertSuccessScreen extends StatelessWidget {
         primaryLabel: WalletCopy.done,
         onPrimary: finish,
       ),
-    );
+    ).shielded('convert_success');
   }
 }

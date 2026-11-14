@@ -19,6 +19,7 @@ import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_action_button.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
@@ -117,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         );
       }),
-    );
+    ).shielded('home');
   }
 
   Widget _content(HomeSnapshot snapshot) {
