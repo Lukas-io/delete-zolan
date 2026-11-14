@@ -19,9 +19,10 @@ There is no backend yet. Every repository in `lib/core/data` is an abstract inte
 
 To see the error states with mock data:
 
-- PIN: any four digits pass, `0000` fails.
+- PIN: six digits. Any PIN passes except all zeros (`000000`), which fails.
 - OTP: `0000` and `000000` fail.
 - Login: the password `wrong` fails.
+- Signup: `exists@zolan.app` is an email that is already taken.
 
 The mock session resets on every launch, so the app always opens on onboarding.
 
