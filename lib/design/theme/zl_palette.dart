@@ -8,6 +8,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     required this.surface2,
     required this.line,
     required this.lineStrong,
+    required this.control,
     required this.fill,
     required this.fillPressed,
     required this.ink,
@@ -42,12 +43,13 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     surface2: Color(0xFFF3F5F9),
     line: Color(0xFFE9ECF3),
     lineStrong: Color(0xFFD8DDE8),
+    control: Color(0xFFB4BDCF),
     fill: Color(0xFFF3F5F9),
     fillPressed: Color(0xFFE9ECF3),
     ink: Color(0xFF1D2940),
     inkMuted: Color(0xFF4B5364),
     inkSubtle: Color(0xFF636F89),
-    inkPlaceholder: Color(0xFF7989A9),
+    inkPlaceholder: Color(0xFF687691),
     brand: Color(0xFF162AF1),
     brandPressed: Color(0xFF1222C1),
     brandAccent: Color(0xFF4555F4),
@@ -59,7 +61,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     successSoft: Color(0xFFF0FDF4),
     warning: Color(0xFFB45309),
     warningSoft: Color(0xFFFFFBEB),
-    danger: Color(0xFFDC2626),
+    danger: Color(0xFFD52222),
     dangerAction: Color(0xFFEF4444),
     dangerStrong: Color(0xFFB91C1C),
     dangerSoft: Color(0xFFFEF2F2),
@@ -76,6 +78,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     surface2: Color(0xFFF3F5F9),
     line: Color(0xFFC3CBDE),
     lineStrong: Color(0xFF7D8DB2),
+    control: Color(0xFF7D8DB2),
     fill: Color(0xFFF3F5F9),
     fillPressed: Color(0xFFE9ECF3),
     ink: Color(0xFF0F1626),
@@ -111,6 +114,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
   final Color surface2;
   final Color line;
   final Color lineStrong;
+  final Color control;
   final Color fill;
   final Color fillPressed;
   final Color ink;

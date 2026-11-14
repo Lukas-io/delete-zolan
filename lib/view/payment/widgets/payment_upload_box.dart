@@ -47,7 +47,7 @@ class PaymentUploadBox extends StatelessWidget {
         pressedScale: 0.99,
         child: CustomPaint(
           painter: _DashedBorderPainter(
-            color: c.lineStrong,
+            color: c.control,
             radius: ZlRadius.card,
           ),
           child: Padding(

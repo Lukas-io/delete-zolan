@@ -5,6 +5,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
+import 'package:zolan/design/widgets/zl_badge.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
@@ -80,6 +81,8 @@ class WalletTransactionRow extends StatelessWidget {
                       const SizedBox(height: ZlSpace.s1),
                       if (record.isPending)
                         Text(record.status.label, style: context.type.body.copyWith(color: c.warning))
+                      else if (record.isFailed)
+                        const ZlBadge.failed()
                       else if (sub != null)
                         Text(sub.formatted, style: context.type.body.copyWith(color: c.inkMuted)),
                     ],

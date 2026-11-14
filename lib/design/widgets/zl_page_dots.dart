@@ -27,7 +27,7 @@ class ZlPageDots extends StatelessWidget {
                     curve: ZlMotion.springSnappy,
                     width: i == index ? 8 : 6,
                     height: i == index ? 8 : 6,
-                    decoration: BoxDecoration(color: i == index ? c.brand : c.lineStrong, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: i == index ? c.brand : c.control, shape: BoxShape.circle),
                   ),
                 ),
               ),

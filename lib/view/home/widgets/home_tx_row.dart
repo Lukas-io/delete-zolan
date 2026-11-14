@@ -3,6 +3,7 @@ import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
+import 'package:zolan/design/widgets/zl_badge.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_transaction_row.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -49,10 +50,23 @@ class HomeTxRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: ZlSpace.s3),
-                    Text(
-                      HomeFormat.signed(t.amount, isCredit: t.isCredit),
-                      textAlign: TextAlign.right,
-                      style: context.type.bodyBold.copyWith(color: amountColor),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          HomeFormat.signed(t.amount, isCredit: t.isCredit),
+                          textAlign: TextAlign.right,
+                          style: context.type.bodyBold.copyWith(color: amountColor),
+                        ),
+                        if (t.isPending) ...[
+                          const SizedBox(height: ZlSpace.s1),
+                          Text(t.status.label, style: context.type.body.copyWith(color: c.warning)),
+                        ] else if (t.isFailed) ...[
+                          const SizedBox(height: ZlSpace.s1),
+                          const ZlBadge.failed(),
+                        ],
+                      ],
                     ),
                   ],
                 ),

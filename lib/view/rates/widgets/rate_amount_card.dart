@@ -36,7 +36,7 @@ class RateAmountCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.surface1,
         borderRadius: BorderRadius.circular(ZlRadius.md),
-        border: Border.all(color: c.line),
+        border: Border.all(color: c.control),
       ),
       child: Row(
         children: [
@@ -45,7 +45,7 @@ class RateAmountCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(RatesCopy.amountToSend, style: context.type.bodyMedium.copyWith(color: c.inkPlaceholder)),
+                Text(RatesCopy.amountToSend, style: context.type.bodyMedium.copyWith(color: c.inkMuted)),
                 const SizedBox(height: ZlSpace.s1),
                 if (readOnlyText != null)
                   Align(

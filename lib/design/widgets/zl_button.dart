@@ -74,8 +74,8 @@ class ZlButton extends StatefulWidget {
     ),
     ZlButtonVariant.destructive => ZlButtonColors(
       background: c.dangerRing,
-      pressed: Color.alphaBlend(c.dangerAction.withValues(alpha: 0.12), c.dangerRing),
-      foreground: c.dangerAction,
+      pressed: Color.alphaBlend(c.dangerAction.withValues(alpha: 0.08), c.dangerRing),
+      foreground: c.dangerStrong,
     ),
     ZlButtonVariant.danger => ZlButtonColors(background: c.danger, pressed: c.dangerStrong, foreground: c.onDanger),
   };

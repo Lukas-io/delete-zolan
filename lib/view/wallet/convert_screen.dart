@@ -143,7 +143,7 @@ class _BalanceInput extends StatelessWidget {
         ),
         if (error != null) ...[
           const SizedBox(height: ZlSpace.s1),
-          Text(error!, style: context.type.small.copyWith(color: c.dangerAction)),
+          Text(error!, style: context.type.small.copyWith(color: c.danger)),
         ],
       ],
     );

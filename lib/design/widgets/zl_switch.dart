@@ -57,7 +57,7 @@ class _ZlSwitchState extends State<ZlSwitch> {
             height: ZlSize.toggleHeight,
             padding: const EdgeInsets.all(ZlSwitch.padding),
             decoration: BoxDecoration(
-              color: widget.isOn ? c.brandPressed : c.line,
+              color: widget.isOn ? c.brandPressed : c.control,
               borderRadius: BorderRadius.circular(ZlRadius.full),
             ),
             child: AnimatedAlign(

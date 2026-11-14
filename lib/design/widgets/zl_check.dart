@@ -26,7 +26,7 @@ class ZlCheckbox extends StatelessWidget {
           decoration: BoxDecoration(
             color: isChecked ? c.brandSoft : c.surface1,
             shape: BoxShape.circle,
-            border: Border.all(color: isChecked ? c.brand : c.lineStrong),
+            border: Border.all(color: isChecked ? c.brand : c.control),
           ),
           alignment: Alignment.center,
           child: isChecked
@@ -66,7 +66,7 @@ class ZlCheckRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: isMet ? c.successSoft : c.surface1,
               shape: BoxShape.circle,
-              border: Border.all(color: isMet ? c.success : c.line),
+              border: Border.all(color: isMet ? c.success : c.control),
             ),
             alignment: Alignment.center,
             child: isMet ? ZlIcon(ZlIcons.check, size: _checkSize, color: c.success) : null,

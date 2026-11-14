@@ -25,7 +25,7 @@ class ZlFieldFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final border = hasError ? c.dangerAction : (isFocused ? (focusBorder ?? c.brandAccent) : c.line);
+    final border = hasError ? c.dangerAction : (isFocused ? (focusBorder ?? c.brandAccent) : c.control);
     final ring = hasError ? c.dangerRing : (isFocused ? c.brandRing : null);
     return AnimatedContainer(
       duration: ZlMotion.of(context, ZlMotion.quick),
@@ -65,7 +65,7 @@ class ZlFieldHelper extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       liveRegion: error != null,
-      child: Text(text, style: context.type.small.copyWith(color: error != null ? c.dangerAction : c.inkSubtle)),
+      child: Text(text, style: context.type.small.copyWith(color: error != null ? c.danger : c.inkSubtle)),
     );
   }
 }

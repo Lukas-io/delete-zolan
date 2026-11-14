@@ -4,6 +4,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
+import 'package:zolan/design/widgets/zl_badge.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/view/account/widgets/account_format.dart';
@@ -51,7 +52,17 @@ class AccountTransactionRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: ZlSpace.s3),
-                Text(amount, style: context.type.bodyBold.copyWith(color: amountColor)),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(amount, style: context.type.bodyBold.copyWith(color: amountColor)),
+                    if (t.isPending)
+                      Text(t.status.label, style: context.type.body.copyWith(color: c.warning))
+                    else if (t.isFailed)
+                      const ZlBadge.failed(),
+                  ],
+                ),
               ],
             ),
           ),
