@@ -112,7 +112,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   Widget _content() {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s8, ZlSpace.gutter, ZlSpace.s8),
+      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -120,16 +120,22 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           const SizedBox(height: ZlSpace.s6),
           Center(child: Obx(() => ZlPageDots(count: _detail.group.value.currencies.length, index: _detail.page.value))),
           const SizedBox(height: ZlSpace.s6),
-          Obx(
-            () => ZlReveal(
-              isVisible: _wallets.walletOf(_detail.currency).hasAccount,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: ZlSpace.s8),
-                child: _actions(_detail.currency),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: Obx(
+              () => ZlReveal(
+                isVisible: _wallets.walletOf(_detail.currency).hasAccount,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: ZlSpace.s8),
+                  child: _actions(_detail.currency),
+                ),
               ),
             ),
           ).zlEnter(context, index: 1),
-          Obx(() => _transactions(_detail.currency)).zlEnter(context, index: 2),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: Obx(() => _transactions(_detail.currency)),
+          ).zlEnter(context, index: 2),
         ],
       ),
     );
@@ -141,12 +147,15 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       group: group,
       initialPage: _detail.page.value,
       onPageChanged: _detail.setPage,
-      pageBuilder: (currency) => Obx(
-        () => _BalancePage(
-          wallet: _wallets.walletOf(currency),
-          isHidden: _wallets.isBalanceHidden.value,
-          onToggleHidden: _wallets.toggleBalance,
-          onAccountTap: () => _onAccountTap(currency),
+      pageBuilder: (currency) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+        child: Obx(
+          () => _BalancePage(
+            wallet: _wallets.walletOf(currency),
+            isHidden: _wallets.isBalanceHidden.value,
+            onToggleHidden: _wallets.toggleBalance,
+            onAccountTap: () => _onAccountTap(currency),
+          ),
         ),
       ),
     );

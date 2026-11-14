@@ -116,7 +116,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return Obx(() {
       final filter = _transactions.filter.value;
       return Padding(
-        padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, ZlSpace.s3),
+        padding: const EdgeInsets.fromLTRB(0, ZlSpace.s4, ZlSpace.gutter, ZlSpace.s3),
         child: Row(
           children: [
             Expanded(
@@ -128,6 +128,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 blendMode: BlendMode.dstIn,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(left: ZlSpace.gutter),
                   child: Row(
                     children: [
                       if (filter.currency != null) _chip(filter.currency!.code, _transactions.removeCurrency),

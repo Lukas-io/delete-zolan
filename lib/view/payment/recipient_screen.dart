@@ -71,41 +71,51 @@ class _RecipientScreenState extends State<RecipientScreen> {
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: const ZlAppBar(),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-        child: Obx(() {
-          final state = _payment.recipientsState.value;
-          final hasSaved = _payment.recipients.isNotEmpty;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+      body: Obx(() {
+        final state = _payment.recipientsState.value;
+        final hasSaved = _payment.recipients.isNotEmpty;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _gutter(
               Semantics(
                 header: true,
                 child: Text(PaymentCopy.recipientTitle, style: context.type.h4),
               ).zlEnter(context),
-              const SizedBox(height: ZlSpace.group),
-              if (hasSaved) ...[
+            ),
+            const SizedBox(height: ZlSpace.group),
+            if (hasSaved) ...[
+              _gutter(
                 ZlButton(
                   label: PaymentCopy.sendToNewRecipient,
                   leading: ZlIcons.plus,
                   variant: ZlButtonVariant.outlined,
                   onPressed: _newRecipient,
                 ),
-                const SizedBox(height: ZlSpace.s6),
-              ],
+              ),
+              const SizedBox(height: ZlSpace.s6),
+            ],
+            _gutter(
               PaymentSearchField(
                 onChanged: (value) => _payment.query.value = value,
               ),
-              if (_payment.hasRecipientCurrencyFilter) ...[
-                const SizedBox(height: ZlSpace.s4),
-                _currencyFilters(),
-              ],
-              const SizedBox(height: ZlSpace.s6),
-              Expanded(child: _content(context, state)),
+            ),
+            if (_payment.hasRecipientCurrencyFilter) ...[
+              const SizedBox(height: ZlSpace.s4),
+              _currencyFilters(),
             ],
-          );
-        }),
-      ),
+            const SizedBox(height: ZlSpace.s6),
+            Expanded(child: _content(context, state)),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _gutter(Widget child) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+      child: child,
     );
   }
 
@@ -115,6 +125,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
       height: ZlSize.chip,
       child: ListView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         children: [
           ZlChip(
             label: PaymentCopy.allCurrencies,
@@ -144,7 +155,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
     if (visible.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.only(bottom: ZlSpace.s6),
+          padding: const EdgeInsets.only(bottom: ZlSpace.s6, left: ZlSpace.gutter, right: ZlSpace.gutter),
           child: ZlEmptyState(
             title: PaymentCopy.noRecipientTitle,
             body: PaymentCopy.noRecipientBody,
@@ -158,7 +169,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
     }
     final c = context.colors;
     return ListView(
-      padding: const EdgeInsets.only(bottom: ZlSpace.s6),
+      padding: const EdgeInsets.only(left: ZlSpace.gutter, right: ZlSpace.gutter, bottom: ZlSpace.s6),
       children: [
         Text(
           PaymentCopy.allRecipients,

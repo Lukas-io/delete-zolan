@@ -64,17 +64,21 @@ class _RatesScreenState extends State<RatesScreen> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, ZlSpace.s6),
+          padding: const EdgeInsets.only(top: ZlSpace.s4, bottom: ZlSpace.s6),
           children: [
-            _converter().zlEnter(context),
+            _gutter(_converter()).zlEnter(context),
             const SizedBox(height: ZlSpace.s8),
             _filters().zlEnter(context, index: 1),
             const SizedBox(height: ZlSpace.s3),
-            _rateList().zlEnter(context, index: 2),
+            _gutter(_rateList()).zlEnter(context, index: 2),
           ],
         ),
       ),
     );
+  }
+
+  Widget _gutter(Widget child) {
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter), child: child);
   }
 
   Widget _converter() {
@@ -111,6 +115,7 @@ class _RatesScreenState extends State<RatesScreen> {
         final options = _rates.filterOptions;
         return ListView(
           scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           children: [
             ZlChip(
               label: RatesCopy.all,
