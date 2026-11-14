@@ -31,7 +31,6 @@ import 'package:zolan/design/widgets/zl_wallet_card.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/home/home_snapshot.dart';
-import 'package:zolan/view/home/widgets/home_glow.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 import 'package:zolan/view/home/widgets/home_verify_banner.dart';
 
@@ -108,26 +107,19 @@ class _HomeScreenState extends State<HomeScreen> {
         }),
         trailing: _BellButton(home: _home, onTap: () => _open(HomeRoutes.notifications)),
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        clipBehavior: Clip.none,
-        children: [
-          const HomeGlow(),
-          Obx(() {
-            final state = _home.state.value;
-            final snapshot = _home.snapshot.value;
-            final phase = snapshot != null ? LoadState.loaded : state;
-            return ZlHandoff(
-              value: phase,
-              child: switch (phase) {
-                LoadState.loaded => _content(snapshot!),
-                LoadState.failed => ZlStateCard(onAction: () => _home.load(force: true), onRefresh: _home.reload),
-                _ => const ZlContentSpinner(),
-              },
-            );
-          }),
-        ],
-      ),
+      body: Obx(() {
+        final state = _home.state.value;
+        final snapshot = _home.snapshot.value;
+        final phase = snapshot != null ? LoadState.loaded : state;
+        return ZlHandoff(
+          value: phase,
+          child: switch (phase) {
+            LoadState.loaded => _content(snapshot!),
+            LoadState.failed => ZlStateCard(onAction: () => _home.load(force: true), onRefresh: _home.reload),
+            _ => const ZlContentSpinner(),
+          },
+        );
+      }),
     ).shielded('home');
   }
 
