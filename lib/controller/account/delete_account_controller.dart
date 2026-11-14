@@ -15,7 +15,6 @@ class DeleteAccountController extends GetxController {
   final RxString otherText = ''.obs;
   final RxBool isDeleting = false.obs;
   final RxnString pinError = RxnString();
-  final RxInt pinErrorCount = 0.obs;
 
   bool get canContinue {
     final selected = reason.value;
@@ -26,15 +25,9 @@ class DeleteAccountController extends GetxController {
   void reset() {
     reason.value = null;
     otherText.value = '';
-    resetPin();
-  }
-
-  void resetPin() {
     pinError.value = null;
     isDeleting.value = false;
   }
-
-  void clearPinError() => pinError.value = null;
 
   Future<bool> delete(String pin) async {
     if (isDeleting.value) return false;
@@ -47,7 +40,6 @@ class DeleteAccountController extends GetxController {
     } on ZlApiException catch (error) {
       if (error.code.endsSession) return false;
       pinError.value = error.message;
-      pinErrorCount.value++;
       return false;
     } finally {
       isDeleting.value = false;

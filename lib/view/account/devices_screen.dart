@@ -14,7 +14,7 @@ import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_notice.dart';
-import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
+import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
@@ -63,13 +63,15 @@ class _DevicesScreenState extends State<DevicesScreen> {
   }
 
   Future<void> _askPin(Future<bool> Function(String pin) submit) {
-    _controller.resetPin();
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) =>
-            _DevicePinScreen(controller: _controller, submit: submit),
-      ),
+    return showZlPinSheet<bool>(
+      context,
+      title: DeviceCopy.pinTitle,
+      subtitle: DeviceCopy.pinBody,
+      onSubmit: (pin) async {
+        final isDone = await submit(pin);
+        if (isDone) return const ZlPinSheetResult.done(true);
+        return const ZlPinSheetResult.retry(DeviceCopy.pinIncorrect);
+      },
     );
   }
 
@@ -211,32 +213,6 @@ class _DeviceRow extends StatelessWidget {
         subtitle: '$_platform · $lastSeen',
         leading: const ZlRowIcon(ZlIcons.phone),
         trailing: _trailing(context),
-      ),
-    );
-  }
-}
-
-class _DevicePinScreen extends StatelessWidget {
-  const _DevicePinScreen({required this.controller, required this.submit});
-
-  final DevicesController controller;
-  final Future<bool> Function(String pin) submit;
-
-  Future<void> _onCompleted(BuildContext context, String pin) async {
-    final isDone = await submit(pin);
-    if (isDone && context.mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(
-      () => ZlPinScaffold(
-        title: DeviceCopy.pinTitle,
-        subtitle: DeviceCopy.pinBody,
-        error: controller.pinError.value,
-        errorSignal: controller.pinErrorCount.value,
-        isLoading: controller.isConfirming.value,
-        onCompleted: (pin) => _onCompleted(context, pin),
       ),
     );
   }

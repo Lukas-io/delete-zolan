@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
 import 'package:zolan/core/copy/auth_forgot_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
@@ -11,6 +10,7 @@ import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class ForgotNewPasswordScreen extends StatefulWidget {
   const ForgotNewPasswordScreen({super.key});
@@ -35,7 +35,7 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
     if (!mounted) return;
     if (isReset) {
       TextInput.finishAutofillContext();
-      context.go(AuthRoutes.forgotSuccess);
+      ZlNav.go(context, AuthRoutes.forgotSuccess);
       return;
     }
     final message = _controller.resetError.value;

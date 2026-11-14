@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
@@ -10,6 +9,7 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class SignupPinConfirmScreen extends StatefulWidget {
   const SignupPinConfirmScreen({super.key});
@@ -26,7 +26,7 @@ class _SignupPinConfirmScreenState extends State<SignupPinConfirmScreen> {
     final isSet = await _controller.confirmPin(pin);
     if (!mounted) return;
     if (isSet) {
-      context.go(AuthRoutes.signupSuccess);
+      ZlNav.go(context, AuthRoutes.signupSuccess);
       return;
     }
     if (_controller.pinError.value != null) return;

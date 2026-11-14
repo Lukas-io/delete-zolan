@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
@@ -8,6 +9,8 @@ import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/core/router/router.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/auth/forgot_email_screen.dart';
 import 'package:zolan/view/auth/forgot_new_password_screen.dart';
@@ -31,22 +34,31 @@ class AuthModule implements ZolanModule {
 
   @override
   List<RouteBase> get routes => [
-    GoRoute(path: AuthRoutes.splash, builder: (context, state) => const SplashScreen()),
-    GoRoute(path: AuthRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
-    GoRoute(path: AuthRoutes.login, builder: (context, state) => const LoginScreen()),
-    GoRoute(path: AuthRoutes.loginPin, builder: (context, state) => const LoginPinScreen()),
-    GoRoute(path: AuthRoutes.signupDetails, builder: (context, state) => const SignupDetailsScreen()),
-    GoRoute(path: AuthRoutes.signupPhone, builder: (context, state) => const SignupPhoneScreen()),
-    GoRoute(path: AuthRoutes.signupEmail, builder: (context, state) => const SignupEmailScreen()),
-    GoRoute(path: AuthRoutes.signupOtp, builder: (context, state) => const SignupOtpScreen()),
-    GoRoute(path: AuthRoutes.signupPassword, builder: (context, state) => const SignupPasswordScreen()),
-    GoRoute(path: AuthRoutes.signupPin, builder: (context, state) => const SignupPinScreen()),
-    GoRoute(path: AuthRoutes.signupPinConfirm, builder: (context, state) => const SignupPinConfirmScreen()),
-    GoRoute(path: AuthRoutes.signupSuccess, builder: (context, state) => const SignupSuccessScreen()),
-    GoRoute(path: AuthRoutes.forgotEmail, builder: (context, state) => const ForgotEmailScreen()),
-    GoRoute(path: AuthRoutes.forgotOtp, builder: (context, state) => const ForgotOtpScreen()),
-    GoRoute(path: AuthRoutes.forgotNewPassword, builder: (context, state) => const ForgotNewPasswordScreen()),
-    GoRoute(path: AuthRoutes.forgotSuccess, builder: (context, state) => const ForgotSuccessScreen()),
+    ZlRoute(path: AuthRoutes.splash, builder: (context, state) => const SplashScreen()),
+    ZlRoute(path: AuthRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
+    ZlRoute(path: AuthRoutes.login, builder: (context, state) => const LoginScreen()),
+    ZlRoute(path: AuthRoutes.loginPin, builder: (context, state) => const LoginPinScreen()),
+    GoRoute(
+      path: AuthRoutes.lock,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => NoTransitionPage<void>(
+        key: state.pageKey,
+        name: AuthRoutes.lock,
+        child: const PopScope(canPop: false, child: LoginPinScreen(isOverlay: true)),
+      ),
+    ),
+    ZlRoute(path: AuthRoutes.signupDetails, builder: (context, state) => const SignupDetailsScreen()),
+    ZlRoute(path: AuthRoutes.signupPhone, builder: (context, state) => const SignupPhoneScreen()),
+    ZlRoute(path: AuthRoutes.signupEmail, builder: (context, state) => const SignupEmailScreen()),
+    ZlRoute(path: AuthRoutes.signupOtp, builder: (context, state) => const SignupOtpScreen()),
+    ZlRoute(path: AuthRoutes.signupPassword, builder: (context, state) => const SignupPasswordScreen()),
+    ZlRoute(path: AuthRoutes.signupPin, builder: (context, state) => const SignupPinScreen()),
+    ZlRoute(path: AuthRoutes.signupPinConfirm, builder: (context, state) => const SignupPinConfirmScreen()),
+    ZlRoute(path: AuthRoutes.signupSuccess, builder: (context, state) => const SignupSuccessScreen()),
+    ZlRoute(path: AuthRoutes.forgotEmail, builder: (context, state) => const ForgotEmailScreen()),
+    ZlRoute(path: AuthRoutes.forgotOtp, builder: (context, state) => const ForgotOtpScreen()),
+    ZlRoute(path: AuthRoutes.forgotNewPassword, builder: (context, state) => const ForgotNewPasswordScreen()),
+    ZlRoute(path: AuthRoutes.forgotSuccess, builder: (context, state) => const ForgotSuccessScreen()),
   ];
 
   @override

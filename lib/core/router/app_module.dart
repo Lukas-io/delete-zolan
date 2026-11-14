@@ -11,18 +11,35 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/permissions_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/router/common_routes.dart';
+import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/core/router/router.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/core/security/zl_device_signals.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
 import 'package:zolan/core/security/zl_temp_files.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
+import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 
 class AppModule implements ZolanModule {
   const AppModule();
 
   @override
-  List<RouteBase> get routes => const [];
+  List<RouteBase> get routes => [
+    GoRoute(
+      path: CommonRoutes.pinSheet,
+      parentNavigatorKey: rootNavigatorKey,
+      redirect: (context, state) => state.extra is ZlPinSheetArgs<Object?> ? null : HomeRoutes.home,
+      pageBuilder: (context, state) => ZlPage<Object?>(
+        key: state.pageKey,
+        name: CommonRoutes.pinSheet,
+        fullscreenDialog: true,
+        child: ZlPinSheet<Object?>(args: state.extra! as ZlPinSheetArgs<Object?>),
+      ),
+    ),
+  ];
 
   @override
   void bind() {

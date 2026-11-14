@@ -8,6 +8,7 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_progress_bar.dart';
 import 'package:zolan/model/auth/signup_step.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class SignupScaffold extends StatelessWidget {
   const SignupScaffold({
@@ -32,7 +33,7 @@ class SignupScaffold extends StatelessWidget {
       context.pop();
       return;
     }
-    context.go(AuthRoutes.login);
+    ZlNav.go(context, AuthRoutes.login);
   }
 
   @override

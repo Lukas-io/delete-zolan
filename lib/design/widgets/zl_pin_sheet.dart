@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/core/router/common_routes.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 
 sealed class ZlPinSheetResult<T> {
@@ -29,26 +31,30 @@ final class ZlPinSheetCancel<T> extends ZlPinSheetResult<T> {
 
 typedef ZlPinSheetSubmit<T> = Future<ZlPinSheetResult<T>> Function(String pin);
 
+class ZlPinSheetArgs<T> {
+  const ZlPinSheetArgs({required this.title, required this.onSubmit, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final ZlPinSheetSubmit<T> onSubmit;
+}
+
 Future<T?> showZlPinSheet<T>(
   BuildContext context, {
   required String title,
   required ZlPinSheetSubmit<T> onSubmit,
   String? subtitle,
 }) {
-  return Navigator.of(context, rootNavigator: true).push<T>(
-    MaterialPageRoute<T>(
-      fullscreenDialog: true,
-      builder: (_) => ZlPinSheet<T>(title: title, subtitle: subtitle, onSubmit: onSubmit),
-    ),
+  return context.push<T>(
+    CommonRoutes.pinSheet,
+    extra: ZlPinSheetArgs<T>(title: title, subtitle: subtitle, onSubmit: onSubmit),
   );
 }
 
 class ZlPinSheet<T> extends StatefulWidget {
-  const ZlPinSheet({super.key, required this.title, required this.onSubmit, this.subtitle});
+  const ZlPinSheet({super.key, required this.args});
 
-  final String title;
-  final String? subtitle;
-  final ZlPinSheetSubmit<T> onSubmit;
+  final ZlPinSheetArgs<T> args;
 
   @override
   State<ZlPinSheet<T>> createState() => _ZlPinSheetState<T>();
@@ -65,13 +71,13 @@ class _ZlPinSheetState<T> extends State<ZlPinSheet<T>> {
       _isLoading = true;
       _error = null;
     });
-    final result = await widget.onSubmit(pin);
+    final result = await widget.args.onSubmit(pin);
     if (!mounted) return;
     switch (result) {
       case ZlPinSheetDone<T>(:final value):
-        Navigator.of(context).pop(value);
+        context.pop(value);
       case ZlPinSheetCancel<T>():
-        Navigator.of(context).pop();
+        context.pop();
       case ZlPinSheetRetry<T>(:final error):
         setState(() {
           _isLoading = false;
@@ -88,8 +94,8 @@ class _ZlPinSheetState<T> extends State<ZlPinSheet<T>> {
       canPop: !_isLoading,
       child: ZlPinScaffold(
         key: _pad,
-        title: widget.title,
-        subtitle: widget.subtitle,
+        title: widget.args.title,
+        subtitle: widget.args.subtitle,
         error: _error,
         errorSignal: _errorSignal,
         isLoading: _isLoading,

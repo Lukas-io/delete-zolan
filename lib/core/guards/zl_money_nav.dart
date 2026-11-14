@@ -7,6 +7,7 @@ import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 abstract final class ZlMoneyNav {
   static ZlMoneyGuard get _guard => Get.find<ZlMoneyGuard>();
@@ -17,7 +18,7 @@ abstract final class ZlMoneyNav {
 
   static Future<void> startSend(BuildContext context) async {
     if (!await allows(context, GuardedAction.send) || !context.mounted) return;
-    context.go(PaymentRoutes.payment);
+    ZlNav.go(context, PaymentRoutes.payment);
   }
 
   static Future<void> startChannel(BuildContext context, PaymentChannel channel, {VoidCallback? onAllowed}) async {

@@ -25,6 +25,7 @@ import 'package:zolan/view/payment/payment_review_screen.dart';
 import 'package:zolan/view/payment/payment_success_screen.dart';
 import 'package:zolan/view/payment/recipient_details_screen.dart';
 import 'package:zolan/view/payment/recipient_screen.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class PaymentModule implements ZolanModule {
   const PaymentModule();
@@ -39,40 +40,40 @@ class PaymentModule implements ZolanModule {
 
   @override
   List<RouteBase> get routes => [
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.recipient,
       builder: (context, state) => RecipientScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.currency,
       builder: (context, state) =>
           PaymentCurrencyScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.recipientDetails,
       builder: (context, state) =>
           RecipientDetailsScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.amount,
       builder: (context, state) =>
           PaymentAmountScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.review,
       builder: (context, state) =>
           PaymentReviewScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.pin,
       builder: (context, state) => PaymentPinScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.success,
       builder: (context, state) =>
           PaymentSuccessScreen(channel: _channelOf(state)),
     ),
-    GoRoute(
+    ZlRoute(
       path: PaymentRoutes.failed,
       builder: (context, state) =>
           PaymentFailedScreen(channel: _channelOf(state)),

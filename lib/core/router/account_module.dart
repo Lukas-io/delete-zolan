@@ -32,6 +32,7 @@ import 'package:zolan/view/account/security_screen.dart';
 import 'package:zolan/view/account/statement_screen.dart';
 import 'package:zolan/view/account/support_screen.dart';
 import 'package:zolan/view/common/zl_web_screen.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class AccountModule implements ZolanModule {
   const AccountModule();
@@ -43,27 +44,27 @@ class AccountModule implements ZolanModule {
 
   @override
   List<RouteBase> get routes => [
-    GoRoute(path: AccountRoutes.personalDetails, builder: (context, state) => const PersonalDetailsScreen()),
-    GoRoute(path: AccountRoutes.beneficiaries, builder: (context, state) => const BeneficiariesScreen()),
-    GoRoute(path: AccountRoutes.verification, builder: (context, state) => const AccountVerificationScreen()),
-    GoRoute(path: AccountRoutes.security, builder: (context, state) => const SecurityScreen()),
-    GoRoute(path: AccountRoutes.changePassword, builder: (context, state) => const ChangePasswordScreen()),
-    GoRoute(path: AccountRoutes.changePin, builder: (context, state) => const ChangePinScreen()),
-    GoRoute(path: AccountRoutes.devices, builder: (context, state) => const DevicesScreen()),
-    GoRoute(path: AccountRoutes.notificationSettings, builder: (context, state) => const NotificationSettingsScreen()),
-    GoRoute(path: AccountRoutes.activity, builder: (context, state) => const AccountActivityScreen()),
-    GoRoute(path: AccountRoutes.statement, builder: (context, state) => const StatementScreen()),
-    GoRoute(path: AccountRoutes.transactions, builder: (context, state) => const AccountTransactionsScreen()),
-    GoRoute(path: AccountRoutes.support, builder: (context, state) => const SupportScreen()),
-    GoRoute(
+    ZlRoute(path: AccountRoutes.personalDetails, builder: (context, state) => const PersonalDetailsScreen()),
+    ZlRoute(path: AccountRoutes.beneficiaries, builder: (context, state) => const BeneficiariesScreen()),
+    ZlRoute(path: AccountRoutes.verification, builder: (context, state) => const AccountVerificationScreen()),
+    ZlRoute(path: AccountRoutes.security, builder: (context, state) => const SecurityScreen()),
+    ZlRoute(path: AccountRoutes.changePassword, builder: (context, state) => const ChangePasswordScreen()),
+    ZlRoute(path: AccountRoutes.changePin, builder: (context, state) => const ChangePinScreen()),
+    ZlRoute(path: AccountRoutes.devices, builder: (context, state) => const DevicesScreen()),
+    ZlRoute(path: AccountRoutes.notificationSettings, builder: (context, state) => const NotificationSettingsScreen()),
+    ZlRoute(path: AccountRoutes.activity, builder: (context, state) => const AccountActivityScreen()),
+    ZlRoute(path: AccountRoutes.statement, builder: (context, state) => const StatementScreen()),
+    ZlRoute(path: AccountRoutes.transactions, builder: (context, state) => const AccountTransactionsScreen()),
+    ZlRoute(path: AccountRoutes.support, builder: (context, state) => const SupportScreen()),
+    ZlRoute(
       path: AccountRoutes.terms,
       builder: (context, state) => const ZlWebScreen(title: AccountCopy.termsTitle, url: ZlLinks.terms),
     ),
-    GoRoute(
+    ZlRoute(
       path: AccountRoutes.privacy,
       builder: (context, state) => const ZlWebScreen(title: AccountCopy.privacyTitle, url: ZlLinks.privacy),
     ),
-    GoRoute(path: AccountRoutes.deleteAccount, builder: (context, state) => const DeleteAccountScreen()),
+    ZlRoute(path: AccountRoutes.deleteAccount, builder: (context, state) => const DeleteAccountScreen()),
   ];
 
   @override

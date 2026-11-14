@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
@@ -19,6 +18,7 @@ import 'package:zolan/view/wallet/get_account_screen.dart';
 import 'package:zolan/view/wallet/wallet_detail_screen.dart';
 import 'package:zolan/view/wallet/wallets_screen.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_page.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class WalletModule implements ZolanModule {
   const WalletModule();
@@ -36,7 +36,7 @@ class WalletModule implements ZolanModule {
       path: WalletRoutes.wallets,
       pageBuilder: (context, state) => WalletSheetPage<void>(key: state.pageKey, child: const WalletsScreen()),
     ),
-    GoRoute(
+    ZlRoute(
       path: WalletRoutes.walletDetail,
       builder: (context, state) => WalletDetailScreen(currency: _currencyOf(state)),
     ),
@@ -45,7 +45,7 @@ class WalletModule implements ZolanModule {
       pageBuilder: (context, state) {
         final currency = _currencyOf(state);
         final screen = GetAccountScreen(currency: currency);
-        if (currency.needsBvn) return MaterialPage<bool>(key: state.pageKey, child: screen);
+        if (currency.needsBvn) return ZlPage<bool>(key: state.pageKey, child: screen);
         return WalletSheetPage<bool>(key: state.pageKey, child: screen);
       },
     ),
@@ -63,11 +63,11 @@ class WalletModule implements ZolanModule {
         child: AddMoneyScreen(currency: _extraCurrency(state)),
       ),
     ),
-    GoRoute(
+    ZlRoute(
       path: WalletRoutes.convert,
       builder: (context, state) => ConvertScreen(currency: _extraCurrency(state)),
     ),
-    GoRoute(path: WalletRoutes.convertSuccess, builder: (context, state) => const ConvertSuccessScreen()),
+    ZlRoute(path: WalletRoutes.convertSuccess, builder: (context, state) => const ConvertSuccessScreen()),
   ];
 
   @override

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_theme.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final session = Get.find<SessionController>();
     await Future.wait([session.bootstrap(), Future<void>.delayed(SplashScreen.minimumShow)]);
     if (!mounted) return;
-    context.go(switch (session.status.value) {
+    ZlNav.go(context, switch (session.status.value) {
       AuthStatus.onboardingRequired || AuthStatus.unknown => AuthRoutes.onboarding,
       AuthStatus.signedOut => AuthRoutes.login,
       AuthStatus.locked => AuthRoutes.loginPin,

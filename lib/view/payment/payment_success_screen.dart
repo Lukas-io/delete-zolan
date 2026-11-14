@@ -11,6 +11,7 @@ import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/view/payment/widgets/payment_result_art.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   const PaymentSuccessScreen({super.key, required this.channel});
@@ -26,7 +27,7 @@ class PaymentSuccessScreen extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(PaymentRoutes.payment);
+        if (!didPop) ZlNav.go(context, PaymentRoutes.payment);
       },
       child: ZlResultScreen(
         art: const PaymentResultArt(),
@@ -41,7 +42,7 @@ class PaymentSuccessScreen extends StatelessWidget {
             ? PaymentCopy.successBody
             : PaymentCopy.submittedBody(channel),
         primaryLabel: PaymentCopy.done,
-        onPrimary: () => context.go(PaymentRoutes.payment),
+        onPrimary: () => ZlNav.go(context, PaymentRoutes.payment),
         secondaryLabel: record == null ? null : PaymentCopy.shareReceipt,
         onSecondary: record == null
             ? null

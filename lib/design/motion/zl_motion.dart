@@ -14,6 +14,7 @@ abstract final class ZlMotion {
   static const quick = Duration(milliseconds: 150);
   static const choiceHold = Duration(milliseconds: 180);
   static const standard = Duration(milliseconds: 220);
+  static const goFade = Duration(milliseconds: 180);
   static const handoff = Duration(milliseconds: 300);
   static const loaderGrace = Duration(milliseconds: 150);
   static const refreshMinimum = Duration(milliseconds: 800);

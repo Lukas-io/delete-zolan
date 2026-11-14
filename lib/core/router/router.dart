@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/core/router/common_routes.dart';
 import 'package:zolan/core/router/debug_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/lock_overlay.dart';
 import 'package:zolan/core/router/modules.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -46,6 +48,12 @@ abstract final class ZolanRouter {
   static const Set<String> _legalPaths = {AccountRoutes.terms, AccountRoutes.privacy};
 
   static String? _redirect(BuildContext context, GoRouterState state) {
+    final target = _redirectTarget(state);
+    if (target != null) ZlNav.markGo();
+    return target;
+  }
+
+  static String? _redirectTarget(GoRouterState state) {
     final path = state.uri.path;
     if (path == AuthRoutes.splash || path == DebugRoutes.security) return null;
     return switch (Get.find<SessionController>().status.value) {
@@ -74,14 +82,46 @@ abstract final class ZolanRouter {
   static String? _signedInTarget(GoRouterState state) {
     final path = state.uri.path;
     if (path == AuthRoutes.loginPin) return returnTarget(state.uri.queryParameters[_fromKey]);
-    if (path == AuthRoutes.login || path == AuthRoutes.onboarding) return HomeRoutes.home;
+    if (path == AuthRoutes.login || path == AuthRoutes.onboarding || path == AuthRoutes.lock) return HomeRoutes.home;
     return null;
+  }
+
+  static void popOverlayRoutes() {
+    var top = _topRoute;
+    while (top != null && _isOverlay(top)) {
+      if (top.settings is Page<Object?>) ZlNav.markGo();
+      router.pop();
+      final next = _topRoute;
+      if (identical(next, top)) return;
+      top = next;
+    }
+  }
+
+  static void popLockRoute() {
+    if (_topRoute?.settings.name == AuthRoutes.lock) router.pop();
+  }
+
+  static Route<dynamic>? get _topRoute {
+    Route<dynamic>? top;
+    rootNavigatorKey.currentState?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    return top;
+  }
+
+  static bool _isOverlay(Route<dynamic> route) {
+    return route.settings is! Page<Object?> || route.settings.name == CommonRoutes.pinSheet;
   }
 
   static String returnTarget(String? from) {
     if (from == null || !from.startsWith('/') || from.startsWith('//')) return HomeRoutes.home;
     final path = Uri.tryParse(from)?.path;
-    if (path == null || path == AuthRoutes.splash || path == AuthRoutes.loginPin || _publicPaths.contains(path)) {
+    if (path == null ||
+        path == AuthRoutes.splash ||
+        path == AuthRoutes.loginPin ||
+        path == AuthRoutes.lock ||
+        _publicPaths.contains(path)) {
       return HomeRoutes.home;
     }
     return from;
@@ -99,15 +139,17 @@ class _SessionRefresh extends ChangeNotifier {
   void _onStatus(AuthStatus status) {
     final previous = _status;
     _status = status;
-    if (status == AuthStatus.signedOut || status == AuthStatus.locked) _dismissOverlays();
-    if (status == AuthStatus.locked && previous == AuthStatus.signedIn) ZlLockOverlay.present(rootNavigatorKey);
+    final isLocking = status == AuthStatus.locked && previous == AuthStatus.signedIn;
+    if (isLocking) {
+      ZlLockOverlay.present();
+    } else if (status == AuthStatus.signedOut && ZlLockOverlay.isPresented) {
+      ZlNav.markGo();
+    } else if (status == AuthStatus.signedOut || status == AuthStatus.locked) {
+      ZlLockOverlay.dismiss();
+      ZolanRouter.popOverlayRoutes();
+    }
     if (status == AuthStatus.signedIn) ZlLockOverlay.dismiss();
     notifyListeners();
-  }
-
-  void _dismissOverlays() {
-    ZlLockOverlay.dismiss();
-    rootNavigatorKey.currentState?.popUntil((route) => route.settings is Page<Object?>);
   }
 
   @override

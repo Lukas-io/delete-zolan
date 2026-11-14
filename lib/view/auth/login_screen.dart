@@ -14,6 +14,7 @@ import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/view/auth/widgets/login_header.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final isLoggedIn = await _controller.submit();
     if (!mounted || !isLoggedIn) return;
     TextInput.finishAutofillContext();
-    context.go(HomeRoutes.home);
+    ZlNav.go(context, HomeRoutes.home);
   }
 
   void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
@@ -97,7 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(AuthRoutes.onboarding);
+      ZlNav.go(context, AuthRoutes.onboarding);
     }
   }
 

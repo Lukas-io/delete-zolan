@@ -15,6 +15,7 @@ import 'package:zolan/view/home/kyc_screen.dart';
 import 'package:zolan/view/home/notifications_screen.dart';
 import 'package:zolan/view/home/transaction_detail_screen.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class HomeModule implements ZolanModule {
   const HomeModule();
@@ -26,10 +27,10 @@ class HomeModule implements ZolanModule {
 
   @override
   List<RouteBase> get routes => [
-    GoRoute(path: HomeRoutes.notifications, builder: (context, state) => const NotificationsScreen()),
-    GoRoute(path: HomeRoutes.kyc, builder: (context, state) => const KycScreen()),
-    GoRoute(path: HomeRoutes.transactions, builder: (context, state) => const TransactionsScreen()),
-    GoRoute(
+    ZlRoute(path: HomeRoutes.notifications, builder: (context, state) => const NotificationsScreen()),
+    ZlRoute(path: HomeRoutes.kyc, builder: (context, state) => const KycScreen()),
+    ZlRoute(path: HomeRoutes.transactions, builder: (context, state) => const TransactionsScreen()),
+    ZlRoute(
       path: HomeRoutes.transactionDetail,
       builder: (context, state) => TransactionDetailScreen(transactionId: state.pathParameters['id']!),
     ),

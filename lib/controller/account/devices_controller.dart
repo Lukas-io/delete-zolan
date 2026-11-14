@@ -13,9 +13,6 @@ class DevicesController extends GetxController {
 
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<TrustedDevice> items = <TrustedDevice>[].obs;
-  final RxBool isConfirming = false.obs;
-  final RxnString pinError = RxnString();
-  final RxInt pinErrorCount = 0.obs;
 
   List<TrustedDevice> get others =>
       items.where((device) => !device.isCurrent).toList();
@@ -29,11 +26,6 @@ class DevicesController extends GetxController {
       state.value = items.isEmpty ? LoadState.failed : LoadState.loaded;
       ZlToast.error(error.message);
     }
-  }
-
-  void resetPin() {
-    pinError.value = null;
-    isConfirming.value = false;
   }
 
   Future<bool> revoke(TrustedDevice device, String pin) {
@@ -54,22 +46,16 @@ class DevicesController extends GetxController {
     Future<void> Function() action,
     String successMessage,
   ) async {
-    pinError.value = null;
-    isConfirming.value = true;
     try {
       await action();
       ZlToast.success(successMessage);
       return true;
     } on ZlApiException catch (error) {
       if (error.code == ZlErrorCode.pinIncorrect) {
-        pinError.value = DeviceCopy.pinIncorrect;
-        pinErrorCount.value++;
         return false;
       }
       ZlToast.error(error.message);
       return true;
-    } finally {
-      isConfirming.value = false;
     }
   }
 }

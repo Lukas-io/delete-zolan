@@ -12,7 +12,7 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
-import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
+import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/model/account/delete_reason.dart';
@@ -43,10 +43,19 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 
   Future<void> _continue() {
-    _controller.resetPin();
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => _DeletePinScreen(controller: _controller)),
+    return showZlPinSheet<bool>(
+      context,
+      title: SessionCopy.deletePinTitle,
+      subtitle: SessionCopy.deletePinBody,
+      onSubmit: _submitPin,
     );
+  }
+
+  Future<ZlPinSheetResult<bool>> _submitPin(String pin) async {
+    final isDeleted = await _controller.delete(pin);
+    if (isDeleted) return const ZlPinSheetResult.done(true);
+    final error = _controller.pinError.value;
+    return error == null ? const ZlPinSheetResult.cancel() : ZlPinSheetResult.retry(error);
   }
 
   @override
@@ -91,27 +100,6 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         bottom: Obx(
           () => ZlButton(label: AccountCopy.continueLabel, onPressed: _controller.canContinue ? _continue : null),
         ),
-      ),
-    );
-  }
-}
-
-class _DeletePinScreen extends StatelessWidget {
-  const _DeletePinScreen({required this.controller});
-
-  final DeleteAccountController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(
-      () => ZlPinScaffold(
-        title: SessionCopy.deletePinTitle,
-        subtitle: SessionCopy.deletePinBody,
-        error: controller.pinError.value,
-        errorSignal: controller.pinErrorCount.value,
-        isLoading: controller.isDeleting.value,
-        onChanged: controller.clearPinError,
-        onCompleted: controller.delete,
       ),
     );
   }

@@ -106,7 +106,6 @@ abstract final class AccountCopy {
   static const String supportFacebook = 'Facebook';
   static const String supportInstagram = 'Instagram';
   static const String supportTwitter = 'Twitter';
-  static const String supportUnavailable = 'Could not open this link';
   static const String supportPhoneUrl = 'tel:+2348144237401';
   static const String supportEmailUrl = 'mailto:support@zolan.com';
   static const String supportWhatsappUrl = 'https://wa.me/2348144237401';

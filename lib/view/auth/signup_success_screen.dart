@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
@@ -13,6 +12,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class SignupSuccessScreen extends StatefulWidget {
   const SignupSuccessScreen({super.key});
@@ -40,7 +40,7 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
       ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
       return;
     }
-    context.go(HomeRoutes.home);
+    ZlNav.go(context, HomeRoutes.home);
   }
 
   @override

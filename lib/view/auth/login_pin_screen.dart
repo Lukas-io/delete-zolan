@@ -9,6 +9,7 @@ import 'package:zolan/core/security/zl_app_lock.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 
 class LoginPinScreen extends StatefulWidget {
   const LoginPinScreen({super.key, this.isOverlay = false});
@@ -50,13 +51,13 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
   void _returnToPreviousRoute() {
     if (widget.isOverlay) return;
     final from = GoRouterState.of(context).uri.queryParameters['from'];
-    context.go(ZolanRouter.returnTarget(from));
+    ZlNav.go(context, ZolanRouter.returnTarget(from));
   }
 
   Future<void> _logout() async {
     final isLoggedOut = await _controller.logout();
     if (!mounted || !isLoggedOut) return;
-    context.go(AuthRoutes.login);
+    ZlNav.go(context, AuthRoutes.login);
   }
 
   @override
