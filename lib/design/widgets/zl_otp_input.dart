@@ -90,7 +90,7 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   for (var i = 0; i < widget.length; i++) ...[
-                    if (i > 0) const SizedBox(width: ZlSpace.s2h),
+                    if (i > 0) const SizedBox(width: ZlSpace.s2),
                     ZlOtpBox(
                       digit: i < code.length ? code[i] : null,
                       isMasked: widget.isMasked,

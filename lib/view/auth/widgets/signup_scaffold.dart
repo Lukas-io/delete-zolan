@@ -40,7 +40,7 @@ class SignupScaffold extends StatelessWidget {
     return ZlScaffold(
       appBar: ZlAppBar(
         onBack: () => goBack(context),
-        bottom: step == SignupStep.nationality ? null : ZlProgressBar(value: step.progress),
+        bottom: step == SignupStep.nationality || step == SignupStep.email ? null : ZlProgressBar(value: step.progress),
       ),
       bottom: bottom,
       body: GestureDetector(

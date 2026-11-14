@@ -128,16 +128,26 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _bottom() {
+    final isKeyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ZlLinkText(
-          text: AuthLoginCopy.newUserPrompt,
-          link: AuthLoginCopy.createAccount,
-          onTap: () => context.go(AuthRoutes.signupDetails),
+        AnimatedSize(
+          duration: ZlMotion.of(context, ZlMotion.quick),
+          curve: ZlMotion.fadeCurve,
+          alignment: Alignment.bottomCenter,
+          child: isKeyboardUp
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: ZlSpace.s6),
+                  child: ZlLinkText(
+                    text: AuthLoginCopy.newUserPrompt,
+                    link: AuthLoginCopy.createAccount,
+                    onTap: () => context.go(AuthRoutes.signupDetails),
+                  ),
+                ),
         ),
-        const SizedBox(height: ZlSpace.s6),
         Obx(
           () => ZlButton(
             label: AuthLoginCopy.logIn,

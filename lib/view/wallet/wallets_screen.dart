@@ -9,7 +9,8 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
-import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -54,17 +55,16 @@ class _WalletsScreenState extends State<WalletsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final entry in _order.entries) ...[
-              _GroupHeading(entry.key.label),
-              for (var i = 0; i < entry.value.length; i++)
-                ZlListRow(
-                  leading: ZlFlag.currency(entry.value[i], size: ZlSize.flagLeading),
-                  title: WalletCopy.walletName(entry.value[i]),
-                  subtitle: _wallets.walletOf(entry.value[i]).balance.formatted,
-                  showsDivider: i < entry.value.length - 1,
-                  onTap: () => _open(entry.value[i]),
+            for (var group = 0; group < _order.length; group++) ...[
+              if (group > 0) const SizedBox(height: ZlSpace.group),
+              _GroupHeading(_order.keys.elementAt(group).label),
+              for (final currency in _order.values.elementAt(group))
+                _WalletRow(
+                  currency: currency,
+                  balance: _wallets.walletOf(currency).balance.formatted,
+                  showsDivider: !(group == _order.length - 1 && currency == _order.values.elementAt(group).last),
+                  onTap: () => _open(currency),
                 ),
-              const SizedBox(height: ZlSpace.s2),
             ],
           ],
         );
@@ -80,9 +80,57 @@ class _GroupHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: ZlSpace.s2, bottom: ZlSpace.s1),
-      child: Text(label, style: context.type.bodyMedium),
+    return Text(label, style: context.type.bodyBold);
+  }
+}
+
+class _WalletRow extends StatelessWidget {
+  const _WalletRow({required this.currency, required this.balance, required this.showsDivider, required this.onTap});
+
+  final Currency currency;
+  final String balance;
+  final bool showsDivider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final name = WalletCopy.walletName(currency);
+    return Semantics(
+      button: true,
+      label: '$name, $balance',
+      excludeSemantics: true,
+      child: ZlPressable.row(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
+            child: Row(
+              children: [
+                ZlFlag.currency(currency, size: ZlSize.flagLeading),
+                const SizedBox(width: ZlSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyBold),
+                      Text(
+                        balance,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.type.bodyMedium.copyWith(color: c.inkSubtle),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: ZlSpace.s3),
+                ZlIcon(ZlIcons.chevronRight, color: c.inkPlaceholder),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

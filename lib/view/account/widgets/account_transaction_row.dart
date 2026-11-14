@@ -38,7 +38,7 @@ class AccountTransactionRow extends StatelessWidget {
             child: Row(
               children: [
                 _isConversion
-                    ? const ZlAvatar(icon: ZlIcons.convert)
+                    ? const ZlAvatar(icon: ZlIcons.payment)
                     : ZlAvatar(initials: ZlFormat.initials(t.counterparty)),
                 const SizedBox(width: ZlSpace.s3),
                 Expanded(

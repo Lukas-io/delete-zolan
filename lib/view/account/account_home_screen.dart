@@ -163,7 +163,7 @@ class _Menu extends StatelessWidget {
             subtitle: _items[i].subtitle,
             isDestructive: _items[i].isDestructive,
             hasDestructiveTitle: _items[i].isDestructive,
-            showsDivider: i < _items.length - 1 && !_items[i + 1].isDestructive,
+            showsDivider: i < _items.length - 1,
             onTap: () => _items[i].onTap(context),
           ),
       ],

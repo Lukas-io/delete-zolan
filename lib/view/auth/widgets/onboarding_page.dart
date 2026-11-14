@@ -21,6 +21,8 @@ class OnboardingPage extends StatelessWidget {
   final PageController pages;
   final bool entersOnOpen;
 
+  static const double _artOverflow = ZlSpace.s6;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -34,14 +36,17 @@ class OnboardingPage extends StatelessWidget {
               index: index,
               shift: OnboardingParallax.artShift,
               fadeRate: OnboardingParallax.artFade,
-              child: OverflowBox(
-                maxWidth: slide.artSize.width,
-                alignment: Alignment.bottomCenter,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
+              child: LayoutBuilder(
+                builder: (context, box) => OverflowBox(
+                  maxWidth: slide.artSize.width,
+                  maxHeight: box.maxHeight + _artOverflow,
                   alignment: Alignment.bottomCenter,
-                  child: ExcludeSemantics(child: slide.art),
-                ).zlEnter(context, isActive: entersOnOpen),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.bottomCenter,
+                    child: ExcludeSemantics(child: slide.art),
+                  ).zlEnter(context, isActive: entersOnOpen),
+                ),
               ),
             ),
           ),

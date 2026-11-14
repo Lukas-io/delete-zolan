@@ -13,6 +13,7 @@ Future<void> showWalletVerifySheet(BuildContext context) async {
       art: WalletArtKind.verify,
       title: WalletCopy.verifyAccountTitle,
       body: WalletCopy.kycBody,
+      bodyMaxWidth: WalletArtSheetBody.narrowBodyWidth,
       primaryLabel: WalletCopy.verify,
       onPrimary: () => Navigator.of(sheetContext).pop(true),
       secondaryLabel: WalletCopy.doThisLater,

@@ -95,8 +95,8 @@ class _Key extends StatelessWidget {
         height: ZlSize.keypadRow,
         child: Center(
           child: icon != null
-              ? ZlIcon(icon!, size: 24, color: c.ink)
-              : Text(label!, style: context.type.h4.copyWith(color: c.ink)),
+              ? ZlIcon(icon!, size: 24, color: c.inkBlack)
+              : Text(label!, style: context.type.h4.copyWith(color: c.inkBlack)),
         ),
       ),
     );

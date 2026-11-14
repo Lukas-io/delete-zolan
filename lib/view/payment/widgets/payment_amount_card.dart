@@ -43,12 +43,11 @@ class PaymentCurrencyChip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s1),
                 child: Text(code, style: context.type.bodyMedium),
               ),
-              if (onTap != null)
-                ZlIcon(
-                  ZlIcons.chevronDown,
-                  size: ZlSize.iconField,
-                  color: c.inkSubtle,
-                ),
+              ZlIcon(
+                ZlIcons.chevronDown,
+                size: ZlSize.iconField,
+                color: c.inkSubtle,
+              ),
             ],
           ),
         ),
@@ -123,8 +122,8 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final type = context.type;
-    final tone = _hasValue ? c.ink : c.inkPlaceholder;
-    final amountStyle = type.h2.copyWith(color: tone);
+    final tone = _hasValue ? c.ink : c.control;
+    final amountStyle = type.h1.copyWith(color: tone);
     final field = _isEditable
         ? TextField(
             controller: widget.controller,
@@ -138,7 +137,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
             cursorColor: c.brand,
             decoration: InputDecoration.collapsed(
               hintText: '0',
-              hintStyle: amountStyle.copyWith(color: c.inkPlaceholder),
+              hintStyle: amountStyle.copyWith(color: c.control),
             ),
           )
         : Text(
@@ -157,7 +156,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
           hasError: widget.error != null,
           padding: const EdgeInsets.symmetric(
             horizontal: ZlSpace.s3,
-            vertical: ZlSpace.s3,
+            vertical: 14,
           ),
           child: Row(
             children: [
@@ -211,7 +210,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
                 child: SizedBox(
                   height: _stripHeight,
                   child: Center(
-                    child: Text(widget.balance!, style: type.smallMedium),
+                    child: Text(widget.balance!, style: type.bodyMedium),
                   ),
                 ),
               ),

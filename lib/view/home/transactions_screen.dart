@@ -120,15 +120,23 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         child: Row(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    if (filter.currency != null) _chip(filter.currency!.code, _transactions.removeCurrency),
-                    if (filter.type != null)
-                      _chip(TransactionTypeOption.of(filter.type).label, _transactions.removeType),
-                    if (filter.from != null || filter.to != null) _chip(_dateLabel(filter), _transactions.removeDates),
-                  ],
+              child: ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [Colors.black, Colors.black, Colors.transparent],
+                  stops: [0, 0.9, 1],
+                ).createShader(bounds),
+                blendMode: BlendMode.dstIn,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      if (filter.currency != null) _chip(filter.currency!.code, _transactions.removeCurrency),
+                      if (filter.type != null)
+                        _chip(TransactionTypeOption.of(filter.type).label, _transactions.removeType),
+                      if (filter.from != null || filter.to != null)
+                        _chip(_dateLabel(filter), _transactions.removeDates),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -160,20 +168,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget _empty() {
     return ZlPullRefresh(
       onRefresh: _transactions.load,
-      child: LayoutBuilder(
-        builder: (context, constraints) => ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            SizedBox(
-              height: constraints.maxHeight,
-              child: const ZlEmptyState(
-                title: Copy.emptyTransactionsTitle,
-                body: Copy.emptyTransactionsBody,
-                padding: EdgeInsets.zero,
-              ),
-            ),
-          ],
-        ),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          ZlEmptyState(
+            title: Copy.emptyTransactionsTitle,
+            body: Copy.emptyTransactionsBody,
+            padding: EdgeInsets.zero,
+            height: ZlSize.emptyBlock,
+          ),
+        ],
       ),
     );
   }

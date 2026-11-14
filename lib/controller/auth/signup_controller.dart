@@ -35,6 +35,7 @@ class SignupController extends GetxController {
   final RxString countryDialCode = SignupDraft().countryDialCode.obs;
   final RxString email = ''.obs;
   final RxBool isEmailTouched = false.obs;
+  final RxBool isPhoneTouched = false.obs;
   final RxnString emailServerError = RxnString();
   final RxString firstName = ''.obs;
   final RxString lastName = ''.obs;
@@ -76,7 +77,7 @@ class SignupController extends GetxController {
 
   bool get canContinueNationality => country.value != null;
 
-  bool get canContinueEmail => isEmailValid;
+  bool get canContinueEmail => isEmailValid && emailServerError.value == null;
 
   String? get emailError {
     if (emailServerError.value != null) return emailServerError.value;
@@ -90,7 +91,13 @@ class SignupController extends GetxController {
       phoneDigits.length >= minPhoneDigits &&
       phoneDigits.length <= maxPhoneDigits;
 
-  String? get phoneError => phoneDigits.length > maxPhoneDigits ? AuthSignupCopy.phoneInvalid : null;
+  String? get phoneError {
+    if (phoneDigits.length > maxPhoneDigits) return AuthSignupCopy.phoneInvalid;
+    if (isPhoneTouched.value && phone.value.isNotEmpty && phoneDigits.length < minPhoneDigits) {
+      return AuthSignupCopy.phoneInvalid;
+    }
+    return null;
+  }
 
   bool isRuleMet(SignupPasswordRule rule) => rule.isMet(password.value);
 
@@ -127,6 +134,7 @@ class SignupController extends GetxController {
     firstName.value = '';
     lastName.value = '';
     phone.value = '';
+    isPhoneTouched.value = false;
     password.value = '';
     confirmPassword.value = '';
     otpRequestState.value = LoadState.idle;
@@ -150,8 +158,16 @@ class SignupController extends GetxController {
 
   void setEmail(String value) {
     email.value = value;
+    isEmailTouched.value = false;
     emailServerError.value = null;
   }
+
+  void setPhone(String value) {
+    phone.value = value;
+    isPhoneTouched.value = false;
+  }
+
+  void touchPhone() => isPhoneTouched.value = true;
 
   void touchEmail() => isEmailTouched.value = true;
 

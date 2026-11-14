@@ -19,17 +19,25 @@ class ForgotEmailScreen extends StatefulWidget {
 class _ForgotEmailScreenState extends State<ForgotEmailScreen> {
   final ForgotController _controller = Get.find<ForgotController>();
   final TextEditingController _email = TextEditingController();
+  final FocusNode _focus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     _controller.begin();
+    _focus.addListener(_touchOnBlur);
   }
 
   @override
   void dispose() {
+    _focus.removeListener(_touchOnBlur);
+    _focus.dispose();
     _email.dispose();
     super.dispose();
+  }
+
+  void _touchOnBlur() {
+    if (!_focus.hasFocus) _controller.touchEmail();
   }
 
   Future<void> _submit() async {
@@ -57,7 +65,8 @@ class _ForgotEmailScreenState extends State<ForgotEmailScreen> {
             label: AuthForgotCopy.emailLabel,
             placeholder: AuthForgotCopy.emailPlaceholder,
             controller: _email,
-            error: _controller.emailError.value,
+            focusNode: _focus,
+            error: _controller.shownEmailError,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],

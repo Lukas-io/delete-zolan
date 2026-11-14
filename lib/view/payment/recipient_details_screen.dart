@@ -234,6 +234,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
           isLoading: _payment.isReadingQr.value,
         ),
       ),
+      const SizedBox(height: ZlSpace.s2),
     ];
   }
 

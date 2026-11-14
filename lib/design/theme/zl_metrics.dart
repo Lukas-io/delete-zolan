@@ -6,6 +6,7 @@ abstract final class ZlSpace {
   static const double s2 = 8;
   static const double s2h = 10;
   static const double s3 = 12;
+  static const double s3h = 14;
   static const double s4 = 16;
   static const double s5 = 20;
   static const double s6 = 24;
@@ -52,6 +53,8 @@ abstract final class ZlSize {
   static const double toggleWidth = 36;
   static const double toggleHeight = 20;
   static const double resultArt = 160;
+  static const double emptyBlock = 272;
+  static const double resultTopGap = 61;
 }
 
 abstract final class ZlInput {

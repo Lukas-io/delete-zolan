@@ -71,7 +71,10 @@ class _ExchangeInputState extends State<ExchangeInput> {
             scrollPadding: ZlInput.scrollPadding,
             style: valueStyle,
             cursorColor: c.brand,
-            decoration: InputDecoration.collapsed(hintText: '0', hintStyle: valueStyle.copyWith(color: c.inkPlaceholder)),
+            decoration: InputDecoration.collapsed(
+              hintText: _focus.hasFocus ? null : '0',
+              hintStyle: valueStyle.copyWith(color: c.inkPlaceholder),
+            ),
           )
         : Text(
             _hasValue ? widget.displayValue! : '0',

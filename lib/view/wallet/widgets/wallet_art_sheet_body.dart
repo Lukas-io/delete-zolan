@@ -5,6 +5,8 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 
 class WalletArtSheetBody extends StatelessWidget {
+  static const double narrowBodyWidth = 233;
+
   const WalletArtSheetBody({
     super.key,
     required this.art,
@@ -15,6 +17,7 @@ class WalletArtSheetBody extends StatelessWidget {
     this.secondaryLabel,
     this.onSecondary,
     this.isPrimaryLoading = false,
+    this.bodyMaxWidth,
   });
 
   final WalletArtKind art;
@@ -25,6 +28,7 @@ class WalletArtSheetBody extends StatelessWidget {
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
   final bool isPrimaryLoading;
+  final double? bodyMaxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +37,16 @@ class WalletArtSheetBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: ZlSpace.s5),
+        const SizedBox(height: ZlSpace.s5 + ZlSpace.s2),
         Center(child: WalletArt(art)),
-        const SizedBox(height: ZlSpace.s5),
         Text(title, textAlign: TextAlign.center, style: context.type.h5),
         const SizedBox(height: ZlSpace.s1),
-        Text(body, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: bodyMaxWidth ?? double.infinity),
+            child: Text(body, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+          ),
+        ),
         const SizedBox(height: ZlSpace.s6),
         ZlButton(label: primaryLabel, onPressed: onPrimary, isLoading: isPrimaryLoading),
         if (secondaryLabel != null) ...[

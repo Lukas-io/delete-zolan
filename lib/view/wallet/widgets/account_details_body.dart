@@ -57,7 +57,6 @@ class BankDetailsBody extends StatelessWidget {
           WalletInfoRow(
             label: fields[i].label,
             value: fields[i].value,
-            showsDivider: i < fields.length - 1,
             onCopy: fields[i].isCopyable
                 ? () => copyToClipboard(
                     fields[i].label,

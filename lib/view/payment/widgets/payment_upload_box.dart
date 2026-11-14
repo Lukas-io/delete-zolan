@@ -16,8 +16,8 @@ class PaymentOrDivider extends StatelessWidget {
       children: [
         const Expanded(child: ZlDivider()),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s2),
-          child: Text(PaymentCopy.or, style: context.type.bodyMedium),
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
+          child: Text(PaymentCopy.or, style: context.type.bodyLgMedium),
         ),
         const Expanded(child: ZlDivider()),
       ],
@@ -48,10 +48,10 @@ class PaymentUploadBox extends StatelessWidget {
         child: CustomPaint(
           painter: _DashedBorderPainter(
             color: c.control,
-            radius: ZlRadius.card,
+            radius: ZlRadius.md,
           ),
           child: Padding(
-            padding: const EdgeInsets.all(ZlSpace.s4),
+            padding: const EdgeInsets.all(ZlSpace.s3),
             child: Row(
               children: [
                 isLoading

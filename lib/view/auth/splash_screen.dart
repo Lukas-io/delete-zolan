@@ -13,7 +13,7 @@ class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   static const Duration minimumShow = Duration(milliseconds: 400);
-  static const double logoWidth = 190;
+  static const double logoWidth = 140;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();

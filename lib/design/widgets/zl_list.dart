@@ -38,6 +38,7 @@ class ZlListRow extends StatelessWidget {
     this.showsChevron = true,
     this.titleColor,
     this.isDense = false,
+    this.isTitleMedium = false,
     this.subtitleMaxLines = 1,
   });
 
@@ -50,6 +51,7 @@ class ZlListRow extends StatelessWidget {
   final bool showsChevron;
   final Color? titleColor;
   final bool isDense;
+  final bool isTitleMedium;
   final int subtitleMaxLines;
 
   static const double dividerIndent = ZlSize.leading + ZlSpace.s3;
@@ -68,7 +70,7 @@ class ZlListRow extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.type.bodyBold.copyWith(color: titleColor),
+            style: (isTitleMedium ? context.type.bodyMedium : context.type.bodyBold).copyWith(color: titleColor),
           ),
           if (subtitle != null)
             Text(

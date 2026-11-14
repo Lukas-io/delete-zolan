@@ -11,18 +11,20 @@ class PaymentInfoRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.isInk = false,
+    this.verticalPadding = ZlSpace.s2,
   });
 
   final String label;
   final String value;
   final bool isInk;
+  final double verticalPadding;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final type = context.type;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s2),
+      padding: EdgeInsets.symmetric(vertical: verticalPadding),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +71,7 @@ class PaymentRecipientHeader extends StatelessWidget {
                 recipient.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.type.bodyBold,
+                style: context.type.bodyMedium,
               ),
               Text(
                 recipient.fullSubtitle,

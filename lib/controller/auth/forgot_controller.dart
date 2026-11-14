@@ -24,6 +24,7 @@ class ForgotController extends GetxController {
   final RxString confirmPassword = ''.obs;
   final Rxn<String> emailError = Rxn<String>();
   final Rxn<String> otpError = Rxn<String>();
+  final RxBool isEmailTouched = false.obs;
   final Rxn<String> resetError = Rxn<String>();
   final Rx<LoadState> requestState = LoadState.idle.obs;
   final Rx<LoadState> verifyState = LoadState.idle.obs;
@@ -35,6 +36,12 @@ class ForgotController extends GetxController {
   Timer? _timer;
 
   bool get isEmailValid => _emailPattern.hasMatch(email.value);
+
+  String? get shownEmailError {
+    if (emailError.value != null) return emailError.value;
+    if (isEmailTouched.value && email.value.isNotEmpty && !isEmailValid) return AuthForgotCopy.emailInvalid;
+    return null;
+  }
 
   bool get canRequest => isEmailValid && emailError.value == null && requestState.value != LoadState.loading;
 
@@ -74,6 +81,7 @@ class ForgotController extends GetxController {
     password.value = '';
     confirmPassword.value = '';
     emailError.value = null;
+    isEmailTouched.value = false;
     otpError.value = null;
     resetError.value = null;
     requestState.value = LoadState.idle;
@@ -81,6 +89,8 @@ class ForgotController extends GetxController {
     resetState.value = LoadState.idle;
     resendRemaining.value = 0;
   }
+
+  void touchEmail() => isEmailTouched.value = true;
 
   void emailChanged(String value) {
     email.value = value.trim();

@@ -28,13 +28,24 @@ class _SignupPhoneScreenState extends State<SignupPhoneScreen> {
   final FocusNode _phoneFocus = FocusNode();
 
   @override
+  void initState() {
+    super.initState();
+    _phoneFocus.addListener(_touchOnBlur);
+  }
+
+  @override
   void dispose() {
+    _phoneFocus.removeListener(_touchOnBlur);
     _firstName.dispose();
     _lastName.dispose();
     _phone.dispose();
     _lastNameFocus.dispose();
     _phoneFocus.dispose();
     super.dispose();
+  }
+
+  void _touchOnBlur() {
+    if (!_phoneFocus.hasFocus) _controller.touchPhone();
   }
 
   ZlDialCode get _dialCode {
@@ -102,7 +113,7 @@ class _SignupPhoneScreenState extends State<SignupPhoneScreen> {
                 dialCode: _dialCode,
                 onDialTap: _pickDialCode,
                 error: _controller.phoneError,
-                onChanged: (value) => _controller.phone.value = value,
+                onChanged: _controller.setPhone,
                 onSubmitted: (_) => _next(),
               ),
             ),

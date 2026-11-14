@@ -69,7 +69,12 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
           ];
     return [
       for (final row in rows)
-        PaymentInfoRow(label: row.$1, value: row.$2, isInk: true),
+        PaymentInfoRow(
+          label: row.$1,
+          value: row.$2,
+          isInk: true,
+          verticalPadding: ZlSpace.s3,
+        ),
     ];
   }
 
@@ -102,9 +107,9 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
         children: [
           ..._notices(held),
           ..._recipientRows(_payment.recipient, held),
-          const SizedBox(height: ZlSpace.s2),
+          const SizedBox(height: ZlSpace.s4),
           const ZlDivider(),
-          const SizedBox(height: ZlSpace.s2),
+          const SizedBox(height: ZlSpace.s4),
           ..._amountRows(held),
           const SizedBox(height: ZlSpace.s4),
           ZlTextField(
@@ -130,16 +135,19 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
         label: PaymentCopy.amountToSend,
         value: PaymentFormat.withSymbol(send, held?.amount.amount ?? _payment.amount, trimmed: true),
         isInk: true,
+        verticalPadding: ZlSpace.s3,
       ),
       PaymentInfoRow(
         label: PaymentCopy.fees,
         value: PaymentFormat.withSymbol(send, held?.fee.amount ?? _payment.fee.value, trimmed: true),
         isInk: true,
+        verticalPadding: ZlSpace.s3,
       ),
       PaymentInfoRow(
         label: PaymentCopy.recipientGets(held?.payeeName ?? recipient.name),
         value: PaymentFormat.withSymbol(payout, held?.receive ?? _payment.receiveAmount, trimmed: true),
         isInk: true,
+        verticalPadding: ZlSpace.s3,
       ),
     ];
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/theme/zl_palette.dart';
 
 class ZlProgressBar extends StatelessWidget {
   const ZlProgressBar({super.key, required this.value});
@@ -11,6 +12,15 @@ class ZlProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth + 2 * ZlSpace.s2;
+        return OverflowBox(minWidth: width, maxWidth: width, child: _track(context, c));
+      },
+    );
+  }
+
+  Widget _track(BuildContext context, ZlPalette c) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(ZlRadius.full),
       child: Container(

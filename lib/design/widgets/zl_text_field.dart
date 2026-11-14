@@ -149,7 +149,7 @@ class _ZlTextFieldState extends State<ZlTextField> {
             behavior: HitTestBehavior.opaque,
             onTap: widget.onTap ?? _focus.requestFocus,
             child: ZlFieldFrame(
-              height: ZlSize.field + 2,
+              height: ZlSize.field,
               isFocused: _focus.hasFocus,
               hasError: hasError,
               padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),

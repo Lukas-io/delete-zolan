@@ -79,14 +79,15 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
           ),
         );
     return ZlScaffold(
-      body: Center(
+      body: Align(
+        alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+          padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSize.topBar + ZlSize.resultTopGap, ZlSpace.gutter, 0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               art,
-              const SizedBox(height: ZlSpace.s4),
+              const SizedBox(height: ZlSpace.s6),
               Text(widget.title, textAlign: TextAlign.center, style: context.type.h4),
               const SizedBox(height: ZlSpace.s1),
               ConstrainedBox(

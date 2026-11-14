@@ -185,11 +185,13 @@ class PaymentController extends GetxController {
   }
 
   void pickRecipient(Beneficiary beneficiary) {
+    if (selected.value?.id != beneficiary.id) _resetAmountEntry();
     selected.value = beneficiary;
     payout.value = PayoutCurrency.fromCountry(beneficiary.country);
   }
 
   void startNewRecipient() {
+    _resetAmountEntry();
     selected.value = null;
     _clearRecipientFields();
   }
@@ -333,6 +335,17 @@ class PaymentController extends GetxController {
     final send = sendMoney;
     final target = recipient;
     return [channel.value.code, target.identifier, target.name, send.currency.code, send.minor].join('|');
+  }
+
+  void _resetAmountEntry() {
+    _feeTimer?.cancel();
+    _feeTicket++;
+    amountText.value = '';
+    fee.value = 0;
+    isEstimating.value = false;
+    preview.value = null;
+    _previewFor = null;
+    description.value = '';
   }
 
   void _clearRecipientFields() {

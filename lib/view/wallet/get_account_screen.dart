@@ -124,6 +124,7 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
                     primaryLabel: WalletCopy.requestAccountButton,
                     onPrimary: _submit,
                     isPrimaryLoading: _request.isSubmitting.value,
+                    bodyMaxWidth: WalletArtSheetBody.narrowBodyWidth,
                   ),
           ),
         ),

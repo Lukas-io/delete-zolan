@@ -100,7 +100,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
         if (widget.label != null) ...[ZlFieldLabel(widget.label!), const SizedBox(height: ZlSpace.s1)],
         TextFieldTapRegion(
           child: ZlFieldFrame(
-            height: ZlSize.field + 2,
+            height: ZlSize.field,
             isFocused: _focus.hasFocus,
             hasError: widget.error != null,
             focusBorder: c.brand,

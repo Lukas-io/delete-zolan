@@ -18,7 +18,7 @@ class ZlTransactionRow extends StatelessWidget {
     TransactionType.deposit => ZlIcons.arrowDown,
     TransactionType.withdrawal => ZlIcons.arrowUp,
     TransactionType.transfer => ZlIcons.arrowUpRight,
-    TransactionType.conversion => ZlIcons.convert,
+    TransactionType.conversion => ZlIcons.payment,
     TransactionType.payment => ZlIcons.card,
   };
 

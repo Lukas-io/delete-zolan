@@ -177,10 +177,12 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
         container: true,
         value: '$_filled/${widget.length}',
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            for (var i = 0; i < widget.length; i++)
+            for (var i = 0; i < widget.length; i++) ...[
+              if (i > 0) const SizedBox(width: ZlSpace.s2),
               ZlOtpBox(isFilledMark: i < _filled, isFocused: _isFocused(i), hasError: hasError),
+            ],
           ],
         ),
       ),
@@ -193,7 +195,7 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
     return Padding(
       padding: EdgeInsets.only(
         top: ZlSpace.s4,
-        bottom: footer == null ? inset + ZlSpace.s4 : math.max(inset, ZlSpace.s4),
+        bottom: footer == null ? inset + ZlSpace.s6 : math.max(inset, ZlSpace.s4) + ZlSpace.s6,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

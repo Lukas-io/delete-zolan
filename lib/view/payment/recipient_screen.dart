@@ -91,16 +91,16 @@ class _RecipientScreenState extends State<RecipientScreen> {
                   variant: ZlButtonVariant.outlined,
                   onPressed: _newRecipient,
                 ),
-                const SizedBox(height: ZlSpace.s4),
+                const SizedBox(height: ZlSpace.s6),
               ],
               PaymentSearchField(
                 onChanged: (value) => _payment.query.value = value,
               ),
-              const SizedBox(height: ZlSpace.s4),
               if (_payment.hasRecipientCurrencyFilter) ...[
-                _currencyFilters(),
                 const SizedBox(height: ZlSpace.s4),
+                _currencyFilters(),
               ],
+              const SizedBox(height: ZlSpace.s6),
               Expanded(child: _content(context, state)),
             ],
           );
@@ -143,13 +143,16 @@ class _RecipientScreenState extends State<RecipientScreen> {
     final visible = _payment.filteredRecipients;
     if (visible.isEmpty) {
       return Center(
-        child: ZlEmptyState(
-          title: PaymentCopy.noRecipientTitle,
-          body: PaymentCopy.noRecipientBody,
-          actionLabel: _payment.recipients.isEmpty
-              ? PaymentCopy.sendToNewRecipient
-              : null,
-          onAction: _newRecipient,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: ZlSpace.s6),
+          child: ZlEmptyState(
+            title: PaymentCopy.noRecipientTitle,
+            body: PaymentCopy.noRecipientBody,
+            actionLabel: _payment.recipients.isEmpty
+                ? PaymentCopy.sendToNewRecipient
+                : null,
+            onAction: _newRecipient,
+          ),
         ),
       );
     }
@@ -161,7 +164,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
           PaymentCopy.allRecipients,
           style: context.type.bodyMedium.copyWith(color: c.ink),
         ),
-        const SizedBox(height: ZlSpace.s2),
+        const SizedBox(height: ZlSpace.s2h),
         for (var i = 0; i < visible.length; i++)
           _RecipientTile(
             beneficiary: visible[i],
@@ -190,6 +193,7 @@ class _RecipientTile extends StatelessWidget {
     return ZlListRow(
       title: beneficiary.name,
       subtitle: recipient.shortSubtitle,
+      isTitleMedium: true,
       leading: ZlAvatar(initials: ZlFormat.initials(recipient.name), badgeAsset: recipient.payout.flagAsset),
       trailing: Semantics(
         button: true,

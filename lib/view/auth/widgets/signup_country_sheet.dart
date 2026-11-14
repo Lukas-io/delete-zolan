@@ -70,7 +70,6 @@ class _SearchableCountryListState extends State<_SearchableCountryList> {
           showsClear: true,
           onChanged: (value) => setState(() => _query = value),
         ),
-        const SizedBox(height: ZlSpace.s3),
         _CountryList(
           options: _matches,
           selected: widget.selected,
@@ -100,7 +99,6 @@ class _CountryList extends StatelessWidget {
             title: titleOf(options[i]),
             flagAsset: options[i].flagAsset,
             isSelected: options[i] == selected,
-            showsDivider: i < options.length - 1,
             onTap: () => onPick(options[i]),
           ),
       ],
@@ -113,25 +111,20 @@ class _CountryRow extends StatelessWidget {
     required this.title,
     required this.flagAsset,
     required this.isSelected,
-    required this.showsDivider,
     required this.onTap,
   });
 
   final String title;
   final String flagAsset;
   final bool isSelected;
-  final bool showsDivider;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return ZlPressable.row(
       onTap: onTap,
-      child: Container(
+      child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
-        decoration: BoxDecoration(
-          border: showsDivider ? Border(bottom: BorderSide(color: context.colors.line)) : null,
-        ),
         child: Row(
           children: [
             ZlFlag(asset: flagAsset, size: ZlSize.flagRow),

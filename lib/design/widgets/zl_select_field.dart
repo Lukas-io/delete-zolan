@@ -41,7 +41,7 @@ class ZlSelectField extends StatelessWidget {
           child: ZlPressable.text(
             onTap: onTap,
             child: ZlFieldFrame(
-              height: ZlSize.field + 2,
+              height: ZlSize.field,
               hasError: error != null,
               padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
               child: Row(

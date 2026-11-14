@@ -32,6 +32,8 @@ class BeneficiariesScreen extends StatefulWidget {
 }
 
 class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
+  static const double _emptyOffset = 28;
+
   final BeneficiariesController _controller = Get.find<BeneficiariesController>();
 
   @override
@@ -93,12 +95,11 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
     switch (phase) {
       case LoadState.idle:
         return SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.8,
+          height: MediaQuery.sizeOf(context).height * 0.8 + _emptyOffset,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const ZlEmptyState(
-                icon: ZlIcons.document,
                 title: AccountCopy.beneficiariesEmptyTitle,
                 body: AccountCopy.beneficiariesEmptyBody,
                 padding: EdgeInsets.zero,

@@ -193,7 +193,8 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           const ZlEmptyState(
             title: Copy.emptyTransactionsTitle,
             body: Copy.emptyTransactionsBody,
-            padding: EdgeInsets.symmetric(vertical: ZlSpace.s12),
+            padding: EdgeInsets.zero,
+            height: ZlSize.emptyBlock,
           )
         else
           for (var i = 0; i < records.length; i++)

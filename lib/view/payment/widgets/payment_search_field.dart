@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 
 class PaymentSearchField extends StatelessWidget {
@@ -22,7 +23,7 @@ class PaymentSearchField extends StatelessWidget {
       enableSuggestions: false,
       showsClear: true,
       onChanged: onChanged,
-      leading: ZlIcon(ZlIcons.search, size: 24, color: context.colors.inkPlaceholder),
+      leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
     );
   }
 }

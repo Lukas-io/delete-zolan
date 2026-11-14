@@ -13,6 +13,7 @@ class ZlEmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.padding = const EdgeInsets.symmetric(vertical: ZlSpace.s6),
+    this.height,
   });
 
   final String title;
@@ -21,28 +22,32 @@ class ZlEmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final EdgeInsets padding;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
       padding: padding,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ZlIcon(icon, size: 24, color: c.ink),
-            const SizedBox(height: ZlSpace.s3),
-            Text(title, textAlign: TextAlign.center, style: context.type.bodyBold),
-            if (body != null) ...[
-              const SizedBox(height: 4),
-              Text(body!, textAlign: TextAlign.center, style: context.type.small.copyWith(color: c.inkSubtle)),
-            ],
-            if (actionLabel != null) ...[
+      child: SizedBox(
+        height: height,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ZlIcon(icon, size: 24, color: c.inkPlaceholder),
               const SizedBox(height: ZlSpace.s3),
-              ZlButton(label: actionLabel!, onPressed: onAction, size: ZlButtonSize.compact, isBlock: false),
+              Text(title, textAlign: TextAlign.center, style: context.type.bodyBold),
+              if (body != null) ...[
+                const SizedBox(height: 4),
+                Text(body!, textAlign: TextAlign.center, style: context.type.small.copyWith(color: c.inkSubtle)),
+              ],
+              if (actionLabel != null) ...[
+                const SizedBox(height: ZlSpace.s3),
+                ZlButton(label: actionLabel!, onPressed: onAction, size: ZlButtonSize.compact, isBlock: false),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

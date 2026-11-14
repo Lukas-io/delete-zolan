@@ -69,7 +69,7 @@ class _RatesScreenState extends State<RatesScreen> {
             _converter().zlEnter(context),
             const SizedBox(height: ZlSpace.s8),
             _filters().zlEnter(context, index: 1),
-            const SizedBox(height: ZlSpace.group),
+            const SizedBox(height: ZlSpace.s3),
             _rateList().zlEnter(context, index: 2),
           ],
         ),
@@ -89,7 +89,7 @@ class _RatesScreenState extends State<RatesScreen> {
             onPickCurrency: _pickFrom,
           ),
         ),
-        const SizedBox(height: ZlSpace.s4),
+        const SizedBox(height: ZlSpace.s3h),
         Obx(
           () => RateAmountCard(
             currency: _rates.to.value,

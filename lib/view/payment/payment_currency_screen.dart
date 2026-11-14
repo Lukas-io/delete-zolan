@@ -63,7 +63,7 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
             PaymentSearchField(
               onChanged: (value) => setState(() => _query = value),
             ),
-            const SizedBox(height: ZlSpace.s4),
+            const SizedBox(height: ZlSpace.s5),
             Expanded(
               child: visible.isEmpty
                   ? const Center(
@@ -79,7 +79,7 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
                           PaymentCopy.popularCurrency,
                           style: context.type.bodyMedium,
                         ),
-                        const SizedBox(height: ZlSpace.s2),
+                        const SizedBox(height: ZlSpace.s3),
                         for (var i = 0; i < visible.length; i++)
                           ZlListRow(
                             title: visible[i].code,

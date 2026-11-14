@@ -82,7 +82,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
           PaymentSearchField(
             onChanged: (value) => setState(() => _query = value),
           ),
-          const SizedBox(height: ZlSpace.s2),
+          const SizedBox(height: ZlSpace.s3),
         ],
         if (_visible.isEmpty)
           Padding(
@@ -98,6 +98,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
         for (final option in _visible)
           _OptionRow(
             option: option,
+            isDense: widget.hasSearch,
             isSelected: option.value == widget.selected,
             onTap: () => widget.onPick(option.value),
           ),
@@ -109,11 +110,13 @@ class _OptionListState<T> extends State<_OptionList<T>> {
 class _OptionRow<T> extends StatelessWidget {
   const _OptionRow({
     required this.option,
+    required this.isDense,
     required this.isSelected,
     required this.onTap,
   });
 
   final PaymentOption<T> option;
+  final bool isDense;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -127,7 +130,9 @@ class _OptionRow<T> extends StatelessWidget {
       child: ZlPressable.row(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
+          padding: EdgeInsets.symmetric(
+            vertical: isDense ? ZlSpace.s3 : ZlSpace.s4,
+          ),
           child: Row(
             children: [
               if (option.flagAsset != null) ...[
@@ -135,10 +140,65 @@ class _OptionRow<T> extends StatelessWidget {
                 const SizedBox(width: ZlSpace.s3),
               ],
               Expanded(
-                child: Text(option.label, style: context.type.bodyMedium),
+                child: Text(option.label, style: context.type.bodyLgMedium),
               ),
               ZlCheckbox(isChecked: isSelected),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BalanceRow extends StatelessWidget {
+  const _BalanceRow({
+    required this.wallet,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final Wallet wallet;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final type = context.type;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '${wallet.currency.name}, ${wallet.balance.formatted}',
+      excludeSemantics: true,
+      child: ZlPressable.row(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
+            child: Row(
+              children: [
+                ZlFlag.currency(wallet.currency, size: ZlSize.flagLeading),
+                const SizedBox(width: ZlSpace.s3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(wallet.currency.name, style: type.bodyBold),
+                      Text(
+                        wallet.balance.formatted,
+                        style: type.bodyMedium.copyWith(color: c.inkSubtle),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: ZlSpace.s3),
+                ZlCheckbox(isChecked: isSelected),
+              ],
+            ),
           ),
         ),
       ),
@@ -157,17 +217,11 @@ Future<Currency?> showBalanceSheet(
     builder: (sheetContext) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < wallets.length; i++)
-          ZlListRow(
-            title: wallets[i].currency.name,
-            subtitle: wallets[i].balance.formatted,
-            leading: ZlFlag.currency(
-              wallets[i].currency,
-              size: ZlSize.flagLeading,
-            ),
-            trailing: ZlCheckbox(isChecked: wallets[i].currency == selected),
-            showsDivider: i < wallets.length - 1,
-            onTap: () => Navigator.of(sheetContext).pop(wallets[i].currency),
+        for (final wallet in wallets)
+          _BalanceRow(
+            wallet: wallet,
+            isSelected: wallet.currency == selected,
+            onTap: () => Navigator.of(sheetContext).pop(wallet.currency),
           ),
       ],
     ),

@@ -116,15 +116,13 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> {
               PaymentInfoRow(
                 isInk: true,
                 label: PaymentCopy.fees,
-                value: PaymentFormat.withSymbol(
-                  send.symbol,
-                  _payment.fee.value,
-                ),
+                value:
+                    '=${PaymentFormat.withSymbol(send.symbol, _payment.fee.value)}',
               ),
               PaymentInfoRow(
                 isInk: true,
                 label: PaymentCopy.amountWeSend,
-                value: PaymentFormat.withSymbol(send.symbol, amount),
+                value: '=${PaymentFormat.withSymbol(send.symbol, amount)}',
               ),
             ],
           );

@@ -23,6 +23,7 @@ class _VerifySheetBody extends StatelessWidget {
 
   static const double artWidth = 120;
   static const double artHeight = 110;
+  static const double bodyWidth = 233;
 
   final VoidCallback onVerify;
   final VoidCallback onLater;
@@ -39,10 +40,15 @@ class _VerifySheetBody extends StatelessWidget {
         ),
         const SizedBox(height: ZlSpace.s6),
         Text(HomeCopy.verifyTitle, textAlign: TextAlign.center, style: context.type.h5),
-        Text(
-          HomeCopy.verifyBody,
-          textAlign: TextAlign.center,
-          style: context.type.bodyMedium.copyWith(color: c.inkMuted),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: bodyWidth),
+            child: Text(
+              HomeCopy.verifyBody,
+              textAlign: TextAlign.center,
+              style: context.type.bodyMedium.copyWith(color: c.inkMuted),
+            ),
+          ),
         ),
         const SizedBox(height: ZlSpace.s6),
         ZlButton(label: HomeCopy.verify, onPressed: onVerify),

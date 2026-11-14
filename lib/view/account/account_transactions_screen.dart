@@ -80,7 +80,6 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
               onChanged: _controller.search,
             ),
           ),
-          const SizedBox(height: ZlSpace.s2),
           Expanded(child: Obx(_body)),
         ],
       ),

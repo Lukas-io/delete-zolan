@@ -141,7 +141,7 @@ class _ReasonRow extends StatelessWidget {
             children: [
               Expanded(child: Text(reason.label, style: context.type.bodyMedium)),
               const SizedBox(width: ZlSpace.s3),
-              IgnorePointer(child: ZlCheckbox(isChecked: isSelected, size: 24)),
+              IgnorePointer(child: ZlCheckbox(isChecked: isSelected)),
             ],
           ),
         ),

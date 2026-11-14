@@ -142,7 +142,7 @@ class _MethodRow extends StatelessWidget {
           children: [
             ZlIcon(icon, color: context.colors.brand),
             const SizedBox(width: ZlSpace.s3),
-            Expanded(child: Text(label, style: context.type.bodyMedium)),
+            Expanded(child: Text(label, style: context.type.bodyBold)),
           ],
         ),
       ),

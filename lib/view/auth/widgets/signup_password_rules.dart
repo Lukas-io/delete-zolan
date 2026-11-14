@@ -7,7 +7,7 @@ class SignupPasswordRules extends StatelessWidget {
 
   final Set<SignupPasswordRule> metRules;
 
-  static const double _rowGap = 12;
+  static const double _rowGap = 10;
 
   @override
   Widget build(BuildContext context) {
