@@ -249,6 +249,7 @@ class _BalanceSwitcher extends StatelessWidget {
         final group = detail.group.value;
         return ZlStepPager(
           index: group.index,
+          turn: ZlPageTurn.gentle,
           child: KeyedSubtree(key: ValueKey(group), child: builder(group)),
         );
       }),

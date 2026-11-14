@@ -1,24 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:sprung/sprung.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
+class ZlPageTurn {
+  ZlPageTurn({required this.duration, required this.curve, required this.shift, required this.scaleDrop});
+
+  static final ZlPageTurn page = ZlPageTurn(
+    duration: ZlMotion.pageTurn,
+    curve: ZlMotion.pageTurnCurve,
+    shift: 52,
+    scaleDrop: 0.08,
+  );
+
+  static final ZlPageTurn gentle = ZlPageTurn(
+    duration: const Duration(milliseconds: 700),
+    curve: Sprung(30),
+    shift: 24,
+    scaleDrop: 0.04,
+  );
+
+  final Duration duration;
+  final Curve curve;
+  final double shift;
+  final double scaleDrop;
+}
+
 class ZlStepPager extends StatefulWidget {
-  const ZlStepPager({super.key, required this.index, required this.child, this.onSettled});
+  const ZlStepPager({super.key, required this.index, required this.child, this.onSettled, this.turn});
 
   static const Interval _enter = Interval(0.05, 0.7, curve: ZlMotion.fadeCurve);
   static const Interval _exit = Interval(0.2, 0.9, curve: ZlMotion.fadeExitCurve);
-  static const double _shift = 52;
-  static const double _scaleDrop = 0.08;
 
   final int index;
   final Widget child;
   final VoidCallback? onSettled;
+  final ZlPageTurn? turn;
 
   @override
   State<ZlStepPager> createState() => _ZlStepPagerState();
 }
 
 class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStateMixin {
+  ZlPageTurn get _style => widget.turn ?? ZlPageTurn.page;
+
   late final AnimationController _turn = AnimationController(vsync: this, value: 1);
   Widget? _outgoing;
   int _direction = 1;
@@ -29,7 +54,7 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
     if (oldWidget.index == widget.index) return;
     _outgoing = oldWidget.child;
     _direction = widget.index > oldWidget.index ? 1 : -1;
-    _turn.duration = context.reducesMotion ? ZlMotion.quick : ZlMotion.pageTurn;
+    _turn.duration = context.reducesMotion ? ZlMotion.quick : _style.duration;
     _turn.forward(from: 0).whenCompleteOrCancel(_settle);
   }
 
@@ -53,7 +78,7 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
       builder: (context, box) => AnimatedBuilder(
         animation: _turn,
         builder: (context, _) {
-          final travel = isStill ? _turn.value : ZlMotion.pageTurnCurve.transform(_turn.value);
+          final travel = isStill ? _turn.value : _style.curve.transform(_turn.value);
           final position = travel * _direction;
           return Stack(
             fit: StackFit.expand,
@@ -75,8 +100,8 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
         ? 1 - ZlStepPager._exit.transform(distance)
         : ZlStepPager._enter.transform(1 + distance);
     final away = 1 - presence;
-    final dx = isStill ? 0.0 : -distance * width + distance * ZlStepPager._shift;
-    final scale = isStill ? 1.0 : 1 - ZlStepPager._scaleDrop * away;
+    final dx = isStill ? 0.0 : -distance * width + distance * _style.shift;
+    final scale = isStill ? 1.0 : 1 - _style.scaleDrop * away;
     return KeyedSubtree(
       key: child.key,
       child: IgnorePointer(
