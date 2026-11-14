@@ -107,12 +107,7 @@ class _CountryList extends StatelessWidget {
 }
 
 class _CountryRow extends StatelessWidget {
-  const _CountryRow({
-    required this.title,
-    required this.flagAsset,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _CountryRow({required this.title, required this.flagAsset, required this.isSelected, required this.onTap});
 
   final String title;
   final String flagAsset;

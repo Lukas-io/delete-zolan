@@ -22,6 +22,7 @@ class OnboardingPage extends StatelessWidget {
   final bool entersOnOpen;
 
   static const double _artShare = 0.55;
+  static const double _artGap = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -31,22 +32,15 @@ class OnboardingPage extends StatelessWidget {
         children: [
           const Spacer(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s8),
+            padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, _artGap),
             child: OnboardingChoreo(
               pages: pages,
               index: index,
               beat: OnboardingBeat.art,
               child: SizedBox(
-                height: math.min(OnboardingSlides.artHeight, box.maxHeight * _artShare),
-                child: OverflowBox(
-                  maxWidth: slide.artSize.width,
-                  alignment: Alignment.bottomCenter,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.bottomCenter,
-                    child: ExcludeSemantics(child: slide.art),
-                  ).zlEnter(context, isActive: entersOnOpen),
-                ),
+                width: OnboardingSlides.artBox.width,
+                height: math.min(OnboardingSlides.artBox.height, box.maxHeight * _artShare),
+                child: ExcludeSemantics(child: slide.art).zlEnter(context, isActive: entersOnOpen),
               ),
             ),
           ),
