@@ -119,18 +119,15 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
         children: [
           _BalanceSwitcher(detail: _detail, builder: _balancePager).zlEnter(context),
           const SizedBox(height: ZlSpace.s6),
-          Center(child: Obx(() => ZlPageDots(count: _detail.group.value.currencies.length, index: _detail.page.value))),
+          Center(
+            child: Obx(() => ZlPageDots(count: _detail.group.value.currencies.length, index: _detail.page.value)),
+          ),
           const SizedBox(height: ZlSpace.s6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: Obx(
-              () => ZlReveal(
-                isVisible: _wallets.walletOf(_detail.currency).hasAccount,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: ZlSpace.s8),
-                  child: _actions(_detail.currency),
-                ),
-              ),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: ZlSpace.s8),
+              child: Obx(() => _actions(_detail.currency, isActive: _wallets.walletOf(_detail.currency).hasAccount)),
             ),
           ).zlEnter(context, index: 1),
           Padding(
@@ -162,23 +159,42 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
     );
   }
 
-  Widget _actions(Currency currency) {
+  Widget _actions(Currency currency, {required bool isActive}) {
     return Row(
       children: [
         Expanded(
           child: Center(
-            child: ZlActionButton(icon: ZlIcons.arrowUpRight, label: WalletCopy.send, onTap: () => ZlMoneyNav.startSend(context)),
+            child: ZlActionButton(
+              icon: ZlIcons.arrowUpRight,
+              label: WalletCopy.send,
+              isDimmed: !isActive,
+              onTap: isActive ? () => ZlMoneyNav.startSend(context) : () => _onAccountTap(currency),
+            ),
           ),
         ),
         SizedBox(
           width: 101,
           child: Center(
-            child: ZlActionButton(icon: ZlIcons.plus, label: WalletCopy.add, onTap: () => ZlMoneyNav.startAddMoney(context, currency: currency)),
+            child: ZlActionButton(
+              icon: ZlIcons.plus,
+              label: WalletCopy.add,
+              isDimmed: !isActive,
+              onTap: isActive
+                  ? () => ZlMoneyNav.startAddMoney(context, currency: currency)
+                  : () => _onAccountTap(currency),
+            ),
           ),
         ),
         Expanded(
           child: Center(
-            child: ZlActionButton(icon: ZlIcons.convert, label: WalletCopy.convert, onTap: () => ZlMoneyNav.startConvert(context, currency: currency)),
+            child: ZlActionButton(
+              icon: ZlIcons.convert,
+              label: WalletCopy.convert,
+              isDimmed: !isActive,
+              onTap: isActive
+                  ? () => ZlMoneyNav.startConvert(context, currency: currency)
+                  : () => _onAccountTap(currency),
+            ),
           ),
         ),
       ],
@@ -190,7 +206,11 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ZlSectionHeader(title: WalletCopy.transactions, action: Copy.seeAll, onAction: () => context.push(HomeRoutes.transactions)),
+        ZlSectionHeader(
+          title: WalletCopy.transactions,
+          action: Copy.seeAll,
+          onAction: () => context.push(HomeRoutes.transactions),
+        ),
         const SizedBox(height: ZlSpace.s4),
         if (records.isEmpty)
           const ZlEmptyState(
