@@ -1,5 +1,5 @@
 enum SignupStep {
-  nationality(0),
+  nationality(0.05),
   email(0.11),
   otp(0.28),
   details(0.41),
