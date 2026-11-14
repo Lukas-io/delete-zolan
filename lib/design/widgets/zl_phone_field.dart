@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/format/zl_phone_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -90,6 +90,24 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
   void _refresh() => setState(() {});
 
   @override
+  void didUpdateWidget(ZlPhoneField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.dialCode.dial != widget.dialCode.dial) _reformat();
+  }
+
+  void _reformat() {
+    final controller = widget.controller;
+    if (controller == null) return;
+    final text = ZlPhoneFormat.format(controller.text, widget.dialCode.dial);
+    if (text == controller.text) return;
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    widget.onChanged?.call(text);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final type = context.type;
@@ -135,7 +153,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                       autocorrect: widget.sensitivity.allowsSuggestions,
                       enableSuggestions: widget.sensitivity.allowsSuggestions,
                       enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(15)],
+                      inputFormatters: [ZlPhoneFormatter(widget.dialCode.dial)],
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
                       scrollPadding: ZlInput.scrollPadding,

@@ -6,6 +6,7 @@ import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/format/zl_phone_format.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
@@ -16,16 +17,12 @@ class SignupController extends GetxController {
 
   static const int otpLength = 6;
   static const int pinLength = 6;
-  static const int minPhoneDigits = 7;
-  static const int maxPhoneDigits = 11;
   static const Duration resendWindow = Duration(seconds: 30);
   static const Duration resendTick = Duration(seconds: 1);
 
   static const String _scopeName = 'signup';
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  static final RegExp _nonDigits = RegExp(r'\D');
-  static final RegExp _leadingZeros = RegExp(r'^0+');
 
   final SessionRepository _repository;
   final UserRepository _users;
@@ -71,7 +68,9 @@ class SignupController extends GetxController {
     acceptedTerms: true,
   );
 
-  String get phoneDigits => phone.value.replaceAll(_nonDigits, '').replaceFirst(_leadingZeros, '');
+  String get phoneDigits => ZlPhoneFormat.nationalDigits(phone.value, countryDialCode.value);
+
+  String get phoneE164 => ZlPhoneFormat.e164(countryDialCode.value, phone.value);
 
   bool get isEmailValid => _emailPattern.hasMatch(email.value.trim());
 
@@ -86,14 +85,13 @@ class SignupController extends GetxController {
   }
 
   bool get canContinueDetails =>
-      firstName.value.trim().isNotEmpty &&
-      lastName.value.trim().isNotEmpty &&
-      phoneDigits.length >= minPhoneDigits &&
-      phoneDigits.length <= maxPhoneDigits;
+      firstName.value.trim().isNotEmpty && lastName.value.trim().isNotEmpty && isPhoneComplete;
+
+  bool get isPhoneComplete => ZlPhoneFormat.isComplete(phone.value, countryDialCode.value);
 
   String? get phoneError {
-    if (phoneDigits.length > maxPhoneDigits) return AuthSignupCopy.phoneInvalid;
-    if (isPhoneTouched.value && phone.value.isNotEmpty && phoneDigits.length < minPhoneDigits) {
+    if (ZlPhoneFormat.isTooLong(phone.value, countryDialCode.value)) return AuthSignupCopy.phoneInvalid;
+    if (isPhoneTouched.value && phone.value.isNotEmpty && !isPhoneComplete) {
       return AuthSignupCopy.phoneInvalid;
     }
     return null;

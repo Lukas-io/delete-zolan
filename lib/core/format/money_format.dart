@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:zolan/core/format/zl_phone_format.dart';
 import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
@@ -130,20 +131,9 @@ abstract final class ZlFormat {
   }
 
   static String phone(String dialCode, String number) {
-    final digits = number
-        .replaceAll(RegExp(r'\D'), '')
-        .replaceFirst(RegExp(r'^0+'), '');
     final dial = dialCode.startsWith('+') ? dialCode : '+$dialCode';
-    if (digits.isEmpty) return dial;
-    final groups = <String>[];
-    var index = 0;
-    while (index < digits.length) {
-      final remaining = digits.length - index;
-      final size = remaining == 4 ? 4 : (remaining > 3 ? 3 : remaining);
-      groups.add(digits.substring(index, index + size));
-      index += size;
-    }
-    return '$dial ${groups.join(' ')}';
+    final formatted = ZlPhoneFormat.format(number, dial);
+    return formatted.isEmpty ? dial : '$dial $formatted';
   }
 
   static String maskedPhone(String dialCode, String number) {
