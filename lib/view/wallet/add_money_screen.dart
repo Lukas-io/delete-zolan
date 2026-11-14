@@ -89,7 +89,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         WalletSheetHeader(title: WalletCopy.addMoneyTitle, onClose: context.pop),
         _MethodRow(icon: ZlIcons.bank, label: WalletCopy.bankTransfer, onTap: _openBank),
         _MethodRow(icon: ZlIcons.card, label: WalletCopy.card, onTap: _add.showCardNotice),
-        _MethodRow(icon: ZlIcons.wallet, label: WalletCopy.cryptoDeposit, onTap: _openCrypto),
+        _MethodRow(icon: ZlIcons.coins, label: WalletCopy.cryptoDeposit, onTap: _openCrypto),
       ],
     );
   }

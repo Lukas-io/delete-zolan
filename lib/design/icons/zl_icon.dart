@@ -67,6 +67,7 @@ enum ZlIcons {
   user('assets/icons/user.svg'),
   users('assets/icons/users.svg'),
   wallet('assets/icons/wallet.svg'),
+  coins('assets/icons/coins.svg'),
   warning('assets/icons/warning.svg'),
   webValidation('assets/icons/web_validation.svg');
 
