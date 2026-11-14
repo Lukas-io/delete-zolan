@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:sprung/sprung.dart';
 import 'package:zolan/design/motion/zl_step_transition.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
@@ -22,6 +23,8 @@ abstract final class ZlMotion {
   static const morph = Duration(milliseconds: 360);
   static const enter = Duration(milliseconds: 420);
   static const stepChange = Duration(milliseconds: 520);
+  static const pageTurn = Duration(milliseconds: 1000);
+  static final Curve pageTurnCurve = Sprung(32);
   static const enterStep = Duration(milliseconds: 40);
   static const enterWindow = Duration(milliseconds: 700);
   static const int enterMaxSteps = 6;

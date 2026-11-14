@@ -31,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller.startAutoAdvance(ZlMotion.of(context, OnboardingController.autoAdvanceSlide));
+    _controller.startAutoAdvance(ZlMotion.of(context, ZlMotion.pageTurn));
   }
 
   @override

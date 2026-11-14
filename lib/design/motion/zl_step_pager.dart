@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:sprung/sprung.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
 class ZlStepPager extends StatefulWidget {
   const ZlStepPager({super.key, required this.index, required this.child, this.onSettled});
 
-  static const Duration duration = Duration(milliseconds: 700);
-  static final Curve curve = Sprung(32);
-
-  static const Interval _enter = Interval(0.3, 0.9, curve: ZlMotion.fadeCurve);
-  static const Interval _exit = Interval(0.05, 0.5, curve: ZlMotion.fadeExitCurve);
-  static const double _shift = -20;
-  static const double _rise = 12;
-  static const double _lift = 6;
+  static const Interval _enter = Interval(0.05, 0.7, curve: ZlMotion.fadeCurve);
+  static const Interval _exit = Interval(0.2, 0.9, curve: ZlMotion.fadeExitCurve);
+  static const double _shift = 52;
+  static const double _scaleDrop = 0.08;
 
   final int index;
   final Widget child;
@@ -34,7 +29,7 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
     if (oldWidget.index == widget.index) return;
     _outgoing = oldWidget.child;
     _direction = widget.index > oldWidget.index ? 1 : -1;
-    _turn.duration = context.reducesMotion ? ZlMotion.quick : ZlStepPager.duration;
+    _turn.duration = context.reducesMotion ? ZlMotion.quick : ZlMotion.pageTurn;
     _turn.forward(from: 0).whenCompleteOrCancel(_settle);
   }
 
@@ -58,7 +53,7 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
       builder: (context, box) => AnimatedBuilder(
         animation: _turn,
         builder: (context, _) {
-          final travel = isStill ? _turn.value : ZlStepPager.curve.transform(_turn.value);
+          final travel = isStill ? _turn.value : ZlMotion.pageTurnCurve.transform(_turn.value);
           final position = travel * _direction;
           return Stack(
             fit: StackFit.expand,
@@ -81,7 +76,7 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
         : ZlStepPager._enter.transform(1 + distance);
     final away = 1 - presence;
     final dx = isStill ? 0.0 : -distance * width + distance * ZlStepPager._shift;
-    final dy = isStill ? 0.0 : (distance > 0 ? -away * ZlStepPager._lift : away * ZlStepPager._rise);
+    final scale = isStill ? 1.0 : 1 - ZlStepPager._scaleDrop * away;
     return KeyedSubtree(
       key: child.key,
       child: IgnorePointer(
@@ -90,8 +85,9 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
           excluding: isLeaving,
           child: Opacity(
             opacity: presence,
-            child: Transform.translate(
-              offset: Offset(dx, dy),
+            child: Transform(
+              transform: Matrix4.diagonal3Values(scale, scale, 1)..setTranslationRaw(dx, 0, 0),
+              alignment: Alignment.center,
               child: RepaintBoundary(child: child),
             ),
           ),
