@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:sprung/sprung.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/model/common/load_state.dart';
 
@@ -79,7 +79,7 @@ class OnboardingController extends GetxController {
 
   void _advance() {
     if (!pages.hasClients) return;
-    pages.animateToPage(_position + 1, duration: _pageDuration, curve: ZlMotion.glideCurve);
+    pages.animateToPage(_position + 1, duration: _pageDuration, curve: Sprung.overDamped);
   }
 
   @override
