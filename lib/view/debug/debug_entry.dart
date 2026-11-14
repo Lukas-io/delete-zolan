@@ -9,6 +9,8 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 class DebugEntry extends StatefulWidget {
   const DebugEntry({super.key, required this.child});
 
+  static const bool isShown = false;
+
   static const double size = 28;
   static const double idleOpacity = 0.55;
 
@@ -33,7 +35,7 @@ class _DebugEntryState extends State<DebugEntry> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kDebugMode) return widget.child;
+    if (!kDebugMode || !DebugEntry.isShown) return widget.child;
     final bounds = MediaQuery.sizeOf(context);
     final c = context.colors;
     return Stack(

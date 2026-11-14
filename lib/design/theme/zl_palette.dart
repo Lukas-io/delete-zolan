@@ -15,6 +15,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     required this.inkMuted,
     required this.inkSubtle,
     required this.inkPlaceholder,
+    required this.inkBlack,
     required this.brand,
     required this.brandPressed,
     required this.brandAccent,
@@ -43,13 +44,14 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     surface2: Color(0xFFF3F5F9),
     line: Color(0xFFE9ECF3),
     lineStrong: Color(0xFFD8DDE8),
-    control: Color(0xFFB4BDCF),
+    control: Color(0xFFBAC2D3),
     fill: Color(0xFFF3F5F9),
     fillPressed: Color(0xFFE9ECF3),
     ink: Color(0xFF1D2940),
     inkMuted: Color(0xFF4B5364),
     inkSubtle: Color(0xFF636F89),
     inkPlaceholder: Color(0xFF687691),
+    inkBlack: Color(0xFF000000),
     brand: Color(0xFF162AF1),
     brandPressed: Color(0xFF1222C1),
     brandAccent: Color(0xFF4555F4),
@@ -85,6 +87,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     inkMuted: Color(0xFF39404D),
     inkSubtle: Color(0xFF495265),
     inkPlaceholder: Color(0xFF5D6F92),
+    inkBlack: Color(0xFF000000),
     brand: Color(0xFF162AF1),
     brandPressed: Color(0xFF1222C1),
     brandAccent: Color(0xFF4555F4),
@@ -121,6 +124,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
   final Color inkMuted;
   final Color inkSubtle;
   final Color inkPlaceholder;
+  final Color inkBlack;
   final Color brand;
   final Color brandPressed;
   final Color brandAccent;
