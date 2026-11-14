@@ -126,8 +126,15 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           const SizedBox(height: ZlSpace.s6),
           Center(child: Obx(() => ZlPageDots(count: _detail.group.value.currencies.length, index: _detail.page.value))),
           const SizedBox(height: ZlSpace.s6),
-          Obx(() => _actions(_detail.currency)).zlEnter(context, index: 1),
-          const SizedBox(height: ZlSpace.s8),
+          Obx(
+            () => ZlReveal(
+              isVisible: _wallets.walletOf(_detail.currency).hasAccount,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: ZlSpace.s8),
+                child: _actions(_detail.currency),
+              ),
+            ),
+          ).zlEnter(context, index: 1),
           Obx(() => _transactions(_detail.currency)).zlEnter(context, index: 2),
         ],
       ),
