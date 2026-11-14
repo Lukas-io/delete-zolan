@@ -5,8 +5,8 @@ import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/core/services/wallet/wallet_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -30,6 +30,7 @@ import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/widgets/verify_sheet.dart';
@@ -64,32 +65,23 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       context.push(WalletRoutes.accountDetailsOf(currency.code));
       return;
     }
-    setState(() => _isChecking = true);
-    final isCleared = await _wallets.isKycCleared();
-    if (!mounted) return;
-    setState(() => _isChecking = false);
-    if (!isCleared) {
-      await showWalletVerifySheet(context);
-      return;
-    }
-    if (currency.isStablecoin) {
-      await _createAddress(currency);
-      return;
-    }
-    final created = await context.push<bool>(WalletRoutes.getAccountOf(currency.code));
+    if (currency.isStablecoin) return _createStablecoinAddress(currency);
+    final created = await ZlMoneyNav.startGetAccount(context, currency);
     if (created == true && mounted) {
       await showWalletAccountCreatedSheet(context, body: WalletCopy.accountCreatedBody(currency));
     }
   }
 
-  Future<void> _createAddress(Currency currency) async {
+  Future<void> _createStablecoinAddress(Currency currency) async {
     setState(() => _isChecking = true);
     try {
+      final isAllowed = await ZlMoneyNav.allows(context, GuardedAction.createAccount);
+      if (!isAllowed || !mounted) return;
       await _wallets.createAccount(currency);
+      if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
     } finally {
       if (mounted) setState(() => _isChecking = false);
     }
-    if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
   }
 
   @override
@@ -165,18 +157,18 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       children: [
         Expanded(
           child: Center(
-            child: ZlActionButton(icon: ZlIcons.arrowUpRight, label: WalletCopy.send, onTap: () => context.go(PaymentRoutes.payment)),
+            child: ZlActionButton(icon: ZlIcons.arrowUpRight, label: WalletCopy.send, onTap: () => ZlMoneyNav.startSend(context)),
           ),
         ),
         SizedBox(
           width: 101,
           child: Center(
-            child: ZlActionButton(icon: ZlIcons.plus, label: WalletCopy.add, onTap: () => context.push(WalletRoutes.addMoney, extra: currency)),
+            child: ZlActionButton(icon: ZlIcons.plus, label: WalletCopy.add, onTap: () => ZlMoneyNav.startAddMoney(context, currency: currency)),
           ),
         ),
         Expanded(
           child: Center(
-            child: ZlActionButton(icon: ZlIcons.convert, label: WalletCopy.convert, onTap: () => context.push(WalletRoutes.convert, extra: currency)),
+            child: ZlActionButton(icon: ZlIcons.convert, label: WalletCopy.convert, onTap: () => ZlMoneyNav.startConvert(context, currency: currency)),
           ),
         ),
       ],

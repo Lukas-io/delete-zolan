@@ -47,6 +47,8 @@ abstract final class MockSwitches {
   static final Rx<Map<MockMoneyAction, MockDenialReason>> deniedActions = Rx<Map<MockMoneyAction, MockDenialReason>>({});
   static final RxBool permissionsUnavailable = false.obs;
   static final RxBool mismatchedDepositAddress = false.obs;
+  static final RxBool convertDisabled = false.obs;
+  static final RxBool configNotice = false.obs;
 
   static const String mismatchedAddressSample = 'not-a-valid-address';
 
@@ -85,5 +87,7 @@ abstract final class MockSwitches {
     deniedActions.value = {};
     permissionsUnavailable.value = false;
     mismatchedDepositAddress.value = false;
+    convertDisabled.value = false;
+    configNotice.value = false;
   }
 }

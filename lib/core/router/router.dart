@@ -1,6 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/core/router/debug_routes.dart';
+import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/modules.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -9,6 +13,90 @@ abstract final class ZolanRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AuthRoutes.splash,
+    refreshListenable: _SessionRefresh(Get.find<SessionController>()),
+    redirect: _redirect,
     routes: [for (final module in zolanModules) ...module.routes],
   );
+
+  static const String _fromKey = 'from';
+
+  static const Set<String> _recoveryPaths = {
+    AuthRoutes.forgotEmail,
+    AuthRoutes.forgotOtp,
+    AuthRoutes.forgotNewPassword,
+    AuthRoutes.forgotSuccess,
+  };
+
+  static const Set<String> _publicPaths = {
+    AuthRoutes.onboarding,
+    AuthRoutes.login,
+    AuthRoutes.signupDetails,
+    AuthRoutes.signupPhone,
+    AuthRoutes.signupEmail,
+    AuthRoutes.signupOtp,
+    AuthRoutes.signupPassword,
+    AuthRoutes.signupPin,
+    AuthRoutes.signupPinConfirm,
+    AuthRoutes.signupSuccess,
+    ..._recoveryPaths,
+  };
+
+  static String? _redirect(BuildContext context, GoRouterState state) {
+    final path = state.uri.path;
+    if (path == AuthRoutes.splash || path == DebugRoutes.security) return null;
+    return switch (Get.find<SessionController>().status.value) {
+      AuthStatus.unknown => AuthRoutes.splash,
+      AuthStatus.onboardingRequired => _publicPaths.contains(path) ? null : AuthRoutes.onboarding,
+      AuthStatus.signedOut => _publicPaths.contains(path) ? null : AuthRoutes.login,
+      AuthStatus.locked => _lockedTarget(state),
+      AuthStatus.signedIn => _signedInTarget(state),
+    };
+  }
+
+  static String? _lockedTarget(GoRouterState state) {
+    final path = state.uri.path;
+    if (path == AuthRoutes.loginPin || _recoveryPaths.contains(path)) return null;
+    final isAuthPath = _publicPaths.contains(path);
+    final from = isAuthPath ? null : state.uri.toString();
+    return Uri(path: AuthRoutes.loginPin, queryParameters: from == null ? null : {_fromKey: from}).toString();
+  }
+
+  static String? _signedInTarget(GoRouterState state) {
+    final path = state.uri.path;
+    if (path == AuthRoutes.loginPin) return _returnTarget(state.uri.queryParameters[_fromKey]);
+    if (path == AuthRoutes.login || path == AuthRoutes.onboarding) return HomeRoutes.home;
+    return null;
+  }
+
+  static String _returnTarget(String? from) {
+    if (from == null || !from.startsWith('/') || from.startsWith('//')) return HomeRoutes.home;
+    final path = Uri.tryParse(from)?.path;
+    if (path == null || path == AuthRoutes.splash || path == AuthRoutes.loginPin || _publicPaths.contains(path)) {
+      return HomeRoutes.home;
+    }
+    return from;
+  }
+}
+
+class _SessionRefresh extends ChangeNotifier {
+  _SessionRefresh(SessionController session) {
+    _worker = ever<AuthStatus>(session.status, _onStatus);
+  }
+
+  late final Worker _worker;
+
+  void _onStatus(AuthStatus status) {
+    if (status == AuthStatus.signedOut) _dismissOverlays();
+    notifyListeners();
+  }
+
+  void _dismissOverlays() {
+    rootNavigatorKey.currentState?.popUntil((route) => route.settings is Page<Object?>);
+  }
+
+  @override
+  void dispose() {
+    _worker.dispose();
+    super.dispose();
+  }
 }

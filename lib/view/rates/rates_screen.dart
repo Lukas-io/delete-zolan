@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -99,7 +98,7 @@ class _RatesScreenState extends State<RatesScreen> {
           ),
         ),
         const SizedBox(height: ZlSpace.s6),
-        ZlButton(label: RatesCopy.send, onPressed: () => context.go(PaymentRoutes.payment)),
+        ZlButton(label: RatesCopy.send, onPressed: () => ZlMoneyNav.startSend(context)),
       ],
     );
   }

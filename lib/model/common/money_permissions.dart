@@ -1,0 +1,33 @@
+import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+
+enum GuardedAction { send, convert, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
+
+class ActionPermission {
+  const ActionPermission({
+    required this.isAllowed,
+    this.reason,
+    this.message,
+    this.disabledChannels = const {},
+    this.details = const {},
+  });
+
+  const ActionPermission.allowed({this.disabledChannels = const {}}) : isAllowed = true, reason = null, message = null, details = const {};
+
+  final bool isAllowed;
+  final ZlErrorCode? reason;
+  final String? message;
+  final Set<PaymentChannel> disabledChannels;
+  final Map<String, Object?> details;
+}
+
+class MoneyPermissions {
+  const MoneyPermissions({required this.actions, required this.expiresAt});
+
+  final Map<GuardedAction, ActionPermission> actions;
+  final DateTime expiresAt;
+
+  ActionPermission? of(GuardedAction action) => actions[action];
+
+  bool isExpiredAt(DateTime now) => !now.isBefore(expiresAt);
+}

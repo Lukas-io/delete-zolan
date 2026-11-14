@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/home_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -32,7 +33,6 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/home/home_snapshot.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 import 'package:zolan/view/home/widgets/home_verify_banner.dart';
-import 'package:zolan/view/home/widgets/home_verify_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -51,7 +51,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     ZolanRouter.router.routerDelegate.addListener(_onRouteChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _home.reload());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _home.reload();
+      Get.find<ZlMoneyGuard>().prefetch();
+    });
   }
 
   @override
@@ -66,27 +69,26 @@ class _HomeScreenState extends State<HomeScreen> {
     _wasAway = !isHome;
   }
 
-  Future<void> _guarded(VoidCallback proceed) async {
-    if (_home.kycStatus.value != KycStatus.unverified) {
-      proceed();
-      return;
-    }
-    final wantsVerify = await showHomeVerifySheet(context);
-    if (wantsVerify && mounted) await _openKyc();
-  }
-
   Future<void> _open(String route) async {
     await context.push(route);
     if (mounted) await _home.reload();
   }
 
-  Future<void> _openKyc() => _open(HomeRoutes.kyc);
+  Future<void> _openKyc() async {
+    await _open(HomeRoutes.kyc);
+    Get.find<ZlMoneyGuard>().invalidate();
+  }
 
-  void _send() => _guarded(() => context.go(PaymentRoutes.payment));
+  Future<void> _reloadAfter(Future<void> action) async {
+    await action;
+    if (mounted) await _home.reload();
+  }
 
-  void _add() => _guarded(() => _open(WalletRoutes.addMoney));
+  void _send() => ZlMoneyNav.startSend(context);
 
-  void _convert() => _guarded(() => _open(WalletRoutes.convert));
+  void _add() => _reloadAfter(ZlMoneyNav.startAddMoney(context));
+
+  void _convert() => _reloadAfter(ZlMoneyNav.startConvert(context));
 
   @override
   Widget build(BuildContext context) {
@@ -169,26 +171,24 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: ZlSpace.s3),
         SizedBox(
           height: ZlSize.walletCardHeight,
-          child: Obx(
-            () {
-              final isHidden = _home.isBalanceHidden.value;
-              return ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-                itemCount: snapshot.wallets.length,
-                separatorBuilder: (_, _) => const SizedBox(width: ZlSpace.s2),
-                itemBuilder: (context, index) {
-                  final wallet = snapshot.wallets[index];
-                  return ZlWalletCard(
-                    wallet: wallet,
-                    isBalanceHidden: isHidden,
-                    onTap: () => _open(WalletRoutes.walletDetailOf(wallet.currency.code)),
-                    onGetAccount: () => _open(WalletRoutes.getAccountOf(wallet.currency.code)),
-                  );
-                },
-              );
-            },
-          ),
+          child: Obx(() {
+            final isHidden = _home.isBalanceHidden.value;
+            return ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+              itemCount: snapshot.wallets.length,
+              separatorBuilder: (_, _) => const SizedBox(width: ZlSpace.s2),
+              itemBuilder: (context, index) {
+                final wallet = snapshot.wallets[index];
+                return ZlWalletCard(
+                  wallet: wallet,
+                  isBalanceHidden: isHidden,
+                  onTap: () => _open(WalletRoutes.walletDetailOf(wallet.currency.code)),
+                  onGetAccount: () => _reloadAfter(ZlMoneyNav.startGetAccount(context, wallet.currency)),
+                );
+              },
+            );
+          }),
         ),
       ],
     );

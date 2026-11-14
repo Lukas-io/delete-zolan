@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/security/zl_integrity_policy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -84,6 +85,7 @@ class SecuritySwitchesScreen extends StatelessWidget {
               onSelect: (value) => MockSwitches.biometrics.value = value,
             ),
           ),
+          _InfoRow(title: DebugCopy.integrityResponse, value: ZlIntegrityPolicy.selected.name),
           const _SectionHeader(DebugCopy.sectionPayments),
           Obx(
             () => _ChoiceRow<MockSendOutcome>(
@@ -125,6 +127,20 @@ class SecuritySwitchesScreen extends StatelessWidget {
               title: DebugCopy.maintenance,
               isOn: MockSwitches.maintenance.value,
               onChanged: (value) => MockSwitches.maintenance.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.convertDisabled,
+              isOn: MockSwitches.convertDisabled.value,
+              onChanged: (value) => MockSwitches.convertDisabled.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.configNotice,
+              isOn: MockSwitches.configNotice.value,
+              onChanged: (value) => MockSwitches.configNotice.value = value,
             ),
           ),
           const _SectionHeader(DebugCopy.sectionScreen),
@@ -176,6 +192,31 @@ class _SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: ZlSpace.group, bottom: ZlSpace.s2),
       child: Text(title, style: context.type.h6.copyWith(color: context.colors.brand)),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.title, required this.value});
+
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
+          child: Row(
+            children: [
+              Expanded(child: Text(title, style: context.type.bodyBold)),
+              Text(value, style: context.type.body.copyWith(color: context.colors.inkSubtle)),
+            ],
+          ),
+        ),
+        const ZlDivider(),
+      ],
     );
   }
 }

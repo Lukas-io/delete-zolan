@@ -1,9 +1,18 @@
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/core/data/config_repository.dart';
 import 'package:zolan/core/data/data_module.dart';
+import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/permissions_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/router/zolan_module.dart';
+import 'package:zolan/core/security/zl_device_signals.dart';
+import 'package:zolan/core/security/zl_secure_store.dart';
+import 'package:zolan/core/security/zl_session_hub.dart';
+import 'package:zolan/core/services/zl_remote_config.dart';
 
 class AppModule implements ZolanModule {
   const AppModule();
@@ -14,6 +23,18 @@ class AppModule implements ZolanModule {
   @override
   void bind() {
     ZlData.register();
-    Get.put(SessionController(Get.find<SessionRepository>()), permanent: true);
+    final hub = Get.put(ZlSessionHub(), permanent: true);
+    hub.register('tokens', (_) => ZlSecureStore.instance.clear());
+    hub.register('login_form', (_) => _resetLoginForm());
+    MockLatency.onSessionEnd = hub.endFor;
+    Get.put(SessionController(Get.find<SessionRepository>(), hub), permanent: true);
+    final signals = Get.put(ZlDeviceSignals(Get.find<PermissionsRepository>()), permanent: true);
+    final config = Get.put(ZlRemoteConfig(Get.find<ConfigRepository>(), signals), permanent: true);
+    final guard = Get.put(ZlMoneyGuard(Get.find<PermissionsRepository>(), config, signals), permanent: true);
+    hub.register('permissions', (_) => guard.clear());
+  }
+
+  void _resetLoginForm() {
+    if (Get.isRegistered<LoginController>()) Get.find<LoginController>().reset();
   }
 }

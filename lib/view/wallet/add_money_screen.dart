@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -57,7 +57,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
 
   Future<void> _requestAccount(Wallet wallet) async {
     if (wallet.currency.isStablecoin) return _add.createAddress(wallet.currency);
-    context.pushReplacement(WalletRoutes.getAccountOf(wallet.currency.code));
+    await ZlMoneyNav.startGetAccount(context, wallet.currency, replace: true);
   }
 
   Future<void> _confirmPaid() async {

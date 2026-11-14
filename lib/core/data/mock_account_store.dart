@@ -26,7 +26,8 @@ class MockAccountStore {
   late List<Beneficiary> beneficiaries;
   NotificationPrefs prefs = const NotificationPrefs();
   String password = 'Password1!';
-  String pin = '1234';
+  String pin = '123456';
+  int failedPinAttempts = 0;
   bool onboarded = false;
   bool hasSession = false;
   int _beneficiarySequence = 100;

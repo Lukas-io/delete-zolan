@@ -1,16 +1,31 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
+import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_session_hub.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/account/user_profile.dart';
 
 enum AuthStatus { unknown, onboardingRequired, signedOut, locked, signedIn }
 
 class SessionController extends GetxController {
-  SessionController(this._repository);
+  SessionController(this._repository, this._hub) {
+    _hub.register(_teardownName, (_) => _repository.discardLocalSession());
+    _endedSubscription = _hub.ended.listen(_onEnded);
+  }
+
+  static const String _teardownName = 'session';
+  static const Duration _reasonToastDuration = Duration(seconds: 6);
 
   final SessionRepository _repository;
+  final ZlSessionHub _hub;
+  late final StreamSubscription<ZlSessionEndReason> _endedSubscription;
 
   final Rx<AuthStatus> status = AuthStatus.unknown.obs;
   final Rxn<UserProfile> user = Rxn<UserProfile>();
+  final Rxn<ZlSessionEndReason> endReason = Rxn<ZlSessionEndReason>();
 
   bool get isSignedIn => status.value == AuthStatus.signedIn;
 
@@ -22,7 +37,7 @@ class SessionController extends GetxController {
       status.value = AuthStatus.onboardingRequired;
       return;
     }
-    final restored = await _repository.restoreSession();
+    final restored = await _restore();
     if (restored == null) {
       user.value = null;
       status.value = AuthStatus.signedOut;
@@ -30,6 +45,14 @@ class SessionController extends GetxController {
     }
     user.value = restored;
     status.value = AuthStatus.locked;
+  }
+
+  Future<UserProfile?> _restore() async {
+    try {
+      return await _repository.restoreSession();
+    } on ZlApiException {
+      return null;
+    }
   }
 
   Future<void> completeOnboarding() async {
@@ -41,6 +64,7 @@ class SessionController extends GetxController {
   }
 
   void signedIn(UserProfile profile) {
+    endReason.value = null;
     user.value = profile;
     status.value = AuthStatus.signedIn;
   }
@@ -50,10 +74,18 @@ class SessionController extends GetxController {
   }
 
   Future<void> logout() async {
-    await _repository.logout();
-    user.value = null;
-    status.value = AuthStatus.signedOut;
+    await _bestEffort(_repository.logout);
+    await end(ZlSessionEndReason.loggedOut);
   }
+
+  Future<void> logoutEverywhere() async {
+    await _bestEffort(_repository.logoutEverywhere);
+    await end(ZlSessionEndReason.loggedOut);
+  }
+
+  Future<void> end(ZlSessionEndReason reason) => _hub.end(reason);
+
+  int get generation => _hub.generation;
 
   void lock() {
     if (status.value == AuthStatus.signedIn) status.value = AuthStatus.locked;
@@ -61,5 +93,29 @@ class SessionController extends GetxController {
 
   void unlock() {
     if (status.value == AuthStatus.locked) status.value = AuthStatus.signedIn;
+  }
+
+  Future<void> _bestEffort(Future<void> Function() call) async {
+    try {
+      await call();
+    } on ZlApiException {
+      return;
+    }
+  }
+
+  void _onEnded(ZlSessionEndReason reason) {
+    final wasInSession = status.value == AuthStatus.signedIn || status.value == AuthStatus.locked;
+    if (!wasInSession) return;
+    endReason.value = reason;
+    user.value = null;
+    status.value = AuthStatus.signedOut;
+    final message = SessionCopy.endedMessage(reason);
+    if (message != null) ZlToast.show(message, tone: ZlToastTone.danger, duration: _reasonToastDuration);
+  }
+
+  @override
+  void onClose() {
+    unawaited(_endedSubscription.cancel());
+    super.onClose();
   }
 }

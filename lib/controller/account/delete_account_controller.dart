@@ -1,9 +1,8 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/core/security/zl_session_hub.dart';
 import 'package:zolan/model/account/delete_reason.dart';
 
 class DeleteAccountController extends GetxController {
@@ -14,8 +13,9 @@ class DeleteAccountController extends GetxController {
 
   final Rxn<DeleteReason> reason = Rxn<DeleteReason>();
   final RxString otherText = ''.obs;
-  final RxString confirmation = ''.obs;
   final RxBool isDeleting = false.obs;
+  final RxnString pinError = RxnString();
+  final RxInt pinErrorCount = 0.obs;
 
   bool get canContinue {
     final selected = reason.value;
@@ -23,23 +23,31 @@ class DeleteAccountController extends GetxController {
     return !selected.isOthers || otherText.value.trim().isNotEmpty;
   }
 
-  bool get isConfirmed => confirmation.value.trim().toLowerCase() == AccountCopy.deleteKeyword;
-
   void reset() {
     reason.value = null;
     otherText.value = '';
-    confirmation.value = '';
+    resetPin();
   }
 
-  Future<bool> delete() async {
-    if (!isConfirmed || isDeleting.value) return false;
+  void resetPin() {
+    pinError.value = null;
+    isDeleting.value = false;
+  }
+
+  void clearPinError() => pinError.value = null;
+
+  Future<bool> delete(String pin) async {
+    if (isDeleting.value) return false;
     isDeleting.value = true;
+    pinError.value = null;
     try {
-      await _repository.deleteAccount();
-      await _session.logout();
+      await _repository.deleteAccount(pin: pin);
+      await _session.end(ZlSessionEndReason.deleted);
       return true;
     } on ZlApiException catch (error) {
-      ZlToast.error(error.message);
+      if (error.code.endsSession) return false;
+      pinError.value = error.message;
+      pinErrorCount.value++;
       return false;
     } finally {
       isDeleting.value = false;

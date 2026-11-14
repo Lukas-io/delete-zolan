@@ -1,0 +1,53 @@
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/core/router/wallet_routes.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money_permissions.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+
+abstract final class ZlMoneyNav {
+  static ZlMoneyGuard get _guard => Get.find<ZlMoneyGuard>();
+
+  static Future<bool> allows(BuildContext context, GuardedAction action, {PaymentChannel? channel}) {
+    return _guard.ensure(context, action, channel: channel);
+  }
+
+  static Future<void> startSend(BuildContext context) async {
+    if (!await allows(context, GuardedAction.send) || !context.mounted) return;
+    context.go(PaymentRoutes.payment);
+  }
+
+  static Future<void> startChannel(BuildContext context, PaymentChannel channel, {VoidCallback? onAllowed}) async {
+    if (!await allows(context, GuardedAction.send, channel: channel) || !context.mounted) return;
+    onAllowed?.call();
+    await context.push(PaymentRoutes.recipientOf(channel.code));
+  }
+
+  static Future<void> startAddBeneficiary(BuildContext context) async {
+    if (!await allows(context, GuardedAction.addBeneficiary) || !context.mounted) return;
+    await context.push(PaymentRoutes.recipientOf(PaymentChannel.bank.code));
+  }
+
+  static Future<void> startConvert(BuildContext context, {Currency? currency}) async {
+    if (!await allows(context, GuardedAction.convert) || !context.mounted) return;
+    await context.push(WalletRoutes.convert, extra: currency);
+  }
+
+  static Future<void> startAddMoney(BuildContext context, {Currency? currency}) async {
+    if (!await allows(context, GuardedAction.addMoney) || !context.mounted) return;
+    await context.push(WalletRoutes.addMoney, extra: currency);
+  }
+
+  static Future<bool?> startGetAccount(BuildContext context, Currency currency, {bool replace = false}) async {
+    if (!await allows(context, GuardedAction.createAccount) || !context.mounted) return null;
+    final route = WalletRoutes.getAccountOf(currency.code);
+    if (replace) {
+      context.pushReplacement(route);
+      return null;
+    }
+    return context.push<bool>(route);
+  }
+}

@@ -1,6 +1,9 @@
+import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
@@ -29,6 +32,10 @@ abstract interface class SessionRepository {
 
   Future<void> logout();
 
+  Future<void> logoutEverywhere();
+
+  void discardLocalSession();
+
   Future<void> requestPasswordReset(String email);
 
   Future<void> resetPassword({
@@ -41,15 +48,19 @@ abstract interface class SessionRepository {
 
   Future<void> changePin({required String current, required String next});
 
-  Future<void> deleteAccount();
+  Future<void> deleteAccount({required String pin});
 
   Future<UserProfile?> restoreSession();
 }
 
 class MockSessionRepository implements SessionRepository {
-  MockSessionRepository(this._store);
+  MockSessionRepository(this._store, {ZlTokenStore? tokens}) : _tokens = tokens ?? ZlSecureStore.instance;
+
+  static const String _mockAccessToken = 'mock-access-token';
+  static const String _mockRefreshToken = 'mock-refresh-token';
 
   final MockAccountStore _store;
+  final ZlTokenStore _tokens;
 
   @override
   bool get hasSession => _store.hasSession;
@@ -57,7 +68,7 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<bool> isOnboarded() async {
     await MockLatency.wait();
-    return _store.onboarded;
+    return _store.onboarded || _tokens.hasSession;
   }
 
   @override
@@ -82,7 +93,7 @@ class MockSessionRepository implements SessionRepository {
         'Incorrect email or password. Please try again.',
       );
     }
-    _store.hasSession = true;
+    await _openSession();
     return _store.user;
   }
 
@@ -107,7 +118,7 @@ class MockSessionRepository implements SessionRepository {
       createdAt: DateTime.now(),
     );
     _store.password = draft.password;
-    _store.hasSession = true;
+    await _openSession();
   }
 
   @override
@@ -147,13 +158,25 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<bool> verifyPin(String pin) async {
     await MockLatency.wait();
-    return _isValidPin(pin) && !_isRejectedPin(pin);
+    return _checkPin(pin);
   }
 
   @override
   Future<void> logout() async {
     await MockLatency.wait();
     _store.hasSession = false;
+  }
+
+  @override
+  Future<void> logoutEverywhere() async {
+    await MockLatency.wait();
+    _store.hasSession = false;
+  }
+
+  @override
+  void discardLocalSession() {
+    _store.hasSession = false;
+    _store.failedPinAttempts = 0;
   }
 
   @override
@@ -201,8 +224,8 @@ class MockSessionRepository implements SessionRepository {
     required String next,
   }) async {
     await MockLatency.wait();
-    if (_isRejectedPin(current)) {
-      throw const ZlApiException('Your current PIN is incorrect.');
+    if (current != _store.pin) {
+      throw const ZlApiException('Your current PIN is incorrect.', code: ZlErrorCode.pinIncorrect);
     }
     if (!_isValidPin(next)) {
       throw const ZlApiException('Your PIN must be 6 digits.');
@@ -211,15 +234,41 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({required String pin}) async {
     await MockLatency.wait();
+    if (!_checkPin(pin)) {
+      throw const ZlApiException(SessionCopy.pinIncorrect, code: ZlErrorCode.pinIncorrect);
+    }
     _store.hasSession = false;
   }
 
   @override
   Future<UserProfile?> restoreSession() async {
     await MockLatency.wait();
-    return _store.hasSession ? _store.user : null;
+    return _store.hasSession || _tokens.hasSession ? _store.user : null;
+  }
+
+  Future<void> _openSession() async {
+    _store.hasSession = true;
+    if (!MockSwitches.persistSession.value) return;
+    await _tokens.save(accessToken: _mockAccessToken, refreshToken: _mockRefreshToken);
+  }
+
+  bool _checkPin(String pin) {
+    final limit = MockSwitches.pinLockAfter.value;
+    if (_store.failedPinAttempts >= limit) throw _pinLocked();
+    if (pin == _store.pin) {
+      _store.failedPinAttempts = 0;
+      return true;
+    }
+    _store.failedPinAttempts++;
+    if (_store.failedPinAttempts >= limit) throw _pinLocked();
+    return false;
+  }
+
+  ZlApiException _pinLocked() {
+    MockLatency.onSessionEnd?.call(ZlErrorCode.pinLocked);
+    return const ZlApiException(SessionCopy.pinLocked, code: ZlErrorCode.pinLocked);
   }
 
   bool _isValidPin(String pin) => RegExp(r'^(\d{4}|\d{6})$').hasMatch(pin);
