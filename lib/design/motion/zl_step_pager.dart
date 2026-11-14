@@ -4,13 +4,32 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
 class ZlPageTurn {
-  ZlPageTurn({required this.duration, required this.curve, required this.shift, required this.scaleDrop});
+  ZlPageTurn({
+    required this.duration,
+    required this.curve,
+    required this.shift,
+    this.scaleDrop = 0,
+    this.rise = 0,
+    this.lift = 0,
+    this.enter = const Interval(0.05, 0.7, curve: ZlMotion.fadeCurve),
+    this.exit = const Interval(0.2, 0.9, curve: ZlMotion.fadeExitCurve),
+  });
 
   static final ZlPageTurn page = ZlPageTurn(
     duration: ZlMotion.pageTurn,
     curve: ZlMotion.pageTurnCurve,
     shift: 52,
     scaleDrop: 0.08,
+  );
+
+  static final ZlPageTurn step = ZlPageTurn(
+    duration: const Duration(milliseconds: 700),
+    curve: ZlMotion.pageTurnCurve,
+    shift: -20,
+    rise: 12,
+    lift: 6,
+    enter: const Interval(0.3, 0.9, curve: ZlMotion.fadeCurve),
+    exit: const Interval(0.05, 0.5, curve: ZlMotion.fadeExitCurve),
   );
 
   static final ZlPageTurn gentle = ZlPageTurn(
@@ -24,13 +43,14 @@ class ZlPageTurn {
   final Curve curve;
   final double shift;
   final double scaleDrop;
+  final double rise;
+  final double lift;
+  final Interval enter;
+  final Interval exit;
 }
 
 class ZlStepPager extends StatefulWidget {
   const ZlStepPager({super.key, required this.index, required this.child, this.onSettled, this.turn});
-
-  static const Interval _enter = Interval(0.05, 0.7, curve: ZlMotion.fadeCurve);
-  static const Interval _exit = Interval(0.2, 0.9, curve: ZlMotion.fadeExitCurve);
 
   final int index;
   final Widget child;
@@ -97,11 +117,12 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
     final presence = isStill
         ? 1 - distance.abs()
         : distance > 0
-        ? 1 - ZlStepPager._exit.transform(distance)
-        : ZlStepPager._enter.transform(1 + distance);
+        ? 1 - _style.exit.transform(distance)
+        : _style.enter.transform(1 + distance);
     final away = 1 - presence;
     final dx = isStill ? 0.0 : -distance * width + distance * _style.shift;
     final scale = isStill ? 1.0 : 1 - _style.scaleDrop * away;
+    final dy = isStill ? 0.0 : (distance > 0 ? -away * _style.lift : away * _style.rise);
     return KeyedSubtree(
       key: child.key,
       child: IgnorePointer(
@@ -111,7 +132,7 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
           child: Opacity(
             opacity: presence,
             child: Transform(
-              transform: Matrix4.diagonal3Values(scale, scale, 1)..setTranslationRaw(dx, 0, 0),
+              transform: Matrix4.diagonal3Values(scale, scale, 1)..setTranslationRaw(dx, dy, 0),
               alignment: Alignment.center,
               child: RepaintBoundary(child: child),
             ),

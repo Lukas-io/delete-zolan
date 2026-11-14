@@ -106,6 +106,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     children: [
                       Expanded(
                         child: ZlStepPager(
+                          turn: ZlPageTurn.step,
                           index: step.index,
                           onSettled: _onSettled,
                           child: KeyedSubtree(key: ValueKey(step), child: _step(step)),
