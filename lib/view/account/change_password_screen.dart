@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -66,7 +67,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AccountCopy.changePasswordTitle, style: context.type.h4),
+                  ZlLargeTitle(AccountCopy.changePasswordTitle, style: context.type.h4),
                   const SizedBox(height: ZlSpace.s1),
                   Text(AccountCopy.changePasswordHint, style: context.type.body.copyWith(color: c.inkMuted)),
                   const SizedBox(height: ZlSpace.s6),

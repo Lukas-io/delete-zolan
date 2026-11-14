@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
@@ -33,9 +34,7 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
     final needle = _query.trim().toLowerCase();
     return [
       for (final item in PayoutCurrency.values)
-        if (needle.isEmpty ||
-            item.code.toLowerCase().contains(needle) ||
-            item.name.toLowerCase().contains(needle))
+        if (needle.isEmpty || item.code.toLowerCase().contains(needle) || item.name.toLowerCase().contains(needle))
           item,
     ];
   }
@@ -50,58 +49,48 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
     final visible = _visible;
     return ZlScaffold(
       appBar: const ZlAppBar(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: Semantics(
-              header: true,
-              child: Text(PaymentCopy.currencyTitle, style: context.type.h4),
-            ).zlEnter(context),
-          ),
-          const SizedBox(height: ZlSpace.group),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: PaymentSearchField(
-              onChanged: (value) => setState(() => _query = value),
+      body: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ZlLargeTitle(PaymentCopy.currencyTitle, style: context.type.h4).zlEnter(context),
+                  const SizedBox(height: ZlSpace.group),
+                  PaymentSearchField(onChanged: (value) => setState(() => _query = value)),
+                  const SizedBox(height: ZlSpace.s5),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: ZlSpace.s5),
-          Expanded(
-            child: visible.isEmpty
-                ? const Center(
-                    child: ZlEmptyState(
-                      title: PaymentCopy.noCurrencyTitle,
-                      body: PaymentCopy.noCurrencyBody,
-                    ),
-                  )
-                : ListView(
-                    padding: const EdgeInsets.only(
-                      left: ZlSpace.gutter,
-                      right: ZlSpace.gutter,
-                      bottom: ZlSpace.s6,
-                    ),
-                    children: [
-                      Text(
-                        PaymentCopy.popularCurrency,
-                        style: context.type.bodyMedium,
-                      ),
-                      const SizedBox(height: ZlSpace.s3),
-                      for (var i = 0; i < visible.length; i++)
-                        ZlListRow(
-                          title: visible[i].code,
-                          subtitle: visible[i].name,
-                          leading: ZlFlag(
-                            asset: visible[i].flagAsset,
-                            size: ZlSize.flagLeading,
-                          ),
-                          showsChevron: false,
-                          onTap: () => _pick(visible[i]),
-                        ).zlEnter(context, index: i),
-                    ],
-                  ),
-          ),
+          if (visible.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: ZlEmptyState(title: PaymentCopy.noCurrencyTitle, body: PaymentCopy.noCurrencyBody),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.only(left: ZlSpace.gutter, right: ZlSpace.gutter, bottom: ZlSpace.s6),
+              sliver: SliverList.list(
+                children: [
+                  Text(PaymentCopy.popularCurrency, style: context.type.bodyMedium),
+                  const SizedBox(height: ZlSpace.s3),
+                  for (var i = 0; i < visible.length; i++)
+                    ZlListRow(
+                      title: visible[i].code,
+                      subtitle: visible[i].name,
+                      leading: ZlFlag(asset: visible[i].flagAsset, size: ZlSize.flagLeading),
+                      showsChevron: false,
+                      onTap: () => _pick(visible[i]),
+                    ).zlEnter(context, index: i),
+                ],
+              ),
+            ),
         ],
       ),
     );

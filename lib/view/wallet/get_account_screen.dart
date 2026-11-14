@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -67,7 +68,7 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         children: [
-          Text(WalletCopy.bvnTitle, style: context.type.h4),
+          ZlLargeTitle(WalletCopy.bvnTitle, style: context.type.h4),
           const SizedBox(height: ZlSpace.s2),
           Text(WalletCopy.bvnBody, style: context.type.body.copyWith(color: c.inkSubtle)),
           const SizedBox(height: ZlSpace.s6),

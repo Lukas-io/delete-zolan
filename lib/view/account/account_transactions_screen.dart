@@ -64,48 +64,55 @@ class _AccountTransactionsScreenState extends State<AccountTransactionsScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: ZlTextField(
-              placeholder: AccountCopy.searchPlaceholder,
-              leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: c.inkPlaceholder),
-              keyboardType: TextInputType.text,
-              textInputAction: TextInputAction.search,
-              textCapitalization: TextCapitalization.none,
-              autocorrect: false,
-              enableSuggestions: false,
-              showsClear: true,
-              onChanged: _controller.search,
+      body: Obx(() {
+        final state = _controller.state.value;
+        final items = _controller.items.toList();
+        final hasList = state == LoadState.loaded && items.isNotEmpty;
+        return CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s2),
+                child: ZlTextField(
+                  placeholder: AccountCopy.searchPlaceholder,
+                  leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: c.inkPlaceholder),
+                  keyboardType: TextInputType.text,
+                  textInputAction: TextInputAction.search,
+                  textCapitalization: TextCapitalization.none,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  showsClear: true,
+                  onChanged: _controller.search,
+                ),
+              ),
             ),
-          ),
-          Expanded(child: Obx(_body)),
-        ],
-      ),
+            if (hasList)
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
+                sliver: SliverList.builder(
+                  itemCount: items.length,
+                  itemBuilder: (context, index) => AccountTransactionRow(
+                    transaction: items[index],
+                    onTap: () => context.push(HomeRoutes.transactionDetailOf(items[index].id)),
+                  ).zlEnter(context, index: index),
+                ),
+              )
+            else
+              SliverFillRemaining(hasScrollBody: false, child: _placeholder(state)),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _body() {
-    switch (_controller.state.value) {
-      case LoadState.idle:
-      case LoadState.loading:
-        return const ZlContentSpinner(size: 24);
-      case LoadState.failed:
-        return ZlStateCard(onAction: _controller.load);
-      case LoadState.loaded:
-        final items = _controller.items;
-        if (items.isEmpty) {
-          return const ZlEmptyState(title: AccountCopy.noTransactionsTitle, body: AccountCopy.noTransactionsBody);
-        }
-        return ListView.builder(
-          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
-          itemCount: items.length,
-          itemBuilder: (context, index) => AccountTransactionRow(
-            transaction: items[index],
-            onTap: () => context.push(HomeRoutes.transactionDetailOf(items[index].id)),
-          ).zlEnter(context, index: index),
-        );
-    }
+  Widget _placeholder(LoadState state) {
+    return switch (state) {
+      LoadState.failed => ZlStateCard(onAction: _controller.load),
+      LoadState.loaded => const Center(
+        child: ZlEmptyState(title: AccountCopy.noTransactionsTitle, body: AccountCopy.noTransactionsBody),
+      ),
+      _ => const ZlContentSpinner(size: 24),
+    };
   }
 }

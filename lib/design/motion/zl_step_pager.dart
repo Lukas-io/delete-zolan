@@ -23,7 +23,7 @@ class ZlPageTurn {
   );
 
   static ZlPageTurn get step => ZlPageTurn(
-    duration: const Duration(milliseconds: 850),
+    duration: const Duration(milliseconds: 700),
     curve: Sprung(30),
     shift: -20,
     rise: 12,

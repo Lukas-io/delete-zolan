@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
+import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
@@ -42,18 +44,15 @@ class _RecipientScreenState extends State<RecipientScreen> {
   @override
   void initState() {
     super.initState();
-    if (_payment.channel.value != widget.channel) {
-      _payment.start(widget.channel);
-    }
+    final isStale = _payment.channel.value != widget.channel || _payment.recipientsState.value == LoadState.idle;
+    if (isStale) _payment.start(widget.channel);
   }
 
   void _newRecipient() {
     _payment.startNewRecipient();
     final code = widget.channel.code;
     context.push(
-      widget.channel == PaymentChannel.bank
-          ? PaymentRoutes.currencyOf(code)
-          : PaymentRoutes.recipientDetailsOf(code),
+      widget.channel == PaymentChannel.bank ? PaymentRoutes.currencyOf(code) : PaymentRoutes.recipientDetailsOf(code),
     );
   }
 
@@ -73,42 +72,44 @@ class _RecipientScreenState extends State<RecipientScreen> {
       appBar: const ZlAppBar(),
       body: Obx(() {
         final state = _payment.recipientsState.value;
-        final hasSaved = _payment.recipients.isNotEmpty;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _gutter(
-              Semantics(
-                header: true,
-                child: Text(PaymentCopy.recipientTitle, style: context.type.h4),
-              ).zlEnter(context),
-            ),
-            const SizedBox(height: ZlSpace.group),
-            if (hasSaved) ...[
-              _gutter(
-                ZlButton(
-                  label: PaymentCopy.sendToNewRecipient,
-                  leading: ZlIcons.plus,
-                  variant: ZlButtonVariant.outlined,
-                  onPressed: _newRecipient,
-                ),
-              ),
-              const SizedBox(height: ZlSpace.s6),
+        final visible = state == LoadState.loaded ? _payment.filteredRecipients : const <Beneficiary>[];
+        return ZlPullRefresh(
+          onRefresh: _payment.loadRecipients,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(child: _header(context)),
+              if (visible.isNotEmpty)
+                _list(context, visible)
+              else
+                SliverFillRemaining(hasScrollBody: false, child: _placeholder(state)),
             ],
-            _gutter(
-              PaymentSearchField(
-                onChanged: (value) => _payment.query.value = value,
-              ),
-            ),
-            if (_payment.hasRecipientCurrencyFilter) ...[
-              const SizedBox(height: ZlSpace.s4),
-              _currencyFilters(),
-            ],
-            const SizedBox(height: ZlSpace.s6),
-            Expanded(child: _content(context, state)),
-          ],
+          ),
         );
       }),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _gutter(ZlLargeTitle(PaymentCopy.recipientTitle, style: context.type.h4).zlEnter(context)),
+        const SizedBox(height: ZlSpace.group),
+        _gutter(
+          ZlButton(
+            label: PaymentCopy.sendToNewRecipient,
+            leading: ZlIcons.plus,
+            variant: ZlButtonVariant.outlined,
+            onPressed: _newRecipient,
+          ),
+        ),
+        const SizedBox(height: ZlSpace.s6),
+        _gutter(PaymentSearchField(onChanged: (value) => _payment.query.value = value)),
+        if (_payment.hasRecipientCurrencyFilter) ...[const SizedBox(height: ZlSpace.s4), _currencyFilters()],
+        const SizedBox(height: ZlSpace.s6),
+      ],
     );
   }
 
@@ -146,53 +147,40 @@ class _RecipientScreenState extends State<RecipientScreen> {
     );
   }
 
-  Widget _content(BuildContext context, LoadState state) {
-    if (state == LoadState.failed) {
-      return ZlStateCard(onAction: _payment.loadRecipients);
-    }
-    if (state != LoadState.loaded) return const ZlContentSpinner();
-    final visible = _payment.filteredRecipients;
-    if (visible.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: ZlSpace.s6, left: ZlSpace.gutter, right: ZlSpace.gutter),
-          child: ZlEmptyState(
-            title: PaymentCopy.noRecipientTitle,
-            body: PaymentCopy.noRecipientBody,
-            actionLabel: _payment.recipients.isEmpty
-                ? PaymentCopy.sendToNewRecipient
-                : null,
-            onAction: _newRecipient,
-          ),
+  Widget _placeholder(LoadState state) {
+    return switch (state) {
+      LoadState.failed => ZlStateCard(onAction: _payment.loadRecipients),
+      LoadState.loaded => const Padding(
+        padding: EdgeInsets.only(bottom: ZlSpace.s6, left: ZlSpace.gutter, right: ZlSpace.gutter),
+        child: Center(
+          child: ZlEmptyState(title: PaymentCopy.noRecipientTitle, body: PaymentCopy.noRecipientBody),
         ),
-      );
-    }
-    final c = context.colors;
-    return ListView(
+      ),
+      _ => const ZlContentSpinner(),
+    };
+  }
+
+  Widget _list(BuildContext context, List<Beneficiary> visible) {
+    return SliverPadding(
       padding: const EdgeInsets.only(left: ZlSpace.gutter, right: ZlSpace.gutter, bottom: ZlSpace.s6),
-      children: [
-        Text(
-          PaymentCopy.allRecipients,
-          style: context.type.bodyMedium.copyWith(color: c.ink),
-        ),
-        const SizedBox(height: ZlSpace.s2h),
-        for (var i = 0; i < visible.length; i++)
-          _RecipientTile(
-            beneficiary: visible[i],
-            onTap: () => _pick(visible[i]),
-            onMore: () => _more(visible[i]),
-          ).zlEnter(context, index: i),
-      ],
+      sliver: SliverList.list(
+        children: [
+          Text(PaymentCopy.allRecipients, style: context.type.bodyMedium.copyWith(color: context.colors.ink)),
+          const SizedBox(height: ZlSpace.s2h),
+          for (var i = 0; i < visible.length; i++)
+            _RecipientTile(
+              beneficiary: visible[i],
+              onTap: () => _pick(visible[i]),
+              onMore: () => _more(visible[i]),
+            ).zlEnter(context, index: i),
+        ],
+      ),
     );
   }
 }
 
 class _RecipientTile extends StatelessWidget {
-  const _RecipientTile({
-    required this.beneficiary,
-    required this.onTap,
-    required this.onMore,
-  });
+  const _RecipientTile({required this.beneficiary, required this.onTap, required this.onMore});
 
   final Beneficiary beneficiary;
   final VoidCallback onTap;
@@ -214,11 +202,7 @@ class _RecipientTile extends StatelessWidget {
           onTap: onMore,
           child: Padding(
             padding: const EdgeInsets.all(ZlSpace.s1),
-            child: ZlIcon(
-              ZlIcons.platformMore,
-              size: ZlSize.iconField,
-              color: context.colors.inkSubtle,
-            ),
+            child: ZlIcon(ZlIcons.platformMore, size: ZlSize.iconField, color: context.colors.inkSubtle),
           ),
         ),
       ),
