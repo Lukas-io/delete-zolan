@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
 class ZlCheckbox extends StatelessWidget {
@@ -47,27 +48,33 @@ class ZlCheckRow extends StatelessWidget {
   final String label;
   final bool isMet;
 
+  static const double _size = 16;
+  static const double _checkSize = 12;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AnimatedContainer(
-          duration: ZlMotion.of(context, ZlMotion.quick),
-          width: 16,
-          height: 16,
-          decoration: BoxDecoration(
-            color: isMet ? c.brandSoft : c.surface1,
-            shape: BoxShape.circle,
-            border: Border.all(color: isMet ? c.brand : c.lineStrong),
+    return Semantics(
+      checked: isMet,
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: ZlMotion.of(context, ZlMotion.quick),
+            curve: ZlMotion.fadeCurve,
+            width: _size,
+            height: _size,
+            decoration: BoxDecoration(
+              color: isMet ? c.successSoft : c.surface1,
+              shape: BoxShape.circle,
+              border: Border.all(color: isMet ? c.success : c.line),
+            ),
+            alignment: Alignment.center,
+            child: isMet ? ZlIcon(ZlIcons.check, size: _checkSize, color: c.success) : null,
           ),
-          alignment: Alignment.center,
-          child: isMet ? ZlIcon(ZlIcons.check, size: 12, color: c.brand) : null,
-        ),
-        const SizedBox(width: 8),
-        Expanded(child: Text(label, style: context.type.smallMedium.copyWith(color: c.ink.withValues(alpha: 0.85)))),
-      ],
+          const SizedBox(width: ZlSpace.s2),
+          Expanded(child: Text(label, style: context.type.small.copyWith(color: c.inkMuted))),
+        ],
+      ),
     );
   }
 }

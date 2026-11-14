@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
@@ -17,9 +19,15 @@ class MockLedger {
   final List<TransactionRecord> transactions = [];
   final List<AppNotification> notifications = [];
 
+  final StreamController<void> _changes = StreamController<void>.broadcast();
+
   int _transactionSequence = 2000;
   int _notificationSequence = 500;
   int _referenceSequence = 7400;
+
+  Stream<void> get changes => _changes.stream;
+
+  void notifyChanged() => _changes.add(null);
 
   Wallet wallet(Currency currency) {
     return wallets[currency] ??

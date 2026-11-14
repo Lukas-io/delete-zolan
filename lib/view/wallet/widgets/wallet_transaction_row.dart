@@ -35,7 +35,7 @@ class WalletTransactionRow extends StatelessWidget {
   Widget _avatar() {
     if (_isConversion) {
       final other = _isCredit ? record.amount.currency : record.counterAmount?.currency;
-      return ZlAvatar(icon: ZlIcons.convert, badge: other);
+      return ZlAvatar(icon: ZlIcons.convert, badgeAsset: other?.flagAsset);
     }
     if (record.isCredit) return ZlAvatar(initials: WalletFormat.initials(record.counterparty));
     return const ZlAvatar(icon: ZlIcons.arrowUp);

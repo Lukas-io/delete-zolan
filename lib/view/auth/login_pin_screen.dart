@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
+import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/view/auth/widgets/login_pin_view.dart';
+import 'package:zolan/design/widgets/zl_link_text.dart';
+import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 
 class LoginPinScreen extends StatefulWidget {
   const LoginPinScreen({super.key});
@@ -37,15 +39,19 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
   @override
   Widget build(BuildContext context) {
     return Obx(
-      () => LoginPinView(
-        name: _controller.firstName,
-        errorText: _controller.pinError.value,
-        errorCount: _controller.pinErrorCount.value,
+      () => ZlPinScaffold(
+        title: AuthLoginCopy.welcomeBack(_controller.firstName),
+        subtitle: AuthLoginCopy.pinSubtitle,
+        isCentered: true,
+        keepsPinOnError: true,
+        showsBack: false,
+        error: _controller.pinError.value,
+        errorSignal: _controller.pinErrorCount.value,
         isLoading: _controller.isVerifyingPin,
         onCompleted: _verify,
         onChanged: _controller.clearPinError,
-        onForgot: () => context.push(AuthRoutes.forgotEmail),
-        onLogout: _logout,
+        accessory: ZlTextLink(label: AuthLoginCopy.pinForgotPassword, onTap: () => context.push(AuthRoutes.forgotEmail)),
+        footer: ZlLinkText(text: AuthLoginCopy.notYourAccount, link: AuthLoginCopy.logOut, onTap: _logout),
       ),
     );
   }

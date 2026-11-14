@@ -3,8 +3,8 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/model/account/pin_step.dart';
-import 'package:zolan/view/account/widgets/account_pin_pad.dart';
 
 class ChangePinScreen extends StatefulWidget {
   const ChangePinScreen({super.key});
@@ -37,11 +37,11 @@ class _ChangePinScreenState extends State<ChangePinScreen> {
   Widget build(BuildContext context) {
     return Obx(() {
       final (title, subtitle) = _copy(_security.pinStep.value);
-      return AccountPinPad(
+      return ZlPinScaffold(
         title: title,
         subtitle: subtitle,
         error: _security.pinError.value,
-        errorCount: _security.pinErrorCount.value,
+        errorSignal: _security.pinErrorCount.value,
         isLoading: _security.isCheckingPin.value,
         onCompleted: _submit,
       );

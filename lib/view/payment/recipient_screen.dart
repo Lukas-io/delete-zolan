@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -10,6 +11,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_avatar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
@@ -20,7 +22,6 @@ import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
-import 'package:zolan/view/payment/widgets/payment_rows.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
 
@@ -157,7 +158,7 @@ class _RecipientTile extends StatelessWidget {
     return ZlListRow(
       title: beneficiary.name,
       subtitle: recipient.shortSubtitle,
-      leading: PaymentRecipientAvatar(recipient: recipient),
+      leading: ZlAvatar(initials: ZlFormat.initials(recipient.name), badgeAsset: recipient.payout.flagAsset),
       trailing: Semantics(
         button: true,
         label: PaymentCopy.moreTitle,

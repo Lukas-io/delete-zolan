@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:zolan/core/data/mock_latency.dart';
@@ -14,6 +15,8 @@ import 'package:zolan/model/wallet/rate.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 abstract interface class WalletRepository {
+  Stream<void> get changes;
+
   Future<List<Wallet>> getWallets();
 
   Future<Wallet> getWallet(Currency currency);
@@ -67,6 +70,9 @@ class MockWalletRepository implements WalletRepository {
 
   final MockLedger _ledger;
   final Random _random = Random();
+
+  @override
+  Stream<void> get changes => _ledger.changes;
 
   @override
   Future<List<Wallet>> getWallets() async {
@@ -134,6 +140,7 @@ class MockWalletRepository implements WalletRepository {
           '${record.amount.formatted} has been added to your ${currency.name} wallet.',
       kind: NotificationKind.transaction,
     );
+    _ledger.notifyChanged();
     return record;
   }
 
@@ -180,6 +187,7 @@ class MockWalletRepository implements WalletRepository {
       body: 'You converted ${quote.from.formatted} to ${quote.to.formatted}.',
       kind: NotificationKind.transaction,
     );
+    _ledger.notifyChanged();
     return record;
   }
 
@@ -233,6 +241,7 @@ class MockWalletRepository implements WalletRepository {
       kind: NotificationKind.transaction,
     );
     if (!settlesInstantly) _ledger.settleLater(record.id);
+    _ledger.notifyChanged();
     return record;
   }
 

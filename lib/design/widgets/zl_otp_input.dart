@@ -14,6 +14,7 @@ class ZlOtpInput extends StatefulWidget {
     this.onChanged,
     this.autofocus = true,
     this.isMasked = false,
+    this.showsErrorText = true,
   });
 
   final int length;
@@ -23,6 +24,7 @@ class ZlOtpInput extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final bool autofocus;
   final bool isMasked;
+  final bool showsErrorText;
 
   @override
   State<ZlOtpInput> createState() => _ZlOtpInputState();
@@ -105,7 +107,7 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
             ),
           ],
         ),
-        if (hasError) ...[
+        if (hasError && widget.showsErrorText) ...[
           const SizedBox(height: ZlSpace.s2),
           ZlFieldHelper(error: widget.error),
         ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
@@ -22,6 +24,20 @@ class WalletController extends GetxController {
   final RxList<Wallet> wallets = <Wallet>[].obs;
   final RxList<TransactionRecord> history = <TransactionRecord>[].obs;
   final RxBool isBalanceHidden = false.obs;
+
+  StreamSubscription<void>? _changes;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _changes = _wallets.changes.listen((_) => load(isQuiet: true));
+  }
+
+  @override
+  void onClose() {
+    _changes?.cancel();
+    super.onClose();
+  }
 
   Wallet walletOf(Currency currency) {
     for (final wallet in wallets) {

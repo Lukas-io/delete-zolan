@@ -3,8 +3,8 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 
-class AccountTextArea extends StatefulWidget {
-  const AccountTextArea({super.key, required this.controller, this.onChanged, this.autofocus = false});
+class ZlTextArea extends StatefulWidget {
+  const ZlTextArea({super.key, required this.controller, this.onChanged, this.autofocus = false});
 
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
@@ -13,10 +13,10 @@ class AccountTextArea extends StatefulWidget {
   static const double height = 112;
 
   @override
-  State<AccountTextArea> createState() => _AccountTextAreaState();
+  State<ZlTextArea> createState() => _ZlTextAreaState();
 }
 
-class _AccountTextAreaState extends State<AccountTextArea> {
+class _ZlTextAreaState extends State<ZlTextArea> {
   final FocusNode _focus = FocusNode();
 
   @override
@@ -38,7 +38,7 @@ class _AccountTextAreaState extends State<AccountTextArea> {
     final c = context.colors;
     return TextFieldTapRegion(
       child: ZlFieldFrame(
-        height: AccountTextArea.height,
+        height: ZlTextArea.height,
         isFocused: _focus.hasFocus,
         padding: const EdgeInsets.all(ZlSpace.s3),
         child: TextField(

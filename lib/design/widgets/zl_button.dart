@@ -7,7 +7,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_palette.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
 
-enum ZlButtonVariant { primary, secondary, gray, outlined, text, destructive }
+enum ZlButtonVariant { primary, secondary, gray, outlined, text, destructive, danger }
 
 enum ZlButtonSize {
   regular(ZlSize.button, ZlSpace.s4),
@@ -77,6 +77,7 @@ class ZlButton extends StatefulWidget {
       pressed: Color.alphaBlend(c.dangerAction.withValues(alpha: 0.12), c.dangerRing),
       foreground: c.dangerAction,
     ),
+    ZlButtonVariant.danger => ZlButtonColors(background: c.danger, pressed: c.dangerStrong, foreground: c.onDanger),
   };
 
   @override

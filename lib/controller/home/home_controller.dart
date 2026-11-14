@@ -25,8 +25,15 @@ class HomeController extends GetxController {
   final RxBool isBalanceHidden = false.obs;
 
   Timer? _kycWatch;
+  StreamSubscription<void>? _changes;
   int _generation = 0;
   bool _isClosed = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _changes = _wallets.changes.listen((_) => reload());
+  }
 
   bool get isVerified => kycStatus.value.isVerified;
 
@@ -79,6 +86,7 @@ class HomeController extends GetxController {
   void onClose() {
     _isClosed = true;
     _kycWatch?.cancel();
+    _changes?.cancel();
     super.onClose();
   }
 }

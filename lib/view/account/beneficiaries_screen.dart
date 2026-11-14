@@ -158,7 +158,7 @@ class _BeneficiaryRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           child: Row(
             children: [
-              ZlAvatar(initials: beneficiary.initials, badge: beneficiary.currency),
+              ZlAvatar(initials: beneficiary.initials, badgeAsset: beneficiary.currency.flagAsset),
               const SizedBox(width: ZlSpace.s3),
               Expanded(
                 child: Column(

@@ -9,14 +9,13 @@ import 'package:zolan/design/widgets/zl_phone_field.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/model/auth/signup_countries.dart';
 
 Future<ZlDialCode?> showSignupCountrySheet(BuildContext context, {ZlDialCode? selected}) {
   return showZlSheet<ZlDialCode>(
     context,
     title: AuthSignupCopy.countrySheetTitle,
     builder: (sheetContext) => _CountryList(
-      options: SignupCountries.all,
+      options: ZlDialCode.all,
       selected: selected,
       titleOf: (option) => option.country,
       onPick: (option) => Navigator.of(sheetContext).pop(option),
@@ -50,8 +49,8 @@ class _SearchableCountryListState extends State<_SearchableCountryList> {
 
   List<ZlDialCode> get _matches {
     final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return SignupCountries.all;
-    return SignupCountries.all
+    if (query.isEmpty) return ZlDialCode.all;
+    return ZlDialCode.all
         .where((option) => option.country.toLowerCase().contains(query) || option.dial.contains(query))
         .toList();
   }

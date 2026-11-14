@@ -15,7 +15,7 @@ import 'package:zolan/design/widgets/zl_check.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/model/account/delete_reason.dart';
-import 'package:zolan/view/account/widgets/account_text_area.dart';
+import 'package:zolan/design/widgets/zl_text_area.dart';
 import 'package:zolan/view/account/widgets/delete_confirm_sheet.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
@@ -75,7 +75,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   isVisible: _controller.reason.value?.isOthers ?? false,
                   child: Padding(
                     padding: const EdgeInsets.only(top: ZlSpace.s2),
-                    child: AccountTextArea(
+                    child: ZlTextArea(
                       controller: _otherText,
                       onChanged: (value) => _controller.otherText.value = value,
                     ),

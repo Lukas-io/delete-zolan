@@ -20,12 +20,11 @@ class ZlDialCode {
 
   static const List<ZlDialCode> all = [
     nigeria,
-    ZlDialCode('United Kingdom', '+44', 'assets/flags/gbp.svg'),
-    ZlDialCode('United States', '+1', 'assets/flags/usd.svg'),
-    ZlDialCode('China', '+86', 'assets/flags/cny.svg'),
-    ZlDialCode('Kenya', '+254', 'assets/flags/kes.svg'),
     ZlDialCode('Ghana', '+233', 'assets/flags/ghs.svg'),
     ZlDialCode('South Africa', '+27', 'assets/flags/zar.svg'),
+    ZlDialCode('Kenya', '+254', 'assets/flags/kes.svg'),
+    ZlDialCode('United States of America', '+1', 'assets/flags/usd.svg'),
+    ZlDialCode('China', '+86', 'assets/flags/cny.svg'),
   ];
 
   @override

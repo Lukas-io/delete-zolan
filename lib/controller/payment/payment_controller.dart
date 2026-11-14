@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:zolan/controller/home/home_controller.dart';
-import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -242,18 +240,10 @@ class PaymentController extends GetxController {
       );
       record.value = result.record;
       failureMessage.value = result.message;
-      if (result.isApproved) _refreshBalances();
+      if (result.isApproved) loadWallets();
       return result;
     } finally {
       isSubmitting.value = false;
-    }
-  }
-
-  void _refreshBalances() {
-    loadWallets();
-    if (Get.isRegistered<HomeController>()) Get.find<HomeController>().reload();
-    if (Get.isRegistered<WalletController>()) {
-      Get.find<WalletController>().load(isQuiet: true);
     }
   }
 

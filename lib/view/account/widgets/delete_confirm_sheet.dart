@@ -7,7 +7,6 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/view/account/widgets/account_danger_button.dart';
 
 Future<bool> showDeleteConfirmSheet(BuildContext context, DeleteAccountController controller) async {
   controller.confirmation.value = '';
@@ -54,8 +53,9 @@ class _DeleteConfirmBody extends StatelessWidget {
           ),
           const SizedBox(height: ZlSpace.s4),
           Obx(
-            () => AccountDangerButton(
+            () => ZlButton(
               label: AccountCopy.deleteConfirm,
+              variant: ZlButtonVariant.danger,
               isLoading: controller.isDeleting.value,
               onPressed: controller.isConfirmed ? _delete : null,
             ),

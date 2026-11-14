@@ -135,32 +135,3 @@ class AccountSimpleRow extends StatelessWidget {
     );
   }
 }
-
-class AccountDetailRow extends StatelessWidget {
-  const AccountDetailRow({super.key, required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
-          const SizedBox(width: ZlSpace.s4),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: context.type.bodyMedium.copyWith(color: c.ink),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

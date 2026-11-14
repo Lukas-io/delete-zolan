@@ -8,7 +8,6 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_phone_field.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
-import 'package:zolan/model/auth/signup_countries.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
 import 'package:zolan/view/auth/widgets/signup_scaffold.dart';
@@ -32,7 +31,7 @@ class _SignupDetailsScreenState extends State<SignupDetailsScreen> {
   ZlDialCode? get _selected {
     final name = _controller.country.value;
     if (name == null) return null;
-    return SignupCountries.all.firstWhere((option) => option.country == name, orElse: () => SignupCountries.nigeria);
+    return ZlDialCode.all.firstWhere((option) => option.country == name, orElse: () => ZlDialCode.nigeria);
   }
 
   Future<void> _pickCountry() async {
