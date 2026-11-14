@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -143,21 +144,29 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
               onTap: () => _pickRange(option),
             ),
         ]),
-        const SizedBox(height: ZlSpace.s4),
-        ZlTextField(
-          label: HomeCopy.from,
-          placeholder: HomeCopy.datePlaceholder,
-          controller: _fromText,
-          leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
-          onTap: () => _pickDate(isFrom: true),
-        ),
-        const SizedBox(height: ZlSpace.s4),
-        ZlTextField(
-          label: HomeCopy.to,
-          placeholder: HomeCopy.datePlaceholder,
-          controller: _toText,
-          leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
-          onTap: () => _pickDate(isFrom: false),
+        ZlReveal(
+          isVisible: _range == DateRangeOption.custom,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: ZlSpace.s4),
+              ZlTextField(
+                label: HomeCopy.from,
+                placeholder: HomeCopy.datePlaceholder,
+                controller: _fromText,
+                leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
+                onTap: () => _pickDate(isFrom: true),
+              ),
+              const SizedBox(height: ZlSpace.s4),
+              ZlTextField(
+                label: HomeCopy.to,
+                placeholder: HomeCopy.datePlaceholder,
+                controller: _toText,
+                leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
+                onTap: () => _pickDate(isFrom: false),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: ZlSpace.s6),
         Row(
