@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/security/zl_app_lock.dart';
+import 'package:zolan/core/services/zl_external_links.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 import 'package:zolan/view/account/widgets/account_svg_icon.dart';
 
@@ -47,12 +45,6 @@ class SupportScreen extends StatelessWidget {
     ),
   ];
 
-  Future<void> _open(_Contact contact) async {
-    ZlAppLock.pauseFor(ZlLockPolicy.externalLinkPause);
-    final isOpened = await launchUrl(Uri.parse(contact.url), mode: LaunchMode.externalApplication);
-    if (!isOpened) ZlToast.error(AccountCopy.supportUnavailable);
-  }
-
   @override
   Widget build(BuildContext context) {
     final brand = context.colors.brand;
@@ -65,7 +57,7 @@ class SupportScreen extends StatelessWidget {
             AccountSimpleRow(
               title: _contacts[i].title,
               leading: _contacts[i].icon(brand),
-              onTap: () => _open(_contacts[i]),
+              onTap: () => ZlExternalLinks.open(_contacts[i].url),
             ).zlEnter(context, index: i),
         ],
       ),

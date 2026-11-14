@@ -5,6 +5,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 
 enum ZlResultTone { success, failure }
@@ -88,15 +89,11 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
             children: [
               art,
               const SizedBox(height: ZlSpace.s6),
-              Text(widget.title, textAlign: TextAlign.center, style: context.type.h4),
+              ZlBalancedText(widget.title, style: context.type.h4),
               const SizedBox(height: ZlSpace.s1),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 280),
-                child: Text(
-                  widget.body,
-                  textAlign: TextAlign.center,
-                  style: context.type.body.copyWith(color: c.inkSubtle),
-                ),
+                child: ZlBalancedText(widget.body, style: context.type.body.copyWith(color: c.inkSubtle)),
               ),
             ],
           ).zlEnter(context),
@@ -115,4 +112,3 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
     );
   }
 }
-

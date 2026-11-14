@@ -104,7 +104,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
             child: Obx(() {
               final state = _wallets.state.value;
               if (state == LoadState.failed) {
-                return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load);
+                return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load, onRefresh: _wallets.load);
               }
               if (_wallets.wallets.isEmpty) return const ZlContentSpinner();
               return ZlPullRefresh(onRefresh: _detail.reload, child: _content());

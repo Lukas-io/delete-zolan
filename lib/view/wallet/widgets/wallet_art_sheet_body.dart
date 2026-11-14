@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 
@@ -39,12 +40,12 @@ class WalletArtSheetBody extends StatelessWidget {
       children: [
         const SizedBox(height: ZlSpace.s5 + ZlSpace.s2),
         Center(child: WalletArt(art)),
-        Text(title, textAlign: TextAlign.center, style: context.type.h5),
+        ZlBalancedText(title, style: context.type.h5),
         const SizedBox(height: ZlSpace.s1),
         Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: bodyMaxWidth ?? double.infinity),
-            child: Text(body, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+            child: ZlBalancedText(body, style: context.type.body.copyWith(color: c.inkSubtle)),
           ),
         ),
         const SizedBox(height: ZlSpace.s6),

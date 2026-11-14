@@ -121,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
               value: phase,
               child: switch (phase) {
                 LoadState.loaded => _content(snapshot!),
-                LoadState.failed => ZlStateCard(onAction: () => _home.load(force: true)),
+                LoadState.failed => ZlStateCard(onAction: () => _home.load(force: true), onRefresh: _home.reload),
                 _ => const ZlContentSpinner(),
               },
             );

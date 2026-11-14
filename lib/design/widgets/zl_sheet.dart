@@ -7,6 +7,7 @@ import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_modal_backdrop.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -96,9 +97,13 @@ class ZlConfirmSheetBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: context.type.h5),
+          ZlBalancedText(title, textAlign: TextAlign.start, style: context.type.h5),
           const SizedBox(height: ZlSpace.s1),
-          Text(body, style: context.type.body.copyWith(color: c.inkMuted)),
+          ZlBalancedText(
+            body,
+            textAlign: TextAlign.start,
+            style: context.type.body.copyWith(color: c.inkMuted),
+          ),
           const SizedBox(height: ZlSpace.s6),
           ZlButton(
             label: confirmLabel,

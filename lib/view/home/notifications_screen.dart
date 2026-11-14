@@ -10,6 +10,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
+import 'package:zolan/design/widgets/zl_centered_scroll.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
@@ -47,7 +48,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           value: state,
           child: switch (state) {
             LoadState.loaded => _list(items),
-            LoadState.failed => ZlStateCard(onAction: _notifications.load),
+            LoadState.failed => ZlStateCard(onAction: _notifications.load, onRefresh: _notifications.load),
             _ => const ZlContentSpinner(),
           },
         );
@@ -59,29 +60,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return ZlPullRefresh(
       onRefresh: _notifications.load,
       child: items.isEmpty
-          ? LayoutBuilder(
-              builder: (context, constraints) => ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  SizedBox(
-                    height: constraints.maxHeight,
-                    child: const ZlEmptyState(
-                      title: HomeCopy.noNotifications,
-                      body: HomeCopy.noNotificationsBody,
-                      padding: EdgeInsets.zero,
-                    ),
-                  ),
-                ],
+          ? const ZlCenteredScroll(
+              child: ZlEmptyState(
+                title: HomeCopy.noNotifications,
+                body: HomeCopy.noNotificationsBody,
+                padding: EdgeInsets.zero,
               ),
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
               itemCount: items.length,
-              itemBuilder: (context, index) => _NotificationRow(
-                notification: items[index],
-                showsDivider: index < items.length - 1,
-              ),
+              itemBuilder: (context, index) =>
+                  _NotificationRow(notification: items[index], showsDivider: index < items.length - 1),
             ),
     );
   }

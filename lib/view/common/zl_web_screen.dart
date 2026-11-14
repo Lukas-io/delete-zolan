@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:zolan/core/config/zl_links.dart';
 import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/security/zl_app_lock.dart';
+import 'package:zolan/core/services/zl_external_links.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
 
 enum _WebStatus { loading, ready, failed }
 
@@ -72,9 +70,7 @@ class _ZlWebScreenState extends State<ZlWebScreen> {
   }
 
   Future<void> _openExternally(Uri uri) async {
-    ZlAppLock.pauseFor(ZlLockPolicy.externalLinkPause);
-    final isOpened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!isOpened) ZlToast.error(Copy.linkUnavailable);
+    await ZlExternalLinks.openUri(uri);
   }
 
   void _onPageFinished(String url) {

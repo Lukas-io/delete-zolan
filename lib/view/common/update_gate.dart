@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zolan/core/copy/guard_copy.dart';
 import 'package:zolan/core/security/zl_device_signals.dart';
+import 'package:zolan/core/services/zl_external_links.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -111,7 +111,7 @@ class _UpdateScreen extends StatelessWidget {
         body: GuardCopy.updateBody,
         icon: ZlIcons.lock,
         actionLabel: url == null ? null : GuardCopy.updateAction,
-        onAction: url == null ? null : () => launchUrl(Uri.parse(url!), mode: LaunchMode.externalApplication),
+        onAction: url == null ? null : () => ZlExternalLinks.open(url!),
       ),
     );
   }

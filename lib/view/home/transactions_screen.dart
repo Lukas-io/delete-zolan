@@ -101,7 +101,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 value: (state, items.isEmpty),
                 child: switch (state) {
                   LoadState.loaded => items.isEmpty ? _empty() : _list(items),
-                  LoadState.failed => ZlStateCard(onAction: _transactions.load),
+                  LoadState.failed => ZlStateCard(onAction: _transactions.load, onRefresh: _transactions.load),
                   _ => const ZlContentSpinner(),
                 },
               );
