@@ -9,7 +9,9 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 class SignupPinConfirmStep extends StatefulWidget {
-  const SignupPinConfirmStep({super.key});
+  const SignupPinConfirmStep({super.key, required this.pad});
+
+  final GlobalKey<ZlPinScaffoldState> pad;
 
   @override
   State<SignupPinConfirmStep> createState() => _SignupPinConfirmStepState();
@@ -17,7 +19,6 @@ class SignupPinConfirmStep extends StatefulWidget {
 
 class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
   final SignupController _controller = Get.find<SignupController>();
-  final GlobalKey<ZlPinScaffoldState> _pad = GlobalKey<ZlPinScaffoldState>();
 
   Future<void> _completed(String pin) async {
     final isSet = await _controller.confirmPin(pin);
@@ -28,15 +29,16 @@ class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
     }
     if (_controller.pinError.value != null) return;
     ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
-    _pad.currentState?.clear();
+    widget.pad.currentState?.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     return Obx(
       () => ZlPinScaffold(
-        key: _pad,
+        key: widget.pad,
         isEmbedded: true,
+        showsKeypad: false,
         title: AuthSignupCopy.pinConfirmTitle,
         subtitle: AuthSignupCopy.pinConfirmSubtitle,
         length: SignupController.pinLength,

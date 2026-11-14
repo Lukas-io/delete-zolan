@@ -31,6 +31,7 @@ class ZlPinScaffold extends StatefulWidget {
     this.showsBack = true,
     this.appBarBottom,
     this.isEmbedded = false,
+    this.showsKeypad = true,
   });
 
   final String title;
@@ -49,6 +50,7 @@ class ZlPinScaffold extends StatefulWidget {
   final bool showsBack;
   final Widget? appBarBottom;
   final bool isEmbedded;
+  final bool showsKeypad;
 
   @override
   State<ZlPinScaffold> createState() => ZlPinScaffoldState();
@@ -70,6 +72,10 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   }
 
   void clear() => setState(_reset);
+
+  void enterDigit(String digit) => _digit(digit);
+
+  void deleteDigit() => _delete();
 
   void _reset() {
     _pin = '';
@@ -225,15 +231,12 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
                   const SizedBox(height: ZlSpace.s3),
                   Center(child: ZlFieldHelper(error: widget.error)),
                 ],
-                if (widget.accessory != null) ...[
-                  const SizedBox(height: ZlSpace.s4),
-                  Center(child: widget.accessory),
-                ],
+                if (widget.accessory != null) ...[const SizedBox(height: ZlSpace.s4), Center(child: widget.accessory)],
               ],
             ),
           ),
         ),
-        _keypadArea(context),
+        if (widget.showsKeypad) _keypadArea(context),
       ],
     );
   }

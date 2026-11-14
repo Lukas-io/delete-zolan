@@ -16,6 +16,8 @@ enum SignupStep {
     nationality || pin || pinConfirm => false,
   };
 
+  bool get usesPinPad => this == pin || this == pinConfirm;
+
   bool get hasContinue => switch (this) {
     nationality || email || details || password => true,
     otp || pin || pinConfirm => false,

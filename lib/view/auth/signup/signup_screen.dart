@@ -13,6 +13,8 @@ import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_keypad.dart';
+import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/design/widgets/zl_progress_bar.dart';
 import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/model/auth/signup_step.dart';
@@ -36,6 +38,8 @@ class SignupScreen extends StatefulWidget {
 class _SignupScreenState extends State<SignupScreen> {
   final SignupController _controller = Get.find<SignupController>();
   final SignupStepActions _actions = SignupStepActions();
+  final GlobalKey<ZlPinScaffoldState> _pinPad = GlobalKey<ZlPinScaffoldState>();
+  final GlobalKey<ZlPinScaffoldState> _confirmPad = GlobalKey<ZlPinScaffoldState>();
   final ValueNotifier<bool> _isFocusOpen = ValueNotifier<bool>(true);
   late final Worker _stepWatch;
   SignupStep _shown = SignupStep.nationality;
@@ -92,7 +96,10 @@ class _SignupScreenState extends State<SignupScreen> {
             fit: StackFit.expand,
             children: [
               ZlScaffold(
-                appBar: ZlAppBar(onBack: _back, bottom: ZlProgressBar(value: step.progress)),
+                appBar: ZlAppBar(
+                  onBack: _back,
+                  bottom: ZlProgressBar(value: step.progress),
+                ),
                 body: SignupActionScope(
                   actions: _actions,
                   child: Column(
@@ -105,6 +112,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         ),
                       ),
                       _continueBar(),
+                      _keypadBar(),
                     ],
                   ),
                 ),
@@ -134,6 +142,24 @@ class _SignupScreenState extends State<SignupScreen> {
     });
   }
 
+  ZlPinScaffoldState? get _activePad => switch (_controller.step.value) {
+    SignupStep.pin => _pinPad.currentState,
+    SignupStep.pinConfirm => _confirmPad.currentState,
+    _ => null,
+  };
+
+  Widget _keypadBar() {
+    return Obx(
+      () => ZlReveal(
+        isVisible: _controller.step.value.usesPinPad,
+        child: Padding(
+          padding: EdgeInsets.only(top: ZlSpace.s4, bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s6),
+          child: ZlKeypad(onDigit: (digit) => _activePad?.enterDigit(digit), onDelete: () => _activePad?.deleteDigit()),
+        ),
+      ),
+    );
+  }
+
   Widget _step(SignupStep step) {
     return switch (step) {
       SignupStep.nationality => const SignupNationalityStep(),
@@ -141,8 +167,8 @@ class _SignupScreenState extends State<SignupScreen> {
       SignupStep.otp => const SignupOtpStep(),
       SignupStep.details => const SignupDetailsStep(),
       SignupStep.password => const SignupPasswordStep(),
-      SignupStep.pin => const SignupPinStep(),
-      SignupStep.pinConfirm => const SignupPinConfirmStep(),
+      SignupStep.pin => SignupPinStep(pad: _pinPad),
+      SignupStep.pinConfirm => SignupPinConfirmStep(pad: _confirmPad),
     };
   }
 }
