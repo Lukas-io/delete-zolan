@@ -5,6 +5,7 @@ import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/debug_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/core/router/lock_overlay.dart';
 import 'package:zolan/core/router/modules.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -48,9 +49,14 @@ abstract final class ZolanRouter {
       AuthStatus.unknown => AuthRoutes.splash,
       AuthStatus.onboardingRequired => _publicPaths.contains(path) ? null : AuthRoutes.onboarding,
       AuthStatus.signedOut => _publicPaths.contains(path) ? null : AuthRoutes.login,
-      AuthStatus.locked => _lockedTarget(state),
+      AuthStatus.locked => ZlLockOverlay.isPresented ? _lockedOverlayTarget(path) : _lockedTarget(state),
       AuthStatus.signedIn => _signedInTarget(state),
     };
+  }
+
+  static String? _lockedOverlayTarget(String path) {
+    final isAuthPath = _publicPaths.contains(path) && !_recoveryPaths.contains(path);
+    return isAuthPath ? HomeRoutes.home : null;
   }
 
   static String? _lockedTarget(GoRouterState state) {
@@ -79,18 +85,24 @@ abstract final class ZolanRouter {
 }
 
 class _SessionRefresh extends ChangeNotifier {
-  _SessionRefresh(SessionController session) {
+  _SessionRefresh(SessionController session) : _status = session.status.value {
     _worker = ever<AuthStatus>(session.status, _onStatus);
   }
 
   late final Worker _worker;
+  AuthStatus _status;
 
   void _onStatus(AuthStatus status) {
+    final previous = _status;
+    _status = status;
     if (status == AuthStatus.signedOut || status == AuthStatus.locked) _dismissOverlays();
+    if (status == AuthStatus.locked && previous == AuthStatus.signedIn) ZlLockOverlay.present(rootNavigatorKey);
+    if (status == AuthStatus.signedIn) ZlLockOverlay.dismiss();
     notifyListeners();
   }
 
   void _dismissOverlays() {
+    ZlLockOverlay.dismiss();
     rootNavigatorKey.currentState?.popUntil((route) => route.settings is Page<Object?>);
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/lock_copy.dart';
@@ -10,7 +11,7 @@ import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/account/pin_step.dart';
 
-class SecurityController extends GetxController {
+class SecurityController extends GetxController with WidgetsBindingObserver {
   SecurityController(this._session, {ZlBiometrics? biometrics}) : _biometrics = biometrics ?? Get.find<ZlBiometrics>();
 
   static const String _scopeName = 'security_secrets';
@@ -43,17 +44,24 @@ class SecurityController extends GetxController {
   void onInit() {
     super.onInit();
     ZlUserScope.register(_scopeName, resetPin);
-    unawaited(_loadBiometrics());
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(refreshBiometrics());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(refreshBiometrics());
   }
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     ZlUserScope.unregister(_scopeName);
     resetPin();
     super.onClose();
   }
 
-  Future<void> _loadBiometrics() async {
+  Future<void> refreshBiometrics() async {
     await _biometrics.load();
     isBiometricAvailable.value = await _biometrics.isAvailable() || _biometrics.isEnabled.value;
   }

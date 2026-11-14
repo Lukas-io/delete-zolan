@@ -35,6 +35,8 @@ class ZlAppLock extends GetxService with WidgetsBindingObserver {
 
   static void pauseFor(Duration duration) => _instance?._pausedUntil = DateTime.now().add(duration);
 
+  static void endPause() => _instance?._pausedUntil = null;
+
   static void lockSurfacePainted() {
     final painted = _instance?._lockSurfacePainted;
     if (painted != null && !painted.isCompleted) painted.complete();

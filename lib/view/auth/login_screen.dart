@@ -54,6 +54,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: context.canPop(),
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _goBack();
+      },
+      child: _scaffold(),
+    );
+  }
+
+  Widget _scaffold() {
     return ZlScaffold(
       appBar: ZlAppBar(onBack: _goBack),
       bottom: _bottom(),

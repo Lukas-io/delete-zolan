@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -13,12 +15,24 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 
-class SecurityScreen extends StatelessWidget {
+class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
 
   @override
+  State<SecurityScreen> createState() => _SecurityScreenState();
+}
+
+class _SecurityScreenState extends State<SecurityScreen> {
+  final SecurityController _security = Get.find<SecurityController>();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_security.refreshBiometrics());
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final security = Get.find<SecurityController>();
     final brand = context.colors.brand;
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.securityTitle),
@@ -31,18 +45,18 @@ class SecurityScreen extends StatelessWidget {
             onTap: () => context.push(AccountRoutes.changePassword),
           ).zlEnter(context),
           Obx(
-            () => security.isBiometricAvailable.value
+            () => _security.isBiometricAvailable.value
                 ? AccountSimpleRow(
-                    title: security.biometricTitle,
+                    title: _security.biometricTitle,
                     leading: ZlIcon(ZlIcons.fingerprint, color: brand),
                     trailing: ZlSwitch(
-                      label: security.biometricTitle,
-                      isOn: security.isBiometricEnabled.value,
-                      onChanged: security.isChangingBiometrics.value ? null : security.setBiometricUnlock,
+                      label: _security.biometricTitle,
+                      isOn: _security.isBiometricEnabled.value,
+                      onChanged: _security.isChangingBiometrics.value ? null : _security.setBiometricUnlock,
                     ),
-                    onTap: security.isChangingBiometrics.value
+                    onTap: _security.isChangingBiometrics.value
                         ? null
-                        : () => security.setBiometricUnlock(!security.isBiometricEnabled.value),
+                        : () => _security.setBiometricUnlock(!_security.isBiometricEnabled.value),
                   )
                 : const SizedBox.shrink(),
           ).zlEnter(context, index: 1),

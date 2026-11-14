@@ -92,6 +92,8 @@ class ZlBiometrics extends GetxService {
     } catch (error) {
       ZlLog.warn('biometrics.authenticate_failed', {'type': error.runtimeType.toString()});
       return false;
+    } finally {
+      ZlAppLock.endPause();
     }
   }
 

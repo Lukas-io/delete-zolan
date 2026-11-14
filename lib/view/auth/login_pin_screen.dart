@@ -11,7 +11,9 @@ import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 
 class LoginPinScreen extends StatefulWidget {
-  const LoginPinScreen({super.key});
+  const LoginPinScreen({super.key, this.isOverlay = false});
+
+  final bool isOverlay;
 
   @override
   State<LoginPinScreen> createState() => _LoginPinScreenState();
@@ -46,6 +48,7 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
   }
 
   void _returnToPreviousRoute() {
+    if (widget.isOverlay) return;
     final from = GoRouterState.of(context).uri.queryParameters['from'];
     context.go(ZolanRouter.returnTarget(from));
   }
