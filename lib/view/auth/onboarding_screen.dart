@@ -10,7 +10,8 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
-import 'package:zolan/view/auth/widgets/onboarding_stage.dart';
+import 'package:zolan/view/auth/widgets/onboarding_page.dart';
+import 'package:zolan/view/auth/widgets/onboarding_slide.dart';
 import 'package:zolan/view/auth/widgets/onboarding_terms_line.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -25,6 +26,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final OnboardingController _controller = Get.find<OnboardingController>();
+  bool _hasInteracted = false;
 
   @override
   void didChangeDependencies() {
@@ -36,6 +38,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void dispose() {
     _controller.stopAutoAdvance();
     super.dispose();
+  }
+
+  void _hold() {
+    _hasInteracted = true;
+    _controller.hold();
   }
 
   Future<void> _finish(OnboardingExit exit) async {
@@ -57,15 +64,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [
-                c.brand.withValues(alpha: OnboardingScreen.gradientTopAlpha),
-                c.surface0,
-              ],
+              colors: [c.brand.withValues(alpha: OnboardingScreen.gradientTopAlpha), c.surface0],
               stops: const [0, OnboardingScreen.gradientEnd],
             ),
           ),
           child: Listener(
-            onPointerDown: (_) => _controller.hold(),
+            onPointerDown: (_) => _hold(),
             onPointerUp: (_) => _controller.release(),
             onPointerCancel: (_) => _controller.release(),
             child: Padding(
@@ -73,7 +77,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Column(
                 children: [
                   Expanded(
-                    child: Obx(() => OnboardingStage(index: _controller.page.value, onSelect: _controller.select)),
+                    child: PageView.builder(
+                      controller: _controller.pages,
+                      itemCount: OnboardingSlides.count,
+                      onPageChanged: _controller.onPageChanged,
+                      itemBuilder: (context, index) => OnboardingPage(
+                        slide: OnboardingSlides.all[index],
+                        index: index,
+                        pages: _controller.pages,
+                        entersOnOpen: index == 0 && !_hasInteracted,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: ZlSpace.s5),
                   Padding(
