@@ -2,96 +2,71 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
-double onboardingPagePosition(PageController pages, int fallback) {
-  if (!pages.hasClients || !pages.position.haveDimensions) return fallback.toDouble();
-  return pages.page ?? fallback.toDouble();
-}
+typedef OnboardingPose = ({double opacity, double scale, double dy});
 
 class OnboardingBeat {
-  const OnboardingBeat({
-    required this.enter,
-    required this.exit,
-    this.shift = 0,
+  OnboardingBeat({
+    required double enterBegin,
+    required double enterEnd,
+    required double exitEnd,
     this.rise = 0,
     this.lift = 0,
-    this.scaleDrop = 0,
-  });
+    this.enterDrop = 0,
+    this.exitDrop = 0,
+  }) : _fadeIn = Interval(enterBegin, enterEnd, curve: ZlMotion.fadeCurve),
+       _moveIn = Interval(enterBegin, enterEnd, curve: ZlMotion.springSmooth),
+       _out = Interval(0, exitEnd, curve: ZlMotion.fadeExitCurve);
 
-  static const art = OnboardingBeat(
-    enter: Interval(0.05, 0.7, curve: ZlMotion.fadeCurve),
-    exit: Interval(0.2, 0.9, curve: ZlMotion.fadeExitCurve),
-    shift: 52,
-    scaleDrop: 0.08,
-  );
-  static const dots = OnboardingBeat(
-    enter: Interval(0.25, 0.8, curve: ZlMotion.fadeCurve),
-    exit: Interval(0.05, 0.45, curve: ZlMotion.fadeExitCurve),
-    shift: -10,
-    rise: 8,
-    lift: 4,
-  );
-  static const title = OnboardingBeat(
-    enter: Interval(0.35, 0.9, curve: ZlMotion.fadeCurve),
-    exit: Interval(0.05, 0.5, curve: ZlMotion.fadeExitCurve),
-    shift: -20,
-    rise: 16,
-    lift: 8,
-  );
-  static const body = OnboardingBeat(
-    enter: Interval(0.5, 1, curve: ZlMotion.fadeCurve),
-    exit: Interval(0, 0.4, curve: ZlMotion.fadeExitCurve),
-    shift: -30,
-    rise: 22,
-    lift: 11,
-  );
+  static final art = OnboardingBeat(enterBegin: 0.14, enterEnd: 0.8, exitEnd: 0.5, enterDrop: 0.06, exitDrop: 0.04);
+  static final title = OnboardingBeat(enterBegin: 0.34, enterEnd: 0.84, exitEnd: 0.4, rise: 10, lift: 6);
+  static final body = OnboardingBeat(enterBegin: 0.44, enterEnd: 1, exitEnd: 0.35, rise: 12, lift: 6);
 
-  final Interval enter;
-  final Interval exit;
-  final double shift;
   final double rise;
   final double lift;
-  final double scaleDrop;
+  final double enterDrop;
+  final double exitDrop;
+  final Interval _fadeIn;
+  final Interval _moveIn;
+  final Interval _out;
 
-  double presence(double offset) => offset > 0 ? 1 - exit.transform(offset) : enter.transform(1 + offset);
+  OnboardingPose pose(double progress, {required bool isEntering}) {
+    if (isEntering) {
+      final move = _moveIn.transform(progress);
+      return (opacity: _fadeIn.transform(progress), scale: 1 - enterDrop * (1 - move), dy: rise * (1 - move));
+    }
+    final gone = _out.transform(1 - progress);
+    return (opacity: 1 - gone, scale: 1 - exitDrop * gone, dy: -lift * gone);
+  }
 }
 
-class OnboardingChoreo extends StatelessWidget {
-  const OnboardingChoreo({
+class OnboardingBeatLayer extends StatelessWidget {
+  const OnboardingBeatLayer({
     super.key,
     required this.beat,
-    required this.index,
-    required this.pages,
+    required this.progress,
+    required this.isEntering,
     required this.child,
   });
 
   final OnboardingBeat beat;
-  final int index;
-  final PageController pages;
+  final Animation<double> progress;
+  final bool isEntering;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final isStill = context.reducesMotion;
-    final width = MediaQuery.sizeOf(context).width;
     return AnimatedBuilder(
-      animation: pages,
-      child: child,
+      animation: progress,
+      child: RepaintBoundary(child: child),
       builder: (context, child) {
-        final offset = (onboardingPagePosition(pages, index) - index).clamp(-1.0, 1.0);
-        if (isStill) {
-          return Opacity(
-            opacity: 1 - offset.abs(),
-            child: Transform.translate(offset: Offset(offset * width, 0), child: child),
-          );
-        }
-        final presence = beat.presence(offset);
-        final away = 1 - presence;
-        final scale = 1 - beat.scaleDrop * away;
-        final dy = offset > 0 ? -away * beat.lift : away * beat.rise;
+        if (isStill) return Opacity(opacity: progress.value, alwaysIncludeSemantics: true, child: child);
+        final pose = beat.pose(progress.value, isEntering: isEntering);
         return Opacity(
-          opacity: presence,
+          opacity: pose.opacity,
+          alwaysIncludeSemantics: true,
           child: Transform(
-            transform: Matrix4.diagonal3Values(scale, scale, 1)..setTranslationRaw(offset * beat.shift, dy, 0),
+            transform: Matrix4.diagonal3Values(pose.scale, pose.scale, 1)..setTranslationRaw(0, pose.dy, 0),
             alignment: Alignment.center,
             child: child,
           ),

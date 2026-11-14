@@ -20,6 +20,7 @@ abstract final class ZlMotion {
   static const refreshMinimum = Duration(milliseconds: 800);
   static const morph = Duration(milliseconds: 360);
   static const enter = Duration(milliseconds: 420);
+  static const stepChange = Duration(milliseconds: 520);
   static const enterStep = Duration(milliseconds: 40);
   static const enterWindow = Duration(milliseconds: 700);
   static const int enterMaxSteps = 6;

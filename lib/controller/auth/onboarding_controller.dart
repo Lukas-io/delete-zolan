@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 enum OnboardingExit { createAccount, logIn }
@@ -16,7 +15,6 @@ class OnboardingController extends GetxController {
 
   final SessionController _session;
 
-  final PageController pages = PageController();
   final RxInt page = 0.obs;
   final Rx<LoadState> state = LoadState.idle.obs;
   final Rxn<OnboardingExit> exit = Rxn<OnboardingExit>();
@@ -49,9 +47,10 @@ class OnboardingController extends GetxController {
     _schedule();
   }
 
-  void onPageChanged(int index) {
-    page.value = index;
-    _schedule();
+  void select(int index) {
+    if (index == page.value || index < 0 || index >= pageCount) return;
+    ZlHaptics.selectionChanged();
+    _set(index);
   }
 
   Future<bool> finish(OnboardingExit target) async {
@@ -75,15 +74,19 @@ class OnboardingController extends GetxController {
     _timer = Timer(autoAdvanceInterval, _advance);
   }
 
+  void _set(int index) {
+    page.value = index;
+    _schedule();
+  }
+
   void _advance() {
-    if (!pages.hasClients || isLast) return;
-    pages.animateToPage(page.value + 1, duration: _pageDuration, curve: ZlMotion.springSmooth);
+    if (isLast) return;
+    _set(page.value + 1);
   }
 
   @override
   void onClose() {
     _timer?.cancel();
-    pages.dispose();
     super.onClose();
   }
 }
