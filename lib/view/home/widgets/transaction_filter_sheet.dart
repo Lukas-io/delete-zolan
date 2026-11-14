@@ -87,22 +87,23 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
   }
 
   Future<void> _pickDate({required bool isFrom}) async {
-    final now = DateTime.now();
-    final initial = (isFrom ? _from : _to) ?? now;
-    final picked = await showZlDatePicker(context, initial: initial, first: _earliest, last: now);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final first = isFrom ? _earliest : (_from ?? _earliest);
+    final last = isFrom ? (_to ?? today) : today;
+    final initial = (isFrom ? _from : _to) ?? last;
+    final picked = await showZlDatePicker(context, initial: initial, first: first, last: last);
     if (picked == null || !mounted) return;
     setState(() {
       _range = DateRangeOption.custom;
       if (isFrom) {
         _from = picked;
-        if (_to != null && _to!.isBefore(picked)) _to = picked;
       } else {
         _to = picked;
-        if (_from != null && _from!.isAfter(picked)) _from = picked;
       }
       _fromText.text = _format(_from);
       _toText.text = _format(_to);
     });
+    if (isFrom && _to == null) await _pickDate(isFrom: false);
   }
 
   @override
