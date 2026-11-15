@@ -113,6 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
               label: AuthLoginCopy.identifierLabel,
               placeholder: AuthLoginCopy.identifierPlaceholder,
               controller: _identifier,
+              autofocus: true,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username, AutofillHints.email],

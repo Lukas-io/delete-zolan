@@ -105,6 +105,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
                   label: WalletCopy.amountToConvert,
                   currency: from,
                   controller: _amount,
+                  autofocus: true,
                   hasError: isInsufficient,
                   onChanged: _convert.setAmountText,
                   onCurrencyTap: _pickFrom,

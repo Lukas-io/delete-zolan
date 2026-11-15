@@ -13,6 +13,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
@@ -119,6 +120,11 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     if (picked != null) _payment.choosePayout(picked);
   }
 
+  void _focusNumberWhenReady() {
+    final isReady = _payment.bank.value != null && _payment.accountType.value != null;
+    if (isReady && _number.text.isEmpty && mounted) ZlRouteFocus.request(context, _numberFocus);
+  }
+
   Future<void> _pickBank() async {
     final picked = await showPaymentOptionSheet<String>(
       context,
@@ -130,7 +136,9 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
           PaymentOption(label: bank, value: bank),
       ],
     );
-    if (picked != null) _payment.chooseBank(picked);
+    if (picked == null) return;
+    _payment.chooseBank(picked);
+    _focusNumberWhenReady();
   }
 
   Future<void> _pickAccountType() async {
@@ -143,7 +151,9 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
           PaymentOption(label: type, value: type),
       ],
     );
-    if (picked != null) _payment.chooseAccountType(picked);
+    if (picked == null) return;
+    _payment.chooseAccountType(picked);
+    _focusNumberWhenReady();
   }
 
   List<Widget> _bankFields() {

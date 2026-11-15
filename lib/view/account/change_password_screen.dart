@@ -75,6 +75,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     label: AccountCopy.currentPasswordLabel,
                     placeholder: AccountCopy.currentPasswordPlaceholder,
                     controller: _current,
+                    autofocus: true,
                     error: _security.currentPasswordError.value,
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.next,

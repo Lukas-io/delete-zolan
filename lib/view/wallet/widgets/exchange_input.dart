@@ -5,6 +5,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_currency_chip.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
+import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/model/common/currency.dart';
 
 class ExchangeInput extends StatefulWidget {
@@ -17,6 +18,7 @@ class ExchangeInput extends StatefulWidget {
     this.onChanged,
     this.displayValue,
     this.hasError = false,
+    this.autofocus = false,
   });
 
   final String label;
@@ -26,6 +28,7 @@ class ExchangeInput extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final String? displayValue;
   final bool hasError;
+  final bool autofocus;
 
   bool get isEditable => controller != null;
 
@@ -39,6 +42,11 @@ class _ExchangeInputState extends State<ExchangeInput> {
   @override
   void initState() {
     super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ZlRouteFocus.request(context, _focus);
+      });
+    }
     _focus.addListener(_refresh);
     widget.controller?.addListener(_refresh);
   }
@@ -104,7 +112,12 @@ class _ExchangeInputState extends State<ExchangeInput> {
                     ZlAmountFit(
                       text: '${widget.currency.symbol}${shown.isEmpty ? '0' : shown}',
                       style: valueStyle,
-                      builder: (fitted) => Row(children: [symbol(fitted), Expanded(child: value(fitted))]),
+                      builder: (fitted) => Row(
+                        children: [
+                          symbol(fitted),
+                          Expanded(child: value(fitted)),
+                        ],
+                      ),
                     ),
                   ],
                 ),
