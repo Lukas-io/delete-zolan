@@ -159,7 +159,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
 
   @override
   Future<List<Wallet>> getWallets() async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     return [for (final currency in Currency.values) _ledger.wallet(currency)];
   }
 
@@ -181,7 +181,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
 
   @override
   Future<Wallet> createAccountDetails(Currency currency, {String? bvn}) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     final current = _ledger.wallet(currency);
     if (current.hasAccount) return current;
     final created = current.copyWith(accountDetails: _buildDetails(currency));
@@ -198,7 +198,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     required Money amount,
     PaymentChannel channel = PaymentChannel.bank,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (!amount.isPositive) {
       throw const ZlApiException(StepUpCopy.mockAmountInvalid);
     }
@@ -292,7 +292,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     required String idempotencyKey,
     String? note,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     return _once(
       idempotencyKey,
       requestHash: 'transfer|$previewId|${note?.trim() ?? ''}',
@@ -320,7 +320,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     required String idempotencyKey,
     TransactionAuth? auth,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     return _once(
       idempotencyKey,
       requestHash: 'conversion|$quoteId',
@@ -331,7 +331,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
 
   @override
   Future<List<ExchangeRate>> getRates({Currency base = Currency.usd}) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     return [
       for (final other in Currency.values)
         if (other != base) _rate(base, other),

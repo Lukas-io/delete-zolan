@@ -52,7 +52,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<UserProfile> updateProfile(UserProfile profile) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (profile.firstName.trim().isEmpty) {
       throw const ZlApiException('First name cannot be empty.');
     }
@@ -75,7 +75,7 @@ class MockUserRepository implements UserRepository {
     String? documentPath,
     String? selfiePath,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (idNumber.trim().length < 5) {
       throw const ZlApiException(
         'The ID number looks too short. Check it and try again.',
@@ -98,14 +98,14 @@ class MockUserRepository implements UserRepository {
   Future<NotificationPrefs> updateNotificationPrefs(
     NotificationPrefs prefs,
   ) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     _store.prefs = prefs;
     return prefs;
   }
 
   @override
   Future<List<Beneficiary>> getBeneficiaries({PaymentChannel? channel}) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     final items = channel == null
         ? _store.beneficiaries
         : _store.beneficiaries.where((item) => item.channel == channel);
@@ -114,7 +114,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<Beneficiary> addBeneficiary(Beneficiary beneficiary) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (beneficiary.name.trim().isEmpty) {
       throw const ZlApiException('Recipient name is required.');
     }
@@ -137,7 +137,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<Beneficiary> updateBeneficiary(Beneficiary beneficiary) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     final index = _store.beneficiaries.indexWhere(
       (item) => item.id == beneficiary.id,
     );
@@ -148,7 +148,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<void> deleteBeneficiary(String id) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     final before = _store.beneficiaries.length;
     _store.beneficiaries.removeWhere((item) => item.id == id);
     if (_store.beneficiaries.length == before) {

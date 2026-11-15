@@ -56,13 +56,13 @@ class MockDeviceRepository implements DeviceRepository {
 
   @override
   Future<List<TrustedDevice>> list() async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     return List<TrustedDevice>.unmodifiable([await _current(), ..._others]);
   }
 
   @override
   Future<void> revoke(String id, String pin) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     await _requireValidPin(pin);
     if (id == ZlSecureStore.instance.deviceId) {
       throw const ZlApiException(
@@ -82,7 +82,7 @@ class MockDeviceRepository implements DeviceRepository {
 
   @override
   Future<void> revokeOthers(String pin) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     await _requireValidPin(pin);
     _others.clear();
   }

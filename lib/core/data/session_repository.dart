@@ -73,7 +73,7 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<void> markOnboarded() async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     _store.onboarded = true;
   }
 
@@ -82,7 +82,7 @@ class MockSessionRepository implements SessionRepository {
     required String identifier,
     required String password,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (identifier.trim().isEmpty || password.isEmpty) {
       throw const ZlApiException(
         'Enter your email or phone number and password.',
@@ -99,7 +99,7 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<void> signUp(SignupDraft draft) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (draft.email.trim().toLowerCase() == 'exists@zolan.app') {
       throw const ZlApiException('An account with this email already exists.');
     }
@@ -123,7 +123,7 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<void> requestOtp(String destination) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (destination.trim().isEmpty) {
       throw const ZlApiException(
         'We could not send a code to this destination.',
@@ -136,7 +136,7 @@ class MockSessionRepository implements SessionRepository {
     required String destination,
     required String code,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     final isDigits = RegExp(r'^\d+$').hasMatch(code);
     final rightLength = code.length == 4 || code.length == 6;
     if (!isDigits || !rightLength) return false;
@@ -145,7 +145,7 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<void> setPin(String pin) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (!_isValidPin(pin)) {
       throw const ZlApiException('Your PIN must be 6 digits.');
     }
@@ -157,19 +157,19 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<bool> verifyPin(String pin) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     return _checkPin(pin);
   }
 
   @override
   Future<void> logout() async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     _store.hasSession = false;
   }
 
   @override
   Future<void> logoutEverywhere() async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     _store.hasSession = false;
   }
 
@@ -181,7 +181,7 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<void> requestPasswordReset(String email) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (email.trim().isEmpty || !email.contains('@')) {
       throw const ZlApiException('Enter a valid email address.');
     }
@@ -193,7 +193,7 @@ class MockSessionRepository implements SessionRepository {
     required String code,
     required String newPassword,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (code == '000000' || code == '0000') {
       throw const ZlApiException('That code is invalid or has expired.');
     }
@@ -208,7 +208,7 @@ class MockSessionRepository implements SessionRepository {
     required String current,
     required String next,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (current == 'wrong') {
       throw const ZlApiException('Your current password is incorrect.');
     }
@@ -223,7 +223,7 @@ class MockSessionRepository implements SessionRepository {
     required String current,
     required String next,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (current != _store.pin) {
       throw const ZlApiException('Your current PIN is incorrect.', code: ZlErrorCode.pinIncorrect);
     }
@@ -235,7 +235,7 @@ class MockSessionRepository implements SessionRepository {
 
   @override
   Future<void> deleteAccount({required String pin}) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
     if (!_checkPin(pin)) {
       throw const ZlApiException(SessionCopy.pinIncorrect, code: ZlErrorCode.pinIncorrect);
     }

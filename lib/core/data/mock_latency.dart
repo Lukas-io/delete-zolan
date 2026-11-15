@@ -4,13 +4,24 @@ import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 
+enum MockCall {
+  lookup(150, 300),
+  list(200, 450),
+  action(350, 700);
+
+  const MockCall(this.minMs, this.maxMs);
+
+  final int minMs;
+  final int maxMs;
+}
+
 abstract final class MockLatency {
   static final Random _random = Random();
 
   static void Function(ZlErrorCode code)? onSessionEnd;
 
-  static Future<void> wait() async {
-    final milliseconds = 500 + _random.nextInt(300);
+  static Future<void> wait([MockCall call = MockCall.lookup]) async {
+    final milliseconds = call.minMs + _random.nextInt(call.maxMs - call.minMs + 1);
     await Future<void>.delayed(Duration(milliseconds: milliseconds));
     _throwSelectedError();
   }

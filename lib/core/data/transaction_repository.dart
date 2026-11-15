@@ -37,7 +37,7 @@ class MockTransactionRepository implements TransactionRepository {
     int limit = 50,
     int offset = 0,
   }) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     final active = filter ?? TransactionFilter.empty;
     final matching = _ledger.transactions.where(active.matches).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -50,7 +50,7 @@ class MockTransactionRepository implements TransactionRepository {
 
   @override
   Future<List<TransactionRecord>> getRecent({int count = 5}) async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     final sorted = [..._ledger.transactions]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return List<TransactionRecord>.unmodifiable(sorted.take(count));
@@ -67,7 +67,7 @@ class MockTransactionRepository implements TransactionRepository {
 
   @override
   Future<List<AppNotification>> getNotifications() async {
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.list);
     final byId = {for (final record in _ledger.transactions) record.id: record};
     final sorted = [
       for (final item in _ledger.notifications) item.copyWith(transaction: byId[item.transactionId]),
@@ -92,8 +92,8 @@ class MockTransactionRepository implements TransactionRepository {
 
   @override
   Future<String> exportStatement({DateTime? from, DateTime? to}) async {
-    await MockLatency.wait();
-    await MockLatency.wait();
+    await MockLatency.wait(MockCall.action);
+    await MockLatency.wait(MockCall.action);
     final end = to ?? DateTime.now();
     final start = from ?? end.subtract(const Duration(days: 30));
     final file = await ZlTempFiles.create('zolan_statement_${_stamp(start)}_${_stamp(end)}.pdf', _mockStatementBytes);
