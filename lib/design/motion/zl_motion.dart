@@ -41,8 +41,8 @@ abstract final class ZlMotion {
   static const pulse = Duration(milliseconds: 700);
   static const bump = Duration(milliseconds: 420);
   static const elastic = Duration(milliseconds: 520);
-  static const sheetIn = Duration(milliseconds: 460);
-  static const sheetOut = Duration(milliseconds: 300);
+  static const sheetIn = Duration(milliseconds: 360);
+  static const sheetOut = Duration(milliseconds: 240);
 
   static const imageReveal = Duration(milliseconds: 360);
   static const imageRevealCurve = Curves.easeOutCubic;

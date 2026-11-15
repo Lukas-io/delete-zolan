@@ -8,7 +8,7 @@ import 'package:zolan/design/widgets/bar/zl_bar_motion.dart';
 
 bool get _isBuildingFrame => SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks;
 
-void _runOutsideFrame(VoidCallback action) {
+void zlRunOutsideFrame(VoidCallback action) {
   if (!_isBuildingFrame) {
     action();
     return;
@@ -97,7 +97,7 @@ class ZlBarController {
   void trackFallback(ScrollMetrics metrics) {
     if (_isDisposed || hasTitle) return;
     final pixels = math.max(0.0, metrics.extentBefore);
-    _runOutsideFrame(() {
+    zlRunOutsideFrame(() {
       if (_isDisposed || hasTitle) return;
       _pixels.value = pixels;
       _reveal.value = ZlBarMotion.revealFor(pixels);

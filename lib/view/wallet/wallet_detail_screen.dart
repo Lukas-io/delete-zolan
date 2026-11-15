@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -54,9 +55,11 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   final WalletController _wallets = Get.find<WalletController>();
   late final String _tag = identityHashCode(this).toString();
   late final WalletDetailController _detail = Get.put(WalletDetailController(_wallets, widget.currency), tag: _tag);
+  final ValueNotifier<PageController?> _activePager = ValueNotifier<PageController?>(null);
 
   @override
   void dispose() {
+    _activePager.dispose();
     Get.delete<WalletDetailController>(tag: _tag);
     super.dispose();
   }
@@ -117,6 +120,10 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   }
 
   Widget _content() {
+    return _SwipeAnywhere(pager: _activePager, child: _scrollingContent());
+  }
+
+  Widget _scrollingContent() {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: ZlSpace.s8),
@@ -153,6 +160,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       group: group,
       initialPage: _detail.page.value,
       onPageChanged: _detail.setPage,
+      activePager: _activePager,
       pageBuilder: (currency) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         child: Obx(
@@ -268,6 +276,7 @@ class _BalancePager extends StatefulWidget {
     required this.group,
     required this.initialPage,
     required this.onPageChanged,
+    required this.activePager,
     required this.pageBuilder,
   });
 
@@ -277,6 +286,7 @@ class _BalancePager extends StatefulWidget {
   final WalletGroup group;
   final int initialPage;
   final ValueChanged<int> onPageChanged;
+  final ValueNotifier<PageController?> activePager;
   final Widget Function(Currency currency) pageBuilder;
 
   @override
@@ -287,7 +297,14 @@ class _BalancePagerState extends State<_BalancePager> {
   late final PageController _controller = PageController(initialPage: widget.initialPage);
 
   @override
+  void initState() {
+    super.initState();
+    widget.activePager.value = _controller;
+  }
+
+  @override
   void dispose() {
+    if (widget.activePager.value == _controller) widget.activePager.value = null;
     _controller.dispose();
     super.dispose();
   }
@@ -304,6 +321,37 @@ class _BalancePagerState extends State<_BalancePager> {
         itemBuilder: (context, index) =>
             ZlStepPage(controller: _controller, index: index, child: widget.pageBuilder(currencies[index])),
       ),
+    );
+  }
+}
+
+class _SwipeAnywhere extends StatefulWidget {
+  const _SwipeAnywhere({required this.pager, required this.child});
+
+  final ValueNotifier<PageController?> pager;
+  final Widget child;
+
+  @override
+  State<_SwipeAnywhere> createState() => _SwipeAnywhereState();
+}
+
+class _SwipeAnywhereState extends State<_SwipeAnywhere> {
+  Drag? _drag;
+
+  void _start(DragStartDetails details) {
+    final pager = widget.pager.value;
+    if (pager == null || !pager.hasClients) return;
+    _drag = pager.position.drag(details, () => _drag = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onHorizontalDragStart: _start,
+      onHorizontalDragUpdate: (details) => _drag?.update(details),
+      onHorizontalDragEnd: (details) => _drag?.end(details),
+      onHorizontalDragCancel: () => _drag?.cancel(),
+      child: widget.child,
     );
   }
 }
