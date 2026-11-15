@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/design/motion/zl_press_scale.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/zl_pressable.dart';
 
 class ZlKeypad extends StatelessWidget {
   const ZlKeypad({super.key, required this.onDigit, required this.onDelete, this.bottomLeft, this.hasDecimal = false});
@@ -76,7 +76,7 @@ class ZlKeypad extends StatelessWidget {
   }
 }
 
-class _Key extends StatelessWidget {
+class _Key extends StatefulWidget {
   const _Key({this.label, this.icon, this.semanticLabel, required this.onTap});
 
   final String? label;
@@ -85,18 +85,46 @@ class _Key extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_Key> createState() => _KeyState();
+}
+
+class _KeyState extends State<_Key> {
+  final Set<int> _pointers = {};
+
+  void _down(PointerDownEvent event) {
+    widget.onTap();
+    setState(() => _pointers.add(event.pointer));
+  }
+
+  void _release(PointerEvent event) {
+    if (_pointers.contains(event.pointer)) setState(() => _pointers.remove(event.pointer));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return ZlPressable(
-      onTap: onTap,
-      pressedScale: 0.92,
-      semanticLabel: semanticLabel ?? label,
-      child: SizedBox(
-        height: ZlSize.keypadRow,
-        child: Center(
-          child: icon != null
-              ? ZlIcon(icon!, size: 24, color: c.inkBlack)
-              : Text(label!, style: context.type.h4.copyWith(color: c.inkBlack)),
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel ?? widget.label,
+      onTap: widget.onTap,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _down,
+        onPointerUp: _release,
+        onPointerCancel: _release,
+        child: ZlPressScale(
+          isPressed: _pointers.isNotEmpty,
+          pressedScale: 0.92,
+          child: SizedBox(
+            height: ZlSize.keypadRow,
+            child: Center(
+              child: widget.icon != null
+                  ? ZlIcon(widget.icon!, size: 24, color: c.inkBlack)
+                  : ExcludeSemantics(
+                      child: Text(widget.label!, style: context.type.h4.copyWith(color: c.inkBlack)),
+                    ),
+            ),
+          ),
         ),
       ),
     );
