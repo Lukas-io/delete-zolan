@@ -240,3 +240,53 @@ If you didn't create a Zolan account, you can safely ignore this email.
 You received this email because you have a Zolan account. © 2026 Zolan.
 ```
 
+## Welcome, Wisdom. What you see is what you pay.
+
+- To: zolantest1116b@fldubai.com
+- From: updates@notifications.zolanhq.com
+- Received: 2026-11-16T08:02:21+00:00
+
+```text
+WELCOME, WISDOM. WHAT YOU SEE IS WHAT YOU PAY.
+
+You've probably sent money abroad and only found the real cost afterward, buried in a rate nobody explained. Zolan doesn't work that way.
+
+You see the real exchange rate and the exact fee before you confirm anything. Pay suppliers in China, get paid by clients abroad, and always know what a payment costs you.
+
+One step first: we need to verify Wisdom before you can send. It keeps your account and your money safe, and takes a few minutes.
+
+Complete verification https://app.zolan.com/kyc
+
+Once you're verified, you're ready to send.
+
+Need a hand?
+
+Message us on WhatsApp https://wa.me/2349033307624 or reply to this email support@usezolan.com. A real person answers, and we'll already know your account.
+
+You received this email because you have a Zolan account. © 2026 Zolan.
+```
+
+## Your Zolan sign-in code
+
+- To: zolantest1116b@fldubai.com
+- From: updates@notifications.zolanhq.com
+- Received: 2026-11-16T08:42:56+00:00
+
+```text
+YOUR ZOLAN SIGN-IN CODE
+
+Hi Wisdom, use the verification code below to complete your sign-in.
+
+Verification code
+
+388601
+
+This code expires in 10 minutes.
+
+Security note
+
+If you did not attempt to sign in to your Zolan account, you can safely ignore this email.
+
+You received this email because you have a Zolan account. © 2026 Zolan.
+```
+
