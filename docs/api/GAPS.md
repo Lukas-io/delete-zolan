@@ -72,6 +72,7 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | E16 | Login tells a caller whether an email has an account: an unknown email is `404 "No account found with this email."`, a known email with a wrong password is `401 "Password is incorrect."`. Password reset is careful and gives one neutral answer. Register also reveals it (`409 EMAIL_ALREADY_EXISTS`). | #0260, #0155, #0261 |
 | E17 | A body that is not valid JSON (cut off half way) returns `500 Internal server error`, not a `400`. A JSON list where an object is expected does return a proper `400`. | #0287, #0288 |
 | E18 | The `Idempotency-Key` header is ignored on create: the same `POST /china-payments/beneficiaries` body sent twice with the same key made two rows. A retry on a weak connection could act twice. | #0297, #0298 |
+| E19 | Tier 1 `.../completed` trusts the caller that the Dojah widget finished: with the owner's go-ahead, calling it on a session that never ran the widget returned `200`, recorded `providerStatus: "WidgetCompleted"` and moved the session to `PROCESSING`. The tier was **not** granted (stayed `NONE`), so the call alone does not pass KYC, and `canRetry` stayed true. Open: whether a backend job then polls Dojah and, in test mode, flips `PROCESSING` to verified. | #0305, #0306, #0309 |
 
 ## Test setup problems
 

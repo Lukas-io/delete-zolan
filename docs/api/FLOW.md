@@ -78,8 +78,8 @@ Allowed `primaryInterests`: `buy_rmb_with_ngn`, `best_rmb_rates`, `pay_alipay`, 
 | 1. Check state | `GET /kyc/tier-1` | `canStart: true` when nothing is in progress | #0253 |
 | 2. Start | `POST /kyc/tier-1/sessions` with `nin` and `consentGranted: true` | `201` with `referenceId`, `provider: "DOJAH"`, `status: "CREATED"` and a `widget` block (`appId`, `publicKey`, `widgetId`) | #0173, #0254 |
 | 3. Widget | The phone opens Dojah's widget with the values from step 2 and the user completes it | not walked: needs a camera | |
-| 4. Tell the server | `POST /kyc/tier-1/sessions/{referenceId}/completed` | not walked yet | |
-| 5. Check state | `GET /kyc/tier-1` | After step 2: `canStart: false`, `canRetry: true`, `verification.status: "CREATED"`, tier still `NONE` | #0255 |
+| 4. Tell the server | `POST /kyc/tier-1/sessions/{referenceId}/completed` | `200` "Tier 1 verification submitted for confirmation." Status becomes `PROCESSING`, `providerStatus: "WidgetCompleted"`. The tier stays `NONE`: the call alone does not grant it (see GAPS E19). | #0305 |
+| 5. Check state | `GET /kyc/tier-1` | After step 2: `canStart: false`, `canRetry: true`, `verification.status: "CREATED"`, tier still `NONE`. After step 4: status `PROCESSING`, tier still `NONE`, waiting for the provider's confirmation. | #0255, #0306 |
 
 ## What the server says without KYC
 
