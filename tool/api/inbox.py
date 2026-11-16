@@ -11,7 +11,8 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOCS = os.path.join(ROOT, 'docs', 'api')
-SESSION = os.path.join(DOCS, '.session.json')
+PERSONA = os.environ.get('ZOLAN_PERSONA', '')
+SESSION = os.path.join(DOCS, f'.session.{PERSONA}.json' if PERSONA else '.session.json')
 EMAIL_LOG = os.path.join(DOCS, 'log', 'emails.md')
 API = 'https://api.mail.tm'
 AGENT = 'zolan-flow-probe'

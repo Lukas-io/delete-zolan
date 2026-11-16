@@ -37,3 +37,23 @@ One test customer. Every call in the log that needs an account is made as this p
 | 2026-11-16 | Onboarding completed (country NG, referral "friend", interests: pay suppliers fast, buy RMB with NGN) | #0038 |
 | 2026-11-16 | Transaction PIN set (6 digits) | #0039 |
 | 2026-11-16 | Still: no KYC (tier NONE), no accounts, no money | #0041, #0021 |
+| 2026-11-16 | Middle name set to Ngozi; PIN and password changed, then password reset (current values are in the session file) | #0184, #0193, #0197, #0208 |
+| 2026-11-16 | China sender details saved; one Alipay beneficiary (Wei Zhang) kept | #0221, #0232 |
+| 2026-11-16 | Ends logged in, two factor on | #0247, #0248 |
+
+## Second account: the product owner, for real identity verification
+
+Adaeze is made up, so she cannot pass an identity check. With his consent, a second staging account is registered in the product owner's own name, so the KYC flow can be walked. Tools pick this account with `ZOLAN_PERSONA=wisdom`.
+
+| Field | Value |
+|---|---|
+| Name | Wisdom Iyamu |
+| Business name | Wisdom Iyamu Ventures |
+| Email | `zolantest1116b@fldubai.com` (disposable inbox) |
+| Phone, NIN | his own; kept only in the local session file and masked as `[private]` in every log |
+| User id | `cmwiz6no2000o0xpkk5jygyxa` |
+
+| Date | What changed | Call |
+|---|---|---|
+| 2026-11-16 | Registered, email verified, onboarded, PIN set | #0249 to #0252 |
+| 2026-11-16 | Tier 1 verification session created (Dojah, test mode). Status `CREATED`; waiting for the widget (face step) to be completed by a person. | #0254, #0255 |

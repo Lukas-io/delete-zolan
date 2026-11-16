@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 import argparse
 import datetime
+import fcntl
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -14,7 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DOCS = os.path.join(ROOT, 'docs', 'api')
 LOG_DIR = os.path.join(DOCS, 'log')
 RAW_LOG = os.path.join(LOG_DIR, 'calls.jsonl')
-SESSION = os.path.join(DOCS, '.session.json')
+PERSONA = os.environ.get('ZOLAN_PERSONA', '')
+SESSION = os.path.join(DOCS, f'.session.{PERSONA}.json' if PERSONA else '.session.json')
+LOCK = os.path.join(tempfile.gettempdir(), 'zolan-zcall.lock')
 DEFAULT_BASE = 'https://zolan-api-production.up.railway.app'
 SECRET_KEY = re.compile(r'pass|token|secret|authorization|cookie|signature|bvn|^nin$|^otp$|api_?key|(^|[a-z_])pin$', re.I)
 TOKEN_KEYS = ('accessToken', 'refreshToken', 'token', 'access_token', 'refresh_token')
@@ -44,6 +48,15 @@ def redact(value, key=''):
     if key and SECRET_KEY.search(key) and isinstance(value, (str, int)) and not isinstance(value, bool):
         return REDACTED
     return value
+
+
+def mask(value, session):
+    text = json.dumps(value, ensure_ascii=False)
+    for name in session.get('mask', []):
+        private = str(session.get(name, ''))
+        if len(private) >= 6:
+            text = text.replace(private, '[private]')
+    return json.loads(text)
 
 
 def find_tokens(value, found):
@@ -156,11 +169,10 @@ def main():
     if tokens or args.keep:
         save_session(session)
 
-    number = next_number()
     now = datetime.datetime.now().astimezone()
     shown_headers = {k: v for k, v in response_headers.items() if k.lower() in SHOWN_HEADERS}
     record = {
-        'n': number,
+        'n': 0,
         'at': now.isoformat(timespec='seconds'),
         'flow': args.flow,
         'note': args.note,
@@ -176,10 +188,24 @@ def main():
         'responseHeaders': shown_headers,
         'responseBody': redact(parsed),
     }
+    record = mask(record, session)
     os.makedirs(LOG_DIR, exist_ok=True)
-    with open(RAW_LOG, 'a') as handle:
-        handle.write(json.dumps(record, ensure_ascii=False) + '\n')
+    with open(LOCK, 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        number = next_number()
+        record['n'] = number
+        with open(RAW_LOG, 'a') as handle:
+            handle.write(json.dumps(record, ensure_ascii=False) + '\n')
+        write_day_log(record, args, now, base, shown_headers)
 
+    preview = json.dumps(mask(redact(parsed), session), ensure_ascii=False) if not isinstance(parsed, str) else parsed
+    kept = ', '.join(sorted(tokens)) if tokens else ''
+    print(f'#{number:04d} {record["method"]} {record["path"]} -> {status} in {elapsed} ms' + (f' (saved: {kept})' if kept else ''))
+    print(preview[:args.show] + (' ...' if len(preview) > args.show else ''))
+
+
+def write_day_log(record, args, now, base, shown_headers):
+    number, status, elapsed = record['n'], record['status'], record['ms']
     day_file = os.path.join(LOG_DIR, now.strftime('%Y-%m-%d') + '.md')
     is_new = not os.path.exists(day_file)
     with open(day_file, 'a') as handle:
@@ -195,11 +221,6 @@ def main():
         handle.write(block('Request body', record['requestBody']))
         handle.write(block('Response headers', shown_headers))
         handle.write(block('Response body', shorten(record['responseBody'], 5)))
-
-    preview = json.dumps(redact(parsed), ensure_ascii=False) if not isinstance(parsed, str) else parsed
-    kept = ', '.join(sorted(tokens)) if tokens else ''
-    print(f'#{number:04d} {record["method"]} {record["path"]} -> {status} in {elapsed} ms' + (f' (saved: {kept})' if kept else ''))
-    print(preview[:args.show] + (' ...' if len(preview) > args.show else ''))
 
 
 if __name__ == '__main__':

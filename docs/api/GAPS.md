@@ -35,6 +35,9 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | F3 | Email code on login. Login always answers `requiresTwoFactor: true` and emails a sign-in code; only the code step signs the user in. The app goes from password straight in, with no code screen. | open (#0156, #0157) |
 | F4 | CNY as a third wallet currency | open (#0027) |
 | F5 | A server made username and `@zolan.com` email alias on every profile | open (#0019) |
+| F7 | Identity verification runs through Dojah. Starting tier 1 needs the user's NIN and a consent tick, and returns a Dojah `appId`, `widgetId`, `publicKey` and a `referenceId`. The phone must open Dojah's widget with those, then call a "completed" endpoint. The app has a verification entry point but no NIN field, no consent step and no Dojah widget. | open (#0173, #0254, #0255) |
+| F8 | KYC also has a phone code step (`POST /kyc/phone/otp`, `/kyc/phone/verify`) and a long business form (`POST /kyc/submit`: registered name, trading name, RC number, TIN and more). No screens for either. | open (#0170, #0171, #0175) |
+| F9 | Requesting a naira account needs `consent: true` and tier 1. The app asks for a BVN on that screen; the server does not take one there. | open (#0166, #0168) |
 | F6 | The server has no login by PIN. The app's quick PIN login would have to unlock a session stored on the phone (using the refresh token), not log in with the PIN. | open (#0006, #0158) |
 
 ## Screens that promise more than the backend does
@@ -56,13 +59,22 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | E4 | `PUT /user/china-payout-sender` accepts an empty body and saves a row of empty values | #0144 |
 | E5 | Estimate and quote disagree on the NGN to CNY rate (0.00449741 against 0.00465441) | #0072, #0073 |
 | E6 | `POST /transfer` only checks the PIN for 4 or more characters, while the PIN itself must be exactly 6 digits | #0120, #0141 |
+| E7 | `POST /auth/logout` with an empty body signs out the access token but leaves the refresh token working, so the session can be brought back. Sending the refresh token in the body ends both. | #0234 to #0240 |
+| E8 | `PUT /user/china-payout-sender` accepts any text in almost every field (a date as `12/04/1990`, a country as `NGA`, an empty postcode). Only `idType` is checked. | #0220 |
+| E9 | A wrong current PIN returns `409`, where every other wrong-credential answer is `401` or `400` | #0192 |
+| E10 | Only one refusal carries a machine-readable `code` (`KYC_TIER_REQUIRED`). Every other error has only a sentence, so the app would have to match on wording. | #0168, #0165, #0167 |
+| E11 | Any dead refresh token answers "Token reuse detected. All sessions have been revoked.", even after a normal logout. The app cannot tell a real reuse alarm from an ordinary signed-out token. | #0240, #0245 |
+| E12 | A password change keeps every existing session alive (old access and refresh tokens still work). A password reset revokes the refresh token but the access token keeps working until it expires. | #0198, #0199, #0210 |
+| E13 | `PATCH /user/profile` silently ignores `dateOfBirth`, `businessName`, `country` and `email` and answers "No fields provided", so the app cannot tell which fields are editable | #0184 to #0188 |
+| E14 | `POST /kyc/phone/otp` answered success for a toll-free number that cannot receive texts | #0171 |
 
 ## Test setup problems
 
 | # | Problem | Status |
 |---|---|---|
 | T1 | The persona's phone cannot receive texts. Any step that texts a code needs a real number. | open |
-| T2 | KYC and money providers are said to be real on staging. No test identity numbers or test funding are known yet. | question |
+| T2 | Identity checks on staging run in Dojah's test mode (the widget key starts with `test_pk_`), not against the real registry. Whether money providers are also in test mode, and how to fund a test account, is still unknown. | question (#0254) |
+| T3 | The Dojah widget needs a camera, so the face step cannot be done from the terminal. A person has to complete it, or the backend approves the test user from the admin side. | open (#0254) |
 
 ## Docs problems
 
