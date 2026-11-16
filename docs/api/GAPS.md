@@ -8,8 +8,10 @@ Status: **open** (needs a decision), **question** (needs an answer from the back
 
 | # | Gap | Proof | Status |
 |---|---|---|---|
-| B1 | Register requires `businessName`. Create account has no business name field. | #0005 | open |
-| B2 | Register takes everything in one call (email, names, phone, password). The app verifies the email first, then collects details and password. The order may need to change, or the email step may need a different call. | #0005, #0008 | question |
+| B1 | Register requires a non-empty `businessName`. Create account has no business name field. | #0013, #0014 | open |
+| B2 | Register takes everything in one call (email, names, phone, password) and only then emails a code. The app asks for the email, checks the code, then collects details and password. The step order in the app has to change, or the server needs an email-only first step. | #0017, #0018 | open |
+| B3 | Onboarding requires `referralSource` (free text) and at least one `primaryInterests` value from a fixed list of seven. The app has no screen for either. | #0035, #0037 | open |
+| B4 | Onboarding requires `country`. The app has a nationality step, but the server accepts any text here (both `"Nigeria"` and `"NG"` passed validation, and it stores the value as sent), so the expected format is unknown. | #0037, #0038, #0041 | question |
 
 ## Screens with no endpoint found yet
 
@@ -21,8 +23,8 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S2 | Notifications list and unread count | question |
 | S3 | Statement export | question |
 | S4 | Delete account | question |
-| S5 | USDT and USDC wallets | question |
-| S6 | Nationality step in create account | question |
+| S5 | USDT and USDC wallets. The server only names NGN, USD and CNY. | question (#0028, #0032) |
+| S6 | Wallets for a brand new user. The app shows wallets straight away; the server gives a new user none. | open (#0021, #0022) |
 
 ## Backend features with no screen
 
@@ -30,7 +32,37 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 |---|---|---|
 | F1 | China payments (quote, review, invoice upload, receipt): the app has a send flow, but not these steps | open |
 | F2 | KYC tiers 2 and 3 (business documents, directors, invitations) | open |
-| F3 | Login code step (`/auth/verify-otp`) and two factor setting | open |
+| F3 | Email code on login. Login always answers `requiresTwoFactor: true` and emails a sign-in code; only the code step signs the user in. The app goes from password straight in, with no code screen. | open (#0156, #0157) |
+| F4 | CNY as a third wallet currency | open (#0027) |
+| F5 | A server made username and `@zolan.com` email alias on every profile | open (#0019) |
+| F6 | The server has no login by PIN. The app's quick PIN login would have to unlock a session stored on the phone (using the refresh token), not log in with the PIN. | open (#0006, #0158) |
+
+## Screens that promise more than the backend does
+
+| # | Gap | Proof | Status |
+|---|---|---|---|
+| M1 | Convert: the app converts between any wallets. The server only converts NGN to CNY and CNY to NGN; every USD pair is refused. | #0064 to #0069 | open |
+| M2 | Convert asks for the transaction PIN in the app. The server's convert call takes no PIN. | #0117 to #0119 | question |
+| M3 | Send: the server's transfer quote and recipient bodies could not be worked out from its errors (it only says "Invalid input"). The send flow cannot be mapped without the backend's field list. | #0105 to #0115 | question |
+| M4 | The transaction list filter fails on the server for some types: `type=TRANSFER` and `type=DEPOSIT` return a 500 error. | #0059, #0061 | question |
+
+## Server errors found while exploring
+
+| # | Problem | Proof |
+|---|---|---|
+| E1 | `GET /transfer/fx-quote` always returns a 500 error | #0076, #0081 to #0085 |
+| E2 | `GET /kora/banks` returns a 500 error | #0090 |
+| E3 | `GET /account/transactions` returns a 500 error for an unknown `type` or `status`, instead of a validation error | #0054, #0055 |
+| E4 | `PUT /user/china-payout-sender` accepts an empty body and saves a row of empty values | #0144 |
+| E5 | Estimate and quote disagree on the NGN to CNY rate (0.00449741 against 0.00465441) | #0072, #0073 |
+| E6 | `POST /transfer` only checks the PIN for 4 or more characters, while the PIN itself must be exactly 6 digits | #0120, #0141 |
+
+## Test setup problems
+
+| # | Problem | Status |
+|---|---|---|
+| T1 | The persona's phone cannot receive texts. Any step that texts a code needs a real number. | open |
+| T2 | KYC and money providers are said to be real on staging. No test identity numbers or test funding are known yet. | question |
 
 ## Docs problems
 
@@ -40,3 +72,4 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | D2 | Swagger marks public calls like register as needing a token; they do not | #0005 |
 | D3 | No plain login endpoint is named; `/auth/verify` is the login | #0006 |
 | D4 | Unknown routes return HTML instead of the JSON error shape | #0004 |
+| D5 | Swagger says errors carry `code` and `details`; real validation errors carry `errors: [{ field, message }]` and no code | #0005 |

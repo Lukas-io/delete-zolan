@@ -6,8 +6,10 @@ We walk the backend by hand before wiring it into the app, so the app is built o
 |---|---|
 | [PERSONA.md](PERSONA.md) | The test customer every call is made as |
 | [FLOW.md](FLOW.md) | The flow map: each app screen, the endpoints it calls, in order |
+| [ENDPOINTS.md](ENDPOINTS.md) | Field level reference for each endpoint, built from real calls |
 | [GAPS.md](GAPS.md) | Where the backend and the screens do not line up |
-| [log/](log/) | Every call ever made: one readable file per day, plus `calls.jsonl` with full bodies |
+| [QUESTIONS.md](QUESTIONS.md) | Open questions for the backend developer |
+| [log/](log/) | Every call ever made: one readable file per day, plus `calls.jsonl` with full bodies, plus `emails.md` with every email the server sent |
 
 ## Making a call
 

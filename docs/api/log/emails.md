@@ -1,0 +1,76 @@
+# Emails the server sent to the persona
+
+## Confirm your email address
+
+- To: adaimports1116@fldubai.com
+- From: updates@notifications.zolanhq.com
+- Received: 2026-11-16T07:24:46+00:00
+
+```text
+CONFIRM YOUR EMAIL, ADAEZE.
+
+You're almost set up. Enter the code below to confirm this is your email address, and we'll get your Zolan account ready.
+
+This is just so we know we can always reach you about your money and your account.
+
+Confirmation code
+
+398646
+
+This code expires in 10 minutes and can only be used once.
+
+If you didn't create a Zolan account, you can safely ignore this email.
+
+You received this email because you have a Zolan account. © 2026 Zolan.
+```
+
+## Welcome, Adaeze. What you see is what you pay.
+
+- To: adaimports1116@fldubai.com
+- From: updates@notifications.zolanhq.com
+- Received: 2026-11-16T07:25:47+00:00
+
+```text
+WELCOME, ADAEZE. WHAT YOU SEE IS WHAT YOU PAY.
+
+You've probably sent money abroad and only found the real cost afterward, buried in a rate nobody explained. Zolan doesn't work that way.
+
+You see the real exchange rate and the exact fee before you confirm anything. Pay suppliers in China, get paid by clients abroad, and always know what a payment costs you.
+
+One step first: we need to verify Adaeze before you can send. It keeps your account and your money safe, and takes a few minutes.
+
+Complete verification https://app.zolan.com/kyc
+
+Once you're verified, you're ready to send.
+
+Need a hand?
+
+Message us on WhatsApp https://wa.me/2349033307624 or reply to this email support@usezolan.com. A real person answers, and we'll already know your account.
+
+You received this email because you have a Zolan account. © 2026 Zolan.
+```
+
+## Your Zolan sign-in code
+
+- To: adaimports1116@fldubai.com
+- From: updates@notifications.zolanhq.com
+- Received: 2026-11-16T07:32:02+00:00
+
+```text
+YOUR ZOLAN SIGN-IN CODE
+
+Hi Adaeze, use the verification code below to complete your sign-in.
+
+Verification code
+
+052889
+
+This code expires in 10 minutes.
+
+Security note
+
+If you did not attempt to sign in to your Zolan account, you can safely ignore this email.
+
+You received this email because you have a Zolan account. © 2026 Zolan.
+```
+
