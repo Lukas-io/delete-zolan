@@ -102,6 +102,18 @@ Allowed `primaryInterests`: `buy_rmb_with_ngn`, `best_rmb_rates`, `pay_alipay`, 
 | Password reset | request (email code), verify (returns `resetToken`), complete | #0206 to #0208 |
 | Log out | Send the refresh token in the body, or the session can be refreshed back to life | #0234 to #0240 |
 | Log out everywhere | Ends the access token and the refresh token | #0243 to #0245 |
+| Register a second time with a used email | `409 "An account with this email already exists."` with `code: "EMAIL_ALREADY_EXISTS"` | #0262, #0263 |
+| Register with a phone another account uses | `201`: phone is not checked for uniqueness, only email is | #0264 |
+| Log in with an unknown email | `404 "No account found with this email."` (reveals whether an email is a customer; see GAPS E16) | #0260 |
+| Come back to a sign-up that never confirmed its email | Log in with the right password: `200` with `requiresEmailVerification: true` and a fresh `challengeId`, then confirm with the emailed code | #0269 |
+
+## One account cannot reach another's data (checked)
+
+| Action by the second account on the first account's resource | Answer | Proof |
+|---|---|---|
+| `PATCH` a China beneficiary that belongs to the other user | `404 "China beneficiary not found"` (scoped to the caller, no leak) | #0273 |
+| `DELETE` the same beneficiary | `404 "China beneficiary not found"` | #0274 |
+| `GET /user/search` for the other user by username, email or name | Empty list every time (see GAPS S7) | #0275 to #0278 |
 
 ## Not walked yet
 

@@ -112,6 +112,7 @@ def main():
     parser.add_argument('method')
     parser.add_argument('path')
     parser.add_argument('--json', dest='body')
+    parser.add_argument('--raw')
     parser.add_argument('--query', action='append', default=[])
     parser.add_argument('--header', action='append', default=[])
     parser.add_argument('--auth', action='store_true')
@@ -129,7 +130,7 @@ def main():
     url = base + prefix + path + ('?' + urllib.parse.urlencode(query) if query else '')
     body = json.loads(fill(args.body, session)) if args.body else None
     headers = {'Accept': 'application/json', 'User-Agent': 'zolan-flow-probe'}
-    if body is not None:
+    if body is not None or args.raw is not None:
         headers['Content-Type'] = 'application/json'
     if args.auth:
         if 'accessToken' not in session:
@@ -140,6 +141,8 @@ def main():
         headers[name.strip()] = fill(value.strip(), session)
 
     data = json.dumps(body).encode() if body is not None else None
+    if args.raw is not None:
+        data, body = args.raw.encode(), args.raw
     request = urllib.request.Request(url, data=data, method=args.method.upper(), headers=headers)
     started = time.time()
     try:

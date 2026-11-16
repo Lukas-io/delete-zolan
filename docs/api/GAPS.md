@@ -25,6 +25,7 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S4 | Delete account | question |
 | S5 | USDT and USDC wallets. The server only names NGN, USD and CNY. | question (#0028, #0032) |
 | S6 | Wallets for a brand new user. The app shows wallets straight away; the server gives a new user none. | open (#0021, #0022) |
+| S7 | `GET /user/search` always returns an empty list: by exact username, by email, by the `@zolan.com` alias, and by first name. Which field it matches, and which users it can find, is unknown. Needed to send to another Zolan user. | question (#0275 to #0278) |
 
 ## Backend features with no screen
 
@@ -62,11 +63,15 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | E7 | `POST /auth/logout` with an empty body signs out the access token but leaves the refresh token working, so the session can be brought back. Sending the refresh token in the body ends both. | #0234 to #0240 |
 | E8 | `PUT /user/china-payout-sender` accepts any text in almost every field (a date as `12/04/1990`, a country as `NGA`, an empty postcode). Only `idType` is checked. | #0220 |
 | E9 | A wrong current PIN returns `409`, where every other wrong-credential answer is `401` or `400` | #0192 |
-| E10 | Only one refusal carries a machine-readable `code` (`KYC_TIER_REQUIRED`). Every other error has only a sentence, so the app would have to match on wording. | #0168, #0165, #0167 |
+| E10 | Only two errors carry a machine-readable `code` (`KYC_TIER_REQUIRED` and `EMAIL_ALREADY_EXISTS`). Every other error has only a sentence, so the app would have to match on wording. | #0168, #0262 |
 | E11 | Any dead refresh token answers "Token reuse detected. All sessions have been revoked.", even after a normal logout. The app cannot tell a real reuse alarm from an ordinary signed-out token. | #0240, #0245 |
 | E12 | A password change keeps every existing session alive (old access and refresh tokens still work). A password reset revokes the refresh token but the access token keeps working until it expires. | #0198, #0199, #0210 |
 | E13 | `PATCH /user/profile` silently ignores `dateOfBirth`, `businessName`, `country` and `email` and answers "No fields provided", so the app cannot tell which fields are editable | #0184 to #0188 |
 | E14 | `POST /kyc/phone/otp` answered success for a toll-free number that cannot receive texts | #0171 |
+| E15 | Register accepts a phone number that a verified account already uses (a new email with that phone returns 201). A repeated email is refused. So phone is not unique while email is. | #0264, #0262 |
+| E16 | Login tells a caller whether an email has an account: an unknown email is `404 "No account found with this email."`, a known email with a wrong password is `401 "Password is incorrect."`. Password reset is careful and gives one neutral answer. Register also reveals it (`409 EMAIL_ALREADY_EXISTS`). | #0260, #0155, #0261 |
+| E17 | A body that is not valid JSON (cut off half way) returns `500 Internal server error`, not a `400`. A JSON list where an object is expected does return a proper `400`. | #0287, #0288 |
+| E18 | The `Idempotency-Key` header is ignored on create: the same `POST /china-payments/beneficiaries` body sent twice with the same key made two rows. A retry on a weak connection could act twice. | #0297, #0298 |
 
 ## Test setup problems
 
