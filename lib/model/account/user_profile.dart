@@ -3,6 +3,8 @@ import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
+import 'package:zolan/model/account/next_of_kin.dart';
+import 'package:zolan/model/account/user_address.dart';
 
 class UserProfile {
   const UserProfile({
@@ -21,6 +23,9 @@ class UserProfile {
     required this.createdAt,
     // TODO(api): no account type field on the server (GAPS B5, draft 27)
     this.accountType = AccountType.individual,
+    this.address,
+    this.nextOfKin,
+    this.photoPath,
   });
 
   final String id;
@@ -37,6 +42,20 @@ class UserProfile {
   final KycStatus kycStatus;
   final DateTime createdAt;
   final AccountType accountType;
+  final UserAddress? address;
+  final NextOfKin? nextOfKin;
+  final String? photoPath;
+
+  static const Map<String, String> _countryNames = {
+    'NG': 'Nigeria',
+    'GH': 'Ghana',
+    'KE': 'Kenya',
+    'ZA': 'South Africa',
+    'US': 'United States',
+    'GB': 'United Kingdom',
+  };
+
+  String get countryName => _countryNames[country] ?? country;
 
   String get fullName => '$firstName $lastName'.trim();
 
@@ -60,6 +79,9 @@ class UserProfile {
     KycTier? kycTier,
     KycStatus? kycStatus,
     AccountType? accountType,
+    UserAddress? address,
+    NextOfKin? nextOfKin,
+    String? photoPath,
   }) {
     return UserProfile(
       id: id,
@@ -76,6 +98,9 @@ class UserProfile {
       kycStatus: kycStatus ?? this.kycStatus,
       createdAt: createdAt,
       accountType: accountType ?? this.accountType,
+      address: address ?? this.address,
+      nextOfKin: nextOfKin ?? this.nextOfKin,
+      photoPath: photoPath ?? this.photoPath,
     );
   }
 }

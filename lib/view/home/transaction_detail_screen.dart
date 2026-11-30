@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 // TODO(off-design): hidden until the new design includes it
 // import 'package:share_plus/share_plus.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
 import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/core/router/account_routes.dart';
+import 'package:zolan/core/services/zl_support.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -81,7 +80,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         ZlButton(
           label: TransactionsCopy.reportTransaction,
           variant: ZlButtonVariant.destructive,
-          onPressed: () => context.push(AccountRoutes.support),
+          onPressed: ZlSupport.open,
         ),
       ],
     );

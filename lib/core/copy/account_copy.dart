@@ -14,10 +14,7 @@ abstract final class AccountCopy {
   static const String activityRowBody = 'Keep track of your account.';
   static const String supportRow = 'Support';
   static const String supportRowBody = 'Get support or send feedback';
-  static const String termsRow = 'Terms and Conditions';
   static const String termsRowBody = 'Know your rights. Stay informed.';
-  static const String privacyRow = 'Privacy Policy';
-  static const String privacyRowBody = 'How we collect, use and protect your data.';
   static const String logoutRow = 'Log out';
   static const String logoutRowBody = 'Log out of your account';
   static const String deleteRow = 'Delete Account';
@@ -34,8 +31,41 @@ abstract final class AccountCopy {
   static const String phoneNumber = 'Phone number';
   static const String country = 'Country';
   static const String address = 'Address';
-  // TODO(api): sample address shown as the user's address, read it from the profile
-  static const String sampleAddress = '14, Kofo Abayomi, VI, Lagos.';
+  static const String personalSection = 'PERSONAL DETAILS';
+  static const String addressSection = 'RESIDENTIAL ADDRESS';
+  static const String contactSection = 'CONTACT DETAILS';
+  static const String nextOfKin = 'Next of Kin';
+  static const String notSet = 'N/A';
+  static const String choosePhoto = 'Choose Photo';
+  static const String takePhoto = 'Take Photo';
+  static const String chooseFromLibrary = 'Choose from library';
+  static const String changePhotoLabel = 'Change photo';
+  static const String changeAddressTitle = 'Change house address';
+  static const String houseNumber = 'House Number';
+  static const String streetName = 'Street Name';
+  static const String city = 'City';
+  static const String state = 'State';
+  static const String postalCode = 'Postal Code';
+  static const String utilityBill = 'Utility bill';
+  static const String uploadFile = 'Upload file';
+  static const String uploadFormats = 'PDF, JPEG, or PNG';
+  static const String saveAddress = 'Save address';
+  static const String saved = 'Saved';
+  static const String emailLabel = 'Email address';
+  static const String relationship = 'Relationship';
+  static const String relationshipPlaceholder = 'Select relationship';
+  static const List<String> relationships = ['Spouse', 'Parent', 'Child', 'Sibling', 'Relative', 'Friend', 'Other'];
+  static const String photoFailed = 'We could not open your photos';
+
+  static const String bankAccountRow = 'Bank account';
+  static const String bankAccountRowBody = 'Manage your linked accounts';
+  static const String bankAccountsTitle = 'Bank account';
+  static const String removeBankAccount = 'Remove bank account';
+  static const String termsAndPrivacyRow = 'Terms & Privacy Policy';
+  static const String deleteConfirmTitle = 'Delete account?';
+  static const String deleteConfirmBody = "Type 'delete' below to confirm that you really want to delete your account";
+  static const String deleteConfirmWord = 'delete';
+  static const String deleteConfirmPlaceholder = 'delete';
 
   static const String beneficiariesTitle = 'Beneficiaries';
   static const String beneficiariesEmptyTitle = 'No Beneficiary';

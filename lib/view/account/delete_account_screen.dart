@@ -14,6 +14,8 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
+import 'package:zolan/design/widgets/zl_sheet.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/model/account/delete_reason.dart';
@@ -21,6 +23,7 @@ import 'package:zolan/design/widgets/zl_text_area.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 
+// TODO(design): N82 delete account failure states and which of the two entry points is final
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -39,12 +42,22 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     super.dispose();
   }
 
-  Future<void> _continue() {
-    return showZlPinSheet<bool>(
+  Future<void> _continue() async {
+    final isConfirmed = await _confirmDeletion();
+    if (isConfirmed != true || !mounted) return;
+    await showZlPinSheet<bool>(
       context,
       title: SessionCopy.deletePinTitle,
       subtitle: SessionCopy.deletePinBody,
       onSubmit: _submitPin,
+    );
+  }
+
+  Future<bool?> _confirmDeletion() {
+    return showZlSheet<bool>(
+      context,
+      title: AccountCopy.deleteConfirmTitle,
+      builder: (sheetContext) => _ConfirmDeleteBody(onConfirm: () => Navigator.of(sheetContext).pop(true)),
     );
   }
 
@@ -129,6 +142,52 @@ class _ReasonRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ConfirmDeleteBody extends StatefulWidget {
+  const _ConfirmDeleteBody({required this.onConfirm});
+
+  final VoidCallback onConfirm;
+
+  @override
+  State<_ConfirmDeleteBody> createState() => _ConfirmDeleteBodyState();
+}
+
+class _ConfirmDeleteBodyState extends State<_ConfirmDeleteBody> {
+  final TextEditingController _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(AccountCopy.deleteConfirmBody, style: context.type.body.copyWith(color: context.colors.inkMuted)),
+        const SizedBox(height: ZlSpace.s4),
+        ZlTextField(
+          controller: _text,
+          placeholder: AccountCopy.deleteConfirmPlaceholder,
+          sensitivity: ZlFieldSensitivity.free,
+          textInputAction: TextInputAction.done,
+        ),
+        const SizedBox(height: ZlSpace.s6),
+        ListenableBuilder(
+          listenable: _text,
+          builder: (context, _) => ZlButton(
+            label: AccountCopy.deleteTitle,
+            variant: ZlButtonVariant.destructive,
+            onPressed: _text.text.trim().toLowerCase() == AccountCopy.deleteConfirmWord ? widget.onConfirm : null,
+          ),
+        ),
+      ],
     );
   }
 }

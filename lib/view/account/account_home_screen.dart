@@ -5,6 +5,7 @@ import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
+import 'package:zolan/core/services/zl_support.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -13,9 +14,10 @@ import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/model/account/user_profile.dart';
+import 'package:zolan/view/account/legal_sheet.dart';
 import 'package:zolan/view/account/logout_sheet.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
-import 'package:zolan/view/account/widgets/account_svg_icon.dart';
+import 'package:zolan/view/account/widgets/account_avatar.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class AccountHomeScreen extends StatefulWidget {
@@ -39,7 +41,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(showsBack: false),
+      appBar: const ZlAppBar(showsBack: false, leadingTitle: true, title: AccountCopy.homeTitle),
       body: Obx(() {
         final profile = _session.user.value;
         return ListView(
@@ -65,7 +67,7 @@ class _Header extends StatelessWidget {
     final c = context.colors;
     return Column(
       children: [
-        const AccountSvgIcon(AccountAsset.avatar, size: 80),
+        AccountAvatar(profile: profile),
         const SizedBox(height: ZlSpace.s4),
         SizedBox(
           width: double.infinity,
@@ -123,6 +125,12 @@ class _Menu extends StatelessWidget {
       (context) => _open(context, AccountRoutes.security),
     ),
     _MenuItem(
+      ZlIcons.bank,
+      AccountCopy.bankAccountRow,
+      AccountCopy.bankAccountRowBody,
+      (context) => _open(context, AccountRoutes.bankAccounts),
+    ),
+    _MenuItem(
       ZlIcons.bell,
       AccountCopy.notificationRow,
       AccountCopy.notificationRowBody,
@@ -134,24 +142,8 @@ class _Menu extends StatelessWidget {
       AccountCopy.activityRowBody,
       (context) => _open(context, AccountRoutes.activity),
     ),
-    _MenuItem(
-      ZlIcons.headset,
-      AccountCopy.supportRow,
-      AccountCopy.supportRowBody,
-      (context) => _open(context, AccountRoutes.support),
-    ),
-    _MenuItem(
-      ZlIcons.document,
-      AccountCopy.termsRow,
-      AccountCopy.termsRowBody,
-      (context) => _open(context, AccountRoutes.terms),
-    ),
-    _MenuItem(
-      ZlIcons.shield,
-      AccountCopy.privacyRow,
-      AccountCopy.privacyRowBody,
-      (context) => _open(context, AccountRoutes.privacy),
-    ),
+    _MenuItem(ZlIcons.headset, AccountCopy.supportRow, AccountCopy.supportRowBody, (context) => ZlSupport.open()),
+    _MenuItem(ZlIcons.document, AccountCopy.termsAndPrivacyRow, AccountCopy.termsRowBody, showLegalSheet),
     _MenuItem(ZlIcons.logout, AccountCopy.logoutRow, AccountCopy.logoutRowBody, showLogoutSheet),
     _MenuItem(
       ZlIcons.trash,

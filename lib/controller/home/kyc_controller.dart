@@ -37,8 +37,8 @@ class KycController extends GetxController with ZlLoads {
 
   Future<void> load() => trackLoad(state, _users.getKyc, apply: _apply);
 
-  Future<void> submit() async {
-    if (!canSubmit) return;
+  Future<bool> submit() async {
+    if (!canSubmit) return false;
     isSubmitting.value = true;
     error.value = null;
     try {
@@ -47,12 +47,14 @@ class KycController extends GetxController with ZlLoads {
       final reference = started.referenceId;
       if (reference == null) {
         _apply(started);
-        return;
+        return true;
       }
       // TODO(design): the provider widget opens here between starting and completing the session
       _apply(await _users.completeKyc(reference));
+      return true;
     } on ZlApiException catch (failure) {
       error.value = failure.message;
+      return false;
     } finally {
       isSubmitting.value = false;
     }

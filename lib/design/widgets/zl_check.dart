@@ -6,11 +6,12 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
 class ZlCheckbox extends StatelessWidget {
-  const ZlCheckbox({super.key, required this.isChecked, this.onChanged, this.size = 20});
+  const ZlCheckbox({super.key, required this.isChecked, this.onChanged, this.size = 20, this.isSquare = false});
 
   final bool isChecked;
   final ValueChanged<bool>? onChanged;
   final double size;
+  final bool isSquare;
 
   @override
   Widget build(BuildContext context) {
@@ -25,11 +26,14 @@ class ZlCheckbox extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             color: isChecked ? c.brandSoft : c.surface1,
-            shape: BoxShape.circle,
+            shape: isSquare ? BoxShape.rectangle : BoxShape.circle,
+            borderRadius: isSquare ? BorderRadius.circular(ZlRadius.sm) : null,
             border: Border.all(color: isChecked ? c.brand : c.control),
           ),
           alignment: Alignment.center,
-          child: isChecked
+          child: isChecked && isSquare
+              ? ZlIcon(ZlIcons.check, size: size * 0.7, color: c.brand)
+              : isChecked
               ? Container(
                   width: size * 0.4,
                   height: size * 0.4,

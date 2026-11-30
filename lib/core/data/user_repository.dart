@@ -6,7 +6,9 @@ import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
+import 'package:zolan/model/account/next_of_kin.dart';
 import 'package:zolan/model/account/notification_prefs.dart';
+import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
@@ -21,6 +23,14 @@ abstract interface class UserRepository {
   Future<KycState> startKyc({required String nin, required bool consentGranted});
 
   Future<KycState> completeKyc(String referenceId);
+
+  Future<UserProfile> updateAddress(UserAddress address);
+
+  Future<UserProfile> updateNextOfKin(NextOfKin nextOfKin);
+
+  Future<UserProfile> updatePhoto(String path);
+
+  Future<void> saveKycAnswers(Map<String, Object> answers);
 
   Future<NotificationPrefs> getNotificationPrefs();
 
@@ -60,6 +70,37 @@ class MockUserRepository implements UserRepository {
       phoneNumber: profile.phoneNumber,
     );
     return _store.user;
+  }
+
+  @override
+  Future<UserProfile> updateAddress(UserAddress address) async {
+    // TODO(api): S14 draft 34, no address endpoint
+    await MockLatency.wait(MockCall.action);
+    _store.user = _store.user.copyWith(address: address);
+    return _store.user;
+  }
+
+  @override
+  Future<UserProfile> updateNextOfKin(NextOfKin nextOfKin) async {
+    // TODO(api): S14 draft 34, no next of kin endpoint
+    await MockLatency.wait(MockCall.action);
+    _store.user = _store.user.copyWith(nextOfKin: nextOfKin);
+    return _store.user;
+  }
+
+  @override
+  Future<UserProfile> updatePhoto(String path) async {
+    // TODO(api): S14 draft 34, no profile photo endpoint
+    await MockLatency.wait(MockCall.action);
+    _store.user = _store.user.copyWith(photoPath: path);
+    return _store.user;
+  }
+
+  @override
+  Future<void> saveKycAnswers(Map<String, Object> answers) async {
+    // TODO(api): S8 draft 30, no endpoint for the questionnaire answers
+    await MockLatency.wait(MockCall.action);
+    _store.kycAnswers = Map.of(answers);
   }
 
   @override

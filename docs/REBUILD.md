@@ -24,7 +24,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | done (Personal) |
 | 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | done (Personal) |
 | 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | done (Personal) |
-| 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | todo |
+| 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | done (Personal) |
 
 ## TODOs in the code
 
@@ -94,5 +94,13 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N73 | Rates | Payout select options in the calculator | Not drawn. |
 | N74 | Rates | Rate loading and error, and a pay currency picker | Chip drawn with a chevron, no sheet. |
 | N12 | Copy | Personal screens carry Business sign up copy; sheets are titled "Wallet"; typos ("suucessful", "recipent", "Honk Kong", "Who are you send to?"); GBP success says NGN; password success says "Your transaction PIN is ready." | Copy defects across the file. |
+| N75 | Personal details | Utility bill upload accepting PDF, JPEG and PNG (only images can be picked today) | The upload box names three formats. |
+| N76 | KYC | Real option list for the Nationality sheet (the frame lists business types) and for the Source of funds sheet (last row is a leftover) | Placeholder rows. |
+| N77 | KYC | What Other (please specify) opens, loading and error states, leave confirmation | Not drawn. |
+| N78 | Account | Terms & Privacy Policy as one row, and where each page opens | A sheet with two rows stands in. |
+| N79 | Referral | Avatar images, reward currency, loading and error states | Hero uses icon avatars, rows show the reward in the stored currency. |
+| N80 | Account | Bank account list loading and error states, confirmation before removing | Not drawn. |
+| N81 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
+| N82 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.

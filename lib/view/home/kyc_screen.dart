@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/kyc_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -36,6 +37,13 @@ class _KycScreenState extends State<KycScreen> {
 
   void _close() {
     if (context.canPop()) context.pop();
+  }
+
+  // TODO(api): F7 the Dojah widget opens here, the questionnaire follows the identity check
+  Future<void> _submit() async {
+    if (!await _kyc.submit() || !mounted) return;
+    final isDone = await context.push<bool>(HomeRoutes.kycQuestions);
+    if (isDone == true && mounted) _close();
   }
 
   @override
@@ -87,7 +95,7 @@ class _KycScreenState extends State<KycScreen> {
           () => ZlButton(
             label: HomeCopy.verify,
             isLoading: _kyc.isSubmitting.value,
-            onPressed: _kyc.canSubmit ? _kyc.submit : null,
+            onPressed: _kyc.canSubmit ? _submit : null,
           ),
         ),
       ],

@@ -59,24 +59,8 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: ZlAppBar(
-        title: AccountCopy.beneficiariesTitle,
-        trailing: Semantics(
-          button: true,
-          label: AccountCopy.addBeneficiary,
-          excludeSemantics: true,
-          child: ZlPressable.text(
-            onTap: _add,
-            child: SizedBox.square(
-              dimension: 44,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: ZlIcon(ZlIcons.plus, color: context.colors.ink),
-              ),
-            ),
-          ),
-        ),
-      ),
+      appBar: const ZlAppBar(title: AccountCopy.beneficiariesTitle),
+      bottom: ZlButton(label: AccountCopy.addBeneficiary, leading: ZlIcons.plus, onPressed: _add),
       body: Obx(() {
         final phase = _controller.state.value == LoadState.loaded && _controller.items.isEmpty
             ? LoadState.idle
@@ -105,15 +89,6 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
                 title: AccountCopy.beneficiariesEmptyTitle,
                 body: AccountCopy.beneficiariesEmptyBody,
                 padding: EdgeInsets.zero,
-              ),
-              const SizedBox(height: ZlSpace.s3),
-              IntrinsicWidth(
-                child: ZlButton(
-                  label: AccountCopy.addBeneficiary,
-                  onPressed: _add,
-                  size: ZlButtonSize.compact,
-                  isBlock: false,
-                ),
               ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
+import 'package:zolan/controller/account/bank_accounts_controller.dart';
 import 'package:zolan/controller/account/beneficiaries_controller.dart';
 import 'package:zolan/controller/account/change_password_controller.dart';
 import 'package:zolan/controller/account/change_pin_controller.dart';
@@ -16,6 +17,7 @@ import 'package:zolan/core/config/zl_links.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 // TODO(off-design): hidden until the new design includes it
 // import 'package:zolan/core/data/device_repository.dart';
+import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
@@ -26,7 +28,10 @@ import 'package:zolan/view/account/account_activity_screen.dart';
 import 'package:zolan/view/account/account_home_screen.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
 import 'package:zolan/view/account/account_verification_screen.dart';
+import 'package:zolan/view/account/bank_accounts_screen.dart';
 import 'package:zolan/view/account/beneficiaries_screen.dart';
+import 'package:zolan/view/account/edit_address_screen.dart';
+import 'package:zolan/view/account/edit_next_of_kin_screen.dart';
 import 'package:zolan/view/account/change_password_screen.dart';
 import 'package:zolan/view/account/change_pin_screen.dart';
 import 'package:zolan/view/account/delete_account_screen.dart';
@@ -51,6 +56,13 @@ class AccountModule implements ZolanModule {
   @override
   List<RouteBase> get routes => [
     ZlRoute(path: AccountRoutes.personalDetails, builder: (context, state) => const PersonalDetailsScreen()),
+    ZlRoute(path: AccountRoutes.editAddress, builder: (context, state) => const EditAddressScreen()),
+    ZlRoute(path: AccountRoutes.editNextOfKin, builder: (context, state) => const EditNextOfKinScreen()),
+    ZlFlowRoute<BankAccountsController>(
+      path: AccountRoutes.bankAccounts,
+      create: (state) => BankAccountsController(Get.find<BankAccountRepository>()),
+      builder: (context, state) => const BankAccountsScreen(),
+    ),
     ZlFlowRoute<BeneficiariesController>(
       path: AccountRoutes.beneficiaries,
       create: (state) => BeneficiariesController(Get.find<UserRepository>()),

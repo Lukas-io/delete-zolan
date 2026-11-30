@@ -8,7 +8,7 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
-import 'package:zolan/core/router/account_routes.dart';
+import 'package:zolan/core/services/zl_support.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -72,11 +72,9 @@ class _HomeScreenState extends State<HomeScreen> {
     Get.find<ZlMoneyGuard>().invalidate();
   }
 
-  // TODO(rebuild) phase 4: Rewards opens the referral screen
   void _openRewards() => context.push(HomeRoutes.rewards);
 
-  // TODO(rebuild) phase 4: support opens Intercom
-  void _openSupport() => context.push(AccountRoutes.support);
+  void _openSupport() => ZlSupport.open();
 
   void _send() => ZlMoneyNav.startSend(context);
 

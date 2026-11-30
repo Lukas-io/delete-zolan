@@ -3,6 +3,7 @@ import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/notification_prefs.dart';
+import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -26,6 +27,15 @@ class MockAccountStore {
       'kycStatus': KycStatus.notSubmitted.wire,
       'createdAt': now.subtract(const Duration(days: 75)).toIso8601String(),
     });
+    user = user.copyWith(
+      address: const UserAddress(
+        houseNumber: '14',
+        street: 'Admiralty Way',
+        city: 'Lekki',
+        state: 'Lagos',
+        postalCode: '106104',
+      ),
+    );
     beneficiaries = _seedBeneficiaries(now);
   }
 
@@ -38,6 +48,7 @@ class MockAccountStore {
   bool onboarded = false;
   bool hasSession = false;
   String? tier1ReferenceId;
+  Map<String, Object> kycAnswers = {};
   int _beneficiarySequence = 100;
 
   String nextBeneficiaryId() => 'ben_${_beneficiarySequence++}';
