@@ -51,3 +51,12 @@ Findings from the API walk, written as GitHub issues for the backend developer. 
 | [36](36-region-tabs-global-africa-asia-server-or-client.md) | Question | Region tabs (Global, Africa, Asia): server or client? | draft |
 | [37](37-does-china-payments-execute-need-the-transaction-pin.md) | Question | Does POST /china-payments/execute need the transaction PIN? | draft |
 | [38](38-swagger-request-examples-contradict-real-bodies.md) | Docs | Swagger request examples contradict the real request bodies | draft |
+| [39](wrong-current-pin-returns-409.md) | Bug | Wrong current PIN returns 409, other wrong credentials return 400 or 401 | draft |
+| [40](dead-refresh-token-always-says-reuse-detected.md) | Bug | Every dead refresh token answers "Token reuse detected" | draft |
+| [41](password-change-and-reset-leave-sessions-alive.md) | Bug | Password change keeps every session alive, reset leaves the access token valid | draft |
+| [42](tier-1-completed-endpoint-and-the-confirmation-path.md) | Question | Tier 1 completed call: who confirms the result, and does test mode ever confirm? | draft |
+| [43](naira-account-bvn-the-design-asks-server-takes-consent-only.md) | Question | Naira account: the design asks for a BVN, the server takes consent only | draft |
+| [44](app-config-maintenance-minimum-version-disabled-channels.md) | Question | App config: is there a source for maintenance mode, minimum version and disabled channels? | draft |
+| [45](kenya-payout-waitlist.md) | Question | Kenya payouts: how does a user join the waitlist? | draft |
+| [46](transaction-item-shape-and-single-transaction-endpoint.md) | Question | Transactions: what does an item look like, and is there one detail endpoint? | draft |
+| [47](wallet-and-account-item-shape.md) | Question | Wallets: what does an account item look like? | draft |

@@ -26,11 +26,11 @@ Local-only members are not counted: `SessionRepository.hasSession`, `SessionRepo
 | `logout` | `POST /auth/logout` | `refreshToken` in the body | none | proven-with-gaps (#0234 to #0240) | E7 (empty body leaves refresh token alive; app must send it), d04 |
 | `logoutEverywhere` | `POST /auth/logout-all` | `{}` | none | ready (#0243 to #0245) | |
 | `requestPasswordReset` | `POST /auth/password-reset/request` | `email` | none (same answer for any email) | ready (#0206) | |
-| `resetPassword` | `POST /auth/password-reset/verify`, then `/complete` | `email`, `code` (6 digits); then `resetToken`, `newPassword`, `confirmPassword` | `resetToken` | proven-with-gaps (#0207, #0208) | E12 (old access token keeps working), no draft yet |
-| `changePassword` | `PATCH /auth/password` | `currentPassword`, `newPassword` (8+) | none | proven-with-gaps (#0196 to #0199) | E12 (all sessions survive), no draft yet |
-| `changePin` | `PATCH /user/transaction-pin` | `currentPin`, `newPin` (6 digits each, different) | none | proven-with-gaps (#0192 to #0194) | E9 (wrong PIN is 409), no draft yet |
+| `resetPassword` | `POST /auth/password-reset/verify`, then `/complete` | `email`, `code` (6 digits); then `resetToken`, `newPassword`, `confirmPassword` | `resetToken` | proven-with-gaps (#0207, #0208) | E12 (old access token keeps working), d41 |
+| `changePassword` | `PATCH /auth/password` | `currentPassword`, `newPassword` (8+) | none | proven-with-gaps (#0196 to #0199) | E12 (all sessions survive), d41 |
+| `changePin` | `PATCH /user/transaction-pin` | `currentPin`, `newPin` (6 digits each, different) | none | proven-with-gaps (#0192 to #0194) | E9 (wrong PIN is 409), d39 |
 | `deleteAccount` | none | | | none | S4, d13 |
-| `restoreSession` | `POST /auth/refresh`, then `GET /user/me` | `refreshToken` | new `accessToken` and `refreshToken` (replaced every time), user | proven-with-gaps (#0158, #0163) | E11 (any dead refresh token reads as "reuse detected"), no draft yet |
+| `restoreSession` | `POST /auth/refresh`, then `GET /user/me` | `refreshToken` | new `accessToken` and `refreshToken` (replaced every time), user | proven-with-gaps (#0158, #0163) | E11 (any dead refresh token reads as "reuse detected"), d40 |
 
 ### UserRepository
 
@@ -52,7 +52,7 @@ Local-only members are not counted: `SessionRepository.hasSession`, `SessionRepo
 
 | Method | Real endpoint | Request fields the server wants | Response fields the app uses | Status | Blocked by |
 |---|---|---|---|---|---|
-| `getWallets` | `GET /account` (or `GET /account/dashboard-summary`) | token | Account item shape unproven (always empty so far) | blocked (#0021, #0022, #0027) | S6 (new user has no wallets), KYC tier 1, S5, S15, F4, d19, d32 |
+| `getWallets` | `GET /account` (or `GET /account/dashboard-summary`) | token | Account item shape unproven (always empty so far, d47) | blocked (#0021, #0022, #0027) | S6 (new user has no wallets), KYC tier 1, S5, S15, F4, d19, d32 |
 | `getWallet` | `GET /account/balances`, `GET /account/{id}/balance-history` | `id` | unproven | blocked | KYC tier 1, d19 |
 | `getTotalBalanceUsd` | `GET /account/portfolio-balance` | `currency` (`NGN`, `USD`, `CNY`) | `totalBalance` (string, 8 decimals) | proven-with-gaps (#0043 to #0045) | Server totals one currency at a time. Only zeros seen. |
 | `requestAccount` | `POST /account/provision`; `POST /paystack/virtual-account` | `currency` (`NGN`, `USD`); naira account: `consent: true` | account details unproven | blocked (#0164 to #0169) | KYC tier 1 (`KYC_TIER_REQUIRED`), F9 (design asks for a BVN, server does not), S5 (no crypto, no network), S15 (no GBP or EUR), d19, d32, d15 |
@@ -68,9 +68,9 @@ Local-only members are not counted: `SessionRepository.hasSession`, `SessionRepo
 
 | Method | Real endpoint | Request fields the server wants | Response fields the app uses | Status | Blocked by |
 |---|---|---|---|---|---|
-| `getTransactions` | `GET /account/transactions` | optional `cursor`, `limit`, `type`, `status`, `currency` | `{transactions[], nextCursor}`. Item shape unproven | proven-with-gaps (#0029, #0051 to #0061) | M4, E3 (500 on `TRANSFER`, `DEPOSIT`, unknown values), d03. App pages by offset, server by cursor. No date filter name. |
-| `getRecent` | `GET /account/dashboard-summary` (`recentTransactions`) | none | `recentTransactions[]` | proven-with-gaps (#0027) | Item shape unproven (empty so far) |
-| `getTransaction` | `GET /transfer/{transferId}`, `GET /conversions/{id}`, `GET /china-payments/{id}` | `id` | unproven | listed | No single transaction endpoint, so the app must know the kind. Detail frame in the design is unfinished. |
+| `getTransactions` | `GET /account/transactions` | optional `cursor`, `limit`, `type`, `status`, `currency` | `{transactions[], nextCursor}`. Item shape unproven (d46) | proven-with-gaps (#0029, #0051 to #0061) | M4, E3 (500 on `TRANSFER`, `DEPOSIT`, unknown values), d03. App pages by offset, server by cursor. No date filter name. |
+| `getRecent` | `GET /account/dashboard-summary` (`recentTransactions`) | none | `recentTransactions[]` | proven-with-gaps (#0027) | Item shape unproven (empty so far, d46) |
+| `getTransaction` | `GET /transfer/{transferId}`, `GET /conversions/{id}`, `GET /china-payments/{id}` | `id` | unproven | listed | No single transaction endpoint, so the app must know the kind (d46). Detail frame in the design is unfinished. |
 | `getNotifications` | none | | | none | S2, d13 |
 | `markNotificationsRead` | none | | | none | S2, d13 |
 | `unreadNotificationCount` | none | | | none | S2, d13 |
@@ -101,7 +101,7 @@ Local-only members are not counted: `SessionRepository.hasSession`, `SessionRepo
 
 | Method | Real endpoint | Request fields the server wants | Response fields the app uses | Status | Blocked by |
 |---|---|---|---|---|---|
-| `load` | none (`GET /health` is outside `/api/v1` and has no config) | | `minSupportedVersion`, `disabledChannels`, `isConvertDisabled`, `isMaintenance`, `notice`, `updateUrl` | none | No draft yet. Needs a decision: a backend config endpoint or a remote config service. |
+| `load` | none (`GET /health` is outside `/api/v1` and has no config) | | `minSupportedVersion`, `disabledChannels`, `isConvertDisabled`, `isMaintenance`, `notice`, `updateUrl` | none | d44. Needs a decision: a backend config endpoint or a remote config service. |
 
 ## 2. Endpoints the new design needs but the app has no repository method for
 
@@ -110,14 +110,14 @@ Local-only members are not counted: `SessionRepository.hasSession`, `SessionRepo
 | Account type picker (Onboarding) | none | | | none | B5, F10, d27 |
 | Personal KYC questionnaire (Home KYC, 8 pages) | `POST /kyc/draft` (free `data` object, `currentStep`), `GET /kyc/draft` | `data`, `currentStep` | `draft`, `currentStep`, `kycStatus`, `rejectionReason` | proven-with-gaps (#0094, #0174) | S8, d30. No endpoint names the form fields. No submit call for the personal form. |
 | KYC phone code | `POST /kyc/phone/otp`, `POST /kyc/phone/verify` | `phone` | `success` | proven-with-gaps (#0170, #0171) | E14, F8, d11 |
-| BVN entry (NGN account request) | none | | | none | F9, d19 |
+| BVN entry (NGN account request) | none | | | none | F9, d19, d43 |
 | Withdraw to bank (Withdraw, Add bank account, Select bank) | `POST /transfer/quote`, `POST /transfer` are the nearest. Bank list: `GET /transfer/institutions?country_iso_code=NG`, `GET /paystack/banks` | quote body unknown; `quoteId`, `transactionPin` | unproven | blocked | S11, M3, KYC tier 1, d31, d12 |
 | Saved bank accounts (Account, Bank account) | none (maybe `/transfer/recipients`) | | | none | S11, M3, d31 |
 | Stablecoin networks and balance choice | `GET /transfer/supported-currencies` lists crypto codes only | | | none | S5, d19 |
 | GBP and EUR accounts | none | | | none | S15, d32 |
 | Rewards and referrals | none | | | none | S12, d33 |
 | Support (third party chat) | none | | | none | S13, d33. The design opens an outside Intercom page, so this may need no backend. |
-| Kenya payout waitlist (Rates) | none | | | none | No gap id and no draft yet. Raise with d36 or d33. |
+| Kenya payout waitlist (Rates) | none | | | none | d45 (related: d36). |
 | Rates region tabs (Global, Africa, Asia) | `GET /transfer/rates`, `GET /transfer/supported-countries` | | | proven-with-gaps (#0031, #0034) | M6, d36 |
 | Profile photo ("Choose Photo") | `POST /uploads/signature` (Cloudinary signature, folder `zolan/kyc`) | `{}` | `uploadUrl`, `fields` | proven-with-gaps (#0145) | S14, d34. Nothing stores a photo on the profile. |
 | Residential address | `GET /locations/countries`, `GET /locations/countries/{iso}/states`, `GET /transfer/supported-countries-for-address` for pickers. Nothing to save it. | | countries, states | proven-with-gaps (#0079, #0102) | S14, d34 |
@@ -144,7 +144,7 @@ Ordered by how many screens each one blocks.
 
 | # | Problem | Gap id | Draft # | Screens blocked | Kind |
 |---|---|---|---|---|---|
-| 1 | Tier 1 cannot be completed without a camera and the Dojah widget. No tier means no wallets, no accounts, no money. | F7, T2, T3, E19, S6 | 15, 20 | Add money, every wallet, Convert, Withdraw, Payout (all corridors), Rates calculator send, transactions with data, Home balance | question |
+| 1 | Tier 1 cannot be completed without a camera and the Dojah widget. No tier means no wallets, no accounts, no money. | F7, T2, T3, E19, S6 | 15, 20, 42, 47 | Add money, every wallet, Convert, Withdraw, Payout (all corridors), Rates calculator send, transactions with data, Home balance | question |
 | 2 | Bodies of `POST /transfer/quote` and `POST /transfer/recipients` are hidden behind "Invalid input" | M3 | 12 | Payout (all corridors except China), Withdraw, Beneficiaries, Who are you sending to | question |
 | 3 | No withdraw to bank endpoint | S11 | 31 | Withdraw (9 steps), Bank account (Account) | missing endpoint |
 | 4 | Wallets for USD, USDT, USDC, GBP, EUR do not exist. Server names only NGN, USD, CNY, and only NGN to CNY converts. | S5, S15, F4, M1 | 19, 32 | Wallet screens for 5 currencies, Convert, stablecoin Payout and Network pickers, Onboarding slide 5 | missing endpoint |
@@ -159,24 +159,24 @@ Ordered by how many screens each one blocks.
 | 13 | Profile photo and residential address are not on the profile and cannot be saved | S14, E13 | 34, 10 | Personal details, Choose Photo | missing endpoint |
 | 14 | Convert lock: design says 60 seconds, server gives 30 minutes. Estimate and quote rates differ by 3.4 percent. | M5, E5 | 35, 06 | Convert (crypto), Rates calculator | question |
 | 15 | Rewards, referrals, support | S12, S13 | 33 | Rewards chip, Referral (3 frames), Support | missing endpoint |
-| 16 | Transaction list: 500 on `type=TRANSFER`, `DEPOSIT` and unknown values, no date filter name, offset vs cursor, item shape unproven | M4, E3 | 03 | Transactions list, Filters sheet, Home recent, wallet lists | bug |
+| 16 | Transaction list: 500 on `type=TRANSFER`, `DEPOSIT` and unknown values, no date filter name, offset vs cursor, item shape unproven | M4, E3 | 03, 46 | Transactions list, Filters sheet, Home recent, wallet lists | bug |
 | 17 | Region tabs (Global, Africa, Asia) not in the API, rates up to six weeks old | M6 | 36 | Rates, Select their currency | question |
 | 18 | `GET /user/search` always empty | S7 | 26 | Send to a Zolan user | question |
 | 19 | `GET /transfer/fx-quote` always 500 | E1 | 01 | Payout amount step (fee preview) | bug |
 | 20 | `GET /kora/banks` 500 | E2 | 02 | Bank pickers (workaround: `/transfer/institutions`) | bug |
 | 21 | Most errors have no `code`. Errors are not always JSON (HTML 404, broken JSON gives 500). | E10, E17, D4, D5 | 08, 09, 22 | Every screen that maps an error | bug |
-| 22 | Logout with an empty body keeps the refresh token. Any dead refresh token says "reuse detected". Password change and reset leave sessions alive. | E7, E11, E12 | 04 (E11, E12: none yet) | Logout, Security, Change Password, session restore | bug |
+| 22 | Logout with an empty body keeps the refresh token. Any dead refresh token says "reuse detected". Password change and reset leave sessions alive. | E7, E11, E12 | 04, 40, 41 | Logout, Security, Change Password, session restore | bug |
 | 23 | `Idempotency-Key` ignored on create | E18 | 25 | Send, Add beneficiary, Convert (retry safety) | question |
 | 24 | `PUT /user/china-payout-sender` saves empty and any text | E4, E8 | 05 | China payout sender form | bug |
 | 25 | Profile PATCH silently drops fields | E13 | 10 | Personal details edit | bug |
 | 26 | Phone OTP succeeds for an unreachable number. Register accepts a used phone. Login reveals whether an email exists. | E14, E15, E16 | 11, 23, 24 | KYC phone, Create Account, Login | bug |
-| 27 | Wrong PIN gives 409, other wrong credentials 400 or 401 | E9 | none yet | Change PIN | bug |
+| 27 | Wrong PIN gives 409, other wrong credentials 400 or 401 | E9 | 39 | Change PIN | bug |
 | 28 | Request bodies and responses are wrong or empty in Swagger | D1, D2, D3, D6 | 21, 38 | All (integration speed) | docs |
-| 29 | BVN: design asks for it, server does not take it on account request | F9 | none yet | Enter your BVN (NGN wallet) | question |
-| 30 | App config (maintenance, minimum version, disabled channels) has no source | none | none yet | App start, Payout and Convert guards | missing endpoint |
-| 31 | Kenya payout waitlist has no endpoint | none | none yet | Rates (Kenya screen) | missing endpoint |
+| 29 | BVN: design asks for it, server does not take it on account request | F9 | 43 | Enter your BVN (NGN wallet) | question |
+| 30 | App config (maintenance, minimum version, disabled channels) has no source | none | 44 | App start, Payout and Convert guards | missing endpoint |
+| 31 | Kenya payout waitlist has no endpoint | none | 45 | Rates (Kenya screen) | missing endpoint |
 
-Rows 27, 29, 30 and 31 and the E11, E12, E19 parts of rows 1 and 22 have no draft yet.
+Every row now has a draft. Item shapes for wallets and transactions are asked in drafts 46 and 47.
 
 ## 4. Integration readiness
 
