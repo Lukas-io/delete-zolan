@@ -179,41 +179,35 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
 
   Widget _actions(Currency currency, {required bool isActive}) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Center(
-            child: ZlActionButton(
-              icon: ZlIcons.arrowUpRight,
-              label: WalletCopy.send,
-              isDimmed: !isActive,
-              onTap: isActive ? () => ZlMoneyNav.startSend(context) : () => _onAccountTap(currency),
-            ),
-          ),
+        ZlActionButton(
+          icon: ZlIcons.arrowUpRight,
+          label: WalletCopy.send,
+          isDimmed: !isActive,
+          onTap: isActive ? () => ZlMoneyNav.startSend(context) : () => _onAccountTap(currency),
         ),
-        SizedBox(
-          width: 101,
-          child: Center(
-            child: ZlActionButton(
-              icon: ZlIcons.plus,
-              label: WalletCopy.add,
-              isDimmed: !isActive,
-              onTap: isActive
-                  ? () => ZlMoneyNav.startAddMoney(context, currency: currency)
-                  : () => _onAccountTap(currency),
-            ),
+        // TODO(design) N45: Withdraw on the Stablecoin wallets, the drawn action row is the Cash one
+        if (currency.isFiat)
+          ZlActionButton(
+            icon: ZlIcons.minus,
+            label: WalletCopy.withdraw,
+            isDimmed: !isActive,
+            onTap: isActive
+                ? () => ZlMoneyNav.startWithdraw(context, currency: currency)
+                : () => _onAccountTap(currency),
           ),
+        ZlActionButton(
+          icon: ZlIcons.plus,
+          label: WalletCopy.add,
+          isDimmed: !isActive,
+          onTap: isActive ? () => ZlMoneyNav.startAddMoney(context, currency: currency) : () => _onAccountTap(currency),
         ),
-        Expanded(
-          child: Center(
-            child: ZlActionButton(
-              icon: ZlIcons.convert,
-              label: WalletCopy.convert,
-              isDimmed: !isActive,
-              onTap: isActive
-                  ? () => ZlMoneyNav.startConvert(context, currency: currency)
-                  : () => _onAccountTap(currency),
-            ),
-          ),
+        ZlActionButton(
+          icon: ZlIcons.convert,
+          label: WalletCopy.convert,
+          isDimmed: !isActive,
+          onTap: isActive ? () => ZlMoneyNav.startConvert(context, currency: currency) : () => _onAccountTap(currency),
         ),
       ],
     );

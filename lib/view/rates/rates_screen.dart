@@ -2,25 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
-import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/core/router/rates_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
-import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
-import 'package:zolan/design/widgets/zl_flag.dart';
-import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
-import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/view/rates/widgets/rate_amount_card.dart';
-import 'package:zolan/view/rates/widgets/rate_row.dart';
+import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/view/rates/widgets/rate_sections.dart';
+import 'package:go_router/go_router.dart';
 
-// TODO(design): N11 waitlist input and the double bottom bar
 class RatesScreen extends StatefulWidget {
   const RatesScreen({super.key});
 
@@ -32,9 +27,6 @@ class _RatesScreenState extends State<RatesScreen> {
   static const double _listMinHeight = 200;
 
   final RatesController _rates = Get.find<RatesController>();
-  late final TextEditingController _amount = TextEditingController(
-    text: RatesController.defaultAmount.toStringAsFixed(0),
-  );
 
   @override
   void initState() {
@@ -42,21 +34,7 @@ class _RatesScreenState extends State<RatesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _rates.load());
   }
 
-  @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickFrom() async {
-    final picked = await showZlCurrencySheet(context, selected: _rates.from.value);
-    if (picked != null) _rates.setFrom(picked);
-  }
-
-  Future<void> _pickTo() async {
-    final picked = await showZlCurrencySheet(context, selected: _rates.to.value);
-    if (picked != null) _rates.setTo(picked);
-  }
+  void _open(RateCurrency currency) => context.push(RatesRoutes.calculatorOf(currency.code));
 
   @override
   Widget build(BuildContext context) {
@@ -66,59 +44,26 @@ class _RatesScreenState extends State<RatesScreen> {
         onRefresh: _rates.reload,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.only(top: ZlSpace.s4, bottom: ZlSpace.s6),
           children: [
-            _gutter(_converter()).zlEnter(context),
-            const SizedBox(height: ZlSpace.s8),
-            _filters().zlEnter(context, index: 1),
-            const SizedBox(height: ZlSpace.s3),
-            _gutter(_rateList()).zlEnter(context, index: 2),
+            _regions().zlEnter(context),
+            const SizedBox(height: ZlSpace.s4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+              child: _list(),
+            ).zlEnter(context, index: 1),
           ],
         ),
       ),
     );
   }
 
-  Widget _gutter(Widget child) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-      child: child,
-    );
-  }
-
-  Widget _converter() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Obx(
-          () => RateAmountCard(
-            currency: _rates.from.value,
-            controller: _amount,
-            onChanged: _rates.setAmount,
-            onPickCurrency: _pickFrom,
-          ),
-        ),
-        const SizedBox(height: ZlSpace.s3h),
-        Obx(
-          () => RateAmountCard(
-            currency: _rates.to.value,
-            readOnlyText: '${_rates.to.value.symbol}${ZlFormat.amount(_rates.converted)}',
-            onPickCurrency: _pickTo,
-          ),
-        ),
-        const SizedBox(height: ZlSpace.s6),
-        ZlButton(label: RatesCopy.send, onPressed: () => ZlMoneyNav.startSend(context)),
-      ],
-    );
-  }
-
-  Widget _filters() {
+  Widget _regions() {
     return SizedBox(
       height: ZlSize.chip,
       child: Obx(() {
-        final selected = _rates.filter.value;
-        final options = _rates.filterOptions;
+        final selected = _rates.region.value;
+        // TODO(api): M6 / draft 36, the API has no region field, the Global, Africa and Asia tabs are client side
         return ListView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
@@ -126,11 +71,15 @@ class _RatesScreenState extends State<RatesScreen> {
             ZlChip(
               label: RatesCopy.all,
               style: selected == null ? ZlChipStyle.active : ZlChipStyle.outlined,
-              onTap: () => _rates.pickFilter(null),
+              onTap: () => _rates.pickRegion(null),
             ),
-            for (final currency in options) ...[
+            for (final region in RateRegion.values) ...[
               const SizedBox(width: ZlSpace.s2h),
-              _currencyChip(currency, isSelected: selected == currency),
+              ZlChip(
+                label: RateSections.titleOf(region),
+                style: selected == region ? ZlChipStyle.active : ZlChipStyle.outlined,
+                onTap: () => _rates.pickRegion(region),
+              ),
             ],
           ],
         );
@@ -138,33 +87,18 @@ class _RatesScreenState extends State<RatesScreen> {
     );
   }
 
-  Widget _currencyChip(Currency currency, {required bool isSelected}) {
-    return ZlChip(
-      label: currency.code,
-      leading: ZlFlag.currency(currency),
-      style: isSelected ? ZlChipStyle.active : ZlChipStyle.outlined,
-      onTap: () => _rates.pickFilter(currency),
-    );
-  }
-
-  Widget _rateList() {
+  Widget _list() {
     return Obx(() {
-      final state = _rates.state.value;
-      final rates = _rates.visibleRates;
-      final phase = rates.isNotEmpty ? LoadState.loaded : state;
+      final sections = _rates.sections(only: _rates.region.value);
+      final phase = sections.isNotEmpty ? LoadState.loaded : _rates.state.value;
+      // TODO(design) N70: list loading and error states
+      // TODO(design) N72: stale rates, some rates are weeks old (M6)
       return ZlHandoff(
-        value: (phase, _rates.from.value),
+        value: (phase, _rates.region.value),
         sizesToActive: true,
         scales: true,
         child: switch (phase) {
-          LoadState.loaded => Column(
-            children: [
-              for (var i = 0; i < rates.length; i++) ...[
-                if (i > 0) const SizedBox(height: ZlSpace.s4),
-                RateRow(rate: rates[i], onTap: () => _rates.setTo(rates[i].to)),
-              ],
-            ],
-          ),
+          LoadState.loaded => RateSections(sections: sections, onTap: _open),
           LoadState.failed => ZlStateCard(onAction: _rates.reload),
           _ => const SizedBox(height: _listMinHeight, child: ZlContentSpinner()),
         },

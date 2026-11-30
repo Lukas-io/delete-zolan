@@ -3,6 +3,7 @@ import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/corridor.dart';
 import 'package:zolan/model/payment/payment_directory.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
@@ -17,10 +18,13 @@ class RecipientFormController extends GetxController {
   final PaymentService _service;
   final PaymentChannel channel;
   final ZlStaleGuard _lookups = ZlStaleGuard();
+  final Map<RecipientField, RxString> _texts = {};
 
   final Rx<PayoutCurrency> payout;
   final Rxn<String> bank = Rxn<String>();
   final Rxn<String> accountType = Rxn<String>();
+  // TODO(api): every recipient field beyond China (bank name, account type, routing, IBAN, IFSC, bank code, network, address) has no known server field (M3, draft 12)
+  final RxMap<RecipientField, String> extras = <RecipientField, String>{}.obs;
   final RxString accountNumber = ''.obs;
   final RxString accountName = ''.obs;
   final RxString accountId = ''.obs;
@@ -31,23 +35,88 @@ class RecipientFormController extends GetxController {
 
   bool get isBank => channel == PaymentChannel.bank;
 
+  Corridor get corridor => Corridors.of(channel, payout.value, recipientType: extras[RecipientField.recipientType]);
+
+  String? valueOf(RecipientField field) {
+    return switch (field) {
+      RecipientField.bankName => bank.value,
+      RecipientField.accountType => accountType.value,
+      RecipientField.accountNumber => accountNumber.value,
+      RecipientField.accountName => accountName.value,
+      RecipientField.walletId => accountId.value,
+      RecipientField.currency => payout.value.code,
+      RecipientField.country => corridor.kind == CorridorKind.euro ? extras[field] : payout.value.country,
+      _ => extras[field],
+    };
+  }
+
+  void setValue(RecipientField field, String value) {
+    switch (field) {
+      case RecipientField.bankName:
+        chooseBank(value);
+      case RecipientField.accountType:
+        chooseAccountType(value);
+      case RecipientField.accountNumber:
+        setAccountNumber(value);
+      case RecipientField.accountName:
+        setAccountName(value);
+      case RecipientField.walletId:
+        setAccountId(value);
+      case RecipientField.currency:
+        choosePayout(PayoutCurrency.fromCode(value));
+      default:
+        extras[field] = value;
+        _texts[field]?.value = value;
+    }
+  }
+
+  RxString textOf(RecipientField field) {
+    return switch (field) {
+      RecipientField.accountNumber => accountNumber,
+      RecipientField.accountName => accountName,
+      RecipientField.walletId => accountId,
+      _ => _texts.putIfAbsent(field, () => RxString(extras[field] ?? '')),
+    };
+  }
+
   List<String> get banks => PaymentDirectory.banksIn(payout.value);
 
   PaymentRecipient get recipient {
     return PaymentRecipient(
       channel: channel,
-      name: accountName.value.trim(),
-      identifier: isBank ? accountNumber.value.trim() : accountId.value.trim(),
+      name: _fullName,
+      identifier: _identifier,
       payout: payout.value,
-      bankName: bank.value,
+      bankName: bank.value ?? extras[RecipientField.network],
       accountType: accountType.value,
     );
   }
 
+  String _filled(RecipientField field) => (valueOf(field) ?? '').trim();
+
+  String get _fullName {
+    final recipientName = _filled(RecipientField.recipientName);
+    if (recipientName.isNotEmpty) return recipientName;
+    final accountName = _filled(RecipientField.accountName);
+    if (accountName.isNotEmpty) return accountName;
+    return '${_filled(RecipientField.firstName)} ${_filled(RecipientField.lastName)}'.trim();
+  }
+
+  String get _identifier {
+    return switch (corridor.kind) {
+      CorridorKind.wallet => _filled(RecipientField.walletId),
+      CorridorKind.stablecoin => _filled(RecipientField.walletAddress),
+      CorridorKind.mobileMoney => _filled(RecipientField.phone),
+      CorridorKind.euro => _filled(RecipientField.iban),
+      _ => _filled(RecipientField.accountNumber),
+    };
+  }
+
+  // TODO(design) N65: field validation errors are not drawn for any corridor, only the non-empty rule applies beyond NUBAN
   bool get canContinueDetails {
-    if (accountName.value.trim().isEmpty) return false;
-    if (!isBank) return accountId.value.trim().isNotEmpty;
-    return bank.value != null && accountType.value != null && accountNumber.value.trim().length >= lookupDigits;
+    final fields = corridor.fields;
+    if (fields.any((field) => _filled(field).isEmpty)) return false;
+    return !corridor.looksUpName || accountNumber.value.trim().length >= lookupDigits;
   }
 
   void clear() {
@@ -57,6 +126,10 @@ class RecipientFormController extends GetxController {
     accountNumber.value = '';
     accountName.value = '';
     accountId.value = '';
+    extras.clear();
+    for (final text in _texts.values) {
+      text.value = '';
+    }
     savesRecipient.value = true;
     isReadingQr.value = false;
   }
@@ -65,6 +138,11 @@ class RecipientFormController extends GetxController {
     if (next == payout.value) return;
     payout.value = next;
     bank.value = null;
+    accountType.value = null;
+    extras.clear();
+    for (final text in _texts.values) {
+      text.value = '';
+    }
     _cancelLookup();
   }
 
@@ -101,7 +179,7 @@ class RecipientFormController extends GetxController {
 
   void _scheduleLookup() {
     _lookups.cancel();
-    final isReady = isBank && bank.value != null && accountNumber.value.trim().length >= lookupDigits;
+    final isReady = corridor.looksUpName && bank.value != null && accountNumber.value.trim().length >= lookupDigits;
     isResolvingName.value = isReady;
     if (isReady) _lookups.debounce(_typingPause, _lookupName);
   }

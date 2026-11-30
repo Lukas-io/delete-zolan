@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
@@ -9,11 +8,13 @@ import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/model/payment/corridor.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 
@@ -29,18 +30,42 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
   final RecipientFormController _form = Get.find<RecipientFormController>();
   String _query = '';
 
-  List<PayoutCurrency> get _visible {
+  Map<CorridorGroup, List<PayoutCurrency>> get _visible {
     final needle = _query.trim().toLowerCase();
-    return [
-      for (final item in PayoutCurrency.values)
-        if (needle.isEmpty || item.code.toLowerCase().contains(needle) || item.name.toLowerCase().contains(needle))
-          item,
-    ];
+    final groups = <CorridorGroup, List<PayoutCurrency>>{};
+    Corridors.pickerGroups.forEach((group, currencies) {
+      final matches = [
+        for (final item in currencies)
+          if (needle.isEmpty ||
+              item.code.toLowerCase().contains(needle) ||
+              item.name.toLowerCase().contains(needle) ||
+              item.country.toLowerCase().contains(needle))
+            item,
+      ];
+      if (matches.isNotEmpty) groups[group] = matches;
+    });
+    return groups;
   }
 
   void _pick(PayoutCurrency currency) {
     _form.choosePayout(currency);
     context.push(PaymentRoutes.recipientDetailsOf(_payment.channel.code));
+  }
+
+  List<Widget> _group(CorridorGroup group, List<PayoutCurrency> currencies) {
+    return [
+      Text(PaymentCopy.groupTitle(group), style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
+      const SizedBox(height: ZlSpace.s2),
+      for (final currency in currencies)
+        ZlListRow(
+          title: currency.code,
+          subtitle: currency.name,
+          leading: ZlFlag(asset: currency.flagAsset, size: ZlSize.flagLeading),
+          showsChevron: false,
+          onTap: () => _pick(currency),
+        ),
+      const SizedBox(height: ZlSpace.s4),
+    ];
   }
 
   @override
@@ -59,13 +84,17 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
                 children: [
                   ZlLargeTitle(PaymentCopy.currencyTitle, style: context.type.h4).zlEnter(context),
                   const SizedBox(height: ZlSpace.group),
-                  PaymentSearchField(onChanged: (value) => setState(() => _query = value)),
+                  PaymentSearchField(
+                    placeholder: PaymentCopy.currencySearchPlaceholder,
+                    onChanged: (value) => setState(() => _query = value),
+                  ),
                   const SizedBox(height: ZlSpace.s5),
                 ],
               ),
             ),
           ),
           if (visible.isEmpty)
+            // TODO(design) N53: the No result frame reuses the recipient empty copy, this body is a stand-in
             const SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
@@ -76,18 +105,7 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
             SliverPadding(
               padding: const EdgeInsets.only(left: ZlSpace.gutter, right: ZlSpace.gutter, bottom: ZlSpace.s6),
               sliver: SliverList.list(
-                children: [
-                  Text(PaymentCopy.popularCurrency, style: context.type.bodyMedium),
-                  const SizedBox(height: ZlSpace.s3),
-                  for (var i = 0; i < visible.length; i++)
-                    ZlListRow(
-                      title: visible[i].code,
-                      subtitle: visible[i].name,
-                      leading: ZlFlag(asset: visible[i].flagAsset, size: ZlSize.flagLeading),
-                      showsChevron: false,
-                      onTap: () => _pick(visible[i]),
-                    ).zlEnter(context, index: i),
-                ],
+                children: [for (final entry in visible.entries) ..._group(entry.key, entry.value)],
               ),
             ),
         ],

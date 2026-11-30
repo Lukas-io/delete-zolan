@@ -13,7 +13,7 @@ class ExchangeInput extends StatefulWidget {
     super.key,
     required this.label,
     required this.currency,
-    required this.onCurrencyTap,
+    this.onCurrencyTap,
     this.controller,
     this.onChanged,
     this.displayValue,
@@ -23,7 +23,7 @@ class ExchangeInput extends StatefulWidget {
 
   final String label;
   final Currency currency;
-  final VoidCallback onCurrencyTap;
+  final VoidCallback? onCurrencyTap;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final String? displayValue;

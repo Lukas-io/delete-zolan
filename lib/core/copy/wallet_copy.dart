@@ -42,6 +42,7 @@ abstract final class WalletCopy {
   static String addressCreatedBody(Currency currency) =>
       'Your address is ready. View your account details to receive ${currency.code}.';
 
+  static const String withdraw = 'Withdraw';
   static const String doThisLater = 'Do this later';
 
   static String accountDetailsTitle(Currency currency) => '${currency.code} Account details';
@@ -84,17 +85,6 @@ abstract final class WalletCopy {
 
   static String rateValue(Currency currency) => '1 ${currency.code} = \$1.00';
 
-  static const String amountToConvert = "Amount we'll convert";
-  static const String amountToReceive = 'Amount you will receive';
-  static const String todaysRate = "Today's rate";
-  static const String noRate = '-';
-  static const String fees = 'Fees';
-  static const String amountWeSend = "Amount we'll send";
-  static const String insufficientBalance = 'Insufficient balance';
   static const String conversionFailed = 'We could not complete this conversion';
   static const String quoteFailed = 'We could not get a rate right now';
-  static const String convertSuccessTitle = 'Conversion successful';
-  static const String convertSuccessBody = 'Your money has been converted and is now in your wallet.';
-
-  static String balanceLine(String amount) => 'Balance: $amount';
 }

@@ -6,16 +6,22 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 
 class PaymentSearchField extends StatelessWidget {
-  const PaymentSearchField({super.key, required this.onChanged, this.controller});
+  const PaymentSearchField({
+    super.key,
+    required this.onChanged,
+    this.controller,
+    this.placeholder = PaymentCopy.searchPlaceholder,
+  });
 
   final ValueChanged<String> onChanged;
   final TextEditingController? controller;
+  final String placeholder;
 
   @override
   Widget build(BuildContext context) {
     return ZlTextField(
       controller: controller,
-      placeholder: PaymentCopy.searchPlaceholder,
+      placeholder: placeholder,
       keyboardType: TextInputType.text,
       textInputAction: TextInputAction.search,
       textCapitalization: TextCapitalization.none,

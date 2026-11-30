@@ -53,7 +53,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
   }
 
   Future<void> _pickBalance() async {
-    final picked = await showBalanceSheet(context, wallets: _payment.wallets, selected: _payment.sendCurrency.value);
+    final picked = await showBalanceSheet(context, wallets: _payment.wallets);
     if (picked == null) return;
     _payment.chooseSendCurrency(picked);
   }

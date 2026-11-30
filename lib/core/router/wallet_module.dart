@@ -3,10 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/wallet/account_request_controller.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
+import 'package:zolan/controller/wallet/bank_account_form_controller.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
+import 'package:zolan/controller/wallet/withdraw_controller.dart';
+import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
@@ -16,6 +19,7 @@ import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/account_details_screen.dart';
+import 'package:zolan/view/wallet/add_bank_account_screen.dart';
 import 'package:zolan/view/wallet/add_money_screen.dart';
 import 'package:zolan/view/wallet/convert_screen.dart';
 import 'package:zolan/view/wallet/convert_success_screen.dart';
@@ -23,6 +27,9 @@ import 'package:zolan/view/wallet/get_account_screen.dart';
 import 'package:zolan/view/wallet/wallet_address_screen.dart';
 import 'package:zolan/view/wallet/wallet_detail_screen.dart';
 import 'package:zolan/view/wallet/wallets_screen.dart';
+import 'package:zolan/view/wallet/withdraw_amount_screen.dart';
+import 'package:zolan/view/wallet/withdraw_screen.dart';
+import 'package:zolan/view/wallet/withdraw_success_screen.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_page.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 
@@ -43,6 +50,17 @@ class WalletModule implements ZolanModule {
       Get.find<WalletController>(),
       Get.find<ZlMoneyIntent>(),
       _queryCurrency(state),
+    );
+  }
+
+  static WithdrawController _withdrawFor(GoRouterState state) {
+    return WithdrawController(
+      Get.find<BankAccountRepository>(),
+      Get.find<WalletRepository>(),
+      Get.find<WalletController>(),
+      Get.find<ZlMoneyIntent>(),
+      _currencyOf(state),
+      accountId: state.uri.queryParameters[WalletRoutes.accountParam],
     );
   }
 
@@ -101,6 +119,28 @@ class WalletModule implements ZolanModule {
       path: WalletRoutes.convertSuccess,
       create: _convertFor,
       builder: (context, state) => const ConvertSuccessScreen(),
+    ),
+    GoRoute(
+      path: WalletRoutes.withdraw,
+      pageBuilder: (context, state) => WalletSheetPage<void>(
+        key: state.pageKey,
+        child: ZlFlowScope<WithdrawController>(create: () => _withdrawFor(state), child: const WithdrawScreen()),
+      ),
+    ),
+    ZlFlowRoute<WithdrawController>(
+      path: WalletRoutes.withdrawAmount,
+      create: _withdrawFor,
+      builder: (context, state) => const WithdrawAmountScreen(),
+    ),
+    ZlFlowRoute<WithdrawController>(
+      path: WalletRoutes.withdrawSuccess,
+      create: _withdrawFor,
+      builder: (context, state) => const WithdrawSuccessScreen(),
+    ),
+    ZlFlowRoute<BankAccountFormController>(
+      path: WalletRoutes.addBankAccount,
+      create: (state) => BankAccountFormController(Get.find<BankAccountRepository>(), Get.find<SessionController>()),
+      builder: (context, state) => const AddBankAccountScreen(),
     ),
   ];
 

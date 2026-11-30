@@ -39,7 +39,7 @@ class PaymentSuccessScreen extends StatelessWidget {
         body: isProcessing
             ? StepUpCopy.processingBody
             : isSettled
-            ? PaymentCopy.successBody
+            ? PaymentCopy.successBodyFor(payment.channel)
             : PaymentCopy.submittedBody(payment.channel),
         primaryLabel: Copy.done,
         onPrimary: () => ZlNav.go(context, PaymentRoutes.payment),

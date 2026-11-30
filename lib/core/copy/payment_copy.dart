@@ -1,8 +1,9 @@
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/corridor.dart';
 
 abstract final class PaymentCopy {
-  static const String homeTitle = 'Payment';
+  static const String homeTitle = 'Payout';
   static const String bankTitle = 'Bank Account';
   static const String bankBody = "Send money directly to your recipient's bank account.";
   static const String alipayTitle = 'Alipay';
@@ -22,8 +23,13 @@ abstract final class PaymentCopy {
   static const String removeRecipientBody = 'Permanently remove this recipient';
 
   static const String currencyTitle = 'Select their currency';
+  static const String currencySearchPlaceholder = 'Search by country or currency';
   static const String popularCurrency = 'Popular Currency';
-  static const String noCurrencyTitle = 'No currency found';
+  static const String stablecoinGroup = 'Stablecoin';
+  static const String globalGroup = 'Global';
+  static const String asiaGroup = 'Asia';
+  static const String africaGroup = 'Africa';
+  static const String noCurrencyTitle = 'No result';
   static const String noCurrencyBody = 'Try a different name or code';
 
   static const String detailsTitle = 'Enter the recipient account details';
@@ -31,12 +37,15 @@ abstract final class PaymentCopy {
   static const String bankName = 'Bank name';
   static const String bankPlaceholder = 'Select bank name';
   static const String noMatches = 'No matches found';
-  static const String selectBankTitle = 'Select bank name';
   static const String accountType = 'Account type';
-  static const String accountTypePlaceholder = 'Select account type';
-  static const String selectAccountTypeTitle = 'Select account type';
   static const String savings = 'Savings';
   static const String checking = 'Checking';
+  static const String current = 'Current';
+  static const String individual = 'Individual';
+  static const String corporate = 'Corporate';
+  static const String ach = 'ACH';
+  static const String wireTransfer = 'Wire transfer';
+  static const String paste = 'Paste';
   static const String accountNumber = 'Account number';
   static const String accountNumberPlaceholder = 'Account number';
   static const String accountName = 'Account name';
@@ -56,7 +65,8 @@ abstract final class PaymentCopy {
   static const String fees = 'Fees';
   static const String amountWeSend = "Amount we'll send";
   static const String insufficientBalance = 'Insufficient balance';
-  static const String selectBalanceTitle = 'Select Balance';
+  static const String selectBalanceTitle = 'Select balance';
+  static const String cashGroup = 'Cash';
 
   static const String reviewTitle = 'Review Transaction';
   static const String amountToSend = 'Amount to send';
@@ -74,9 +84,72 @@ abstract final class PaymentCopy {
   static const String failedTitle = 'Transaction failed';
   static const String failedBody = "We couldn't complete your transfer. Please try again.";
 
+  static String fieldLabel(RecipientField field) {
+    return switch (field) {
+      RecipientField.country => recipientCountry,
+      RecipientField.currency => 'Currency',
+      RecipientField.recipientType => 'Recipient type',
+      RecipientField.paymentType => 'Payment type',
+      RecipientField.routingNumber => 'Routing number',
+      RecipientField.ifsc => 'IFSC',
+      RecipientField.bankCode => 'Bank code',
+      RecipientField.iban => 'IBAN',
+      RecipientField.bankName => bankName,
+      RecipientField.accountType => accountType,
+      RecipientField.accountNumber => accountNumber,
+      RecipientField.accountName => accountName,
+      RecipientField.firstName => 'First name',
+      RecipientField.lastName => 'Last name',
+      RecipientField.recipientName => 'Recipient name',
+      RecipientField.address => 'Recipient address',
+      RecipientField.city => 'Recipient city',
+      RecipientField.state => 'Recipient state',
+      RecipientField.zip => 'Recipient zip code',
+      RecipientField.phone => 'Phone number',
+      RecipientField.network => 'Network',
+      RecipientField.walletAddress => 'Wallet address',
+      RecipientField.walletId => alipayIdLabel,
+    };
+  }
+
+  static String fieldPlaceholder(RecipientField field) {
+    return switch (field) {
+      RecipientField.country => 'Select recipient country',
+      RecipientField.currency => 'Select currency',
+      RecipientField.paymentType => 'Select payment type',
+      RecipientField.bankName => bankPlaceholder,
+      RecipientField.accountType => 'Select account type',
+      RecipientField.network => 'Select network',
+      _ => fieldLabel(field),
+    };
+  }
+
+  static String sheetTitle(RecipientField field) {
+    return switch (field) {
+      RecipientField.country => recipientCountry,
+      RecipientField.accountType => 'Account Type',
+      RecipientField.state => 'Recipient state',
+      _ => fieldLabel(field),
+    };
+  }
+
+  static String groupTitle(CorridorGroup group) {
+    return switch (group) {
+      CorridorGroup.popular => popularCurrency,
+      CorridorGroup.stablecoin => stablecoinGroup,
+      CorridorGroup.global => globalGroup,
+      CorridorGroup.asia => asiaGroup,
+      CorridorGroup.africa => africaGroup,
+    };
+  }
+
   static String balance(String amount) => 'Balance:$amount';
 
   static String recipientGets(String name) => '$name gets';
+
+  static String successBodyFor(PaymentChannel channel) {
+    return channel == PaymentChannel.bank ? successBody : submittedBody(channel);
+  }
 
   static String submittedBody(PaymentChannel channel) {
     return "Your funds are on their way to the recipient's ${reviewMethod(channel)} account.";

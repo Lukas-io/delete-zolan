@@ -51,6 +51,7 @@ enum ZlIcons {
   payment('assets/icons/payment.svg'),
   paymentFilled('assets/icons/payment_filled.svg'),
   phone('assets/icons/phone.svg'),
+  minus('assets/icons/minus.svg'),
   plus('assets/icons/plus.svg'),
   qr('assets/icons/qr.svg'),
   rates('assets/icons/rates.svg'),

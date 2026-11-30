@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
+import 'package:zolan/core/copy/convert_copy.dart';
 import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
@@ -19,6 +20,7 @@ import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
 import 'package:zolan/view/wallet/widgets/exchange_input.dart';
 
 class ConvertScreen extends StatefulWidget {
@@ -57,7 +59,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
 
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    // TODO(design): N5 convert review step before the PIN
+    // TODO(design) N5: convert review step before the PIN
     var outcome = _pinPolicy.requires(GuardedAction.convert) ? await _confirmWithPin() : await _convert.convert();
     if (outcome == ConvertOutcome.needsStepUp && mounted) outcome = await _confirmWithPin();
     final isFinished = outcome == ConvertOutcome.done || outcome == ConvertOutcome.processing;
@@ -100,11 +102,11 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _BalanceInput(
-                balance: WalletCopy.balanceLine(ZlFormat.symbolAmount(_convert.balance)),
-                error: isInsufficient ? WalletCopy.insufficientBalance : null,
+              BalanceInputCard(
+                balance: ConvertCopy.balanceLine(ZlFormat.symbolAmount(_convert.balance)),
+                error: isInsufficient ? ConvertCopy.insufficientBalance : null,
                 input: ExchangeInput(
-                  label: WalletCopy.amountToConvert,
+                  label: ConvertCopy.amountToConvert,
                   currency: from,
                   controller: _amount.controller,
                   autofocus: true,
@@ -115,14 +117,16 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
               ),
               const SizedBox(height: ZlSpace.s4),
               _RateRow(
-                label: WalletCopy.todaysRate,
-                value: hasQuote ? ZlFormat.inverseRate(from, to, quote!.rate) : WalletCopy.noRate,
+                label: ConvertCopy.todaysRate,
+                value: hasQuote ? ZlFormat.inverseRate(from, to, quote!.rate) : ConvertCopy.noRate,
               ),
-              _RateRow(label: WalletCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
-              _RateRow(label: WalletCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
+              _RateRow(label: ConvertCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
+              _RateRow(label: ConvertCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
+              // TODO(design) M5: server quote expiry stands in for the 60 second timer drawn on the crypto frames
+              if (hasQuote) _RateRow(label: ConvertCopy.rateValidUntil, value: ZlFormat.time(quote!.expiresAt)),
               const SizedBox(height: ZlSpace.s4),
               ExchangeInput(
-                label: WalletCopy.amountToReceive,
+                label: ConvertCopy.amountToReceive,
                 currency: to,
                 displayValue: hasQuote ? ZlFormat.wholeOrFraction(quote!.toAmount.amount) : null,
                 onCurrencyTap: _pickTo,
@@ -138,40 +142,6 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
           isLoading: _convert.isConverting.value || _convert.isQuoting.value,
         ),
       ),
-    );
-  }
-}
-
-class _BalanceInput extends StatelessWidget {
-  const _BalanceInput({required this.balance, required this.input, this.error});
-
-  final String balance;
-  final Widget input;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          decoration: BoxDecoration(color: c.fill, borderRadius: BorderRadius.circular(ZlRadius.card)),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: ZlSpace.s1),
-                child: Text(balance, textAlign: TextAlign.center, style: context.type.bodyMedium),
-              ),
-              input,
-            ],
-          ),
-        ),
-        if (error != null) ...[
-          const SizedBox(height: ZlSpace.s1),
-          Text(error!, style: context.type.small.copyWith(color: c.danger)),
-        ],
-      ],
     );
   }
 }

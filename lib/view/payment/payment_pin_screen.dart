@@ -25,6 +25,7 @@ class _PaymentPinScreenState extends State<PaymentPinScreen> {
   String? _error;
   int _errorSignal = 0;
 
+  // TODO(api): Alipay and WeChat execute (POST /china-payments/execute) lists no PIN field, ask whether the PIN step stays for these channels (M7, draft 37)
   Future<void> _submit(String pin) async {
     setState(() => _error = null);
     final result = await _payment.submit(ZlStepUp.fromPin(pin));

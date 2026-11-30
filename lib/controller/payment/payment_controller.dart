@@ -54,10 +54,7 @@ class PaymentController extends GetxController with ZlNotices {
 
   PayoutCurrency get payout => recipient.payout;
 
-  List<Wallet> get wallets => [
-    for (final wallet in _wallets.wallets)
-      if (wallet.currency.isFiat) wallet,
-  ];
+  List<Wallet> get wallets => _wallets.wallets.toList();
 
   Money get sendMoney => Money.tryParse(amountText.value, sendCurrency.value) ?? Money.zero(sendCurrency.value);
 

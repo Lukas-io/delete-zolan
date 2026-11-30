@@ -4,6 +4,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
+import 'package:zolan/design/widgets/zl_divider.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -82,13 +83,15 @@ class _OptionListState<T> extends State<_OptionList<T>> {
               style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
           ),
-        for (final option in _visible)
+        for (var i = 0; i < _visible.length; i++) ...[
+          if (i > 0) const ZlDivider(),
           _OptionRow(
-            option: option,
+            option: _visible[i],
             isDense: widget.hasSearch,
-            isSelected: option.value == widget.selected,
-            onTap: () => widget.onPick(option.value),
+            isSelected: _visible[i].value == widget.selected,
+            onTap: () => widget.onPick(_visible[i].value),
           ),
+        ],
       ],
     );
   }
@@ -129,70 +132,48 @@ class _OptionRow<T> extends StatelessWidget {
   }
 }
 
-class _BalanceRow extends StatelessWidget {
-  const _BalanceRow({required this.wallet, required this.isSelected, required this.onTap});
-
-  final Wallet wallet;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final type = context.type;
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: '${wallet.currency.name}, ${wallet.balance.formatted}',
-      excludeSemantics: true,
-      child: ZlPressable.row(
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
-            child: Row(
-              children: [
-                ZlFlag.currency(wallet.currency, size: ZlSize.flagLeading),
-                const SizedBox(width: ZlSpace.s3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(wallet.currency.name, style: type.bodyBold),
-                      Text(wallet.balance.formatted, style: type.bodyMedium.copyWith(color: c.inkSubtle)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: ZlSpace.s3),
-                ZlCheckbox(isChecked: isSelected),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-Future<Currency?> showBalanceSheet(BuildContext context, {required List<Wallet> wallets, required Currency selected}) {
+Future<Currency?> showBalanceSheet(BuildContext context, {required List<Wallet> wallets}) {
   return showZlSheet<Currency>(
     context,
     title: PaymentCopy.selectBalanceTitle,
-    builder: (sheetContext) => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    builder: (sheetContext) {
+      final cash = [
         for (final wallet in wallets)
-          _BalanceRow(
-            wallet: wallet,
-            isSelected: wallet.currency == selected,
-            onTap: () => Navigator.of(sheetContext).pop(wallet.currency),
-          ),
-      ],
-    ),
+          if (wallet.currency.isFiat) wallet,
+      ];
+      final stablecoins = [
+        for (final wallet in wallets)
+          if (wallet.currency.isStablecoin) wallet,
+      ];
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ..._balanceGroup(sheetContext, PaymentCopy.cashGroup, cash),
+          ..._balanceGroup(sheetContext, PaymentCopy.stablecoinGroup, stablecoins),
+        ],
+      );
+    },
   );
+}
+
+List<Widget> _balanceGroup(BuildContext sheetContext, String title, List<Wallet> wallets) {
+  if (wallets.isEmpty) return const [];
+  return [
+    Padding(
+      padding: const EdgeInsets.only(bottom: ZlSpace.s1),
+      child: Text(title, style: sheetContext.type.bodyMedium.copyWith(color: sheetContext.colors.inkSubtle)),
+    ),
+    for (var i = 0; i < wallets.length; i++)
+      ZlListRow(
+        title: wallets[i].currency.name,
+        subtitle: wallets[i].balance.formatted,
+        leading: ZlFlag.currency(wallets[i].currency, size: ZlSize.flagLeading),
+        showsDivider: true,
+        onTap: () => Navigator.of(sheetContext).pop(wallets[i].currency),
+      ),
+    const SizedBox(height: ZlSpace.s3),
+  ];
 }
 
 Future<bool?> showRecipientMoreSheet(BuildContext context) {

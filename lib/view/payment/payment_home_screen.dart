@@ -9,6 +9,7 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/corridor.dart';
 import 'package:zolan/view/payment/widgets/channel_row.dart';
 
 class PaymentHomeScreen extends StatefulWidget {
@@ -19,7 +20,7 @@ class PaymentHomeScreen extends StatefulWidget {
 }
 
 class _PaymentHomeScreenState extends State<PaymentHomeScreen> {
-  static const List<PaymentChannel> _channels = [PaymentChannel.bank, PaymentChannel.alipay, PaymentChannel.wechat];
+  static const List<PaymentChannel> _channels = Corridors.landing;
 
   @override
   void initState() {

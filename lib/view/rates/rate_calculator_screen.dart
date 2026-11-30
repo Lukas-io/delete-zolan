@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:zolan/controller/rates/rates_controller.dart';
+import 'package:zolan/core/copy/rates_copy.dart';
+import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_capture_shield.dart';
+import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_select_field.dart';
+import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/view/rates/widgets/rate_amount_card.dart';
+import 'package:zolan/view/rates/widgets/rate_currency_sheet.dart';
+import 'package:zolan/view/rates/widgets/rate_waitlist_view.dart';
+
+class RateCalculatorScreen extends StatefulWidget {
+  const RateCalculatorScreen({super.key, required this.currencyCode});
+
+  final String currencyCode;
+
+  @override
+  State<RateCalculatorScreen> createState() => _RateCalculatorScreenState();
+}
+
+class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
+  final RatesController _rates = Get.find<RatesController>();
+  late final ZlRxText _pay = ZlRxText(_rates.payText);
+  late final ZlRxText _receive = ZlRxText(_rates.receiveText);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _rates.openCalculator(widget.currencyCode));
+  }
+
+  @override
+  void dispose() {
+    _pay.dispose();
+    _receive.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickReceive() async {
+    final picked = await showRateCurrencySheet(context);
+    if (picked != null) _rates.selectReceive(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlCaptureShield(
+      child: Obx(() {
+        final pay = _rates.pay.value;
+        final receive = _rates.receive.value;
+        if (pay == null || receive == null) return const ZlScaffold(appBar: ZlAppBar(), body: ZlContentSpinner());
+        return ZlScaffold(
+          appBar: ZlAppBar(title: RatesCopy.pair(pay.code, receive.code)),
+          body: _rates.isComingSoon ? const RateWaitlistView() : _calculator(pay, receive),
+          bottom: _rates.isComingSoon ? _waitlistButton() : _sendButton(),
+        );
+      }),
+    );
+  }
+
+  Widget _calculator(RateCurrency pay, RateCurrency receive) {
+    final rate = _rates.rate.value;
+    final rateText = rate == null ? null : RatesCopy.rateLine(receive.symbol, pay.symbol, ZlFormat.rate(rate.rate));
+    final fee = '=${pay.symbol}${ZlFormat.amount(_rates.fee)}';
+    final send = '=${pay.symbol}${ZlFormat.amount((_rates.payAmount - _rates.fee).clamp(0, double.infinity))}';
+    // TODO(design) N74: rate loading and error state, and the pay currency picker (the chip is drawn with a chevron)
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (rateText != null) _RateBadge(text: rateText),
+          const SizedBox(height: ZlSpace.s5),
+          RateAmountCard(
+            label: RatesCopy.recipientsGet,
+            currency: receive,
+            controller: _receive.controller,
+            onChanged: _rates.setReceiveText,
+            onPickCurrency: _pickReceive,
+          ),
+          const SizedBox(height: ZlSpace.s4),
+          RateAmountCard(
+            label: RatesCopy.youPay,
+            currency: pay,
+            controller: _pay.controller,
+            onChanged: _rates.setPayText,
+          ),
+          const SizedBox(height: ZlSpace.s5),
+          // TODO(design) N73: Payout select options are not drawn
+          const ZlSelectField(label: RatesCopy.payout, placeholder: RatesCopy.payoutPlaceholder),
+          const SizedBox(height: ZlSpace.s5),
+          _SummaryRow(label: RatesCopy.todaysRate, value: rateText ?? ''),
+          // TODO(api): fees come from the server quote, the mock charges none
+          _SummaryRow(label: RatesCopy.fees, value: fee),
+          _SummaryRow(label: RatesCopy.amountWeSend, value: send),
+        ],
+      ).zlEnter(context),
+    );
+  }
+
+  Widget _sendButton() {
+    return Obx(
+      () =>
+          ZlButton(label: RatesCopy.sendMoney, onPressed: _rates.canSend ? () => ZlMoneyNav.startSend(context) : null),
+    );
+  }
+
+  Widget _waitlistButton() {
+    return Obx(
+      () => ZlButton(
+        label: RatesCopy.waitlistButton,
+        onPressed: _rates.hasJoined.value ? null : _rates.joinWaitlist,
+        isLoading: _rates.isJoining.value,
+      ),
+    );
+  }
+}
+
+class _RateBadge extends StatelessWidget {
+  const _RateBadge({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: ZlSpace.s1),
+        decoration: ShapeDecoration(
+          color: c.brandSoft,
+          shape: StadiumBorder(side: BorderSide(color: c.brand)),
+        ),
+        child: Text(text, style: context.type.bodyMedium),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
+          ),
+          const SizedBox(width: ZlSpace.s3),
+          Text(value, textAlign: TextAlign.right, style: context.type.bodyMedium),
+        ],
+      ),
+    );
+  }
+}

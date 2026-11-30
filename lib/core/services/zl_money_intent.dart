@@ -9,7 +9,7 @@ import 'package:zolan/core/log/zl_log.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 
-enum ZlMoneyKind { transfer, conversion }
+enum ZlMoneyKind { transfer, conversion, withdrawal }
 
 sealed class ZlMoneyOutcome {
   const ZlMoneyOutcome();

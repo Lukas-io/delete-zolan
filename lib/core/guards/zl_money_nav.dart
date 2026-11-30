@@ -36,6 +36,11 @@ abstract final class ZlMoneyNav {
     await context.push(WalletRoutes.convertOf(currencyCode: currency?.code));
   }
 
+  static Future<void> startWithdraw(BuildContext context, {required Currency currency}) async {
+    if (!await allows(context, GuardedAction.withdraw) || !context.mounted) return;
+    await context.push(WalletRoutes.withdrawOf(currency.code));
+  }
+
   static Future<void> startAddMoney(BuildContext context, {Currency? currency}) async {
     if (!await allows(context, GuardedAction.addMoney) || !context.mounted) return;
     await context.push(WalletRoutes.addMoneyOf(currencyCode: currency?.code));

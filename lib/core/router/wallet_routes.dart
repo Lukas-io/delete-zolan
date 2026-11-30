@@ -9,12 +9,23 @@ abstract final class WalletRoutes {
   static const String addMoney = '/add-money';
   static const String convert = '/convert';
   static const String convertSuccess = '/convert/success';
+  static const String withdraw = '/wallets/:currency/withdraw';
+  static const String withdrawAmount = '/wallets/:currency/withdraw/amount';
+  static const String withdrawSuccess = '/wallets/:currency/withdraw/success';
+  static const String addBankAccount = '/bank-accounts/add';
 
   static const String currencyParam = 'currency';
+  static const String accountParam = 'account';
 
   static String walletDetailOf(String currencyCode) => _of(walletDetail, currencyCode);
   static String getAccountOf(String currencyCode) => _of(getAccount, currencyCode);
   static String accountDetailsOf(String currencyCode) => _of(accountDetails, currencyCode);
+
+  static String withdrawOf(String currencyCode) => _of(withdraw, currencyCode);
+  static String withdrawSuccessOf(String currencyCode) => _of(withdrawSuccess, currencyCode);
+
+  static String withdrawAmountOf(String currencyCode, {String? accountId}) =>
+      ZlPath.withQuery(_of(withdrawAmount, currencyCode), {accountParam: accountId});
 
   static String walletAddressOf(String currencyCode) => _of(walletAddress, currencyCode);
 

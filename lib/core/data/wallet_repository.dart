@@ -22,8 +22,8 @@ import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/model/transaction/transaction.dart';
+import 'package:zolan/model/wallet/bank_account.dart';
 import 'package:zolan/model/wallet/quote.dart';
-import 'package:zolan/model/wallet/rate.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 abstract interface class WalletRepository {
@@ -54,7 +54,12 @@ abstract interface class WalletRepository {
 
   Future<TransactionRecord> convert({required String quoteId, required String idempotencyKey, TransactionAuth? auth});
 
-  Future<List<ExchangeRate>> getRates({Currency base = Currency.usd});
+  Future<TransactionRecord> withdraw({
+    required Money amount,
+    required BankAccount account,
+    required String idempotencyKey,
+    TransactionAuth? auth,
+  });
 }
 
 class _StoredPreview {
@@ -281,12 +286,19 @@ class MockWalletRepository implements WalletRepository {
   }
 
   @override
-  Future<List<ExchangeRate>> getRates({Currency base = Currency.usd}) async {
-    await MockLatency.wait(MockCall.list);
-    return [
-      for (final other in Currency.values)
-        if (other != base) _rate(base, other),
-    ];
+  Future<TransactionRecord> withdraw({
+    required Money amount,
+    required BankAccount account,
+    required String idempotencyKey,
+    TransactionAuth? auth,
+  }) async {
+    // TODO(api): there is no withdraw endpoint, nearest are POST /transfer/quote and POST /transfer (BACKEND-MAP issue 3, M3, draft 31)
+    await MockLatency.wait(MockCall.action);
+    return _once(
+      idempotencyKey,
+      requestHash: 'withdrawal|${account.id}|${amount.currency.code}|${amount.minor}',
+      commit: () => _commitWithdrawal(amount: amount, account: account, auth: auth, key: idempotencyKey),
+    );
   }
 
   ConversionQuote _quote({required Money amount, required Currency to}) {
@@ -450,6 +462,50 @@ class MockWalletRepository implements WalletRepository {
     return _entry(key, 'conversion|$quoteId', record, debits: [quote.totalAmount], credits: [quote.toAmount]);
   }
 
+  Future<_JournalEntry> _commitWithdrawal({
+    required Money amount,
+    required BankAccount account,
+    required TransactionAuth? auth,
+    required String key,
+  }) async {
+    if (!amount.isPositive) {
+      throw const ZlApiException(MockCopy.amountInvalid);
+    }
+    if (auth == null && MockSwitches.sendOutcome.value == MockSendOutcome.stepUpRequired) {
+      throw const ZlApiException(
+        StepUpCopy.stepUpAgain,
+        code: ZlErrorCode.stepUpRequired,
+        details: {
+          'methods': ['pin'],
+        },
+      );
+    }
+    if (auth != null) await _authorise(auth);
+    _enforceOutcome();
+    final fee = Money.zero(amount.currency);
+    final total = amount + fee;
+    if (_ledger.wallet(amount.currency).balance < total) {
+      throw const ZlApiException(MockCopy.insufficientBalance);
+    }
+    _ledger.debit(total);
+    final record = TransactionRecord(
+      id: _ledger.nextTransactionId(),
+      type: TransactionType.withdrawal,
+      status: TransactionStatus.success,
+      amount: amount,
+      counterparty: account.counterparty,
+      reference: _ledger.nextReference(),
+      fees: fee,
+      createdAt: DateTime.now(),
+      channel: PaymentChannel.bank,
+      note: account.accountName,
+    );
+    _ledger.addTransaction(record);
+    _ledger.addNotification(title: record.title, kind: NotificationKind.transaction, transactionId: record.id);
+    _ledger.notifyChanged();
+    return _entry(key, 'withdrawal|${account.id}|${amount.currency.code}|${amount.minor}', record, debits: [total]);
+  }
+
   _JournalEntry _entry(
     String key,
     String requestHash,
@@ -537,30 +593,6 @@ class MockWalletRepository implements WalletRepository {
 
   Future<void> _persistJournal() {
     return _store.write(_journalKey, jsonEncode([for (final entry in _journal.values) entry.toJson()]));
-  }
-
-  ExchangeRate _rate(Currency base, Currency other) {
-    final rate = MockRates.between(base, other);
-    final seed = base.index * 31 + other.index * 7 + DateTime.now().day;
-    final generator = Random(seed);
-    final change = ((generator.nextDouble() - 0.5) * 3.2);
-    final points = <double>[];
-    var value = rate / (1 + change / 100);
-    final step = (rate - value) / 23;
-    for (var index = 0; index < 24; index++) {
-      final noise = (generator.nextDouble() - 0.5) * rate * 0.006;
-      points.add(index == 23 ? rate : value + noise);
-      value += step;
-    }
-    final stable = base.isStablecoin || other.isStablecoin;
-    final bothDollar = rate == 1.0;
-    return ExchangeRate(
-      from: base,
-      to: other,
-      rate: rate,
-      change24h: bothDollar ? 0.0 : double.parse((stable ? change / 4 : change).toStringAsFixed(2)),
-      sparkline: bothDollar ? List<double>.filled(24, rate) : points,
-    );
   }
 
   Wallet _priced(Wallet wallet) {

@@ -23,7 +23,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | 0b | State layer: models and mocks follow the API (KYC tiers, account type, six wallets with networks, quotes with server expiry), flow controllers live only while their flow is open, PaymentController split. | done |
 | 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | done (Personal) |
 | 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | done (Personal) |
-| 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | todo |
+| 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | done (Personal) |
 | 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | todo |
 
 ## TODOs in the code
@@ -70,6 +70,29 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N31 | Wallet | Address creation loading state and whether a Wallets list screen exists (Home "See all" still opens it) | Not drawn. |
 | N38 | Transactions | List loading and error states, no results for a search or filter | Not drawn. |
 | N39 | Transactions | Detail loading and error states | Not drawn. |
+| N40 | Withdraw | Loading and error states of the saved bank account list | Not drawn. |
+| N41 | Withdraw | Bank logos | A bank icon stands in. |
+| N42 | Withdraw | Fee row, and what tapping "To" on the amount screen does | Not drawn. |
+| N43 | Withdraw | Loading, error and no result states of Select bank | Not drawn. |
+| N44 | Withdraw | Add account validation errors (bad number, name mismatch, already saved) and delete | Not drawn. |
+| N45 | Wallet, Convert | Withdraw on Stablecoin wallets; copy for the server quote expiry that replaces the 60 second timer | Only fiat withdraw is drawn. |
+| N50 | Payout | Edit action in the More sheet | Only Remove is drawn. |
+| N51 | Payout | Flags for India, Hong Kong and euro countries | A globe icon stands in. |
+| N52 | Payout | Amount, review, PIN and result for US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong, Stablecoin (see N7) | Those flows stop at the pickers. |
+| N53 | Payout | Empty state copy for No result in the currency picker | The frame reuses the recipient copy. |
+| N54 | Payout | Alipay and WeChat end frames | They still show the PIN template. |
+| N60 | Payout | Corridor entry for Mobile money and Ghana | No landing or currency frame. |
+| N61 | Payout | Ghana labels two selects "Recipient type" (read as Account type) | Ambiguous. |
+| N62 | Payout | US form draws First name, Last name and Recipient name together | Unclear which apply. |
+| N63 | Payout | US state sheet | Select has a chevron but no sheet. |
+| N64 | Payout | Bank name sheets repeat ACH and Wire transfer; Stablecoin Network sheet has 2 rows | Full lists unknown. |
+| N65 | Payout | Validation error states for recipient fields | Not drawn. |
+| N66 | Payout | Mobile money country sheet (Senegal drawn) | Not drawn. |
+| N70 | Rates | List loading and error states | Not drawn. |
+| N71 | Rates | No result in the currency sheet | Not drawn. |
+| N72 | Rates | Stale rate indicator | Some rates are weeks old. |
+| N73 | Rates | Payout select options in the calculator | Not drawn. |
+| N74 | Rates | Rate loading and error, and a pay currency picker | Chip drawn with a chevron, no sheet. |
 | N12 | Copy | Personal screens carry Business sign up copy; sheets are titled "Wallet"; typos ("suucessful", "recipent", "Honk Kong", "Who are you send to?"); GBP success says NGN; password success says "Your transaction PIN is ready." | Copy defects across the file. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.

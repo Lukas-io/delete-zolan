@@ -1,49 +1,37 @@
-import 'package:zolan/model/common/currency.dart';
+enum RateRegion { global, africa, asia }
 
-class ExchangeRate {
-  const ExchangeRate({
-    required this.from,
-    required this.to,
-    required this.rate,
-    required this.change24h,
-    required this.sparkline,
+class RateCurrency {
+  const RateCurrency({
+    required this.code,
+    required this.symbol,
+    required this.country,
+    required this.name,
+    required this.region,
+    this.decimals = 2,
   });
 
-  factory ExchangeRate.fromJson(Map<String, dynamic> json) {
-    return ExchangeRate(
-      from: Currency.fromCode(json['from'] as String),
-      to: Currency.fromCode(json['to'] as String),
-      rate: (json['rate'] as num).toDouble(),
-      change24h: (json['change24h'] as num).toDouble(),
-      sparkline: (json['sparkline'] as List<dynamic>).map((value) => (value as num).toDouble()).toList(),
-    );
-  }
+  final String code;
+  final String symbol;
+  final String country;
+  final String name;
+  final RateRegion region;
+  final int decimals;
 
-  final Currency from;
-  final Currency to;
+  String get flagAsset => 'assets/flags/${code.toLowerCase()}.svg';
+
+  bool matches(String query) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return true;
+    return code.toLowerCase().contains(needle) ||
+        country.toLowerCase().contains(needle) ||
+        name.toLowerCase().contains(needle);
+  }
+}
+
+class ExchangeRate {
+  const ExchangeRate({required this.from, required this.to, required this.rate});
+
+  final RateCurrency from;
+  final RateCurrency to;
   final double rate;
-  final double change24h;
-  final List<double> sparkline;
-
-  bool get isUp => change24h >= 0;
-
-  double get inverse => rate == 0 ? 0 : 1 / rate;
-
-  ExchangeRate copyWith({Currency? from, Currency? to, double? rate, double? change24h, List<double>? sparkline}) {
-    return ExchangeRate(
-      from: from ?? this.from,
-      to: to ?? this.to,
-      rate: rate ?? this.rate,
-      change24h: change24h ?? this.change24h,
-      sparkline: sparkline ?? this.sparkline,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'from': from.code,
-    'to': to.code,
-    'rate': rate,
-    'change24h': change24h,
-    'sparkline': sparkline,
-  };
 }
