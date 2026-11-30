@@ -99,7 +99,7 @@ Note the rate here (0.00449741) differs from `/conversions/rate` and `/conversio
 ### GET /conversions/quote
 Auth: yes. Same query as estimate: `from`, `to`, `amount` (#0071).
 
-Response `data` (#0073): same fields as estimate, but `quoteId` is a UUID (`140a0aa5-...`) and `expiresAt` is set (`2026-11-16T07:57:40.585Z`, about 10 minutes after the call, unproven exact length). This is a GET that creates a quote, so it is not purely read-only. About 1700 ms. Quote with an unsupported pair was not tried (unproven).
+Response `data` (#0073): same fields as estimate, but `quoteId` is a UUID (`140a0aa5-...`) and `expiresAt` is set (`2026-11-16T07:57:40.585Z`, 30 minutes after the call (07:27:40Z)). This is a GET that creates a quote, so it is not purely read-only. About 1700 ms. Quote with an unsupported pair was not tried (unproven).
 
 ### POST /conversions
 Auth: yes. Body fields, all strings, all required (#0117 to #0119):

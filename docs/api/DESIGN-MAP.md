@@ -81,7 +81,7 @@ How to read the tables:
 | Design screen or step | Endpoint(s) | Evidence | Notes |
 |---|---|---|---|
 | Amount entry, "Balance: placeholder amount", "Insufficient balance" | `GET /conversions/rate`, `GET /conversions/estimate` | proven | Calls #0066, #0067, #0072. Only NGN to CNY and CNY to NGN work (GAPS M1). Estimate and quote rates disagree (GAPS E5). Balance check is client side. |
-| "60 second timer" | `GET /conversions/quote` | proven | Call #0073. The quote returns `quoteId` and `expiresAt` about 10 minutes out. The design locks the rate for 60 seconds (GAPS M5). |
+| "60 second timer" | `GET /conversions/quote` | proven | Call #0073. The quote returns `quoteId` and `expiresAt` 30 minutes out (call at 07:27:40Z, expires 07:57:40Z). The design locks the rate for 60 seconds (GAPS M5). |
 | Confirm and PIN | `POST /conversions` | proven | Calls #0117 to #0119. Body is `quoteId`, `fromAccountId`, `toAccountId`, with no PIN (GAPS M2). Success response unseen. |
 | "Conversion successful" | none needed | none | Client screen. |
 
@@ -221,7 +221,7 @@ Still a question for the backend: does registering as Business in the app create
 | 4. Login and passcode | partial | Emailed login code has no screen (F3). No PIN login (F6). |
 | 5. Forgot Password | full | None. Resend wait is untried. |
 | 6. Home (Personal) | partial | No wallets until KYC. GBP and EUR accounts have no endpoint (S15). |
-| 7. Convert | partial | Only NGN and CNY convert (M1). 60 second lock vs a 10 minute quote (M5). |
+| 7. Convert | partial | Only NGN and CNY convert (M1). 60 second lock vs a 30 minute quote (M5). |
 | 8. Withdraw to bank | partial | Send bodies unknown (M3). No dedicated withdraw endpoint (S11). |
 | 9. Personal KYC form | partial | Dojah step works, but the whole personal form has no endpoint (S8). |
 | 10. Rates | full | Region tabs are client side (M6). Rates can be weeks old. |

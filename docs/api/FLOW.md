@@ -63,7 +63,7 @@ Allowed `primaryInterests`: `buy_rmb_with_ngn`, `best_rmb_rates`, `pay_alipay`, 
 
 | App screen | Endpoints, in order | What the server needs | Proof |
 |---|---|---|---|
-| Convert | `GET /conversions/rate`, `GET /conversions/quote`, `POST /conversions` | Only NGN to CNY and CNY to NGN convert; every USD pair is refused. The quote gives a `quoteId` valid about 10 minutes. The convert call takes `quoteId`, `fromAccountId`, `toAccountId` and no PIN. | #0064 to #0073, #0117 to #0119 |
+| Convert | `GET /conversions/rate`, `GET /conversions/quote`, `POST /conversions` | Only NGN to CNY and CNY to NGN convert; every USD pair is refused. The quote gives a `quoteId` valid 30 minutes. The convert call takes `quoteId`, `fromAccountId`, `toAccountId` and no PIN. | #0064 to #0073, #0117 to #0119 |
 | Send | `POST /transfer/quote`, `POST /transfer` | The send call takes `quoteId` and `transactionPin`. The quote and recipient bodies could not be mapped: the server only says "Invalid input". | #0105 to #0116, #0120 |
 | Bank list | `GET /transfer/institutions?country_iso_code=NG&page=1` | 169 banks for Nigeria, 10 per page | #0080, #0154 |
 | Check an account name | `POST /kora/banks/resolve` | `bank`, `account`, and `currency` as `"NG"` (not `"NGN"`) | #0135, #0136 |

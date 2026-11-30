@@ -39,3 +39,15 @@ Findings from the API walk, written as GitHub issues for the backend developer. 
 | [24](24-login-reveals-whether-an-email-has-an-account.md) | Bug | Login tells anyone whether an email has an account | draft |
 | [25](25-is-the-idempotency-key-header-supported.md) | Question | Is the Idempotency-Key header supported? | draft |
 | [26](26-what-does-user-search-search.md) | Question | What does GET /user/search search? | draft |
+| [27](27-personal-vs-business-account-how-does-the-app-tell-them-apart.md) | Question | Personal vs Business account: how does the app tell them apart? | draft |
+| [28](28-business-teams-roles-and-transfer-approvals.md) | Question | Business teams, roles and transfer approvals: planned? what shape? | draft |
+| [29](29-kyb-tier-3-or-kyc-submit-and-fields-with-no-home.md) | Question | KYB: tier 3 or /kyc/submit, and design fields with no home | draft |
+| [30](30-personal-kyc-questionnaire-has-no-endpoint.md) | Question | The personal KYC questionnaire in the new design has no endpoint | draft |
+| [31](31-withdraw-to-bank-account.md) | Question | Withdraw to a bank account: which endpoints? | draft |
+| [32](32-gbp-and-eur-accounts.md) | Question | GBP and EUR accounts: are they coming? | draft |
+| [33](33-rewards-referrals-and-support.md) | Question | Rewards, referrals and support: planned? what shape? | draft |
+| [34](34-profile-photo-and-residential-address.md) | Question | Profile photo and residential address: where do they live? | draft |
+| [35](35-convert-rate-lock-60-seconds-or-30-minutes.md) | Question | Convert rate lock: 60 seconds in the design, 30 minutes from the server | draft |
+| [36](36-region-tabs-global-africa-asia-server-or-client.md) | Question | Region tabs (Global, Africa, Asia): server or client? | draft |
+| [37](37-does-china-payments-execute-need-the-transaction-pin.md) | Question | Does POST /china-payments/execute need the transaction PIN? | draft |
+| [38](38-swagger-request-examples-contradict-real-bodies.md) | Docs | Swagger request examples contradict the real request bodies | draft |
