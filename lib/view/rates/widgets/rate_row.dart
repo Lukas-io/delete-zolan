@@ -32,13 +32,18 @@ class RateRow extends StatelessWidget {
             height: ZlSize.flagRow,
             child: Stack(
               children: [
-                Positioned(left: ZlSize.flagRow - _overlap, child: ZlFlag.currency(rate.to, size: ZlSize.flagRow)),
+                Positioned(
+                  left: ZlSize.flagRow - _overlap,
+                  child: ZlFlag.currency(rate.to, size: ZlSize.flagRow),
+                ),
                 Positioned(left: 0, child: ZlFlag.currency(rate.from, size: ZlSize.flagRow)),
               ],
             ),
           ),
           const SizedBox(width: ZlSpace.s3),
-          Expanded(child: Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyLgMedium)),
+          Expanded(
+            child: Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyLgMedium),
+          ),
           const SizedBox(width: ZlSpace.s3),
           Text(_value, maxLines: 1, style: context.type.bodyLg.copyWith(color: c.inkMuted)),
         ],

@@ -18,8 +18,7 @@ abstract interface class DeviceRepository {
 class MockDeviceRepository implements DeviceRepository {
   MockDeviceRepository(this._session) : _others = _seedOthers();
 
-  static const String _newDeviceNotice =
-      'This is a new device. Your account may apply extra checks on it for now.';
+  static const String _newDeviceNotice = 'This is a new device. Your account may apply extra checks on it for now.';
 
   final SessionRepository _session;
   final List<TrustedDevice> _others;
@@ -46,9 +45,7 @@ class MockDeviceRepository implements DeviceRepository {
   Future<TrustedDevice> _current() async => TrustedDevice(
     id: await ZlSecureStore.instance.loadDeviceId(),
     name: 'This phone',
-    platform: defaultTargetPlatform == TargetPlatform.android
-        ? DevicePlatform.android
-        : DevicePlatform.ios,
+    platform: defaultTargetPlatform == TargetPlatform.android ? DevicePlatform.android : DevicePlatform.ios,
     lastSeen: DateTime.now(),
     isCurrent: true,
     notice: MockSwitches.isNewDevice.value ? _newDeviceNotice : null,
@@ -65,18 +62,12 @@ class MockDeviceRepository implements DeviceRepository {
     await MockLatency.wait(MockCall.action);
     await _requireValidPin(pin);
     if (id == ZlSecureStore.instance.deviceId) {
-      throw const ZlApiException(
-        DeviceCopy.cannotRemoveCurrent,
-        code: ZlErrorCode.validation,
-      );
+      throw const ZlApiException(DeviceCopy.cannotRemoveCurrent, code: ZlErrorCode.validation);
     }
     final before = _others.length;
     _others.removeWhere((device) => device.id == id);
     if (_others.length == before) {
-      throw const ZlApiException(
-        DeviceCopy.notFound,
-        code: ZlErrorCode.validation,
-      );
+      throw const ZlApiException(DeviceCopy.notFound, code: ZlErrorCode.validation);
     }
   }
 
@@ -89,10 +80,7 @@ class MockDeviceRepository implements DeviceRepository {
 
   Future<void> _requireValidPin(String pin) async {
     if (_failedPinAttempts >= MockSwitches.pinLockAfter.value) {
-      throw const ZlApiException(
-        DeviceCopy.pinLocked,
-        code: ZlErrorCode.pinLocked,
-      );
+      throw const ZlApiException(DeviceCopy.pinLocked, code: ZlErrorCode.pinLocked);
     }
     if (await _session.verifyPin(pin)) {
       _failedPinAttempts = 0;

@@ -34,7 +34,9 @@ class HomeEntryRow extends StatelessWidget {
           const SizedBox(width: ZlSpace.s3),
           Expanded(
             child: DecoratedBox(
-              decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+              decoration: BoxDecoration(
+                border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
                 child: Row(

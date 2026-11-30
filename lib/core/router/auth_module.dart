@@ -12,7 +12,9 @@ import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
+import 'package:zolan/view/auth/account_type_screen.dart';
 import 'package:zolan/view/auth/forgot_email_screen.dart';
 import 'package:zolan/view/auth/forgot_new_password_screen.dart';
 import 'package:zolan/view/auth/forgot_otp_screen.dart';
@@ -44,6 +46,7 @@ class AuthModule implements ZolanModule {
   @override
   List<RouteBase> get routes => [
     _flow(AuthRoutes.onboarding, _onboarding, const OnboardingScreen()),
+    ZlRoute(path: AuthRoutes.accountType, builder: (context, state) => const AccountTypeScreen()),
     _flow(AuthRoutes.login, _login, const LoginScreen()),
     _flow(AuthRoutes.loginPin, _lock, const LoginPinScreen()),
     GoRoute(

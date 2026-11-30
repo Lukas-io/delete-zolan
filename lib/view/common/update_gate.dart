@@ -35,7 +35,8 @@ class ZlUpdateGate extends StatelessWidget {
               child: _Banners(messages: messages, child: child),
             ),
           ),
-          if (isBlocked) Positioned.fill(child: needsUpdate ? _UpdateScreen(url: config.updateUrl) : const _MaintenanceScreen()),
+          if (isBlocked)
+            Positioned.fill(child: needsUpdate ? _UpdateScreen(url: config.updateUrl) : const _MaintenanceScreen()),
         ],
       );
     });
@@ -63,7 +64,9 @@ class _Banners extends StatelessWidget {
     return Column(
       children: [
         _BannerStack(messages: messages),
-        Expanded(child: MediaQuery.removePadding(context: context, removeTop: hasBanners, child: child)),
+        Expanded(
+          child: MediaQuery.removePadding(context: context, removeTop: hasBanners, child: child),
+        ),
       ],
     );
   }

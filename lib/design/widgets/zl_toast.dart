@@ -25,7 +25,11 @@ class ZlToast extends StatelessWidget {
 
   static void error(String message) => show(message, tone: ZlToastTone.danger);
 
-  static void show(String message, {ZlToastTone tone = ZlToastTone.success, Duration duration = const Duration(seconds: 3)}) {
+  static void show(
+    String message, {
+    ZlToastTone tone = ZlToastTone.success,
+    Duration duration = const Duration(seconds: 3),
+  }) {
     final overlay = _navigatorKey?.currentState?.overlay;
     if (overlay == null) return;
     _timer?.cancel();
@@ -66,10 +70,7 @@ class ZlToast extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: ZlSize.toastHeight),
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4, vertical: ZlSpace.s2),
-        decoration: ShapeDecoration(
-          color: isSuccess ? c.successStrong : c.dangerStrong,
-          shape: const StadiumBorder(),
-        ),
+        decoration: ShapeDecoration(color: isSuccess ? c.successStrong : c.dangerStrong, shape: const StadiumBorder()),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

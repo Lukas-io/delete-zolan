@@ -27,6 +27,7 @@ class ZlPinScaffold extends StatefulWidget {
     this.keepsPinOnError = false,
     this.accessory,
     this.footer,
+    this.keypadLeading,
     this.onBack,
     this.showsBack = true,
     this.appBarBottom,
@@ -46,6 +47,7 @@ class ZlPinScaffold extends StatefulWidget {
   final bool keepsPinOnError;
   final Widget? accessory;
   final Widget? footer;
+  final Widget? keypadLeading;
   final VoidCallback? onBack;
   final bool showsBack;
   final Widget? appBarBottom;
@@ -211,7 +213,7 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ZlKeypad(onDigit: _digit, onDelete: _delete),
+          ZlKeypad(onDigit: _digit, onDelete: _delete, bottomLeft: widget.keypadLeading),
           if (footer != null) ...[const SizedBox(height: ZlSpace.s6), footer],
         ],
       ),

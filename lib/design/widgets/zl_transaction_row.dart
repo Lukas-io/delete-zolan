@@ -39,7 +39,9 @@ class ZlTransactionRow extends StatelessWidget {
         const SizedBox(width: ZlSpace.s3),
         Expanded(
           child: DecoratedBox(
-            decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+            decoration: BoxDecoration(
+              border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
               child: Row(
@@ -51,10 +53,7 @@ class ZlTransactionRow extends StatelessWidget {
                       children: [
                         Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
                         const SizedBox(height: ZlSpace.s1),
-                        Text(
-                          ZlFormat.date(t.createdAt),
-                          style: context.type.body.copyWith(color: c.inkMuted),
-                        ),
+                        Text(ZlFormat.date(t.createdAt), style: context.type.body.copyWith(color: c.inkMuted)),
                       ],
                     ),
                   ),
@@ -83,7 +82,10 @@ class ZlTransactionRow extends StatelessWidget {
         ),
       ],
     );
-    final body = ConstrainedBox(constraints: const BoxConstraints(minHeight: ZlSize.row), child: row);
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: ZlSize.row),
+      child: row,
+    );
     return Semantics(
       button: onTap != null,
       excludeSemantics: onTap != null,

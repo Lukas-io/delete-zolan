@@ -81,7 +81,9 @@ class _PickerRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
-        decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+        decoration: BoxDecoration(
+          border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+        ),
         child: Row(
           children: [
             leading,

@@ -36,6 +36,7 @@ abstract final class ZlSize {
   static const double tabBar = 60;
   static const double iconTab = 24;
   static const double iconField = 20;
+  static const double iconNote = 16;
   static const double iconBar = 24;
   static const double leading = 44;
   static const double row = 68;

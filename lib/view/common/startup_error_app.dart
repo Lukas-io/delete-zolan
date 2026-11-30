@@ -17,12 +17,7 @@ class StartupErrorApp extends StatelessWidget {
       themeMode: ThemeMode.light,
       home: const ZlScaffold(
         body: SafeArea(
-          child: ZlStateCard(
-            title: StartupCopy.title,
-            body: StartupCopy.body,
-            icon: ZlIcons.lock,
-            actionLabel: null,
-          ),
+          child: ZlStateCard(title: StartupCopy.title, body: StartupCopy.body, icon: ZlIcons.lock, actionLabel: null),
         ),
       ),
     );

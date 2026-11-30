@@ -9,10 +9,7 @@ import 'package:zolan/view/rates/rates_screen.dart';
 class RatesModule implements ZolanModule {
   const RatesModule();
 
-  static final GoRoute tabRoute = GoRoute(
-    path: RatesRoutes.rates,
-    builder: (context, state) => const RatesScreen(),
-  );
+  static final GoRoute tabRoute = GoRoute(path: RatesRoutes.rates, builder: (context, state) => const RatesScreen());
 
   @override
   List<RouteBase> get routes => [];

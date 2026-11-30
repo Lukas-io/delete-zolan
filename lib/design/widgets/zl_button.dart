@@ -38,6 +38,7 @@ class ZlButton extends StatelessWidget {
     this.variant = ZlButtonVariant.primary,
     this.size = ZlButtonSize.regular,
     this.leading,
+    this.leadingWidget,
     this.trailing,
     this.isBlock = true,
     this.isLoading = false,
@@ -50,6 +51,7 @@ class ZlButton extends StatelessWidget {
   final ZlButtonVariant variant;
   final ZlButtonSize size;
   final ZlIcons? leading;
+  final Widget? leadingWidget;
   final ZlIcons? trailing;
   final bool isBlock;
   final bool isLoading;
@@ -87,7 +89,8 @@ class ZlButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ZlAsyncTap(
       onTap: onPressed,
-      builder: (context, isBusy, onTap) => _ZlButtonBody(button: this, isLoading: isLoading || isBusy, onPressed: onTap),
+      builder: (context, isBusy, onTap) =>
+          _ZlButtonBody(button: this, isLoading: isLoading || isBusy, onPressed: onTap),
     );
   }
 }
@@ -150,7 +153,12 @@ class _ZlButtonBodyState extends State<_ZlButtonBody> with SingleTickerProviderS
       mainAxisSize: widget.button.isBlock ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (widget.button.leading != null)
+        if (widget.button.leadingWidget != null)
+          Padding(
+            padding: const EdgeInsets.only(right: ZlSpace.s1h),
+            child: widget.button.leadingWidget,
+          )
+        else if (widget.button.leading != null)
           Padding(
             padding: const EdgeInsets.only(right: ZlSpace.s1h),
             child: ZlIcon(widget.button.leading!, size: ZlSize.iconBar, color: palette.foreground),

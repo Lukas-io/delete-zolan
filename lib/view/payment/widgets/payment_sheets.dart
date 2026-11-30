@@ -13,11 +13,7 @@ import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 
 class PaymentOption<T> {
-  const PaymentOption({
-    required this.label,
-    required this.value,
-    this.flagAsset,
-  });
+  const PaymentOption({required this.label, required this.value, this.flagAsset});
 
   final String label;
   final T value;
@@ -44,12 +40,7 @@ Future<T?> showPaymentOptionSheet<T>(
 }
 
 class _OptionList<T> extends StatefulWidget {
-  const _OptionList({
-    required this.options,
-    required this.selected,
-    required this.hasSearch,
-    required this.onPick,
-  });
+  const _OptionList({required this.options, required this.selected, required this.hasSearch, required this.onPick});
 
   final List<PaymentOption<T>> options;
   final T? selected;
@@ -79,9 +70,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.hasSearch) ...[
-          PaymentSearchField(
-            onChanged: (value) => setState(() => _query = value),
-          ),
+          PaymentSearchField(onChanged: (value) => setState(() => _query = value)),
           const SizedBox(height: ZlSpace.s3),
         ],
         if (_visible.isEmpty)
@@ -90,9 +79,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
             child: Text(
               PaymentCopy.noMatches,
               textAlign: TextAlign.center,
-              style: context.type.bodyMedium.copyWith(
-                color: context.colors.inkSubtle,
-              ),
+              style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
           ),
         for (final option in _visible)
@@ -108,12 +95,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
 }
 
 class _OptionRow<T> extends StatelessWidget {
-  const _OptionRow({
-    required this.option,
-    required this.isDense,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _OptionRow({required this.option, required this.isDense, required this.isSelected, required this.onTap});
 
   final PaymentOption<T> option;
   final bool isDense;
@@ -130,18 +112,14 @@ class _OptionRow<T> extends StatelessWidget {
       child: ZlPressable.row(
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: isDense ? ZlSpace.s3 : ZlSpace.s4,
-          ),
+          padding: EdgeInsets.symmetric(vertical: isDense ? ZlSpace.s3 : ZlSpace.s4),
           child: Row(
             children: [
               if (option.flagAsset != null) ...[
                 ZlFlag(asset: option.flagAsset!, size: ZlSize.flagRow),
                 const SizedBox(width: ZlSpace.s3),
               ],
-              Expanded(
-                child: Text(option.label, style: context.type.bodyLgMedium),
-              ),
+              Expanded(child: Text(option.label, style: context.type.bodyLgMedium)),
               ZlCheckbox(isChecked: isSelected),
             ],
           ),
@@ -152,11 +130,7 @@ class _OptionRow<T> extends StatelessWidget {
 }
 
 class _BalanceRow extends StatelessWidget {
-  const _BalanceRow({
-    required this.wallet,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _BalanceRow({required this.wallet, required this.isSelected, required this.onTap});
 
   final Wallet wallet;
   final bool isSelected;
@@ -188,10 +162,7 @@ class _BalanceRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(wallet.currency.name, style: type.bodyBold),
-                      Text(
-                        wallet.balance.formatted,
-                        style: type.bodyMedium.copyWith(color: c.inkSubtle),
-                      ),
+                      Text(wallet.balance.formatted, style: type.bodyMedium.copyWith(color: c.inkSubtle)),
                     ],
                   ),
                 ),
@@ -206,11 +177,7 @@ class _BalanceRow extends StatelessWidget {
   }
 }
 
-Future<Currency?> showBalanceSheet(
-  BuildContext context, {
-  required List<Wallet> wallets,
-  required Currency selected,
-}) {
+Future<Currency?> showBalanceSheet(BuildContext context, {required List<Wallet> wallets, required Currency selected}) {
   return showZlSheet<Currency>(
     context,
     title: PaymentCopy.selectBalanceTitle,
@@ -238,11 +205,7 @@ Future<bool?> showRecipientMoreSheet(BuildContext context) {
         title: PaymentCopy.removeRecipientTitle,
         subtitle: PaymentCopy.removeRecipientBody,
         showsChevron: false,
-        leading: ZlRowIcon(
-          ZlIcons.removeCircle,
-          color: c.dangerAction,
-          background: c.dangerSoft,
-        ),
+        leading: ZlRowIcon(ZlIcons.removeCircle, color: c.dangerAction, background: c.dangerSoft),
         onTap: () => Navigator.of(sheetContext).pop(true),
       );
     },

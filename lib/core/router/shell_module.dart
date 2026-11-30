@@ -14,7 +14,10 @@ class ShellModule implements ZolanModule {
   @override
   List<RouteBase> get routes => [
     StatefulShellRoute.indexedStack(
-      pageBuilder: (context, state, shell) => ZlPage<void>(key: state.pageKey, child: MainShell(shell: shell)),
+      pageBuilder: (context, state, shell) => ZlPage<void>(
+        key: state.pageKey,
+        child: MainShell(shell: shell),
+      ),
       branches: [
         StatefulShellBranch(observers: zlNavigatorObservers(), routes: [HomeModule.tabRoute]),
         StatefulShellBranch(observers: zlNavigatorObservers(), routes: [RatesModule.tabRoute]),

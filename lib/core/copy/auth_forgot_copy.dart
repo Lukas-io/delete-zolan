@@ -21,7 +21,8 @@ abstract final class AuthForgotCopy {
   static const String passwordTooShort = 'Minimum of 8 characters';
   static const String passwordMismatch = 'Passwords do not match';
 
-  static const String successTitle = 'Password reset successfully';
+  // TODO(design): N12 the design shows the PIN success body here, the body below is written for the password reset
+  static const String successTitle = 'New password created successfully';
   static const String successBody = 'You can now log in with your new password.';
 
   static String otpSubtitle(String email) => 'Enter the 6-digit code that was sent to your $email';

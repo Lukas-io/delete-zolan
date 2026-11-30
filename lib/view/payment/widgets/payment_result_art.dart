@@ -15,13 +15,8 @@ class PaymentResultArt extends StatelessWidget {
       tween: Tween(begin: context.reducesMotion ? 1 : _scaleFrom, end: 1),
       duration: ZlMotion.of(context, ZlMotion.elastic),
       curve: ZlMotion.springBouncy,
-      builder: (context, scale, child) =>
-          Transform.scale(scale: scale, child: child),
-      child: Image.asset(
-        asset,
-        width: ZlSize.resultArt,
-        height: ZlSize.resultArt,
-      ),
+      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+      child: Image.asset(asset, width: ZlSize.resultArt, height: ZlSize.resultArt),
     );
   }
 }

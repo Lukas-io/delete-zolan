@@ -22,7 +22,7 @@ class LoginHeader extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: context.type.body.copyWith(color: context.colors.inkMuted),
+          style: context.type.body.copyWith(color: context.colors.inkSubtle),
         ).zlEnter(context, index: 1),
       ],
     );

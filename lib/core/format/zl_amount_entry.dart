@@ -36,7 +36,10 @@ class ZlAmountFormatter extends TextInputFormatter {
     if (fraction != null && fraction.length > maxDecimals) fraction = fraction.substring(0, maxDecimals);
     final whole = grouped ? _group(integer) : integer;
     final text = fraction == null ? whole : '${whole.isEmpty ? '0' : whole}$decimal$fraction';
-    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 
   String _withLocaleDecimal(TextEditingValue oldValue, TextEditingValue newValue, String decimal) {

@@ -114,13 +114,7 @@ class _ZlScaffoldState extends State<ZlScaffold> {
           children: [
             barInset > 0 ? MediaQuery.removePadding(context: context, removeBottom: true, child: content) : content,
             if (bar != null)
-              Positioned(
-                top: statusTop,
-                left: 0,
-                right: 0,
-                height: bar.preferredSize.height,
-                child: bar,
-              ),
+              Positioned(top: statusTop, left: 0, right: 0, height: bar.preferredSize.height, child: bar),
           ],
         ),
       ),

@@ -119,7 +119,9 @@ class ZlCollapsingBarTitle extends StatelessWidget {
       animation: Listenable.merge([controller.pixels, controller.isInline]),
       child: child,
       builder: (context, child) {
-        final progress = reduced ? (controller.isInline.value ? 1.0 : 0.0) : ZlBarMotion.collapseFor(controller.pixels.value);
+        final progress = reduced
+            ? (controller.isInline.value ? 1.0 : 0.0)
+            : ZlBarMotion.collapseFor(controller.pixels.value);
         return IgnorePointer(
           ignoring: progress >= 1,
           child: Opacity(

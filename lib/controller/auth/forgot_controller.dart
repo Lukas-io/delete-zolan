@@ -17,6 +17,7 @@ class ForgotResend {
   bool get sent => failureMessage == null;
 }
 
+// TODO(design): N2 wrong or expired code and too many attempts show inline text only
 class ForgotController extends GetxController {
   ForgotController(this._repository);
 

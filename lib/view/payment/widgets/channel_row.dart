@@ -53,9 +53,7 @@ class ChannelRow extends StatelessWidget {
                     ),
                     Text(
                       isDisabled ? GuardCopy.channelUnavailable : PaymentCopy.channelBody(channel),
-                      style: context.type.bodyMedium.copyWith(
-                        color: c.inkSubtle,
-                      ),
+                      style: context.type.bodyMedium.copyWith(color: c.inkSubtle),
                     ),
                   ],
                 ),
@@ -76,12 +74,7 @@ class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipOval(
-      child: Image.asset(
-        asset,
-        width: ZlSize.leading,
-        height: ZlSize.leading,
-        fit: BoxFit.cover,
-      ),
+      child: Image.asset(asset, width: ZlSize.leading, height: ZlSize.leading, fit: BoxFit.cover),
     );
   }
 }

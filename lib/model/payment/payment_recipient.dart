@@ -36,13 +36,9 @@ class PaymentRecipient {
 
   bool get isBank => channel == PaymentChannel.bank;
 
-  String get holderLabel =>
-      isBank ? (bankName ?? '') : PaymentCopy.reviewMethod(channel);
+  String get holderLabel => isBank ? (bankName ?? '') : PaymentCopy.reviewMethod(channel);
 
   String get fullSubtitle => PaymentFormat.pair(holderLabel, identifier);
 
-  String get shortSubtitle => PaymentFormat.pair(
-    holderLabel,
-    isBank ? PaymentFormat.lastFour(identifier) : identifier,
-  );
+  String get shortSubtitle => PaymentFormat.pair(holderLabel, isBank ? PaymentFormat.lastFour(identifier) : identifier);
 }

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
+import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/user_profile.dart';
 
@@ -23,6 +24,7 @@ class SessionController extends GetxController {
 
   final Rx<AuthStatus> status = AuthStatus.unknown.obs;
   final Rxn<UserProfile> user = Rxn<UserProfile>();
+  final Rxn<AccountType> accountType = Rxn<AccountType>();
   final Rxn<ZlSessionEndReason> endReason = Rxn<ZlSessionEndReason>();
 
   bool get isSignedIn => status.value == AuthStatus.signedIn;

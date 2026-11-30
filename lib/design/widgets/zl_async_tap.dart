@@ -9,12 +9,7 @@ typedef ZlTapCallback = FutureOr<void> Function();
 typedef ZlAsyncTapBuilder = Widget Function(BuildContext context, bool isBusy, VoidCallback? onTap);
 
 class ZlAsyncTap extends StatefulWidget {
-  const ZlAsyncTap({
-    super.key,
-    required this.onTap,
-    required this.builder,
-    this.graceDelay = ZlMotion.loaderGrace,
-  });
+  const ZlAsyncTap({super.key, required this.onTap, required this.builder, this.graceDelay = ZlMotion.loaderGrace});
 
   final ZlTapCallback? onTap;
   final Duration graceDelay;

@@ -49,7 +49,10 @@ class ZlSheetRoute<T> extends ModalBottomSheetRoute<T> {
   Widget buildModalBarrier() {
     return Stack(
       fit: StackFit.expand,
-      children: [ZlModalBackdrop(animation: animation!), super.buildModalBarrier()],
+      children: [
+        ZlModalBackdrop(animation: animation!),
+        super.buildModalBarrier(),
+      ],
     );
   }
 }

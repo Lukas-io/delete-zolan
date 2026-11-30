@@ -5,12 +5,7 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 
 class PaymentToggleRow extends StatelessWidget {
-  const PaymentToggleRow({
-    super.key,
-    required this.label,
-    required this.isOn,
-    required this.onChanged,
-  });
+  const PaymentToggleRow({super.key, required this.label, required this.isOn, required this.onChanged});
 
   final String label;
   final bool isOn;

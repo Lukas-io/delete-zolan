@@ -26,11 +26,7 @@ class PaymentOrDivider extends StatelessWidget {
 }
 
 class PaymentUploadBox extends StatelessWidget {
-  const PaymentUploadBox({
-    super.key,
-    required this.onTap,
-    this.isLoading = false,
-  });
+  const PaymentUploadBox({super.key, required this.onTap, this.isLoading = false});
 
   final VoidCallback onTap;
   final bool isLoading;
@@ -46,29 +42,19 @@ class PaymentUploadBox extends StatelessWidget {
         onTap: isLoading ? null : onTap,
         pressedScale: 0.99,
         child: CustomPaint(
-          painter: _DashedBorderPainter(
-            color: c.control,
-            radius: ZlRadius.md,
-          ),
+          painter: _DashedBorderPainter(color: c.control, radius: ZlRadius.md),
           child: Padding(
             padding: const EdgeInsets.all(ZlSpace.s3),
             child: Row(
               children: [
-                isLoading
-                    ? ZlSpinner(color: c.ink, size: 24)
-                    : ZlIcon(ZlIcons.upload, size: 24, color: c.ink),
+                isLoading ? ZlSpinner(color: c.ink, size: 24) : ZlIcon(ZlIcons.upload, size: 24, color: c.ink),
                 const SizedBox(width: ZlSpace.s3),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(PaymentCopy.uploadQr, style: context.type.bodyBold),
-                      Text(
-                        PaymentCopy.uploadQrHint,
-                        style: context.type.bodyMedium.copyWith(
-                          color: c.inkSubtle,
-                        ),
-                      ),
+                      Text(PaymentCopy.uploadQrHint, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
                     ],
                   ),
                 ),
@@ -92,10 +78,7 @@ class _DashedBorderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
-      );
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)));
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -110,6 +93,5 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
+  bool shouldRepaint(_DashedBorderPainter oldDelegate) => oldDelegate.color != color || oldDelegate.radius != radius;
 }

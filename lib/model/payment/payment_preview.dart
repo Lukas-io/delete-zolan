@@ -12,12 +12,7 @@ enum ServerNoticeKind {
 }
 
 class ServerNotice {
-  const ServerNotice({
-    required this.kind,
-    required this.message,
-    this.isBlocking = false,
-    this.details = const {},
-  });
+  const ServerNotice({required this.kind, required this.message, this.isBlocking = false, this.details = const {}});
 
   final ServerNoticeKind kind;
   final String message;

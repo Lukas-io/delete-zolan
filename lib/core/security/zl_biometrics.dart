@@ -81,11 +81,7 @@ class ZlBiometrics extends GetxService {
   Future<bool> authenticate(String reason) async {
     ZlAppLock.pauseFor(ZlLockPolicy.biometricPromptPause);
     try {
-      return await _auth.authenticate(
-        localizedReason: reason,
-        biometricOnly: true,
-        persistAcrossBackgrounding: false,
-      );
+      return await _auth.authenticate(localizedReason: reason, biometricOnly: true, persistAcrossBackgrounding: false);
     } on LocalAuthException catch (error) {
       ZlLog.warn('biometrics.authenticate_failed', {'code': error.code.name});
       return false;

@@ -1,5 +1,6 @@
 abstract final class AuthRoutes {
   static const String onboarding = '/onboarding';
+  static const String accountType = '/onboarding/account-type';
   static const String login = '/login';
   static const String loginPin = '/login/pin';
   static const String lock = '/lock';

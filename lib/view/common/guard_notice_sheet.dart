@@ -72,7 +72,11 @@ class _GuardNoticeBody extends StatelessWidget {
         const SizedBox(height: ZlSpace.s1),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
-          child: Text(body, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+          child: Text(
+            body,
+            textAlign: TextAlign.center,
+            style: context.type.body.copyWith(color: c.inkSubtle),
+          ),
         ),
         const SizedBox(height: ZlSpace.s6),
         ZlButton(label: primaryLabel, onPressed: onPrimary),

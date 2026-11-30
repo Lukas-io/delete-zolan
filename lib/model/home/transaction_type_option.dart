@@ -15,6 +15,9 @@ enum TransactionTypeOption {
   final TransactionType? type;
 
   static TransactionTypeOption of(TransactionType? type) {
-    return TransactionTypeOption.values.firstWhere((option) => option.type == type, orElse: () => TransactionTypeOption.all);
+    return TransactionTypeOption.values.firstWhere(
+      (option) => option.type == type,
+      orElse: () => TransactionTypeOption.all,
+    );
   }
 }

@@ -11,12 +11,7 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_route_focus.dart';
 
 class PaymentCurrencyChip extends StatelessWidget {
-  const PaymentCurrencyChip({
-    super.key,
-    required this.code,
-    required this.flagAsset,
-    this.onTap,
-  });
+  const PaymentCurrencyChip({super.key, required this.code, required this.flagAsset, this.onTap});
 
   final String code;
   final String flagAsset;
@@ -46,11 +41,7 @@ class PaymentCurrencyChip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s1),
                 child: Text(code, style: context.type.bodyMedium),
               ),
-              ZlIcon(
-                ZlIcons.chevronDown,
-                size: ZlSize.iconField,
-                color: c.inkSubtle,
-              ),
+              ZlIcon(ZlIcons.chevronDown, size: ZlSize.iconField, color: c.inkSubtle),
             ],
           ),
         ),
@@ -122,9 +113,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
 
   void _refresh() => setState(() {});
 
-  bool get _hasValue => _isEditable
-      ? widget.controller!.text.isNotEmpty
-      : (widget.value?.isNotEmpty ?? false);
+  bool get _hasValue => _isEditable ? widget.controller!.text.isNotEmpty : (widget.value?.isNotEmpty ?? false);
 
   @override
   Widget build(BuildContext context) {
@@ -153,10 +142,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
       radius: ZlRadius.card,
       isFocused: _focus.hasFocus,
       hasError: widget.error != null,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ZlSpace.s3,
-        vertical: 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: 14),
       child: Row(
         children: [
           Expanded(
@@ -164,12 +150,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  widget.label,
-                  style: type.bodyMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(widget.label, style: type.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: ZlSpace.s1),
                 ZlAmountFit(
                   text: '${widget.symbol}${shown.isEmpty ? '0' : shown}',
@@ -203,17 +184,13 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: c.fill,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(ZlRadius.card),
-                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(ZlRadius.card)),
               ),
               child: Align(
                 alignment: Alignment.topCenter,
                 child: SizedBox(
                   height: _stripHeight,
-                  child: Center(
-                    child: Text(widget.balance!, style: type.bodyMedium),
-                  ),
+                  child: Center(child: Text(widget.balance!, style: type.bodyMedium)),
                 ),
               ),
             ),
@@ -229,10 +206,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         stacked,
-        if (widget.error != null) ...[
-          const SizedBox(height: ZlSpace.s1h),
-          ZlFieldHelper(error: widget.error),
-        ],
+        if (widget.error != null) ...[const SizedBox(height: ZlSpace.s1h), ZlFieldHelper(error: widget.error)],
       ],
     );
   }

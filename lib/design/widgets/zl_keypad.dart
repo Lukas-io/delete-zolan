@@ -33,7 +33,7 @@ class ZlKeypad extends StatelessWidget {
                 for (var i = 0; i < row.length; i++) ...[
                   if (i > 0) const SizedBox(width: 6),
                   Expanded(
-                    child: _Key(label: row[i], onTap: () => _tap(row[i])),
+                    child: ZlKeypadKey(label: row[i], onTap: () => _tap(row[i])),
                   ),
                 ],
               ],
@@ -45,16 +45,16 @@ class ZlKeypad extends StatelessWidget {
               Expanded(
                 child: SizedBox(
                   height: ZlSize.keypadRow,
-                  child: hasDecimal ? _Key(label: '.', onTap: () => _tap('.')) : Center(child: bottomLeft),
+                  child: hasDecimal ? ZlKeypadKey(label: '.', onTap: () => _tap('.')) : Center(child: bottomLeft),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: _Key(label: '0', onTap: () => _tap('0')),
+                child: ZlKeypadKey(label: '0', onTap: () => _tap('0')),
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: _Key(
+                child: ZlKeypadKey(
                   icon: ZlIcons.eraser,
                   semanticLabel: Copy.backspace,
                   onTap: () {
@@ -76,8 +76,8 @@ class ZlKeypad extends StatelessWidget {
   }
 }
 
-class _Key extends StatefulWidget {
-  const _Key({this.label, this.icon, this.semanticLabel, required this.onTap});
+class ZlKeypadKey extends StatefulWidget {
+  const ZlKeypadKey({super.key, this.label, this.icon, this.semanticLabel, required this.onTap});
 
   final String? label;
   final ZlIcons? icon;
@@ -85,10 +85,10 @@ class _Key extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_Key> createState() => _KeyState();
+  State<ZlKeypadKey> createState() => _ZlKeypadKeyState();
 }
 
-class _KeyState extends State<_Key> {
+class _ZlKeypadKeyState extends State<ZlKeypadKey> {
   final Set<int> _pointers = {};
 
   void _down(PointerDownEvent event) {

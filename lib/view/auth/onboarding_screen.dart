@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/onboarding_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/core/copy/auth_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -12,7 +15,7 @@ import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/view/auth/widgets/onboarding_page.dart';
 import 'package:zolan/view/auth/widgets/onboarding_slide.dart';
-import 'package:zolan/view/auth/widgets/onboarding_terms_line.dart';
+import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -26,6 +29,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final OnboardingController _controller = Get.find<OnboardingController>();
+  final SessionController _session = Get.find<SessionController>();
   final PageController _pages = PageController(initialPage: OnboardingController.firstPage);
   late final Worker _advanceWorker;
   Duration _pageDuration = Duration.zero;
@@ -71,9 +75,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _finish(OnboardingExit exit) async {
     final isDone = await _controller.finish(exit);
     if (!isDone || !mounted) return;
-    context.push(exit == OnboardingExit.createAccount ? AuthRoutes.signup : AuthRoutes.login);
+    switch (exit) {
+      case OnboardingExit.createAccount:
+        await _openEntrySheet(AccountEntryKind.createAccount);
+      case OnboardingExit.logIn:
+        await _openEntrySheet(AccountEntryKind.logIn);
+      case OnboardingExit.business:
+        _session.accountType.value = AccountType.business;
+        context.push(AuthRoutes.accountType);
+    }
   }
 
+  Future<void> _openEntrySheet(AccountEntryKind kind) async {
+    final isEmail = await showAccountEntrySheet(context, kind);
+    if (!isEmail || !mounted) return;
+    if (kind == AccountEntryKind.logIn) {
+      context.push(AuthRoutes.login);
+      return;
+    }
+    _session.accountType.value = null;
+    context.push(AuthRoutes.accountType);
+  }
+
+  // TODO(design): N14 Terms and Privacy consent is not drawn on onboarding or sign up, the old terms line is removed
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -138,8 +162,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       );
                     }),
                   ),
-                  const SizedBox(height: ZlSpace.s4),
-                  const OnboardingTermsLine(),
+                  Obx(
+                    () => ZlTextLink(
+                      label: AuthOnboardingCopy.switchToBusiness,
+                      onTap: () {
+                        if (!_controller.isBusy) _finish(OnboardingExit.business);
+                      },
+                    ),
+                  ),
                   const SizedBox(height: ZlSpace.s4),
                 ],
               ),

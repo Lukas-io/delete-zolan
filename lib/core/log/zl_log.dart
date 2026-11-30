@@ -72,8 +72,7 @@ abstract final class ZlRedactor {
     final bool flag => flag,
     final num number => redactText('$number') == '$number' ? number : mask,
     final Map<dynamic, dynamic> map => {
-      for (final entry in map.entries)
-        entry.key: isSensitiveKey('${entry.key}') ? mask : redact(entry.value),
+      for (final entry in map.entries) entry.key: isSensitiveKey('${entry.key}') ? mask : redact(entry.value),
     },
     final Iterable<dynamic> items => [for (final item in items) redact(item)],
     final String text => redactText(text),

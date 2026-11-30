@@ -60,7 +60,10 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
 
   void _onSmsCode(String code) {
     if (!mounted || _controller.text.length == widget.length) return;
-    _controller.value = TextEditingValue(text: code, selection: TextSelection.collapsed(offset: code.length));
+    _controller.value = TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
     _onChanged(code);
   }
 

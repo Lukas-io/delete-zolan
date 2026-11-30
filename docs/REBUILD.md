@@ -21,7 +21,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 |---|---|---|
 | 0a | Clean up: delete dead code, merge duplicates (filter sheets, verify sheets, format helpers, list screens), comment out off-design features, add the PIN policy, move toasts and user strings out of controllers. | done |
 | 0b | State layer: models and mocks follow the API (KYC tiers, account type, six wallets with networks, quotes with server expiry), flow controllers live only while their flow is open, PaymentController split. | done |
-| 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | todo |
+| 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | done (Personal) |
 | 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | todo |
 | 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | todo |
 | 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | todo |
@@ -56,6 +56,10 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N10 | Home | Loading and error states for balances and transactions | Not drawn. |
 | N11 | Rates | Waitlist input (the copy asks what the user would send, but there is no field) and a fix for the double bottom bar | Kenya frame. |
 | N13 | Security | Where the user turns Face ID on. The passcode screen shows Face ID, but no setting or prompt enables it, so the toggle stays hidden (off-design) and only earlier opt-ins work. | Face ID login is drawn, enabling it is not. |
+| N14 | Onboarding, sign up | Where the user accepts Terms and Privacy Policy (the old line under the buttons was removed, nothing replaces it) | Legal consent is not drawn. |
+| N15 | Login, passcode | Where the top right support chat icon opens when the user is signed out | Support is behind sign in. |
+| N16 | Onboarding | Whether Switch to Zolan Business opens a Business carousel before the picker, and what Apple and Google sign in do | Business carousel is not inventoried, social sign in has no endpoint. |
+| N17 | Sign up | Button label on the Account created sheet, and loading and error states for the PIN steps | Button text is hidden in the export. |
 | N12 | Copy | Personal screens carry Business sign up copy; sheets are titled "Wallet"; typos ("suucessful", "recipent", "Honk Kong", "Who are you send to?"); GBP success says NGN; password success says "Your transaction PIN is ready." | Copy defects across the file. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.

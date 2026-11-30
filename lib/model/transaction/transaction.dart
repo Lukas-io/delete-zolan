@@ -14,10 +14,7 @@ enum TransactionType {
   final String label;
 
   static TransactionType fromCode(String? code) {
-    return TransactionType.values.firstWhere(
-      (type) => type.name == code,
-      orElse: () => TransactionType.transfer,
-    );
+    return TransactionType.values.firstWhere((type) => type.name == code, orElse: () => TransactionType.transfer);
   }
 }
 
@@ -102,9 +99,7 @@ class TransactionRecord {
         return 'Sent to $counterparty';
       case TransactionType.conversion:
         final target = counterAmount?.currency.code;
-        return target == null
-            ? 'Currency conversion'
-            : '${amount.currency.code} to $target';
+        return target == null ? 'Currency conversion' : '${amount.currency.code} to $target';
       case TransactionType.payment:
         return 'Payment to $counterparty';
     }

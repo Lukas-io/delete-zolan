@@ -72,7 +72,9 @@ class ZlCheckRow extends StatelessWidget {
             child: isMet ? ZlIcon(ZlIcons.check, size: _checkSize, color: c.success) : null,
           ),
           const SizedBox(width: ZlSpace.s2),
-          Expanded(child: Text(label, style: context.type.small.copyWith(color: c.inkMuted))),
+          Expanded(
+            child: Text(label, style: context.type.small.copyWith(color: c.inkMuted)),
+          ),
         ],
       ),
     );

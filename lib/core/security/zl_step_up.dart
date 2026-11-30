@@ -24,11 +24,6 @@ abstract final class ZlStepUp {
     required Future<ZlPinSheetResult<T>> Function(TransactionAuth auth) attempt,
     String? subtitle,
   }) {
-    return showZlPinSheet<T>(
-      context,
-      title: title,
-      subtitle: subtitle,
-      onSubmit: (pin) => attempt(PinAuth._(pin)),
-    );
+    return showZlPinSheet<T>(context, title: title, subtitle: subtitle, onSubmit: (pin) => attempt(PinAuth._(pin)));
   }
 }

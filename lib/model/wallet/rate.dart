@@ -15,9 +15,7 @@ class ExchangeRate {
       to: Currency.fromCode(json['to'] as String),
       rate: (json['rate'] as num).toDouble(),
       change24h: (json['change24h'] as num).toDouble(),
-      sparkline: (json['sparkline'] as List<dynamic>)
-          .map((value) => (value as num).toDouble())
-          .toList(),
+      sparkline: (json['sparkline'] as List<dynamic>).map((value) => (value as num).toDouble()).toList(),
     );
   }
 
@@ -31,13 +29,7 @@ class ExchangeRate {
 
   double get inverse => rate == 0 ? 0 : 1 / rate;
 
-  ExchangeRate copyWith({
-    Currency? from,
-    Currency? to,
-    double? rate,
-    double? change24h,
-    List<double>? sparkline,
-  }) {
+  ExchangeRate copyWith({Currency? from, Currency? to, double? rate, double? change24h, List<double>? sparkline}) {
     return ExchangeRate(
       from: from ?? this.from,
       to: to ?? this.to,

@@ -29,7 +29,9 @@ class ZlNotice extends StatelessWidget {
         children: [
           ZlIcon(icon ?? glyph, size: ZlSize.iconField, color: foreground),
           const SizedBox(width: ZlSpace.s2),
-          Expanded(child: Text(message, style: context.type.bodyMedium.copyWith(color: foreground))),
+          Expanded(
+            child: Text(message, style: context.type.bodyMedium.copyWith(color: foreground)),
+          ),
         ],
       ),
     );

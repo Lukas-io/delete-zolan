@@ -3,7 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
 class ZlLinkText extends StatefulWidget {
-  const ZlLinkText({super.key, required this.text, required this.link, required this.onTap, this.textAlign = TextAlign.center});
+  const ZlLinkText({
+    super.key,
+    required this.text,
+    required this.link,
+    required this.onTap,
+    this.textAlign = TextAlign.center,
+  });
 
   final String text;
   final String link;
@@ -62,7 +68,11 @@ class ZlTextLink extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(label, textAlign: TextAlign.center, style: context.type.bodyBold.copyWith(color: context.colors.brand)),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: context.type.bodyBold.copyWith(color: context.colors.brand),
+        ),
       ),
     );
   }

@@ -38,13 +38,14 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     required this.scrim,
   });
 
+  // TODO(design): N12 the design sets placeholders in Neutral/400 (#B4BDCF), under AA on white, so placeholders keep inkPlaceholder
   static const ZlPalette light = ZlPalette(
     surface0: Color(0xFFFFFFFF),
     surface1: Color(0xFFFFFFFF),
     surface2: Color(0xFFF3F5F9),
     line: Color(0xFFE9ECF3),
     lineStrong: Color(0xFFD8DDE8),
-    control: Color(0xFFBAC2D3),
+    control: Color(0xFFB4BDCF),
     fill: Color(0xFFF3F5F9),
     fillPressed: Color(0xFFE9ECF3),
     ink: Color(0xFF1D2940),
@@ -69,7 +70,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     dangerSoft: Color(0xFFFEF2F2),
     dangerRing: Color(0xFFFEE2E2),
     onDanger: Color(0xFFFFFFFF),
-    banner: Color(0xFF111B30),
+    banner: Color(0xFF141B34),
     bannerMuted: Color(0xFFD6D6D6),
     scrim: Color(0x1F000000),
   );
@@ -105,7 +106,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     dangerSoft: Color(0xFFFEF2F2),
     dangerRing: Color(0xFFFEE2E2),
     onDanger: Color(0xFFFFFFFF),
-    banner: Color(0xFF111B30),
+    banner: Color(0xFF141B34),
     bannerMuted: Color(0xFFD6D6D6),
     scrim: Color(0x1F000000),
   );

@@ -7,7 +7,9 @@ import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/security/zl_app_lock.dart';
-import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/core/security/zl_biometrics.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/widgets/zl_keypad.dart';
 import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/core/router/zl_nav.dart';
@@ -67,6 +69,15 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
     return name.isEmpty ? AuthLoginCopy.fallbackName : name;
   }
 
+  Widget _biometricKey() {
+    final isFace = _controller.biometricKind != ZlBiometricKind.fingerprint;
+    return ZlKeypadKey(
+      icon: isFace ? ZlIcons.faceId : ZlIcons.fingerprint,
+      semanticLabel: _controller.biometricLabel,
+      onTap: _unlockWithBiometrics,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(
@@ -81,16 +92,12 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
         isLoading: _controller.isVerifyingPin,
         onCompleted: _verify,
         onChanged: _controller.clearPinError,
-        accessory: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_controller.canUseBiometrics.value) ...[
-              ZlTextLink(label: _controller.biometricLabel, onTap: _unlockWithBiometrics),
-              const SizedBox(height: ZlSpace.s3),
-            ],
-            ZlTextLink(label: AuthLoginCopy.pinForgotPassword, onTap: () => context.push(AuthRoutes.forgotEmail)),
-          ],
+        // TODO(design): N15 the passcode screen draws a support chat icon top right, signed out users cannot reach support yet
+        accessory: ZlTextLink(
+          label: AuthLoginCopy.pinForgotPassword,
+          onTap: () => context.push(AuthRoutes.forgotEmail),
         ),
+        keypadLeading: _controller.canUseBiometrics.value ? _biometricKey() : null,
         footer: ZlLinkText(text: AuthLoginCopy.notYourAccount, link: AuthLoginCopy.logOut, onTap: _logout),
       ),
     );

@@ -11,8 +11,9 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 
 class SignupSuccessScreen extends StatefulWidget {
@@ -34,13 +35,25 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
     ZlHaptics.success();
   }
 
+  // TODO(design): N17 the Account created sheet button label is not in the design export, it reads Continue
   Future<void> _done() async {
+    await showZlSheet<void>(
+      context,
+      title: AuthSignupCopy.accountCreatedTitle,
+      hasClose: false,
+      isDismissible: false,
+      builder: (sheetContext) => _AccountCreatedBody(onContinue: () => _enterHome(sheetContext)),
+    );
+  }
+
+  Future<void> _enterHome(BuildContext sheetContext) async {
     final isReady = await _controller.finish();
     if (!mounted) return;
     if (!isReady) {
       ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
       return;
     }
+    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
     ZlNav.go(context, HomeRoutes.home);
   }
 
@@ -51,13 +64,7 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
       canPop: false,
       child: ZlScaffold(
         appBar: const ZlAppBar(showsBack: false),
-        bottom: Obx(
-          () => ZlButton(
-            label: Copy.done,
-            isLoading: _controller.finishState.value == LoadState.loading,
-            onPressed: _done,
-          ),
-        ),
+        bottom: Obx(() => ZlButton(label: Copy.done, onPressed: _done)),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, _topInset, ZlSpace.gutter, 0),
           child: Column(
@@ -75,6 +82,31 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
           ).zlEnter(context),
         ),
       ),
+    );
+  }
+}
+
+class _AccountCreatedBody extends StatelessWidget {
+  const _AccountCreatedBody({required this.onContinue});
+
+  final Future<void> Function() onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<SignupController>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(AuthSignupCopy.accountCreatedBody, style: context.type.body.copyWith(color: context.colors.inkMuted)),
+        const SizedBox(height: ZlSpace.s6),
+        Obx(
+          () => ZlButton(
+            label: Copy.continueLabel,
+            isLoading: controller.finishState.value == LoadState.loading,
+            onPressed: onContinue,
+          ),
+        ),
+      ],
     );
   }
 }

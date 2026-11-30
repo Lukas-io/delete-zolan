@@ -7,7 +7,14 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 enum ZlChipStyle { outlined, selected, active }
 
 class ZlChip extends StatelessWidget {
-  const ZlChip({super.key, required this.label, this.style = ZlChipStyle.outlined, this.onTap, this.trailing, this.leading});
+  const ZlChip({
+    super.key,
+    required this.label,
+    this.style = ZlChipStyle.outlined,
+    this.onTap,
+    this.trailing,
+    this.leading,
+  });
 
   final String label;
   final ZlChipStyle style;

@@ -3,15 +3,7 @@ import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 
 class TransactionFilter {
-  const TransactionFilter({
-    this.type,
-    this.status,
-    this.currency,
-    this.channel,
-    this.from,
-    this.to,
-    this.query,
-  });
+  const TransactionFilter({this.type, this.status, this.currency, this.channel, this.from, this.to, this.query});
 
   factory TransactionFilter.fromJson(Map<String, dynamic> json) {
     final type = json['type'] as String?;
@@ -73,18 +65,12 @@ class TransactionFilter {
     }
     final end = to;
     if (end != null) {
-      final nextDay = DateTime(
-        end.year,
-        end.month,
-        end.day,
-      ).add(const Duration(days: 1));
+      final nextDay = DateTime(end.year, end.month, end.day).add(const Duration(days: 1));
       if (!record.createdAt.isBefore(nextDay)) return false;
     }
     final text = query?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
-      final haystack =
-          '${record.counterparty} ${record.reference} ${record.title} ${record.note ?? ''}'
-              .toLowerCase();
+      final haystack = '${record.counterparty} ${record.reference} ${record.title} ${record.note ?? ''}'.toLowerCase();
       if (!haystack.contains(text)) return false;
     }
     return true;

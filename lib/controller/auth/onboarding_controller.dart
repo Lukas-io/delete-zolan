@@ -4,7 +4,8 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/model/common/load_state.dart';
 
-enum OnboardingExit { createAccount, logIn }
+// TODO(design): N16 the design does not say whether Switch to Zolan Business opens a Business carousel first, it opens the picker with Business selected
+enum OnboardingExit { createAccount, logIn, business }
 
 class OnboardingController extends GetxController {
   OnboardingController(this._session);

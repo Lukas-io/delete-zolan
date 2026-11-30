@@ -8,10 +8,7 @@ enum NotificationKind {
   rate;
 
   static NotificationKind fromCode(String? code) {
-    return NotificationKind.values.firstWhere(
-      (kind) => kind.name == code,
-      orElse: () => NotificationKind.accountReady,
-    );
+    return NotificationKind.values.firstWhere((kind) => kind.name == code, orElse: () => NotificationKind.accountReady);
   }
 }
 

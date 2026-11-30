@@ -85,7 +85,9 @@ class ZlAppBar extends StatelessWidget implements PreferredSizeWidget {
               Positioned.fill(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter + ZlSize.leading),
-                  child: Center(child: ZlInlineBarTitle(controller: bar, text: title)),
+                  child: Center(
+                    child: ZlInlineBarTitle(controller: bar, text: title),
+                  ),
                 ),
               ),
           ],

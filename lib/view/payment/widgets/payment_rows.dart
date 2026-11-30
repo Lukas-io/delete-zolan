@@ -30,19 +30,14 @@ class PaymentInfoRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Flexible(
-            child: Text(
-              label,
-              style: type.bodyMedium.copyWith(color: c.inkSubtle),
-            ),
+            child: Text(label, style: type.bodyMedium.copyWith(color: c.inkSubtle)),
           ),
           const SizedBox(width: ZlSpace.s4),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: type.bodyMedium.copyWith(
-                color: isInk ? c.ink : c.inkSubtle,
-              ),
+              style: type.bodyMedium.copyWith(color: isInk ? c.ink : c.inkSubtle),
             ),
           ),
         ],
@@ -67,12 +62,7 @@ class PaymentRecipientHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                recipient.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.type.bodyMedium,
-              ),
+              Text(recipient.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
               Text(
                 recipient.fullSubtitle,
                 maxLines: 1,

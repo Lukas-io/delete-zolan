@@ -23,6 +23,8 @@ class LockController extends GetxController {
 
   bool get isVerifyingPin => pinState.value == LoadState.loading;
 
+  ZlBiometricKind get biometricKind => _biometrics.kind.value;
+
   String get biometricLabel => LockCopy.unlockWith(_biometrics.kind.value.label);
 
   void clearPinError() => pinError.value = null;

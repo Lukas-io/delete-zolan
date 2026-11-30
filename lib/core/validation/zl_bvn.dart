@@ -7,6 +7,8 @@ abstract final class ZlBvn {
   static final RegExp _digits = RegExp(r'^\d{11}$');
 
   static ZlValidation validate(String value) {
-    return _digits.hasMatch(value) ? const ZlValidation.valid() : const ZlValidation.invalid(PaymentSafetyCopy.bvnInvalid);
+    return _digits.hasMatch(value)
+        ? const ZlValidation.valid()
+        : const ZlValidation.invalid(PaymentSafetyCopy.bvnInvalid);
   }
 }

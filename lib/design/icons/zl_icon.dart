@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 enum ZlIcons {
   account('assets/icons/account.svg'),
   accountFilled('assets/icons/account_filled.svg'),
+  apple('assets/icons/apple.svg'),
   arrowDown('assets/icons/arrow_down.svg'),
   arrowUp('assets/icons/arrow_up.svg'),
   arrowUpRight('assets/icons/arrow_up_right.svg'),
@@ -31,6 +32,7 @@ enum ZlIcons {
   eye('assets/icons/eye.svg'),
   eyeOff('assets/icons/eye_off.svg'),
   filter('assets/icons/filter.svg'),
+  faceId('assets/icons/face_id.svg'),
   fingerprint('assets/icons/fingerprint.svg'),
   globe('assets/icons/globe.svg'),
   headset('assets/icons/headset.svg'),

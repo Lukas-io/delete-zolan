@@ -96,7 +96,9 @@ class ZlMoneyIntent {
       final settled = await _lookup(held, attempts: 1);
       if (settled != null) return settled;
       if (held.fingerprintHash != hash) {
-        return ZlMoneyRejected(const ZlApiException(StepUpCopy.previousStillProcessing, code: ZlErrorCode.outcomeUnknown));
+        return ZlMoneyRejected(
+          const ZlApiException(StepUpCopy.previousStillProcessing, code: ZlErrorCode.outcomeUnknown),
+        );
       }
       return _pollHeld(held);
     }
@@ -167,7 +169,8 @@ class ZlMoneyIntent {
 
   bool _isPastRequestWindow(_PendingMoney held) => DateTime.now().difference(held.startedAt) > _requestWindow;
 
-  bool _isUnknown(ZlApiException error) => error.code == ZlErrorCode.timeout || error.code == ZlErrorCode.outcomeUnknown;
+  bool _isUnknown(ZlApiException error) =>
+      error.code == ZlErrorCode.timeout || error.code == ZlErrorCode.outcomeUnknown;
 
   Future<void> _restore() async {
     if (_isRestored) return;

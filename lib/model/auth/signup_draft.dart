@@ -44,11 +44,7 @@ class SignupDraft {
   String get fullPhone => '$countryDialCode$phone';
 
   List<String> get _nameParts {
-    return fullName
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((p) => p.isNotEmpty)
-        .toList();
+    return fullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
   }
 
   SignupDraft copyWith({

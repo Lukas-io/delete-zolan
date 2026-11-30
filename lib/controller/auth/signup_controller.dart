@@ -7,6 +7,7 @@ import 'package:zolan/core/format/zl_phone_format.dart';
 import 'package:zolan/core/services/zl_resend_countdown.dart';
 import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
+import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/auth/signup_step.dart';
@@ -186,6 +187,7 @@ class SignupController extends GetxController {
     return requestOtp();
   }
 
+  // TODO(design): N2 wrong or expired code, email already used and too many attempts show inline text only
   Future<bool> verifyOtp(String code) async {
     failure = null;
     otpState.value = LoadState.loading;
@@ -255,7 +257,8 @@ class SignupController extends GetxController {
     finishState.value = LoadState.loading;
     try {
       final profile = await _users.getProfile();
-      _session.signedIn(profile);
+      // TODO(rebuild): the business sign up steps come in the Business phase, Business stores its type here for now
+      _session.signedIn(profile.copyWith(accountType: _session.accountType.value ?? AccountType.individual));
       finishState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {

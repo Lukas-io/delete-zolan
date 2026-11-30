@@ -1,6 +1,6 @@
 abstract final class AuthSignupCopy {
-  static const String supporting =
-      'Create your account to save your business profile and manage cross-border payments.';
+  // TODO(design): N12 the design pasted Business sign up copy on the Personal steps, this subtitle is neutral
+  static const String supporting = 'Create your account to send, receive and hold money across borders.';
   static const String genericError = 'Something went wrong. Please try again.';
 
   static const String nationalityTitle = 'Nationality';
@@ -48,6 +48,9 @@ abstract final class AuthSignupCopy {
 
   static const String successTitle = 'PIN created successfully';
   static const String successBody = 'Your transaction PIN is ready.';
+
+  static const String accountCreatedTitle = 'Account created successfully';
+  static const String accountCreatedBody = 'You have successfully created your account';
 
   static String otpSubtitle(String email) => 'Enter the 6-digit code that was sent to your $email';
 

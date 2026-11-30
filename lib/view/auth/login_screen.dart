@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
 import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_insets.dart';
@@ -48,6 +50,13 @@ class _LoginScreenState extends State<LoginScreen> {
     ZlNav.go(context, HomeRoutes.home);
   }
 
+  Future<void> _createAccount() async {
+    final isEmail = await showAccountEntrySheet(context, AccountEntryKind.createAccount);
+    if (!isEmail || !mounted) return;
+    Get.find<SessionController>().accountType.value = null;
+    context.push(AuthRoutes.accountType);
+  }
+
   void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
   @override
@@ -61,6 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  // TODO(design): N15 the design draws a support chat icon top right, signed out users cannot reach support yet
   Widget _scaffold() {
     return ZlScaffold(
       appBar: ZlAppBar(onBack: _goBack),
@@ -153,7 +163,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ZlLinkText(
                     text: AuthLoginCopy.newUserPrompt,
                     link: AuthLoginCopy.createAccount,
-                    onTap: () => context.push(AuthRoutes.signup),
+                    onTap: _createAccount,
                   ),
                 ),
         ),
