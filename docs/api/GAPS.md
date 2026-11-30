@@ -8,10 +8,12 @@ Status: **open** (needs a decision), **question** (needs an answer from the back
 
 | # | Gap | Proof | Status |
 |---|---|---|---|
-| B1 | Register requires a non-empty `businessName`. Create account has no business name field. | #0013, #0014 | open |
+| B1 | Register requires a non-empty `businessName`. The new design's Create Account (Business) now has a "Business details" step, so Business is covered. Create Account (Personal) still has no business name field. | #0013, #0014, Figma: Create Account(Business) | open (Individual only) |
 | B2 | Register takes everything in one call (email, names, phone, password) and only then emails a code. The app asks for the email, checks the code, then collects details and password. The step order in the app has to change, or the server needs an email-only first step. | #0017, #0018 | open |
-| B3 | Onboarding requires `referralSource` (free text) and at least one `primaryInterests` value from a fixed list of seven. The app has no screen for either. | #0035, #0037 | open |
+| B3 | Onboarding requires `referralSource` (free text) and at least one `primaryInterests` value from a fixed list of seven. The new design's Create Account (Business) has both ("What do you want to do on Zolan?", "How did you hear about Zolan?"). Create Account (Personal) still has neither. The design's option labels are not in the export, so the match with the seven values is unchecked. | #0035, #0037, Figma: Create Account(Business) | open (Individual only) |
 | B4 | Onboarding requires `country`. The app has a nationality step, but the server accepts any text here (both `"Nigeria"` and `"NG"` passed validation, and it stores the value as sent), so the expected format is unknown. | #0037, #0038, #0041 | question |
+| B5 | The new design asks for the account type first (Onboarding: "Individual" or "Business Account"). Register and onboarding have no account type field, and `/user/me` shows only `roles: ["USER"]`. How the server tells Individual from Business is unknown. The same email cannot register twice, so one email cannot be both. | #0013, #0183, #0262, Figma: Onboarding | question |
+| B6 | KYB: the design collects Company Type, Industry, Annual Turnover, Primary Source of Income, monthly volume, expected payouts per month, address and one document. `POST /kyc/submit` asks for more (trading name, RC number, TIN, business description, business email, three document files, PEP and terms declarations, phone verified) and has no annual turnover or payouts per month field. Whether KYB uses `/kyc/submit` or `/kyc/tier-3/*` is also unknown. | #0175, Figma: Home(Business) | question |
 
 ## Screens with no endpoint found yet
 
@@ -22,24 +24,33 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S1 | Trusted devices (list, revoke) | question |
 | S2 | Notifications list and unread count | question |
 | S3 | Statement export | question |
-| S4 | Delete account | question |
-| S5 | USDT and USDC wallets. The server only names NGN, USD and CNY. | question (#0028, #0032) |
+| S4 | Delete account. The new design now has the screen (Account(Personal) and Account(Business): "Delete account?"). Still no endpoint. | question |
+| S5 | USDT and USDC wallets. The server only names NGN, USD and CNY. The new design adds more: a "Stablecoin" group in "Select their currency", a "Network" and "Select Network" step, a "Select balance" choice of Cash or Stablecoin on Payout, and "Send and receive Stablecoins" on Onboarding. `GET /transfer/supported-currencies` lists crypto codes (#0033) but no network, balance or stablecoin payout call exists. | question (#0028, #0032, #0033), Figma: Payout 3833 |
 | S6 | Wallets for a brand new user. The app shows wallets straight away; the server gives a new user none. | open (#0021, #0022) |
 | S7 | `GET /user/search` always returns an empty list: by exact username, by email, by the `@zolan.com` alias, and by first name. Which field it matches, and which users it can find, is unknown. Needed to send to another Zolan user. | question (#0275 to #0278) |
+| S8 | Personal KYC form: Employment Status, Monthly Income, Source of Funds and Documents, Source of Wealth, Years Earning, Intended Use, Expected Monthly Volume, Average Amount, Frequency, Who Are You Transacting For, Usual Recipients, Primary Transfer Purpose. No endpoint names any of these fields. `POST /kyc/draft` takes a free `data` object and could hold them. | question (#0174, #0175), Figma: Home 3793 to 3799 |
+| S9 | Business team: list, add, edit a member, role "Admin", and permissions (View account balance, View transactions, Initiate transfers, Approve transfers, Add recipients, Manage team members, Assign roles). No team, member, role or permission path in the 223 paths. `/kyc/tier-3/people` is for KYB owners, not app users. | open, Figma: Account(Business), Home(Business) |
+| S10 | "Approve transfers": a second person approves a payout. `POST /transfer` and `POST /china-payments/execute` have no approval step. | open, Figma: Account(Business) |
+| S11 | Withdraw to a bank account (Withdraw, Select bank account, Add your bank account, "Transfer successful! You have withdrawn"). No endpoint named withdraw. The nearest are `POST /transfer/quote` and `POST /transfer`, whose bodies are unknown (see M3). | question, Figma: Home 3752, 3753 |
+| S12 | Rewards and referrals ("Rewards", "REFERRED SIGNUPS", "Invite your friends"). No referral code, link or list in the spec. | open, Figma: Home |
+| S13 | Support screen. Nothing in the spec. | open, Figma: Home 3657 |
+| S14 | Profile photo ("Choose Photo") and residential address on the profile. `/user/me` has neither, and `PATCH /user/profile` only edits names, username and phone. | question (#0183, #0184 to #0188), Figma: Account |
+| S15 | GBP and EUR account requests (Request for GBP account, Request for EUR account, account details). Every currency list in the API names NGN, USD and CNY only. | question (#0042, #0063), Figma: Home 3600, 3597 |
 
 ## Backend features with no screen
 
 | # | Feature | Status |
 |---|---|---|
-| F1 | China payments (quote, review, invoice upload, receipt): the app has a send flow, but not these steps | open |
-| F2 | KYC tiers 2 and 3 (business documents, directors, invitations) | open |
-| F3 | Email code on login. Login always answers `requiresTwoFactor: true` and emails a sign-in code; only the code step signs the user in. The app goes from password straight in, with no code screen. | open (#0156, #0157) |
+| F1 | China payments (quote, review, invoice upload, receipt): the app has a send flow, but not these steps. The rebuilt Payout design has Review and PIN screens only. The spec's China flow also has create, details, recipient, invoice, submit and receipt calls with no screen. | open |
+| F2 | KYC tiers 2 and 3 (business documents, directors, invitations). The design now has KYB (business information, address, document, "Who owns or controls this business?"), which maps closest to `/kyc/tier-3/*`. Still no screen for tier 2 (address and proof of address) or for inviting an owner to verify (`/kyc/tier-3/people/{personId}/invitations`, `/verification/tier-3/{token}`). See B6. | open (Figma: Home(Business)) |
+| F3 | Email code on login. Login always answers `requiresTwoFactor: true` and emails a sign-in code; only the code step signs the user in. The app goes from password straight in, with no code screen. The new design's Login section still has none. | open (#0156, #0157, Figma: Login) |
 | F4 | CNY as a third wallet currency | open (#0027) |
 | F5 | A server made username and `@zolan.com` email alias on every profile | open (#0019) |
-| F7 | Identity verification runs through Dojah. Starting tier 1 needs the user's NIN and a consent tick, and returns a Dojah `appId`, `widgetId`, `publicKey` and a `referenceId`. The phone must open Dojah's widget with those, then call a "completed" endpoint. The app has a verification entry point but no NIN field, no consent step and no Dojah widget. | open (#0173, #0254, #0255) |
+| F7 | Identity verification runs through Dojah (the design now has the screen "Takes the user to the third party KYC"). Starting tier 1 needs the user's NIN and a consent tick, and returns a Dojah `appId`, `widgetId`, `publicKey` and a `referenceId`. The phone must open Dojah's widget with those, then call a "completed" endpoint. The app has a verification entry point but no NIN field, no consent step and no Dojah widget. | open (#0173, #0254, #0255) |
 | F8 | KYC also has a phone code step (`POST /kyc/phone/otp`, `/kyc/phone/verify`) and a long business form (`POST /kyc/submit`: registered name, trading name, RC number, TIN and more). No screens for either. | open (#0170, #0171, #0175) |
-| F9 | Requesting a naira account needs `consent: true` and tier 1. The app asks for a BVN on that screen; the server does not take one there. | open (#0166, #0168) |
-| F6 | The server has no login by PIN. The app's quick PIN login would have to unlock a session stored on the phone (using the refresh token), not log in with the PIN. | open (#0006, #0158) |
+| F9 | Requesting a naira account needs `consent: true` and tier 1. The app asks for a BVN on that screen; the server does not take one there. The new design still has "Enter your BVN". | open (#0166, #0168, Figma: Home) |
+| F6 | The server has no login by PIN. The app's quick PIN login would have to unlock a session stored on the phone (using the refresh token), not log in with the PIN. The new design adds more "Welcome Back" passcode screens with Face ID. | open (#0006, #0158, Figma: Login) |
+| F10 | The `/merchant/*` API (74 paths: merchant sign-in, dashboard, API keys, embeddable widget with its own customers) has no screen in the design. It looks like a separate B2B product, not the Business account (see DESIGN-MAP.md). Whether registering as Business creates a merchant is unknown. | question |
 
 ## Screens that promise more than the backend does
 
@@ -47,8 +58,11 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 |---|---|---|---|
 | M1 | Convert: the app converts between any wallets. The server only converts NGN to CNY and CNY to NGN; every USD pair is refused. | #0064 to #0069 | open |
 | M2 | Convert asks for the transaction PIN in the app. The server's convert call takes no PIN. | #0117 to #0119 | question |
-| M3 | Send: the server's transfer quote and recipient bodies could not be worked out from its errors (it only says "Invalid input"). The send flow cannot be mapped without the backend's field list. | #0105 to #0115 | question |
-| M4 | The transaction list filter fails on the server for some types: `type=TRANSFER` and `type=DEPOSIT` return a 500 error. | #0059, #0061 | question |
+| M3 | Send: the server's transfer quote and recipient bodies could not be worked out from its errors (it only says "Invalid input"). The send flow cannot be mapped without the backend's field list. The rebuilt Payout design adds a full recipient form (Recipient country, Recipient type, Payment type, Bank name, Account Type Savings or Checking) with no matching known field. | #0105 to #0115, Figma: Payout 3833 | question |
+| M4 | The transaction list filter fails on the server for some types: `type=TRANSFER` and `type=DEPOSIT` return a 500 error. The design's "Filters" sheet has Currency, Type and Date: a junk currency is ignored and no date parameter name is known (`dateFrom` and `startDate` were ignored). | #0052, #0059, #0061, #0056, Figma: Home 3478 | question |
+| M5 | Convert shows a "60 second timer" on the rate. `GET /conversions/quote` gives an `expiresAt` about 10 minutes out. The app would count 60 seconds itself and fetch a new quote, or the server needs a shorter life. | #0073, Figma: Home 3704 | question |
+| M6 | Rates and "Select their currency" have Global, Africa and Asia tabs. `/transfer/rates` and `/transfer/supported-countries` have no region field, and the rates are all against USD, some six weeks old. | #0031, #0034, Figma: Rates | open |
+| M7 | Payout asks for the transaction PIN. `POST /china-payments/execute` lists no PIN field (only `POST /transfer` does). | #0116, #0124, #0132 to #0134, Figma: Payout | question |
 
 ## Server errors found while exploring
 
@@ -91,3 +105,4 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | D3 | No plain login endpoint is named; `/auth/verify` is the login | #0006 |
 | D4 | Unknown routes return HTML instead of the JSON error shape | #0004 |
 | D5 | Swagger says errors carry `code` and `details`; real validation errors carry `errors: [{ field, message }]` and no code | #0005 |
+| D6 | Swagger's request examples are generic placeholders and contradict real bodies. The example for `POST /kyc/tier-1/sessions` shows `firstName`, `lastName`, `dateOfBirth` and `address`, but the server wants `nin` and `consentGranted`. The example for `POST /kyc/phone/otp` shows `email` and `code`, but the server wants `phone`. | #0170, #0173, spec.json |
