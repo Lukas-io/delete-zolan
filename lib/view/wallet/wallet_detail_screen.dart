@@ -62,7 +62,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
 
   Future<void> _onAccountTap(Currency currency) async {
     if (_wallets.walletOf(currency).hasAccount) {
-      context.push(WalletRoutes.accountDetailsOf(currency.code));
+      context.push(_detailsRoute(currency));
       return;
     }
     if (currency.isStablecoin) return _createStablecoinAddress(currency);
@@ -72,18 +72,23 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
     }
   }
 
+  String _detailsRoute(Currency currency) {
+    return currency.isStablecoin
+        ? WalletRoutes.walletAddressOf(currency.code)
+        : WalletRoutes.accountDetailsOf(currency.code);
+  }
+
   Future<void> _createStablecoinAddress(Currency currency) async {
     final isAllowed = await ZlMoneyNav.allows(context, GuardedAction.createAccount);
     if (!isAllowed || !mounted) return;
-    // TODO(design): network picker before a stablecoin address is created (GAPS S5)
     await _wallets.createAccount(currency);
-    if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
+    if (mounted) await showWalletAccountCreatedSheet(context, body: WalletCopy.addressCreatedBody(currency));
   }
 
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(),
+      appBar: const ZlAppBar(title: WalletCopy.walletsTitle),
       body: Column(
         children: [
           Padding(

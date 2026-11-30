@@ -22,12 +22,6 @@ void showZlNotice(ZlNotice notice) {
       ZlToast.success(AccountCopy.pinChanged);
     case ZlNoticeKind.biometricEnableFailed:
       ZlToast.error(LockCopy.enableFailed);
-    case ZlNoticeKind.cardComingSoon:
-      ZlToast.show(WalletCopy.cardComingSoon);
-    case ZlNoticeKind.paymentReceived:
-      ZlToast.success(WalletCopy.paymentReceived);
-    case ZlNoticeKind.addMoneyFailed:
-      ZlToast.error(WalletCopy.addMoneyFailed);
     case ZlNoticeKind.quoteFailed:
       ZlToast.error(WalletCopy.quoteFailed);
     case ZlNoticeKind.conversionFailed:

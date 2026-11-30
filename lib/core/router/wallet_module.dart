@@ -1,8 +1,10 @@
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/wallet/account_request_controller.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
+import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
@@ -18,6 +20,7 @@ import 'package:zolan/view/wallet/add_money_screen.dart';
 import 'package:zolan/view/wallet/convert_screen.dart';
 import 'package:zolan/view/wallet/convert_success_screen.dart';
 import 'package:zolan/view/wallet/get_account_screen.dart';
+import 'package:zolan/view/wallet/wallet_address_screen.dart';
 import 'package:zolan/view/wallet/wallet_detail_screen.dart';
 import 'package:zolan/view/wallet/wallets_screen.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_page.dart';
@@ -73,13 +76,18 @@ class WalletModule implements ZolanModule {
         child: AccountDetailsScreen(currency: _currencyOf(state)),
       ),
     ),
+    ZlFlowRoute<WalletAddressController>(
+      path: WalletRoutes.walletAddress,
+      create: (state) => WalletAddressController(Get.find<WalletController>(), _currencyOf(state)),
+      builder: (context, state) => const WalletAddressScreen(),
+    ),
     GoRoute(
       path: WalletRoutes.addMoney,
       pageBuilder: (context, state) => WalletSheetPage<void>(
         key: state.pageKey,
         child: ZlFlowScope<AddMoneyController>(
           create: () =>
-              AddMoneyController(Get.find<WalletRepository>(), Get.find<WalletController>(), _queryCurrency(state)),
+              AddMoneyController(Get.find<WalletController>(), Get.find<SessionController>(), _queryCurrency(state)),
           child: const AddMoneyScreen(),
         ),
       ),

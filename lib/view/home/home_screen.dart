@@ -8,12 +8,12 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
-import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -34,8 +34,11 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/view/common/verify_sheet.dart';
+import 'package:zolan/view/home/widgets/home_banner.dart';
+import 'package:zolan/view/home/widgets/home_bar_actions.dart';
+import 'package:zolan/view/home/widgets/home_kyc_card.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
-import 'package:zolan/view/home/widgets/home_verify_banner.dart';
 
 // TODO(design): N10 loading and error states for balances and transactions
 class HomeScreen extends StatefulWidget {
@@ -61,11 +64,19 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _openKyc() async {
+  Future<void> _verify() async {
+    final wantsVerify = await showVerifySheet(context);
+    if (!wantsVerify || !mounted) return;
     await context.push(HomeRoutes.kyc);
     // TODO(suggest): ZlMoneyGuard should listen to SessionController.user instead of being invalidated here
     Get.find<ZlMoneyGuard>().invalidate();
   }
+
+  // TODO(rebuild) phase 4: Rewards opens the referral screen
+  void _openRewards() => context.push(HomeRoutes.rewards);
+
+  // TODO(rebuild) phase 4: support opens Intercom
+  void _openSupport() => context.push(AccountRoutes.support);
 
   void _send() => ZlMoneyNav.startSend(context);
 
@@ -94,7 +105,14 @@ class _HomeScreenState extends State<HomeScreen> {
             style: context.type.h6,
           );
         }),
-        trailing: _BellButton(home: _home, onTap: () => context.push(HomeRoutes.notifications)),
+        trailing: Obx(
+          () => HomeBarActions(
+            hasUnread: _home.unreadCount.value > 0,
+            onRewards: _openRewards,
+            onSupport: _openSupport,
+            onNotifications: () => context.push(HomeRoutes.notifications),
+          ),
+        ),
       ),
       body: Obx(() {
         final phase = _home.phase;
@@ -127,23 +145,31 @@ class _HomeScreenState extends State<HomeScreen> {
               onConvert: _convert,
             ),
           ).zlEnter(context),
-          const SizedBox(height: ZlSpace.group),
-          _walletSection(snapshot).zlEnter(context, index: 1),
           Obx(() {
             final status = _home.kyc;
             if (status.canMoveMoney) return const SizedBox.shrink();
             final isPending = status.isInReview;
             return Padding(
               padding: const EdgeInsets.only(top: ZlSpace.group, left: ZlSpace.gutter, right: ZlSpace.gutter),
-              child: HomeVerifyBanner(
-                title: isPending ? status.status.label : HomeCopy.startVerification,
-                body: isPending ? HomeCopy.kycPendingBody : HomeCopy.startVerificationBody,
-                onTap: _openKyc,
+              child: HomeKycCard(
+                title: isPending ? status.status.label : HomeCopy.kycCardTitle,
+                body: isPending ? HomeCopy.kycPendingBody : HomeCopy.kycCardBody,
+                action: isPending ? null : HomeCopy.verify,
+                onTap: isPending ? null : _verify,
               ),
-            ).zlEnter(context, index: 2);
+            ).zlEnter(context, index: 1);
           }),
           const SizedBox(height: ZlSpace.group),
-          _recentSection(snapshot).zlEnter(context, index: 3),
+          _walletSection(snapshot).zlEnter(context, index: 2),
+          Obx(() {
+            if (!_home.kyc.canMoveMoney) return const SizedBox.shrink();
+            return const Padding(
+              padding: EdgeInsets.only(top: ZlSpace.group, left: ZlSpace.gutter, right: ZlSpace.gutter),
+              child: HomeBanners(),
+            );
+          }).zlEnter(context, index: 3),
+          const SizedBox(height: ZlSpace.group),
+          _recentSection(snapshot).zlEnter(context, index: 4),
         ],
       ),
     );
@@ -216,53 +242,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => context.push(HomeRoutes.transactionDetailOf(snapshot.recent[i].id)),
               ),
         ],
-      ),
-    );
-  }
-}
-
-class _BellButton extends StatelessWidget {
-  const _BellButton({required this.home, required this.onTap});
-
-  final HomeController home;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      label: HomeCopy.notificationsTitle,
-      excludeSemantics: true,
-      child: ZlPressable.text(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: ZlSize.leading,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                ZlIcon(ZlIcons.bell, size: ZlSize.iconBar, color: c.ink),
-                Positioned(
-                  right: 1,
-                  top: 1,
-                  child: Obx(() {
-                    final hasUnread = home.unreadCount.value > 0;
-                    return ZlPresence(
-                      isVisible: hasUnread,
-                      child: Container(
-                        width: ZlSpace.s2,
-                        height: ZlSpace.s2,
-                        decoration: BoxDecoration(color: c.dangerAction, shape: BoxShape.circle),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

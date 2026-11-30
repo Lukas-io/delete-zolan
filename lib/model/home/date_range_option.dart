@@ -1,10 +1,10 @@
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/copy/transactions_copy.dart';
 
 enum DateRangeOption {
-  allTime(HomeCopy.allTime),
-  lastWeek(HomeCopy.lastWeek),
-  lastMonth(HomeCopy.lastMonth),
-  custom(HomeCopy.custom);
+  allTime(TransactionsCopy.allTime),
+  lastWeek(TransactionsCopy.lastWeek),
+  lastMonth(TransactionsCopy.lastMonth),
+  custom(TransactionsCopy.custom);
 
   const DateRangeOption(this.label);
 

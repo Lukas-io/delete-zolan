@@ -46,11 +46,10 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
 
   Widget _body(Wallet wallet) {
     if (!wallet.hasAccount) return const SizedBox(height: 200, child: ZlContentSpinner());
-    if (widget.currency.isStablecoin) return StablecoinDetailsBody(wallet: wallet);
     final fields = AccountField.of(wallet);
     return BankDetailsBody(
       fields: fields,
-      onShareFrom: (origin) => shareText(shareTextOf(wallet, fields), origin: origin),
+      onShare: (origin) => shareText(shareTextOf(wallet, fields), origin: origin),
     );
   }
 }

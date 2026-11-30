@@ -35,6 +35,10 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     required this.onDanger,
     required this.banner,
     required this.bannerMuted,
+    required this.bannerBlue,
+    required this.bannerNavy,
+    required this.bannerPurple,
+    required this.bannerGreen,
     required this.scrim,
   });
 
@@ -72,6 +76,10 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     onDanger: Color(0xFFFFFFFF),
     banner: Color(0xFF141B34),
     bannerMuted: Color(0xFFD6D6D6),
+    bannerBlue: Color(0xFF4A6CFF),
+    bannerNavy: Color(0xFF040830),
+    bannerPurple: Color(0xFF765DEF),
+    bannerGreen: Color(0xFF14532D),
     scrim: Color(0x1F000000),
   );
 
@@ -108,6 +116,10 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     onDanger: Color(0xFFFFFFFF),
     banner: Color(0xFF141B34),
     bannerMuted: Color(0xFFD6D6D6),
+    bannerBlue: Color(0xFF4A6CFF),
+    bannerNavy: Color(0xFF040830),
+    bannerPurple: Color(0xFF765DEF),
+    bannerGreen: Color(0xFF14532D),
     scrim: Color(0x1F000000),
   );
 
@@ -145,6 +157,10 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
   final Color onDanger;
   final Color banner;
   final Color bannerMuted;
+  final Color bannerBlue;
+  final Color bannerNavy;
+  final Color bannerPurple;
+  final Color bannerGreen;
   final Color scrim;
 
   @override

@@ -22,7 +22,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | 0a | Clean up: delete dead code, merge duplicates (filter sheets, verify sheets, format helpers, list screens), comment out off-design features, add the PIN policy, move toasts and user strings out of controllers. | done |
 | 0b | State layer: models and mocks follow the API (KYC tiers, account type, six wallets with networks, quotes with server expiry), flow controllers live only while their flow is open, PaymentController split. | done |
 | 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | done (Personal) |
-| 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | todo |
+| 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | done (Personal) |
 | 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | todo |
 | 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | todo |
 
@@ -60,6 +60,16 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N15 | Login, passcode | Where the top right support chat icon opens when the user is signed out | Support is behind sign in. |
 | N16 | Onboarding | Whether Switch to Zolan Business opens a Business carousel before the picker, and what Apple and Google sign in do | Business carousel is not inventoried, social sign in has no endpoint. |
 | N17 | Sign up | Button label on the Account created sheet, and loading and error states for the PIN steps | Button text is hidden in the export. |
+| N18 | Home | Withdraw entry: the drawn Home shows Send, Add money and Convert only, so Withdraw has no entry yet (its route is Phase 3) | Withdraw is drawn as a flow but not reachable from Home. |
+| N19 | Home | KYC card in review and failed states | Only the not started card is drawn. |
+| N20 | Home | Icon for the Rewards chip | A coins glyph stands in. |
+| N21 | Home | Promo banner autoplay and what a tap does | Banner variants are drawn, behaviour is not. |
+| N28 | Wallet | Select Network sheet: Base and Sui (the model has no such networks), network icons | Frame 3833:134532 shows networks we do not support. |
+| N29 | Wallet | Address screen deposit info values ($5, 0%, 1 USDT = $1.00, under 10 seconds) from the server, and what happens when the network changes | Values are fixed in copy. |
+| N30 | Add money | Bank Transfer sheet button: the frame draws "I have paid", which was removed; loading and error states for the bank account | Intended button is unknown. |
+| N31 | Wallet | Address creation loading state and whether a Wallets list screen exists (Home "See all" still opens it) | Not drawn. |
+| N38 | Transactions | List loading and error states, no results for a search or filter | Not drawn. |
+| N39 | Transactions | Detail loading and error states | Not drawn. |
 | N12 | Copy | Personal screens carry Business sign up copy; sheets are titled "Wallet"; typos ("suucessful", "recipent", "Honk Kong", "Who are you send to?"); GBP success says NGN; password success says "Your transaction PIN is ready." | Copy defects across the file. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.

@@ -1,5 +1,8 @@
 abstract final class HomeAssets {
-  static const String bannerPattern = 'assets/images/home/banner_pattern.png';
-  static const String bannerArt = 'assets/images/home/banner_art.png';
   static const String verifyAccount = 'assets/images/home/verify_account.png';
+  static const String bannerAfrica = 'assets/images/home/banner_africa.png';
+  static const String bannerIndia = 'assets/images/home/banner_india.png';
+  static const String bannerUsdChina = 'assets/images/home/banner_usd_china.png';
+  static const String bannerUsdc = 'assets/images/home/banner_usdc.png';
+  static const String bannerUsdt = 'assets/images/home/banner_usdt.png';
 }

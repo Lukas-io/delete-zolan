@@ -36,7 +36,7 @@ abstract final class Copy {
   static const String statusFailed = 'Failed';
   static const String tabHome = 'Home';
   static const String tabRates = 'Rates';
-  static const String tabPayment = 'Payment';
+  static const String tabPayment = 'Payout';
   static const String tabAccount = 'Account';
   static const String phoneLabel = 'Phone number';
   static const String phonePlaceholder = 'Enter phone number';

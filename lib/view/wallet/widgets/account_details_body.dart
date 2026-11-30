@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
-import 'package:zolan/core/validation/zl_crypto_address.dart';
-import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
-import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_share_origin.dart';
@@ -32,20 +27,10 @@ Future<void> shareText(String text, {Rect? origin}) {
 }
 
 class BankDetailsBody extends StatelessWidget {
-  const BankDetailsBody({
-    super.key,
-    required this.fields,
-    this.onShare,
-    this.onShareFrom,
-    this.shareLabel = WalletCopy.shareDetails,
-    this.isShareLoading = false,
-  });
+  const BankDetailsBody({super.key, required this.fields, required this.onShare});
 
   final List<AccountField> fields;
-  final VoidCallback? onShare;
-  final ValueChanged<Rect?>? onShareFrom;
-  final String shareLabel;
-  final bool isShareLoading;
+  final ValueChanged<Rect?> onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -68,93 +53,12 @@ class BankDetailsBody extends StatelessWidget {
         const SizedBox(height: ZlSpace.s4),
         Builder(
           builder: (buttonContext) => ZlButton(
-            label: shareLabel,
-            onPressed: () => onShareFrom != null ? onShareFrom!(zlShareOriginOf(buttonContext)) : onShare?.call(),
-            variant: ZlButtonVariant.secondary,
-            isLoading: isShareLoading,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class StablecoinDetailsBody extends StatelessWidget {
-  const StablecoinDetailsBody({super.key, required this.wallet});
-
-  static const double qrSize = 180;
-
-  final Wallet wallet;
-
-  String get _address => wallet.accountDetails?.walletAddress ?? '';
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final network = wallet.accountDetails?.network?.label;
-    final check = ZlCryptoAddress.validate(address: _address, network: network);
-    if (!check.isValid) return _AddressRefused(check: check);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: QrImageView(
-            data: _address,
-            size: qrSize,
-            padding: EdgeInsets.zero,
-            eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: c.ink),
-            dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: c.ink),
-          ),
-        ),
-        const SizedBox(height: ZlSpace.s4),
-        Text(
-          _address,
-          textAlign: TextAlign.center,
-          style: context.type.body.copyWith(color: c.inkSubtle),
-        ),
-        if (network != null) ...[
-          const SizedBox(height: ZlSpace.s2),
-          Text(
-            '${WalletCopy.network}: $network',
-            textAlign: TextAlign.center,
-            style: context.type.bodyMedium.copyWith(color: c.inkMuted),
-          ),
-        ],
-        const SizedBox(height: ZlSpace.s4),
-        Builder(
-          builder: (buttonContext) => ZlButton(
             label: WalletCopy.shareDetails,
+            onPressed: () => onShare(zlShareOriginOf(buttonContext)),
             variant: ZlButtonVariant.secondary,
-            onPressed: () =>
-                shareText(WalletCopy.shareMessage(wallet.currency, _address), origin: zlShareOriginOf(buttonContext)),
           ),
         ),
-        const SizedBox(height: ZlSpace.s2h),
-        ZlButton(
-          label: Copy.copy,
-          variant: ZlButtonVariant.outlined,
-          onPressed: () => copyToClipboard(WalletCopy.walletAddress, _address, toast: WalletCopy.addressCopied),
-        ),
       ],
-    );
-  }
-}
-
-class _AddressRefused extends StatelessWidget {
-  const _AddressRefused({required this.check});
-
-  final ZlValidation check;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s6),
-      child: Text(
-        check.message ?? '',
-        textAlign: TextAlign.center,
-        style: context.type.body.copyWith(color: context.colors.danger),
-      ),
     );
   }
 }

@@ -12,10 +12,12 @@ import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/home/home_screen.dart';
 import 'package:zolan/view/home/kyc_screen.dart';
 import 'package:zolan/view/home/notifications_screen.dart';
+import 'package:zolan/view/home/rewards_screen.dart';
 import 'package:zolan/view/home/transaction_detail_screen.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
 
@@ -31,6 +33,7 @@ class HomeModule implements ZolanModule {
       create: (state) => NotificationsController(Get.find<TransactionRepository>()),
       builder: (context, state) => const NotificationsScreen(),
     ),
+    ZlRoute(path: HomeRoutes.rewards, builder: (context, state) => const RewardsScreen()),
     ZlFlowRoute<KycController>(
       path: HomeRoutes.kyc,
       create: (state) => KycController(Get.find<UserRepository>(), Get.find<SessionController>()),

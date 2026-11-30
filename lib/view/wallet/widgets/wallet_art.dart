@@ -3,7 +3,8 @@ import 'package:flutter/widgets.dart';
 enum WalletArtKind {
   bank('assets/images/wallet/wallet_bank.png', 200, 133),
   success('assets/images/wallet/wallet_success.png', 119, 120),
-  convert('assets/images/wallet/wallet_convert.png', 160, 160);
+  convert('assets/images/wallet/wallet_convert.png', 160, 160),
+  kyc('assets/images/home/kyc_card.png', 120, 120);
 
   const WalletArtKind(this.asset, this.width, this.height);
 

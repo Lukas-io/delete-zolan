@@ -13,8 +13,8 @@ import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/wallet/account_field.dart';
-import 'package:zolan/model/wallet/wallet.dart';
-import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/view/wallet/widgets/kyc_incomplete_sheet.dart';
 import 'package:zolan/view/wallet/widgets/account_details_body.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_header.dart';
 
@@ -25,37 +25,25 @@ class AddMoneyScreen extends StatefulWidget {
   State<AddMoneyScreen> createState() => _AddMoneyScreenState();
 }
 
-class _AddMoneyScreenState extends State<AddMoneyScreen> with ZlNoticeListener<AddMoneyScreen> {
+class _AddMoneyScreenState extends State<AddMoneyScreen> {
   static const double _loadingHeight = 200;
 
   final AddMoneyController _add = Get.find<AddMoneyController>();
 
-  @override
-  void initState() {
-    super.initState();
-    listenForNotices(_add.notice);
-  }
-
   Future<void> _openBank() async {
+    if (!_add.isKycComplete) return _askToVerify();
     final wallet = _add.bankWallet;
-    if (!wallet.hasAccount) return _requestAccount(wallet);
+    if (!wallet.hasAccount) {
+      await ZlMoneyNav.startGetAccount(context, wallet.currency, replace: true);
+      return;
+    }
     _add.showBank();
   }
 
-  Future<void> _openCrypto() async {
-    final wallet = _add.cryptoWallet;
-    if (!wallet.hasAccount) return _requestAccount(wallet);
-    _add.showCrypto();
-  }
-
-  Future<void> _requestAccount(Wallet wallet) async {
-    if (wallet.currency.isStablecoin) return _add.createAddress(wallet.currency);
-    await ZlMoneyNav.startGetAccount(context, wallet.currency, replace: true);
-  }
-
-  Future<void> _confirmPaid() async {
-    final isConfirmed = await _add.confirmPaid();
-    if (isConfirmed && mounted) context.pop();
+  Future<void> _askToVerify() async {
+    final wantsVerify = await showKycIncompleteSheet(context);
+    if (!wantsVerify || !mounted) return;
+    context.pushReplacement(HomeRoutes.kyc);
   }
 
   @override
@@ -75,7 +63,6 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> with ZlNoticeListener<A
       AddMoneyStep.checking => const SizedBox(height: _loadingHeight, child: ZlContentSpinner()),
       AddMoneyStep.methods => _methods(),
       AddMoneyStep.bank => _bank(),
-      AddMoneyStep.crypto => _crypto(),
     };
   }
 
@@ -86,8 +73,6 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> with ZlNoticeListener<A
       children: [
         WalletSheetHeader(title: WalletCopy.addMoneyTitle, onClose: context.pop),
         _MethodRow(icon: ZlIcons.bank, label: WalletCopy.bankTransfer, onTap: _openBank),
-        _MethodRow(icon: ZlIcons.card, label: WalletCopy.card, onTap: _add.showCardNotice),
-        _MethodRow(icon: ZlIcons.coins, label: WalletCopy.cryptoDeposit, onTap: _openCrypto),
       ],
     );
   }
@@ -102,22 +87,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> with ZlNoticeListener<A
         Obx(
           () => BankDetailsBody(
             fields: AccountField.bankTransfer(wallet),
-            shareLabel: WalletCopy.iHavePaid,
-            isShareLoading: _add.isConfirming.value,
-            onShare: _confirmPaid,
+            onShare: (origin) => shareText(shareTextOf(wallet, AccountField.bankTransfer(wallet)), origin: origin),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _crypto() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        WalletSheetHeader(title: WalletCopy.cryptoDeposit, onClose: context.pop),
-        StablecoinDetailsBody(wallet: _add.cryptoWallet),
       ],
     );
   }

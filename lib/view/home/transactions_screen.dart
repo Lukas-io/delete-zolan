@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -53,10 +53,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: ZlAppBar(
-        title: HomeCopy.transactionsTitle,
+        title: TransactionsCopy.title,
         trailing: Semantics(
           button: true,
-          label: HomeCopy.filters,
+          label: TransactionsCopy.filters,
           excludeSemantics: true,
           child: ZlPressable.text(
             onTap: _openFilters,
@@ -91,6 +91,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   hasScrollBody: false,
                   child: ZlHandoff(
                     value: (state, items.isEmpty),
+                    // TODO(design) N10: loading and error states of the list
+                    // TODO(design) N38: transactions list loading, error and no results for a search or filter
                     child: switch (state) {
                       LoadState.loaded => _empty(),
                       LoadState.failed => ZlStateCard(onAction: _transactions.load),

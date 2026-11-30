@@ -1,4 +1,4 @@
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/model/home/transaction_type_option.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -32,14 +32,14 @@ abstract final class HomeFormat {
   static String receiptOf(TransactionRecord record) {
     final rate = rateOf(record);
     final lines = <String>[
-      HomeCopy.receiptTitle,
+      TransactionsCopy.receiptTitle,
       ZlFormat.signedMoney(record.amount, credit: record.isCredit),
-      '${HomeCopy.recipient}: ${maskedCounterparty(record.counterparty)}',
-      if (rate.isNotEmpty) '${HomeCopy.exchangeRate}: $rate',
-      '${HomeCopy.transactionType}: ${typeLabel(record)}',
-      '${HomeCopy.status}: ${record.status.label}',
-      '${HomeCopy.dateAndTime}: ${ZlFormat.ordinalDateTime(record.createdAt)}',
-      '${HomeCopy.reference}: ${record.reference}',
+      '${TransactionsCopy.recipient}: ${maskedCounterparty(record.counterparty)}',
+      if (rate.isNotEmpty) '${TransactionsCopy.exchangeRate}: $rate',
+      '${TransactionsCopy.transactionType}: ${typeLabel(record)}',
+      '${TransactionsCopy.status}: ${record.status.label}',
+      '${TransactionsCopy.dateAndTime}: ${ZlFormat.ordinalDateTime(record.createdAt)}',
+      '${TransactionsCopy.reference}: ${record.reference}',
     ];
     return lines.join('\n');
   }

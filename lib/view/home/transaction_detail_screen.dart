@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 // TODO(off-design): hidden until the new design includes it
 // import 'package:share_plus/share_plus.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -40,7 +40,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   //   await SharePlus.instance.share(
   //     ShareParams(
   //       text: HomeFormat.receiptOf(record),
-  //       subject: HomeCopy.receiptTitle,
+  //       subject: TransactionsCopy.receiptTitle,
   //       sharePositionOrigin: zlShareOriginOf(buttonContext),
   //     ),
   //   );
@@ -53,10 +53,11 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       final record = _detail.record.value;
       final isReady = state == LoadState.loaded && record != null && record.id == widget.transactionId;
       return ZlScaffold(
-        appBar: const ZlAppBar(title: HomeCopy.transactionSummary),
+        appBar: const ZlAppBar(title: TransactionsCopy.summary),
         bottom: isReady ? _actions(record) : null,
         body: ZlHandoff(
           value: isReady ? LoadState.loaded : state,
+          // TODO(design) N39: transaction detail loading and error states
           child: isReady
               ? _summary(record)
               : state == LoadState.failed
@@ -74,11 +75,11 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         // TODO(off-design): hidden until the new design includes it
         // Builder(
         //   builder: (buttonContext) =>
-        //       ZlButton(label: HomeCopy.downloadReceipt, onPressed: () => _share(buttonContext, record)),
+        //       ZlButton(label: TransactionsCopy.downloadReceipt, onPressed: () => _share(buttonContext, record)),
         // ),
         // const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: HomeCopy.reportTransaction,
+          label: TransactionsCopy.reportTransaction,
           variant: ZlButtonVariant.destructive,
           onPressed: () => context.push(AccountRoutes.support),
         ),
@@ -93,13 +94,13 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     final note = record.note;
     // TODO(design): N4 transaction detail fields and pending, failed and reversed variants
     final rows = <(String, String)>[
-      (HomeCopy.recipient, record.counterparty),
-      if (rate.isNotEmpty) (HomeCopy.exchangeRate, rate),
-      (HomeCopy.transactionType, HomeFormat.typeLabel(record)),
-      (HomeCopy.status, record.status.label),
-      (HomeCopy.dateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
-      (HomeCopy.reference, record.reference),
-      if (note != null) (HomeCopy.description, note),
+      (TransactionsCopy.recipient, record.counterparty),
+      if (rate.isNotEmpty) (TransactionsCopy.exchangeRate, rate),
+      (TransactionsCopy.transactionType, HomeFormat.typeLabel(record)),
+      (TransactionsCopy.status, record.status.label),
+      (TransactionsCopy.dateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
+      (TransactionsCopy.reference, record.reference),
+      if (note != null) (TransactionsCopy.description, note),
     ];
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),

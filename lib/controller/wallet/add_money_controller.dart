@@ -1,28 +1,25 @@
 import 'package:get/get.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/common/currency.dart';
-import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
-enum AddMoneyStep { checking, methods, bank, crypto }
+enum AddMoneyStep { checking, methods, bank }
 
-class AddMoneyController extends GetxController with ZlNotices {
-  AddMoneyController(this._repository, this._wallets, Currency initial)
+class AddMoneyController extends GetxController {
+  AddMoneyController(this._wallets, this._session, Currency initial)
     : currency = initial.obs,
       step = (_wallets.wallets.isEmpty ? AddMoneyStep.checking : AddMoneyStep.methods).obs;
 
-  final WalletRepository _repository;
   final WalletController _wallets;
+  final SessionController _session;
 
   final Rx<AddMoneyStep> step;
   final Rx<Currency> currency;
-  final RxBool isConfirming = false.obs;
 
   Wallet get bankWallet => _wallets.walletOf(currency.value.isStablecoin ? Currency.ngn : currency.value);
 
-  Wallet get cryptoWallet => _wallets.walletOf(currency.value.isStablecoin ? currency.value : Currency.usdt);
+  bool get isKycComplete => _session.user.value?.canMoveMoney ?? false;
 
   @override
   Future<void> onReady() async {
@@ -35,37 +32,4 @@ class AddMoneyController extends GetxController with ZlNotices {
   void showMethods() => step.value = AddMoneyStep.methods;
 
   void showBank() => step.value = AddMoneyStep.bank;
-
-  void showCrypto() => step.value = AddMoneyStep.crypto;
-
-  Future<void> createAddress(Currency target) async {
-    step.value = AddMoneyStep.checking;
-    try {
-      // TODO(design): network picker before a stablecoin address is created (GAPS S5)
-      await _wallets.createAccount(target);
-      step.value = AddMoneyStep.crypto;
-    } catch (_) {
-      notify(ZlNoticeKind.somethingWentWrong);
-      step.value = AddMoneyStep.methods;
-    }
-  }
-
-  void showCardNotice() => notify(ZlNoticeKind.cardComingSoon);
-
-  Future<bool> confirmPaid() async {
-    if (isConfirming.value) return false;
-    isConfirming.value = true;
-    try {
-      final deposit = await _repository.checkForDeposit(bankWallet.currency);
-      await _wallets.load(isQuiet: true);
-      if (deposit == null) return false;
-      notify(ZlNoticeKind.paymentReceived);
-      return true;
-    } catch (_) {
-      notify(ZlNoticeKind.addMoneyFailed);
-      return false;
-    } finally {
-      isConfirming.value = false;
-    }
-  }
 }

@@ -1,7 +1,7 @@
 import 'package:zolan/model/common/currency.dart';
 
 abstract final class WalletCopy {
-  static const String walletsTitle = 'Wallet';
+  static const String walletsTitle = 'Wallets';
   static const String cash = 'Cash';
   static const String stablecoin = 'Stablecoin';
   static const String send = 'Send';
@@ -40,7 +40,7 @@ abstract final class WalletCopy {
       'Your ${currency.code} bank account has been created. You can now view your account details to receive money';
 
   static String addressCreatedBody(Currency currency) =>
-      'Your ${currency.code} wallet address has been created. You can now view your address to receive money';
+      'Your address is ready. View your account details to receive ${currency.code}.';
 
   static const String doThisLater = 'Do this later';
 
@@ -68,12 +68,21 @@ abstract final class WalletCopy {
 
   static const String addMoneyTitle = 'Add Money';
   static const String bankTransfer = 'Bank Transfer';
-  static const String card = 'Card';
-  static const String cryptoDeposit = 'Crypto Deposit';
-  static const String iHavePaid = 'I have paid';
-  static const String paymentReceived = 'Payment received';
-  static const String cardComingSoon = 'Card payments are coming soon';
-  static const String addMoneyFailed = 'We could not confirm your payment';
+  static const String kycIncompleteTitle = 'Your KYC is Incomplete';
+  static const String kycIncompleteBody = 'In order to proceed, we need you to complete our kyc process';
+  static const String selectNetwork = 'Select Network';
+  static const String copyAddress = 'Copy address';
+  static const String minimumDeposit = 'Minimum deposit';
+  static const String transactionFee = 'Transaction fee';
+  static const String rate = 'Rate';
+  static const String duration = 'Duration';
+  static const String minimumDepositValue = r'$5';
+  static const String transactionFeeValue = '0%';
+  static const String durationValue = '<10 seconds';
+
+  static String addAddressTitle(Currency currency) => 'Add ${currency.code}';
+
+  static String rateValue(Currency currency) => '1 ${currency.code} = \$1.00';
 
   static const String amountToConvert = "Amount we'll convert";
   static const String amountToReceive = 'Amount you will receive';
