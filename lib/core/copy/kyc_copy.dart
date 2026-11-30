@@ -82,7 +82,7 @@ abstract final class KycCopy {
     'Unemployed',
     'Other',
   ];
-  // TODO(design): N76 the Nationality sheet draws business types instead of countries, this list is a stand in
+  // TODO(design): N52 the Nationality sheet draws business types instead of countries, this list is a stand in
   static const List<String> countries = [
     'Nigeria',
     'Ghana',

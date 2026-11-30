@@ -21,7 +21,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
-// TODO(design): N80 bank account list loading and error states, confirmation before removing
+// TODO(design): N56 bank account list loading and error states, confirmation before removing
 class BankAccountsScreen extends StatefulWidget {
   const BankAccountsScreen({super.key});
 

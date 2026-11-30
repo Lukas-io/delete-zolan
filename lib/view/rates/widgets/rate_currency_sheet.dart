@@ -70,7 +70,7 @@ class _RateCurrencySheetBodyState extends State<_RateCurrencySheetBody> {
     final recents = search.trim().isEmpty ? _rates.recents : const <RateCurrency>[];
     final selected = _rates.receive.value;
     if (sections.isEmpty) {
-      // TODO(design) N71: no result state for the currency search
+      // TODO(design) N47: no result state for the currency search
       return const SizedBox.shrink();
     }
     return Column(

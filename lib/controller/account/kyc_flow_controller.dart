@@ -85,6 +85,6 @@ class KycFlowController extends GetxController with ZlNotices {
     }
   }
 
-  // TODO(design): N77 Other (please specify) opens no text input, loading and error states, leave confirmation
+  // TODO(design): N53 Other (please specify) opens no text input, loading and error states, leave confirmation
   bool _isAnswered(KycField field) => answers[field.id] != null;
 }

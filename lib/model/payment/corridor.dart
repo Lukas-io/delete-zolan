@@ -97,7 +97,7 @@ abstract final class Corridors {
     RecipientField.accountName,
   ];
 
-  // TODO(design) N62: the US form draws both First and Last name and a Recipient name, one of the two is probably a leftover
+  // TODO(design) N41: the US form draws both First and Last name and a Recipient name, one of the two is probably a leftover
   static const List<RecipientField> _unitedStatesFields = [
     RecipientField.country,
     RecipientField.recipientType,
@@ -132,7 +132,7 @@ abstract final class Corridors {
     RecipientField.phone,
   ];
 
-  // TODO(design) N66: the Mobile money frame shows Senegal but no country sheet or country list is drawn
+  // TODO(design) N45: the Mobile money frame shows Senegal but no country sheet or country list is drawn
   static const List<RecipientField> _mobileMoneyFields = [
     RecipientField.country,
     RecipientField.network,
@@ -141,7 +141,7 @@ abstract final class Corridors {
     RecipientField.lastName,
   ];
 
-  // TODO(design) N61: the Ghana frame labels two selects Recipient type, the second is read as Account type (its sheet)
+  // TODO(design) N40: the Ghana frame labels two selects Recipient type, the second is read as Account type (its sheet)
   static const List<RecipientField> _ghanaFields = [
     RecipientField.country,
     RecipientField.bankName,
@@ -182,7 +182,7 @@ abstract final class Corridors {
     RecipientField.walletAddress,
   ];
 
-  // TODO(design) N60: the landing frames of every corridor draw the same three rows, so the corridor follows the picked currency
+  // TODO(design) N39: the landing frames of every corridor draw the same three rows, so the corridor follows the picked currency
   // TODO(design) N7: the corridor details forms stop at their sheets, they continue into the generic amount, review, PIN and result steps
   static Corridor of(PaymentChannel channel, PayoutCurrency currency, {String? recipientType}) {
     if (channel != PaymentChannel.bank) {

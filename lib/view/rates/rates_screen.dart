@@ -91,8 +91,8 @@ class _RatesScreenState extends State<RatesScreen> {
     return Obx(() {
       final sections = _rates.sections(only: _rates.region.value);
       final phase = sections.isNotEmpty ? LoadState.loaded : _rates.state.value;
-      // TODO(design) N70: list loading and error states
-      // TODO(design) N72: stale rates, some rates are weeks old (M6)
+      // TODO(design) N46: list loading and error states
+      // TODO(design) N48: stale rates, some rates are weeks old (M6)
       return ZlHandoff(
         value: (phase, _rates.region.value),
         sizesToActive: true,

@@ -112,7 +112,7 @@ class RecipientFormController extends GetxController {
     };
   }
 
-  // TODO(design) N65: field validation errors are not drawn for any corridor, only the non-empty rule applies beyond NUBAN
+  // TODO(design) N44: field validation errors are not drawn for any corridor, only the non-empty rule applies beyond NUBAN
   bool get canContinueDetails {
     final fields = corridor.fields;
     if (fields.any((field) => _filled(field).isEmpty)) return false;

@@ -6,7 +6,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 
-// TODO(design): N78 Terms & Privacy Policy is one row, a sheet with both pages stands in
+// TODO(design): N54 Terms & Privacy Policy is one row, a sheet with both pages stands in
 Future<void> showLegalSheet(BuildContext context) {
   return showZlSheet<void>(
     context,

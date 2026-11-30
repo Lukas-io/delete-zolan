@@ -87,7 +87,7 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoti
               ),
             ),
             const SizedBox(height: ZlSpace.s4),
-            // TODO(design) N44: add account validation errors (bad number, name does not match the profile, already saved)
+            // TODO(design) N32: add account validation errors (bad number, name does not match the profile, already saved)
             ZlTextField(
               label: WithdrawCopy.accountName,
               placeholder: WithdrawCopy.accountNamePlaceholder,

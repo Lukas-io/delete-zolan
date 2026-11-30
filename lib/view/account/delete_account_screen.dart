@@ -23,7 +23,7 @@ import 'package:zolan/design/widgets/zl_text_area.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 
-// TODO(design): N82 delete account failure states and which of the two entry points is final
+// TODO(design): N58 delete account failure states and which of the two entry points is final
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
 

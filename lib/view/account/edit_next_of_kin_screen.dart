@@ -18,7 +18,7 @@ import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
-// TODO(design): N81 next of kin validation errors and the phone prefix picker
+// TODO(design): N57 next of kin validation errors and the phone prefix picker
 class EditNextOfKinScreen extends StatefulWidget {
   const EditNextOfKinScreen({super.key});
 

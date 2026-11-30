@@ -56,7 +56,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         bottom: isReady ? _actions(record) : null,
         body: ZlHandoff(
           value: isReady ? LoadState.loaded : state,
-          // TODO(design) N39: transaction detail loading and error states
+          // TODO(design) N27: transaction detail loading and error states
           child: isReady
               ? _summary(record)
               : state == LoadState.failed

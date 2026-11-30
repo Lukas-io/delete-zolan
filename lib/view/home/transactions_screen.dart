@@ -92,7 +92,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   child: ZlHandoff(
                     value: (state, items.isEmpty),
                     // TODO(design) N10: loading and error states of the list
-                    // TODO(design) N38: transactions list loading, error and no results for a search or filter
+                    // TODO(design) N26: transactions list loading, error and no results for a search or filter
                     child: switch (state) {
                       LoadState.loaded => _empty(),
                       LoadState.failed => ZlStateCard(onAction: _transactions.load),

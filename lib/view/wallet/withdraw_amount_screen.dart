@@ -120,7 +120,7 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
                   ),
                 ),
               ),
-              // TODO(design) N42: withdraw fee, the drawn rows are To and Arrives only
+              // TODO(design) N30: withdraw fee, the drawn rows are To and Arrives only
               const ZlDetailRow(label: WithdrawCopy.arrives, value: WithdrawCopy.arrivesValue, showsDivider: false),
             ],
           ).zlEnter(context);

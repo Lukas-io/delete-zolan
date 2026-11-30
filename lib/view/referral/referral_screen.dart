@@ -141,7 +141,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-// TODO(design): N79 avatar images, reward currency, loading and error states of the referral screen
+// TODO(design): N55 avatar images, reward currency, loading and error states of the referral screen
 class _AvatarStack extends StatelessWidget {
   const _AvatarStack();
 

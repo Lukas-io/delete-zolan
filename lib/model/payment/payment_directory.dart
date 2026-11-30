@@ -11,7 +11,7 @@ abstract final class PaymentDirectory {
 
   static const List<String> mobileMoneyNetworks = ['MTN', 'M-Pesa', 'Airtel', 'Tigo'];
 
-  // TODO(design) N64: the stablecoin Network sheet draws only two rows, the full network list is not drawn
+  // TODO(design) N43: the stablecoin Network sheet draws only two rows, the full network list is not drawn
   static const List<String> stablecoinNetworks = ['Binance Smart Chain (BEP-20)', 'Solana'];
 
   static const List<String> euroCountries = [
@@ -41,7 +41,7 @@ abstract final class PaymentDirectory {
     'Spain',
   ];
 
-  // TODO(design) N63: the US state field has a chevron but no sheet is drawn
+  // TODO(design) N42: the US state field has a chevron but no sheet is drawn
   static const List<String> usStates = [
     'Alabama',
     'Alaska',
@@ -103,7 +103,7 @@ abstract final class PaymentDirectory {
     };
   }
 
-  // TODO(design) N64: the Bank name sheets of US, India and Hong Kong repeat the ACH and Wire transfer rows, bank lists are mock
+  // TODO(design) N43: the Bank name sheets of US, India and Hong Kong repeat the ACH and Wire transfer rows, bank lists are mock
   static const Map<PayoutCurrency, List<String>> _banks = {
     PayoutCurrency.cny: ['Bank of China', 'Bank of Shanghai', 'Bank of East Asia (China)', 'UBS'],
     PayoutCurrency.ngn: ['GTBank', 'Access Bank', 'Zenith Bank', 'UBA', 'First Bank', 'Kuda Bank'],

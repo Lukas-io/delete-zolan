@@ -93,7 +93,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   Widget _accountsBody() {
     final state = _withdraw.state.value;
     final accounts = _withdraw.accounts;
-    // TODO(design) N40: loading and error states of the saved bank account list
+    // TODO(design) N28: loading and error states of the saved bank account list
     if (state == LoadState.failed && accounts.isEmpty) {
       return SizedBox(
         height: _stateHeight,
@@ -141,7 +141,7 @@ class _BankLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(design) N41: bank logos, a bank icon stands in
+    // TODO(design) N29: bank logos, a bank icon stands in
     return Container(
       width: size,
       height: size,

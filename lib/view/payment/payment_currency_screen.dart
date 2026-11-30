@@ -94,7 +94,7 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
             ),
           ),
           if (visible.isEmpty)
-            // TODO(design) N53: the No result frame reuses the recipient empty copy, this body is a stand-in
+            // TODO(design) N37: the No result frame reuses the recipient empty copy, this body is a stand-in
             const SliverFillRemaining(
               hasScrollBody: false,
               child: Center(

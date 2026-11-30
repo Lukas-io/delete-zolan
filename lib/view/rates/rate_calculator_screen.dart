@@ -72,7 +72,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
     final rateText = rate == null ? null : RatesCopy.rateLine(receive.symbol, pay.symbol, ZlFormat.rate(rate.rate));
     final fee = '=${pay.symbol}${ZlFormat.amount(_rates.fee)}';
     final send = '=${pay.symbol}${ZlFormat.amount((_rates.payAmount - _rates.fee).clamp(0, double.infinity))}';
-    // TODO(design) N74: rate loading and error state, and the pay currency picker (the chip is drawn with a chevron)
+    // TODO(design) N50: rate loading and error state, and the pay currency picker (the chip is drawn with a chevron)
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -96,7 +96,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
             onChanged: _rates.setPayText,
           ),
           const SizedBox(height: ZlSpace.s5),
-          // TODO(design) N73: Payout select options are not drawn
+          // TODO(design) N49: Payout select options are not drawn
           const ZlSelectField(label: RatesCopy.payout, placeholder: RatesCopy.payoutPlaceholder),
           const SizedBox(height: ZlSpace.s5),
           _SummaryRow(label: RatesCopy.todaysRate, value: rateText ?? ''),

@@ -21,7 +21,7 @@ enum PayoutCurrency {
   final String symbol;
   final String country;
 
-  // TODO(design) N51: no flag drawn for India and Hong Kong, the globe stands in
+  // TODO(design) N35: no flag drawn for India and Hong Kong, the globe stands in
   String get flagAsset {
     return switch (this) {
       PayoutCurrency.inr || PayoutCurrency.hkd => 'assets/flags/globe.svg',

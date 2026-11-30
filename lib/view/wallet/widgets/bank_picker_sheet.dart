@@ -62,7 +62,7 @@ class _BankPickerState extends State<_BankPicker> {
         ),
         const SizedBox(height: ZlSpace.s2),
         Obx(() {
-          // TODO(design) N43: loading, error and no result states of the bank list
+          // TODO(design) N31: loading, error and no result states of the bank list
           final state = widget.form.banksState.value;
           if (state == LoadState.failed && widget.form.banks.isEmpty) {
             return SizedBox(

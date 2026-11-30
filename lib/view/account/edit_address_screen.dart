@@ -55,7 +55,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
   bool get _canSave => [_house, _street, _city, _state, _postal].every((field) => field.text.trim().isNotEmpty);
 
   Future<void> _pickBill() async {
-    // TODO(design): N75 utility bill accepts PDF, JPEG or PNG, only images can be picked for now
+    // TODO(design): N51 utility bill accepts PDF, JPEG or PNG, only images can be picked for now
     final path = await pickImagePath(ImageSource.gallery);
     if (path != null) _billName.value = path.split('/').last;
   }

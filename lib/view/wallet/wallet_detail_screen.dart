@@ -187,7 +187,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           isDimmed: !isActive,
           onTap: isActive ? () => ZlMoneyNav.startSend(context) : () => _onAccountTap(currency),
         ),
-        // TODO(design) N45: Withdraw on the Stablecoin wallets, the drawn action row is the Cash one
+        // TODO(design) N33: Withdraw on the Stablecoin wallets, the drawn action row is the Cash one
         if (currency.isFiat)
           ZlActionButton(
             icon: ZlIcons.minus,

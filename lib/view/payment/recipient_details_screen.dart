@@ -102,7 +102,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     ];
   }
 
-  // TODO(design) N51: no flags are drawn for the euro countries, the globe stands in
+  // TODO(design) N35: no flags are drawn for the euro countries, the globe stands in
   static const String _globe = 'assets/flags/globe.svg';
 
   bool _hasSearch(RecipientField field) => field == RecipientField.bankName || field == RecipientField.state;
