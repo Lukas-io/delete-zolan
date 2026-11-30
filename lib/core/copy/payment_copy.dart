@@ -52,6 +52,7 @@ abstract final class PaymentCopy {
 
   static const String amountTitle = 'Amount to Send';
   static const String todaysRate = "Today's rate";
+  static const String noRate = '-';
   static const String fees = 'Fees';
   static const String amountWeSend = "Amount we'll send";
   static const String insufficientBalance = 'Insufficient balance';

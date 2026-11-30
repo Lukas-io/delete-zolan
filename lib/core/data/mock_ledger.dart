@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/data/zl_wire.dart';
+import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -30,8 +32,7 @@ class MockLedger {
   void notifyChanged() => _changes.add(null);
 
   Wallet wallet(Currency currency) {
-    return wallets[currency] ??
-        Wallet(currency: currency, balance: Money.zero(currency));
+    return wallets[currency] ?? Wallet(currency: currency, balance: Money.zero(currency));
   }
 
   void putWallet(Wallet wallet) {
@@ -75,11 +76,7 @@ class MockLedger {
     if (index >= 0) transactions[index] = record;
   }
 
-  void addNotification({
-    required String title,
-    required NotificationKind kind,
-    String? transactionId,
-  }) {
+  void addNotification({required String title, required NotificationKind kind, String? transactionId}) {
     notifications.insert(
       0,
       AppNotification(
@@ -92,10 +89,7 @@ class MockLedger {
     );
   }
 
-  void settleLater(
-    String transactionId, {
-    Duration after = const Duration(seconds: 8),
-  }) {
+  void settleLater(String transactionId, {Duration after = const Duration(seconds: 8)}) {
     Future<void>.delayed(after, () {
       final index = transactions.indexWhere((item) => item.id == transactionId);
       if (index < 0) return;
@@ -109,7 +103,7 @@ class MockLedger {
     putWallet(
       Wallet(
         currency: Currency.ngn,
-        balance: Money(1250000, Currency.ngn),
+        balance: ZlWire.money('1250000.00000000', Currency.ngn),
         accountDetails: const AccountDetails(
           accountName: 'Zolan / Adaeze Okafor',
           bankName: 'Wema Bank',
@@ -121,7 +115,7 @@ class MockLedger {
     putWallet(
       Wallet(
         currency: Currency.usd,
-        balance: Money(2340.50, Currency.usd),
+        balance: ZlWire.money('2340.50000000', Currency.usd),
         accountDetails: const AccountDetails(
           accountName: 'Adaeze Okafor',
           bankName: 'Lead Bank',
@@ -132,20 +126,16 @@ class MockLedger {
         ),
       ),
     );
-    putWallet(
-      const Wallet(currency: Currency.gbp, balance: Money.zero(Currency.gbp)),
-    );
-    putWallet(
-      const Wallet(currency: Currency.eur, balance: Money.zero(Currency.eur)),
-    );
+    putWallet(const Wallet(currency: Currency.gbp, balance: Money.zero(Currency.gbp)));
+    putWallet(const Wallet(currency: Currency.eur, balance: Money.zero(Currency.eur)));
     putWallet(
       Wallet(
         currency: Currency.usdt,
-        balance: Money(500, Currency.usdt),
+        balance: ZlWire.money('500.00000000', Currency.usdt),
         accountDetails: const AccountDetails(
           accountName: 'Zolan USDT Wallet',
           walletAddress: 'TQn9Y2khDD95hRpJ8vZ3w1ZkP6Hq7sM4bX',
-          network: 'Tron (TRC20)',
+          network: CryptoNetwork.tron,
         ),
       ),
     );
@@ -156,7 +146,7 @@ class MockLedger {
         accountDetails: const AccountDetails(
           accountName: 'Zolan USDC Wallet',
           walletAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
-          network: 'Ethereum (ERC20)',
+          network: CryptoNetwork.ethereum,
         ),
       ),
     );
@@ -180,21 +170,14 @@ class MockLedger {
       String? note,
     }) {
       counter++;
-      final at = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        hour,
-        minute,
-      ).subtract(Duration(days: daysAgo));
+      final at = DateTime(now.year, now.month, now.day, hour, minute).subtract(Duration(days: daysAgo));
       return TransactionRecord(
         id: 'txn_${1000 + counter}',
         type: type,
         status: status,
         amount: amount,
         counterparty: counterparty,
-        reference:
-            'ZL${at.year}${_two(at.month)}${_two(at.day)}${7000 + counter * 7}',
+        reference: 'ZL${at.year}${_two(at.month)}${_two(at.day)}${7000 + counter * 7}',
         fees: Money(fee, amount.currency),
         createdAt: at,
         channel: channel,
@@ -536,13 +519,7 @@ class MockLedger {
     }
 
     AppNotification event(int id, Duration age, NotificationKind kind, String title) {
-      return AppNotification(
-        id: 'ntf_$id',
-        title: title,
-        createdAt: now.subtract(age),
-        kind: kind,
-        read: true,
-      );
+      return AppNotification(id: 'ntf_$id', title: title, createdAt: now.subtract(age), kind: kind, read: true);
     }
 
     notifications

@@ -1,3 +1,4 @@
+import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 
@@ -22,7 +23,7 @@ class AccountDetails {
       routingNumber: json['routingNumber'] as String?,
       reference: json['reference'] as String?,
       walletAddress: json['walletAddress'] as String?,
-      network: json['network'] as String?,
+      network: CryptoNetwork.fromLabel(json['network'] as String?),
     );
   }
 
@@ -33,7 +34,7 @@ class AccountDetails {
   final String? routingNumber;
   final String? reference;
   final String? walletAddress;
-  final String? network;
+  final CryptoNetwork? network;
 
   bool get isCrypto => walletAddress != null;
 
@@ -45,7 +46,7 @@ class AccountDetails {
     String? routingNumber,
     String? reference,
     String? walletAddress,
-    String? network,
+    CryptoNetwork? network,
   }) {
     return AccountDetails(
       accountName: accountName ?? this.accountName,
@@ -67,16 +68,12 @@ class AccountDetails {
     'routingNumber': routingNumber,
     'reference': reference,
     'walletAddress': walletAddress,
-    'network': network,
+    'network': network?.label,
   };
 }
 
 class Wallet {
-  const Wallet({
-    required this.currency,
-    required this.balance,
-    this.accountDetails,
-  });
+  const Wallet({required this.currency, required this.balance, this.accountDetails, this.usdValue = 0});
 
   factory Wallet.fromJson(Map<String, dynamic> json) {
     final details = json['accountDetails'] as Map<String, dynamic>?;
@@ -90,10 +87,10 @@ class Wallet {
   final Currency currency;
   final Money balance;
   final AccountDetails? accountDetails;
+  // TODO(api): the server sends no dollar value per wallet, GAPS S6 portfolio totals are per currency
+  final double usdValue;
 
   bool get hasAccount => accountDetails != null;
-
-  double get usdValue => balance.amount * currency.usdPerUnit;
 
   static List<Wallet> ranked(Iterable<Wallet> wallets) {
     final order = Currency.values;
@@ -105,15 +102,12 @@ class Wallet {
     });
   }
 
-  Wallet copyWith({
-    Currency? currency,
-    Money? balance,
-    AccountDetails? accountDetails,
-  }) {
+  Wallet copyWith({Currency? currency, Money? balance, AccountDetails? accountDetails, double? usdValue}) {
     return Wallet(
       currency: currency ?? this.currency,
       balance: balance ?? this.balance,
       accountDetails: accountDetails ?? this.accountDetails,
+      usdValue: usdValue ?? this.usdValue,
     );
   }
 

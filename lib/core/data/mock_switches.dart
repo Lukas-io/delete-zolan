@@ -15,7 +15,7 @@ enum MockBiometrics { available, unavailable, changed }
 enum MockMoneyAction { send, convert, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
 
 enum MockDenialReason {
-  kycRequired(ZlErrorCode.kycRequired),
+  kycTierRequired(ZlErrorCode.kycTierRequired),
   channelDisabled(ZlErrorCode.channelDisabled),
   deviceRestricted(ZlErrorCode.deviceRestricted),
   upgradeRequired(ZlErrorCode.upgradeRequired);
@@ -44,7 +44,9 @@ abstract final class MockSwitches {
   static final RxBool maintenance = false.obs;
   static final Rx<MockBiometrics> biometrics = MockBiometrics.available.obs;
   static final RxBool forceCaptured = false.obs;
-  static final Rx<Map<MockMoneyAction, MockDenialReason>> deniedActions = Rx<Map<MockMoneyAction, MockDenialReason>>({});
+  static final Rx<Map<MockMoneyAction, MockDenialReason>> deniedActions = Rx<Map<MockMoneyAction, MockDenialReason>>(
+    {},
+  );
   static final RxBool permissionsUnavailable = false.obs;
   static final RxBool mismatchedDepositAddress = false.obs;
   static final RxBool convertDisabled = false.obs;

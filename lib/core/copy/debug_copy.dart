@@ -82,7 +82,7 @@ abstract final class DebugCopy {
     'addBeneficiary' => 'Add beneficiary',
     'exportStatement' => 'Export statement',
     'withdrawCrypto' => 'Withdraw crypto',
-    'kycRequired' => 'KYC required',
+    'kycTierRequired' => 'KYC tier required',
     'channelDisabled' => 'Channel disabled',
     'deviceRestricted' => 'Device restricted',
     'upgradeRequired' => 'Upgrade required',

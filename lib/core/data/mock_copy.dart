@@ -15,4 +15,7 @@ abstract final class MockCopy {
   static const String amountInvalid = 'Enter an amount greater than zero.';
   static const String chooseRecipient = 'Choose who you are sending to.';
   static const String sameCurrency = 'Choose two different currencies.';
+  static const String virtualAccountTierRequired = 'Complete Tier 1 verification before requesting a virtual account.';
+  static const String provisionTierRequired = 'KYC verification required to provision accounts';
+  static const String consentRequired = 'Invalid input: expected true';
 }

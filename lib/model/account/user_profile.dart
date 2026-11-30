@@ -1,90 +1,81 @@
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 
 class UserProfile {
   const UserProfile({
     required this.id,
+    required this.email,
     required this.firstName,
     required this.lastName,
-    required this.email,
-    required this.phone,
-    required this.countryDialCode,
+    required this.username,
+    required this.emailAlias,
+    required this.phoneNumber,
     required this.country,
+    required this.hasOnboarded,
+    required this.emailTwoFactorEnabled,
+    required this.kycTier,
     required this.kycStatus,
     required this.createdAt,
-    this.avatarUrl,
+    // TODO(api): no account type field on the server (GAPS B5, draft 27)
+    this.accountType = AccountType.individual,
   });
 
-  factory UserProfile.fromJson(Map<String, dynamic> json) {
-    return UserProfile(
-      id: json['id'] as String,
-      firstName: json['firstName'] as String,
-      lastName: json['lastName'] as String,
-      email: json['email'] as String,
-      phone: json['phone'] as String,
-      countryDialCode: json['countryDialCode'] as String,
-      country: json['country'] as String,
-      avatarUrl: json['avatarUrl'] as String?,
-      kycStatus: KycStatus.fromCode(json['kycStatus'] as String?),
-      createdAt: DateTime.parse(json['createdAt'] as String),
-    );
-  }
-
   final String id;
+  final String email;
   final String firstName;
   final String lastName;
-  final String email;
-  final String phone;
-  final String countryDialCode;
+  final String username;
+  final String emailAlias;
+  final String phoneNumber;
   final String country;
-  final String? avatarUrl;
+  final bool hasOnboarded;
+  final bool emailTwoFactorEnabled;
+  final KycTier kycTier;
   final KycStatus kycStatus;
   final DateTime createdAt;
+  final AccountType accountType;
 
   String get fullName => '$firstName $lastName'.trim();
 
   String get initials => ZlFormat.initials(fullName);
 
-  String get formattedPhone => ZlFormat.phone(countryDialCode, phone);
+  bool get canMoveMoney => kycTier.canMoveMoney;
 
-  bool get isVerified => kycStatus.isVerified;
+  bool get isBusiness => accountType == AccountType.business;
+
+  KycState get kyc => KycState(tier: kycTier, status: kycStatus);
 
   UserProfile copyWith({
-    String? id,
+    String? email,
     String? firstName,
     String? lastName,
-    String? email,
-    String? phone,
-    String? countryDialCode,
+    String? username,
+    String? phoneNumber,
     String? country,
-    String? avatarUrl,
+    bool? hasOnboarded,
+    bool? emailTwoFactorEnabled,
+    KycTier? kycTier,
     KycStatus? kycStatus,
-    DateTime? createdAt,
+    AccountType? accountType,
   }) {
     return UserProfile(
-      id: id ?? this.id,
+      id: id,
+      email: email ?? this.email,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
-      email: email ?? this.email,
-      phone: phone ?? this.phone,
-      countryDialCode: countryDialCode ?? this.countryDialCode,
+      username: username ?? this.username,
+      emailAlias: emailAlias,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
       country: country ?? this.country,
-      avatarUrl: avatarUrl ?? this.avatarUrl,
+      hasOnboarded: hasOnboarded ?? this.hasOnboarded,
+      emailTwoFactorEnabled: emailTwoFactorEnabled ?? this.emailTwoFactorEnabled,
+      kycTier: kycTier ?? this.kycTier,
       kycStatus: kycStatus ?? this.kycStatus,
-      createdAt: createdAt ?? this.createdAt,
+      createdAt: createdAt,
+      accountType: accountType ?? this.accountType,
     );
   }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'firstName': firstName,
-    'lastName': lastName,
-    'email': email,
-    'phone': phone,
-    'countryDialCode': countryDialCode,
-    'country': country,
-    'avatarUrl': avatarUrl,
-    'kycStatus': kycStatus.name,
-    'createdAt': createdAt.toIso8601String(),
-  };
 }

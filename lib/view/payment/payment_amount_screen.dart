@@ -95,13 +95,15 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
           final send = _payment.sendCurrency.value;
           final payout = _payment.payout.value;
           final amount = _payment.amount;
+          final units = _payment.unitsPerPayout;
           return Column(
             children: [
               PaymentInfoRow(
                 isInk: true,
                 label: PaymentCopy.todaysRate,
-                value:
-                    '${payout.symbol}1 = ${PaymentFormat.withSymbol(send.symbol, _payment.unitsPerPayout, trimmed: true)}',
+                value: units == null
+                    ? PaymentCopy.noRate
+                    : '${payout.symbol}1 = ${PaymentFormat.withSymbol(send.symbol, units, trimmed: true)}',
               ),
               PaymentInfoRow(
                 isInk: true,
@@ -123,7 +125,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
           return PaymentAmountCard(
             label: _payment.recipient.name,
             symbol: payout.symbol,
-            value: _payment.amount > 0 ? PaymentFormat.compact(receive) : null,
+            value: _payment.amount > 0 && _payment.preview.value != null ? PaymentFormat.compact(receive) : null,
             chip: PaymentCurrencyChip(code: payout.code, flagAsset: payout.flagAsset),
           );
         }),

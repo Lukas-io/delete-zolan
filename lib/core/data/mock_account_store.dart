@@ -1,5 +1,7 @@
 import 'package:zolan/model/account/beneficiary.dart';
+import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/notification_prefs.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -8,17 +10,22 @@ import 'package:zolan/model/common/payment_channel.dart';
 class MockAccountStore {
   MockAccountStore() {
     final now = DateTime.now();
-    user = UserProfile(
-      id: 'usr_1001',
-      firstName: 'Adaeze',
-      lastName: 'Okafor',
-      email: 'adaeze.okafor@example.com',
-      phone: '8034567890',
-      countryDialCode: '+234',
-      country: 'Nigeria',
-      kycStatus: KycStatus.unverified,
-      createdAt: now.subtract(const Duration(days: 75)),
-    );
+    user = ZlWire.user({
+      'id': 'usr_1001',
+      'email': 'adaeze.okafor@example.com',
+      'firstName': 'Adaeze',
+      'lastName': 'Okafor',
+      'username': 'adaeze_okafor',
+      'emailAlias': 'adaeze.okafor@zolan.app',
+      'phoneNumber': '+2348034567890',
+      'country': 'NG',
+      'hasOnboarded': true,
+      // TODO(design): N1 emailed sign in code screen
+      'emailTwoFactorEnabled': false,
+      'kycTier': KycTier.none.wire,
+      'kycStatus': KycStatus.notSubmitted.wire,
+      'createdAt': now.subtract(const Duration(days: 75)).toIso8601String(),
+    });
     beneficiaries = _seedBeneficiaries(now);
   }
 
@@ -30,6 +37,7 @@ class MockAccountStore {
   int failedPinAttempts = 0;
   bool onboarded = false;
   bool hasSession = false;
+  String? tier1ReferenceId;
   int _beneficiarySequence = 100;
 
   String nextBeneficiaryId() => 'ben_${_beneficiarySequence++}';

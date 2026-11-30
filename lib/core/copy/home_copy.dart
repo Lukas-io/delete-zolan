@@ -12,6 +12,10 @@ abstract final class HomeCopy {
   static const String verifyTitle = 'Verify your account';
   static const String verifyBody = 'In order to proceed, we need you to complete our kyc process';
   static const String verify = 'Verify';
+  // TODO(design): N3 the tier 1 identity check asks for a NIN, no screen draws it
+  static const String ninLabel = 'National identity number (NIN)';
+  static const String ninPlaceholder = 'Enter your 11 digit NIN';
+  static const String ninInvalid = 'A NIN is exactly 11 digits.';
   static const String doThisLater = 'Do this later';
   static const String kycPendingBody = 'We will let you know once your details are reviewed';
   static const String kycVerifiedTitle = 'Verified';

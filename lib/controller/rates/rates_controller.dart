@@ -36,8 +36,7 @@ class RatesController extends GetxController {
     for (final rate in rates) {
       if (rate.to == to.value) return amount.value * rate.rate;
     }
-    // TODO(api): hard-coded rates, use the server quote
-    return amount.value * from.value.usdPerUnit / to.value.usdPerUnit;
+    return 0;
   }
 
   Future<void> load({bool force = false}) async {

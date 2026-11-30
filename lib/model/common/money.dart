@@ -99,12 +99,6 @@ class Money {
     return Money.fromMinor(minor, nextCurrency);
   }
 
-  Money convertTo(Currency target) {
-    if (target == currency) return this;
-    final usd = amount * currency.usdPerUnit;
-    return Money(usd / target.usdPerUnit, target);
-  }
-
   Map<String, dynamic> toJson() => {'amount': amount, 'minor': minor, 'currency': currency.code};
 
   static int _factorOf(Currency currency) {

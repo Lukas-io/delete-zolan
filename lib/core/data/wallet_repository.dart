@@ -2,17 +2,19 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:get/get.dart';
 import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
+import 'package:zolan/core/data/mock_rates.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/payee_repository.dart';
-import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
+import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -33,7 +35,9 @@ abstract interface class WalletRepository {
 
   Future<Money> getTotalBalanceUsd();
 
-  Future<Wallet> createAccountDetails(Currency currency, {String? bvn});
+  Future<Wallet> requestAccount(Currency currency, {bool consent = false, CryptoNetwork? network});
+
+  Future<TransactionRecord?> checkForDeposit(Currency currency);
 
   Future<ConversionQuote> getQuote({required Money amount, required Currency to});
 
@@ -51,10 +55,6 @@ abstract interface class WalletRepository {
   Future<TransactionRecord> convert({required String quoteId, required String idempotencyKey, TransactionAuth? auth});
 
   Future<List<ExchangeRate>> getRates({Currency base = Currency.usd});
-}
-
-abstract interface class MockDepositSource {
-  Future<TransactionRecord> deposit({required Money amount, PaymentChannel channel = PaymentChannel.bank});
 }
 
 class _StoredPreview {
@@ -106,21 +106,21 @@ class _JournalEntry {
   };
 }
 
-class MockWalletRepository implements WalletRepository, MockDepositSource {
-  MockWalletRepository(this._ledger, {Future<bool> Function(String pin)? pinCheck, ZlSecureStore? store})
-    : _verifyPin =
-          // TODO(api): the server verifies the PIN, not a repository lookup
-          pinCheck ?? ((pin) => Get.find<SessionRepository>().verifyPin(pin)),
-      _store = store ?? ZlSecureStore.instance;
+class MockWalletRepository implements WalletRepository {
+  MockWalletRepository(this._ledger, this._accounts, this._verifyPin, {ZlSecureStore? store})
+    : _store = store ?? ZlSecureStore.instance;
 
   static const double _conversionFeeRate = 0.005;
-  static const Duration _quoteLifetime = Duration(seconds: 60);
+  static const Duration _quoteLifetime = Duration(minutes: 30);
   static const Duration _previewLifetime = Duration(minutes: 5);
   static const Duration _commitLag = Duration(seconds: 5);
   static const int _retryAfterSeconds = 30;
   static const String _journalKey = 'zl_mock_money_journal';
+  static const int _mockNgnDeposit = 50000;
+  static const int _mockDeposit = 100;
 
   final MockLedger _ledger;
+  final MockAccountStore _accounts;
   final Future<bool> Function(String pin) _verifyPin;
   final ZlSecureStore _store;
   final Random _random = Random();
@@ -138,53 +138,54 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   @override
   Future<List<Wallet>> getWallets() async {
     await MockLatency.wait(MockCall.list);
-    return [for (final currency in Currency.values) _ledger.wallet(currency)];
+    return [for (final currency in Currency.values) _priced(_ledger.wallet(currency))];
   }
 
   @override
   Future<Wallet> getWallet(Currency currency) async {
     await MockLatency.wait();
-    return _ledger.wallet(currency);
+    return _priced(_ledger.wallet(currency));
   }
 
   @override
   Future<Money> getTotalBalanceUsd() async {
     await MockLatency.wait();
-    var total = const Money.zero(Currency.usd);
+    var total = 0.0;
     for (final currency in Currency.values) {
-      total += _ledger.wallet(currency).balance.convertTo(Currency.usd);
+      total += MockRates.usdOf(_ledger.wallet(currency).balance);
     }
-    return total;
+    return Money(total, Currency.usd);
   }
 
   @override
-  Future<Wallet> createAccountDetails(Currency currency, {String? bvn}) async {
+  Future<Wallet> requestAccount(Currency currency, {bool consent = false, CryptoNetwork? network}) async {
     await MockLatency.wait(MockCall.action);
     final current = _ledger.wallet(currency);
-    if (current.hasAccount) return current;
-    final created = current.copyWith(accountDetails: _buildDetails(currency));
+    if (current.hasAccount) return _priced(current);
+    _requireAccountAllowed(currency, consent: consent);
+    final created = current.copyWith(accountDetails: _buildDetails(currency, network));
     _ledger.putWallet(created);
     _ledger.addNotification(title: '${currency.code} account ready', kind: NotificationKind.accountReady);
-    return created;
+    return _priced(created);
   }
 
   @override
-  Future<TransactionRecord> deposit({required Money amount, PaymentChannel channel = PaymentChannel.bank}) async {
+  Future<TransactionRecord?> checkForDeposit(Currency currency) async {
     await MockLatency.wait(MockCall.action);
-    if (!amount.isPositive) {
-      throw const ZlApiException(MockCopy.amountInvalid);
-    }
+    // TODO(api): deposits arrive by webhook, the real call reads the new transaction and balance
+    final major = currency == Currency.ngn ? _mockNgnDeposit : _mockDeposit;
+    final amount = Money(major.toDouble(), currency);
     _ledger.credit(amount);
     final record = TransactionRecord(
       id: _ledger.nextTransactionId(),
       type: TransactionType.deposit,
       status: TransactionStatus.success,
       amount: amount,
-      counterparty: _depositSource(channel),
+      counterparty: _depositSource(PaymentChannel.bank),
       reference: _ledger.nextReference(),
-      fees: Money.zero(amount.currency),
+      fees: Money.zero(currency),
       createdAt: DateTime.now(),
-      channel: channel,
+      channel: PaymentChannel.bank,
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(title: record.title, kind: NotificationKind.transaction, transactionId: record.id);
@@ -196,7 +197,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   Future<ConversionQuote> getQuote({required Money amount, required Currency to}) async {
     await MockLatency.wait();
     final quote = _quote(amount: amount, to: to);
-    _quotes[quote.id] = quote;
+    _quotes[quote.quoteId] = quote;
     return quote;
   }
 
@@ -217,7 +218,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       claimedName: recipient.name,
     );
     final fee = _fee(channel: recipient.channel, amount: amount);
-    final units = recipient.payout.unitsOf(amount.currency);
+    final units = MockRates.sendUnitsPerPayout(amount.currency, recipient.payout);
     final preview = PaymentPreview(
       id: 'pvw_${_previewSequence++}',
       channel: recipient.channel,
@@ -296,18 +297,23 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     if (from == to) {
       throw const ZlApiException(MockCopy.sameCurrency);
     }
-    // TODO(api): hard-coded rates, the server quote carries the rate and a 30 minute expiry
-    final rate = from.usdPerUnit / to.usdPerUnit;
+    // TODO(api): the server converts NGN and CNY only, every other pair answers 400 Unsupported currency pair
+    final rate = MockRates.between(from, to);
+    // TODO(api): what totalAmount and netFromAmount mean with a non zero fee is unproven, every logged quote had a zero fee
     final fee = amount * _conversionFeeRate;
-    final received = Money((amount - fee).amount * rate, to);
-    return ConversionQuote(
-      id: 'qte_${_quoteSequence++}',
-      from: amount,
-      to: received,
-      rate: rate,
-      fee: fee,
-      expiresAt: DateTime.now().add(_quoteLifetime),
-    );
+    final net = amount - fee;
+    return ZlWire.quote({
+      'quoteId': 'qte_${_quoteSequence++}',
+      'from': from.code,
+      'to': to.code,
+      'fromAmount': ZlWire.amount(amount),
+      'feeAmount': ZlWire.amount(fee),
+      'totalAmount': ZlWire.amount(amount),
+      'netFromAmount': ZlWire.amount(net),
+      'toAmount': ZlWire.amount(Money(net.amount * rate, to)),
+      'rate': rate.toStringAsFixed(ZlWire.apiDecimals),
+      'expiresAt': DateTime.now().add(_quoteLifetime).toUtc().toIso8601String(),
+    });
   }
 
   Money _fee({required PaymentChannel channel, required Money amount}) {
@@ -319,7 +325,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     };
     final currency = amount.currency;
     final percentMinor = (amount.minor * percentage).round();
-    final minimumMinor = Money(minimumUsd / currency.usdPerUnit, currency).minor;
+    final minimumMinor = MockRates.fromUsd(minimumUsd, currency).minor;
     return Money.fromMinor(max(percentMinor, minimumMinor), currency);
   }
 
@@ -421,27 +427,27 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     }
     if (auth != null) await _authorise(auth);
     _enforceOutcome();
-    if (_ledger.wallet(quote.from.currency).balance < quote.from) {
+    if (_ledger.wallet(quote.from).balance < quote.totalAmount) {
       throw const ZlApiException(MockCopy.conversionInsufficient);
     }
-    _ledger.debit(quote.from);
-    _ledger.credit(quote.to);
+    _ledger.debit(quote.totalAmount);
+    _ledger.credit(quote.toAmount);
     final record = TransactionRecord(
       id: _ledger.nextTransactionId(),
       type: TransactionType.conversion,
       status: TransactionStatus.success,
-      amount: quote.from,
+      amount: quote.fromAmount,
       counterparty: 'Zolan',
       reference: _ledger.nextReference(),
-      fees: quote.fee,
+      fees: quote.feeAmount,
       createdAt: DateTime.now(),
-      channel: quote.to.currency.isStablecoin ? PaymentChannel.crypto : PaymentChannel.bank,
-      counterAmount: quote.to,
+      channel: quote.to.isStablecoin ? PaymentChannel.crypto : PaymentChannel.bank,
+      counterAmount: quote.toAmount,
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(title: record.title, kind: NotificationKind.transaction, transactionId: record.id);
     _ledger.notifyChanged();
-    return _entry(key, 'conversion|$quoteId', record, debits: [quote.from], credits: [quote.to]);
+    return _entry(key, 'conversion|$quoteId', record, debits: [quote.totalAmount], credits: [quote.toAmount]);
   }
 
   _JournalEntry _entry(
@@ -534,7 +540,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   }
 
   ExchangeRate _rate(Currency base, Currency other) {
-    final rate = base.usdPerUnit / other.usdPerUnit;
+    final rate = MockRates.between(base, other);
     final seed = base.index * 31 + other.index * 7 + DateTime.now().day;
     final generator = Random(seed);
     final change = ((generator.nextDouble() - 0.5) * 3.2);
@@ -547,7 +553,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       value += step;
     }
     final stable = base.isStablecoin || other.isStablecoin;
-    final bothDollar = base.usdPerUnit == 1.0 && other.usdPerUnit == 1.0;
+    final bothDollar = rate == 1.0;
     return ExchangeRate(
       from: base,
       to: other,
@@ -557,40 +563,78 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     );
   }
 
-  AccountDetails _buildDetails(Currency currency) {
-    if (currency.isStablecoin) {
-      return AccountDetails(
-        accountName: 'Zolan ${currency.code} Wallet',
-        walletAddress: '0x${_hex(40)}',
-        network: 'Ethereum (ERC20)',
+  Wallet _priced(Wallet wallet) => wallet.copyWith(usdValue: MockRates.usdOf(wallet.balance));
+
+  void _requireAccountAllowed(Currency currency, {required bool consent}) {
+    if (currency.isStablecoin) return;
+    if (!_accounts.user.canMoveMoney) {
+      throw ZlApiException(
+        currency == Currency.ngn ? MockCopy.virtualAccountTierRequired : MockCopy.provisionTierRequired,
+        code: ZlErrorCode.kycTierRequired,
+        statusCode: 403,
       );
     }
+    if (currency == Currency.ngn && !consent) {
+      throw const ZlApiException(
+        MockCopy.consentRequired,
+        code: ZlErrorCode.validation,
+        statusCode: 400,
+        fieldErrors: [ZlFieldError(field: 'consent', message: MockCopy.consentRequired)],
+      );
+    }
+  }
+
+  AccountDetails _buildDetails(Currency currency, CryptoNetwork? requested) {
+    final holder = _accounts.user.fullName;
+    final reference = 'ZLN-${_accounts.user.username.toUpperCase()}';
+    if (currency.isStablecoin) {
+      final network = requested ?? currency.networks.first;
+      return AccountDetails(
+        accountName: 'Zolan ${currency.code} Wallet',
+        walletAddress: _addressOn(network),
+        network: network,
+      );
+    }
+    // TODO(api): GAPS S15, GBP and EUR have no endpoint, the details below are invented
     switch (currency) {
       case Currency.gbp:
         return AccountDetails(
-          accountName: 'Adaeze Okafor',
+          accountName: holder,
           bankName: 'ClearBank Ltd',
           accountNumber: _digits(8),
           routingNumber: '04-00-75',
           swiftCode: 'CLRBGB22',
-          reference: 'ZLN-ADAEZE-1001',
+          reference: reference,
         );
       case Currency.eur:
         return AccountDetails(
-          accountName: 'Adaeze Okafor',
+          accountName: holder,
           bankName: 'Zolan EU Partner Bank',
           accountNumber: 'LT${_digits(2)}3250${_digits(12)}',
           swiftCode: 'LHVBLT22',
-          reference: 'ZLN-ADAEZE-1001',
+          reference: reference,
         );
       default:
         return AccountDetails(
-          accountName: 'Zolan / Adaeze Okafor',
+          accountName: 'Zolan / $holder',
           bankName: 'Wema Bank',
           accountNumber: _digits(10),
-          reference: 'ZLN-ADAEZE-1001',
+          reference: reference,
         );
     }
+  }
+
+  String _addressOn(CryptoNetwork network) {
+    return switch (network) {
+      CryptoNetwork.tron => 'T${_base58(33)}',
+      CryptoNetwork.solana => _base58(44),
+      CryptoNetwork.ethereum || CryptoNetwork.bsc || CryptoNetwork.polygon => '0x${_hex(40)}',
+    };
+  }
+
+  String _base58(int length) {
+    const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    return List<String>.generate(length, (_) => alphabet[_random.nextInt(alphabet.length)]).join();
   }
 
   String _depositSource(PaymentChannel channel) {

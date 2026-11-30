@@ -3,31 +3,37 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/validation/zl_nin.dart';
+import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/common/load_state.dart';
 
+// TODO(rebuild): 0b part 2, live only while the verification flow is open
 class KycController extends GetxController {
   KycController(this._users);
 
-  static const String thirdPartyDocumentType = 'BVN';
-  // TODO(api): hard-coded BVN, the KYC questionnaire sends the real document
-  static const String thirdPartyIdNumber = '22134098761';
   static const Duration watchInterval = Duration(seconds: 3);
 
   final UserRepository _users;
 
   final Rx<LoadState> state = LoadState.idle.obs;
-  final Rx<KycStatus> status = KycStatus.unverified.obs;
+  final Rx<KycState> kyc = const KycState(tier: KycTier.none, status: KycStatus.notSubmitted).obs;
+  final RxString nin = ''.obs;
   final RxBool isSubmitting = false.obs;
   final RxnString error = RxnString();
 
   Timer? _watch;
   bool _isClosed = false;
 
+  bool get canSubmit => ZlNin.validate(nin.value).isValid && !isSubmitting.value;
+
+  void setNin(String value) => nin.value = value;
+
   Future<void> load() async {
     state.value = LoadState.loading;
     try {
-      _apply(await _users.getKycStatus());
+      _apply(await _users.getKyc());
       state.value = LoadState.loaded;
     } catch (_) {
       state.value = LoadState.failed;
@@ -35,11 +41,19 @@ class KycController extends GetxController {
   }
 
   Future<void> submit() async {
-    if (isSubmitting.value) return;
+    if (!canSubmit) return;
     isSubmitting.value = true;
     error.value = null;
     try {
-      _apply(await _users.submitKyc(documentType: thirdPartyDocumentType, idNumber: thirdPartyIdNumber));
+      // TODO(design): consent line for the tier 1 NIN check
+      final started = await _users.startKyc(nin: nin.value, consentGranted: true);
+      final reference = started.referenceId;
+      if (reference == null) {
+        _apply(started);
+        return;
+      }
+      // TODO(design): the provider widget opens here between starting and completing the session
+      _apply(await _users.completeKyc(reference));
     } on ZlApiException catch (failure) {
       error.value = failure.message;
     } finally {
@@ -47,16 +61,15 @@ class KycController extends GetxController {
     }
   }
 
-  void _apply(KycStatus next) {
-    status.value = next;
+  void _apply(KycState next) {
+    kyc.value = next;
     _watch?.cancel();
-    // TODO(api): the mock auto-verifies after a delay, the server decides the KYC tier
-    if (next == KycStatus.pending && !_isClosed) _watch = Timer(watchInterval, _poll);
+    if (next.isInReview && !_isClosed) _watch = Timer(watchInterval, _poll);
   }
 
   Future<void> _poll() async {
     try {
-      _apply(await _users.getKycStatus());
+      _apply(await _users.getKyc());
     } catch (_) {
       return;
     }

@@ -98,8 +98,8 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
           final quote = _convert.quote.value;
           final hasQuote = _convert.hasQuote;
           final isInsufficient = _convert.isInsufficient;
-          final fee = hasQuote ? quote!.fee.amount : 0.0;
-          final send = hasQuote ? quote!.from.amount - quote.fee.amount : 0.0;
+          final fee = hasQuote ? quote!.feeAmount.amount : 0.0;
+          final send = hasQuote ? quote!.netFromAmount.amount : 0.0;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -119,8 +119,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
               const SizedBox(height: ZlSpace.s4),
               _RateRow(
                 label: WalletCopy.todaysRate,
-                // TODO(api): show the rate from the quote, not usdPerUnit
-                value: ZlFormat.inverseRate(from, to, from.usdPerUnit / to.usdPerUnit),
+                value: hasQuote ? ZlFormat.inverseRate(from, to, quote!.rate) : WalletCopy.noRate,
               ),
               _RateRow(label: WalletCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
               _RateRow(label: WalletCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
@@ -128,7 +127,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
               ExchangeInput(
                 label: WalletCopy.amountToReceive,
                 currency: to,
-                displayValue: hasQuote ? ZlFormat.wholeOrFraction(quote!.to.amount) : null,
+                displayValue: hasQuote ? ZlFormat.wholeOrFraction(quote!.toAmount.amount) : null,
                 onCurrencyTap: _pickTo,
               ),
             ],

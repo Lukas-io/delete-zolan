@@ -15,7 +15,7 @@ import 'package:zolan/view/common/verify_sheet.dart';
 abstract final class ZlDenialPresenter {
   static Future<bool> present(BuildContext context, ZlGuardDenial denial) async {
     switch (denial.code) {
-      case ZlErrorCode.kycRequired:
+      case ZlErrorCode.kycTierRequired:
         await _verify(context);
         return false;
       case ZlErrorCode.upgradeRequired:

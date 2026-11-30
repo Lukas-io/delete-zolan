@@ -28,7 +28,6 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/design/widgets/zl_wallet_card.dart';
-import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/home/home_snapshot.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
@@ -138,13 +137,13 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: ZlSpace.group),
           _walletSection(snapshot).zlEnter(context, index: 1),
           Obx(() {
-            final status = _home.kycStatus.value;
-            if (status.isVerified) return const SizedBox.shrink();
-            final isPending = status == KycStatus.pending;
+            final status = _home.kyc.value;
+            if (status.canMoveMoney) return const SizedBox.shrink();
+            final isPending = status.isInReview;
             return Padding(
               padding: const EdgeInsets.only(top: ZlSpace.group, left: ZlSpace.gutter, right: ZlSpace.gutter),
               child: HomeVerifyBanner(
-                title: isPending ? KycStatus.pending.label : HomeCopy.startVerification,
+                title: isPending ? status.status.label : HomeCopy.startVerification,
                 body: isPending ? HomeCopy.kycPendingBody : HomeCopy.startVerificationBody,
                 onTap: _openKyc,
               ),

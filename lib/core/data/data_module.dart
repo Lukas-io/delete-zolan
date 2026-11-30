@@ -24,13 +24,10 @@ abstract final class ZlData {
     Get.put<SessionRepository>(session, permanent: true);
     Get.put<DeviceRepository>(MockDeviceRepository(session), permanent: true);
     Get.put<UserRepository>(MockUserRepository(store, ledger), permanent: true);
-    Get.put<WalletRepository>(MockWalletRepository(ledger), permanent: true);
+    Get.put<WalletRepository>(MockWalletRepository(ledger, store, session.verifyPin), permanent: true);
     Get.put<PermissionsRepository>(MockPermissionsRepository(store), permanent: true);
     Get.put<ConfigRepository>(const MockConfigRepository(), permanent: true);
     Get.put<PayeeRepository>(const MockPayeeRepository(), permanent: true);
-    Get.put<TransactionRepository>(
-      MockTransactionRepository(ledger),
-      permanent: true,
-    );
+    Get.put<TransactionRepository>(MockTransactionRepository(ledger), permanent: true);
   }
 }

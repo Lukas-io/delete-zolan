@@ -3,7 +3,9 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/account/beneficiary.dart';
+import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/notification_prefs.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -14,16 +16,11 @@ abstract interface class UserRepository {
 
   Future<UserProfile> updateProfile(UserProfile profile);
 
-  Future<KycStatus> getKycStatus();
+  Future<KycState> getKyc();
 
-  Future<KycStatus> submitKyc({
-    required String documentType,
-    required String idNumber,
-    String? dateOfBirth,
-    String? address,
-    String? documentPath,
-    String? selfiePath,
-  });
+  Future<KycState> startKyc({required String nin, required bool consentGranted});
+
+  Future<KycState> completeKyc(String referenceId);
 
   Future<NotificationPrefs> getNotificationPrefs();
 
@@ -56,36 +53,50 @@ class MockUserRepository implements UserRepository {
     if (profile.firstName.trim().isEmpty) {
       throw const ZlApiException('First name cannot be empty.');
     }
-    _store.user = profile.copyWith(kycStatus: _store.user.kycStatus);
+    _store.user = _store.user.copyWith(
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      username: profile.username,
+      phoneNumber: profile.phoneNumber,
+    );
     return _store.user;
   }
 
   @override
-  Future<KycStatus> getKycStatus() async {
+  Future<KycState> getKyc() async {
     await MockLatency.wait();
-    return _store.user.kycStatus;
+    return _kycState();
   }
 
   @override
-  Future<KycStatus> submitKyc({
-    required String documentType,
-    required String idNumber,
-    String? dateOfBirth,
-    String? address,
-    String? documentPath,
-    String? selfiePath,
-  }) async {
+  Future<KycState> startKyc({required String nin, required bool consentGranted}) async {
     await MockLatency.wait(MockCall.action);
-    if (idNumber.trim().length < 5) {
+    if (!consentGranted || nin.trim().length != 11) {
       throw const ZlApiException(
-        'The ID number looks too short. Check it and try again.',
+        'Check the national identity number and confirm your consent.',
+        code: ZlErrorCode.validation,
+        statusCode: 400,
       );
     }
-    final current = _store.user.kycStatus;
-    if (current != KycStatus.unverified) return current;
-    _store.user = _store.user.copyWith(kycStatus: KycStatus.pending);
-    Future<void>.delayed(const Duration(seconds: 10), _verify);
-    return KycStatus.pending;
+    final status = _store.user.kycStatus;
+    final isOpen = status == KycStatus.created || status == KycStatus.processing;
+    if (_store.user.kycTier.canMoveMoney || isOpen) return _kycState();
+    _store.tier1ReferenceId = 'ref_${DateTime.now().millisecondsSinceEpoch}';
+    _store.user = _store.user.copyWith(kycStatus: KycStatus.created);
+    return _kycState();
+  }
+
+  @override
+  Future<KycState> completeKyc(String referenceId) async {
+    await MockLatency.wait(MockCall.action);
+    if (referenceId != _store.tier1ReferenceId) {
+      throw const ZlApiException('Verification session not found.', statusCode: 404);
+    }
+    if (_store.user.kycStatus != KycStatus.created) return _kycState();
+    _store.user = _store.user.copyWith(kycStatus: KycStatus.processing);
+    // TODO(api): the tier is granted by the provider's confirmation on the server (GAPS E19), the mock grants it after a delay
+    Future<void>.delayed(const Duration(seconds: 10), _grantTier1);
+    return _kycState();
   }
 
   @override
@@ -95,9 +106,7 @@ class MockUserRepository implements UserRepository {
   }
 
   @override
-  Future<NotificationPrefs> updateNotificationPrefs(
-    NotificationPrefs prefs,
-  ) async {
+  Future<NotificationPrefs> updateNotificationPrefs(NotificationPrefs prefs) async {
     await MockLatency.wait(MockCall.action);
     _store.prefs = prefs;
     return prefs;
@@ -127,10 +136,7 @@ class MockUserRepository implements UserRepository {
     if (duplicate) {
       throw const ZlApiException('This recipient is already saved.');
     }
-    final saved = beneficiary.copyWith(
-      id: _store.nextBeneficiaryId(),
-      createdAt: DateTime.now(),
-    );
+    final saved = beneficiary.copyWith(id: _store.nextBeneficiaryId(), createdAt: DateTime.now());
     _store.beneficiaries.insert(0, saved);
     return saved;
   }
@@ -138,9 +144,7 @@ class MockUserRepository implements UserRepository {
   @override
   Future<Beneficiary> updateBeneficiary(Beneficiary beneficiary) async {
     await MockLatency.wait(MockCall.action);
-    final index = _store.beneficiaries.indexWhere(
-      (item) => item.id == beneficiary.id,
-    );
+    final index = _store.beneficiaries.indexWhere((item) => item.id == beneficiary.id);
     if (index < 0) throw const ZlApiException('Recipient not found.');
     _store.beneficiaries[index] = beneficiary;
     return beneficiary;
@@ -156,12 +160,21 @@ class MockUserRepository implements UserRepository {
     }
   }
 
-  void _verify() {
-    if (_store.user.kycStatus != KycStatus.pending) return;
-    _store.user = _store.user.copyWith(kycStatus: KycStatus.verified);
-    _ledger.addNotification(
-      title: 'Identity verified',
-      kind: NotificationKind.verified,
+  KycState _kycState() {
+    final user = _store.user;
+    final isOpen = user.kycStatus == KycStatus.created || user.kycStatus == KycStatus.processing;
+    return KycState(
+      tier: user.kycTier,
+      status: user.kycStatus,
+      canStart: !user.kycTier.canMoveMoney && !isOpen,
+      canRetry: !user.kycTier.canMoveMoney && (isOpen || user.kycStatus == KycStatus.failed),
+      referenceId: _store.tier1ReferenceId,
     );
+  }
+
+  void _grantTier1() {
+    if (_store.user.kycStatus != KycStatus.processing) return;
+    _store.user = _store.user.copyWith(kycTier: KycTier.tier1, kycStatus: KycStatus.verified);
+    _ledger.addNotification(title: 'Identity verified', kind: NotificationKind.verified);
   }
 }

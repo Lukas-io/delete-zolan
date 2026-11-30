@@ -15,6 +15,7 @@ import 'package:zolan/model/wallet/quote.dart';
 
 enum ConvertOutcome { done, processing, wrongPin, needsStepUp, failed }
 
+// TODO(rebuild): 0b part 2, live only while the convert flow is open
 class ConvertController extends GetxController with ZlNotices {
   ConvertController(this._repository, this._wallets, this._intent);
 
@@ -45,7 +46,7 @@ class ConvertController extends GetxController with ZlNotices {
 
   bool get isInsufficient => money > balance;
 
-  bool get hasQuote => quote.value != null && quote.value!.from == money;
+  bool get hasQuote => quote.value != null && quote.value!.fromAmount == money;
 
   bool get canConvert => amount > 0 && !isInsufficient && hasQuote && !isConverting.value;
 
@@ -107,6 +108,7 @@ class ConvertController extends GetxController with ZlNotices {
       final fresh = await _repository.getQuote(amount: wanted, to: to.value);
       if (ticket != _ticket) return;
       quote.value = fresh;
+      // TODO(design): GAPS M5, 60 second timer vs 30 minute quote
       _expiry = Timer(fresh.remaining, _fetchQuote);
     } catch (_) {
       if (ticket == _ticket) notify(ZlNoticeKind.quoteFailed);
@@ -121,9 +123,9 @@ class ConvertController extends GetxController with ZlNotices {
     try {
       final outcome = await _intent.run(
         kind: ZlMoneyKind.conversion,
-        previewId: held.id,
+        previewId: held.quoteId,
         fingerprint: _fingerprint(held),
-        send: (key) => _repository.convert(quoteId: held.id, idempotencyKey: key, auth: auth),
+        send: (key) => _repository.convert(quoteId: held.quoteId, idempotencyKey: key, auth: auth),
       );
       return await _settle(outcome);
     } finally {
@@ -167,11 +169,11 @@ class ConvertController extends GetxController with ZlNotices {
   String _fingerprint(ConversionQuote held) {
     return [
       'conversion',
-      held.id,
-      held.from.currency.code,
-      held.from.minor,
-      held.to.currency.code,
-      held.to.minor,
+      held.quoteId,
+      held.from.code,
+      held.fromAmount.minor,
+      held.to.code,
+      held.toAmount.minor,
     ].join('|');
   }
 

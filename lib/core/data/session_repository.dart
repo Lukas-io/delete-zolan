@@ -3,11 +3,14 @@ import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/validation/zl_password.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/user_profile.dart';
+import 'package:zolan/model/auth/login_result.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 
 abstract interface class SessionRepository {
@@ -17,7 +20,9 @@ abstract interface class SessionRepository {
 
   Future<void> markOnboarded();
 
-  Future<UserProfile> login({required String identifier, required String password});
+  Future<LoginResult> login({required String email, required String password});
+
+  Future<UserProfile> verifyLoginCode({required String email, required String challengeId, required String code});
 
   Future<void> signUp(SignupDraft draft);
 
@@ -53,6 +58,7 @@ class MockSessionRepository implements SessionRepository {
 
   static const String _mockAccessToken = 'mock-access-token';
   static const String _mockRefreshToken = 'mock-refresh-token';
+  static const String _mockChallengeId = 'mock-challenge';
 
   final MockAccountStore _store;
   final ZlTokenStore _tokens;
@@ -73,13 +79,29 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<UserProfile> login({required String identifier, required String password}) async {
+  Future<LoginResult> login({required String email, required String password}) async {
     await MockLatency.wait(MockCall.action);
-    if (identifier.trim().isEmpty || password.isEmpty) {
+    if (email.trim().isEmpty || password.isEmpty) {
       throw const ZlApiException('Enter your email or phone number and password.');
     }
     if (password == 'wrong') {
-      throw const ZlApiException('Incorrect email or password. Please try again.');
+      throw const ZlApiException('Incorrect email or password. Please try again.', statusCode: 401);
+    }
+    // TODO(design): N1 emailed sign in code screen, the mock persona has the sign in code switched off
+    if (_store.user.emailTwoFactorEnabled) return const LoginResult.challenge(challengeId: _mockChallengeId);
+    await _openSession();
+    return LoginResult.signedIn(_store.user);
+  }
+
+  @override
+  Future<UserProfile> verifyLoginCode({
+    required String email,
+    required String challengeId,
+    required String code,
+  }) async {
+    await MockLatency.wait(MockCall.action);
+    if (challengeId != _mockChallengeId || !_isAcceptedCode(code)) {
+      throw const ZlApiException('Invalid code. Please try again.', statusCode: 400);
     }
     await _openSession();
     return _store.user;
@@ -89,20 +111,30 @@ class MockSessionRepository implements SessionRepository {
   Future<void> signUp(SignupDraft draft) async {
     await MockLatency.wait(MockCall.action);
     if (draft.email.trim().toLowerCase() == 'exists@zolan.app') {
-      throw const ZlApiException('An account with this email already exists.');
+      throw const ZlApiException(
+        'An account with this email already exists.',
+        code: ZlErrorCode.emailAlreadyExists,
+        statusCode: 409,
+      );
     }
-    final firstName = draft.firstName.isEmpty ? 'Zolan' : draft.firstName;
-    _store.user = UserProfile(
-      id: 'usr_${DateTime.now().millisecondsSinceEpoch}',
-      firstName: firstName,
-      lastName: draft.lastName,
-      email: draft.email.trim(),
-      phone: draft.phone.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^0+'), ''),
-      countryDialCode: draft.countryDialCode,
-      country: draft.country,
-      kycStatus: KycStatus.unverified,
-      createdAt: DateTime.now(),
-    );
+    final email = draft.email.trim();
+    final handle = email.split('@').first.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
+    final digits = draft.phone.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^0+'), '');
+    _store.user = ZlWire.user({
+      'id': 'usr_${DateTime.now().millisecondsSinceEpoch}',
+      'email': email,
+      'firstName': draft.firstName.isEmpty ? 'Zolan' : draft.firstName,
+      'lastName': draft.lastName,
+      'username': handle,
+      'emailAlias': '$handle@zolan.app',
+      'phoneNumber': '${draft.countryDialCode}$digits',
+      'country': draft.country,
+      'hasOnboarded': true,
+      'emailTwoFactorEnabled': false,
+      'kycTier': KycTier.none.wire,
+      'kycStatus': KycStatus.notSubmitted.wire,
+      'createdAt': DateTime.now().toIso8601String(),
+    });
     _store.password = draft.password;
     await _openSession();
   }
@@ -118,10 +150,7 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<bool> verifyOtp({required String destination, required String code}) async {
     await MockLatency.wait(MockCall.action);
-    final isDigits = RegExp(r'^\d+$').hasMatch(code);
-    final rightLength = code.length == 4 || code.length == 6;
-    if (!isDigits || !rightLength) return false;
-    return code != '0000' && code != '000000';
+    return _isAcceptedCode(code);
   }
 
   @override
@@ -217,6 +246,13 @@ class MockSessionRepository implements SessionRepository {
   Future<UserProfile?> restoreSession() async {
     await MockLatency.wait();
     return _store.hasSession || _tokens.hasSession ? _store.user : null;
+  }
+
+  bool _isAcceptedCode(String code) {
+    final isDigits = RegExp(r'^\d+$').hasMatch(code);
+    final rightLength = code.length == 4 || code.length == 6;
+    if (!isDigits || !rightLength) return false;
+    return code != '0000' && code != '000000';
   }
 
   Future<void> _openSession() async {

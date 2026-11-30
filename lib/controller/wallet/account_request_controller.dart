@@ -13,6 +13,7 @@ class AccountRequestController extends GetxController with ZlNotices {
   final Currency currency;
   final WalletController _wallets;
 
+  // TODO(api): GAPS F9, the server takes consent and tier 1 for the virtual account, not a BVN
   final RxString bvn = ''.obs;
   final RxBool isSubmitting = false.obs;
   final RxBool isCreated = false.obs;
@@ -29,7 +30,7 @@ class AccountRequestController extends GetxController with ZlNotices {
     if (isSubmitting.value || !canSubmit) return false;
     isSubmitting.value = true;
     try {
-      await _wallets.createAccount(currency, bvn: currency.needsBvn ? bvn.value : null);
+      await _wallets.createAccount(currency, consent: currency.needsBvn);
       isCreated.value = true;
       return true;
     } catch (_) {

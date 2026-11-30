@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
+import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/money.dart';
@@ -76,8 +77,8 @@ class WalletController extends GetxController {
     }
   }
 
-  Future<void> createAccount(Currency currency, {String? bvn}) async {
-    await _wallets.createAccountDetails(currency, bvn: bvn);
+  Future<void> createAccount(Currency currency, {bool consent = false, CryptoNetwork? network}) async {
+    await _wallets.requestAccount(currency, consent: consent, network: network);
     await refreshWallet(currency);
   }
 }

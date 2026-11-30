@@ -92,7 +92,7 @@ class StablecoinDetailsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final network = wallet.accountDetails?.network;
+    final network = wallet.accountDetails?.network?.label;
     final check = ZlCryptoAddress.validate(address: _address, network: network);
     if (!check.isValid) return _AddressRefused(check: check);
     return Column(

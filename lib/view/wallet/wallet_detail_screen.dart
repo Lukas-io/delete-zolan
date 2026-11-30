@@ -79,6 +79,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   Future<void> _createStablecoinAddress(Currency currency) async {
     final isAllowed = await ZlMoneyNav.allows(context, GuardedAction.createAccount);
     if (!isAllowed || !mounted) return;
+    // TODO(design): network picker before a stablecoin address is created (GAPS S5)
     await _wallets.createAccount(currency);
     if (mounted) context.push(WalletRoutes.accountDetailsOf(currency.code));
   }

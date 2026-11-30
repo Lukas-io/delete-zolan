@@ -23,7 +23,7 @@ class PersonalDetailsScreen extends StatelessWidget {
           (AccountCopy.firstName, profile.firstName),
           (AccountCopy.lastName, profile.lastName),
           (AccountCopy.emailAddress, profile.email),
-          (AccountCopy.phoneNumber, '${profile.countryDialCode}${profile.phone}'),
+          (AccountCopy.phoneNumber, profile.phoneNumber),
           (AccountCopy.country, profile.country),
           (AccountCopy.address, AccountCopy.sampleAddress),
         ];

@@ -71,7 +71,15 @@ class LoginController extends GetxController {
     loginState.value = LoadState.loading;
     loginError.value = null;
     try {
-      final profile = await _repository.login(identifier: identifier.value.trim(), password: password.value);
+      // TODO(api): login takes an email only, the screen also accepts a phone number
+      final result = await _repository.login(email: identifier.value.trim(), password: password.value);
+      final profile = result.user;
+      if (profile == null) {
+        // TODO(design): N1 emailed sign in code screen
+        loginError.value = const ZlFieldFailure(ZlFieldIssue.somethingWentWrong);
+        loginState.value = LoadState.failed;
+        return false;
+      }
       _session.signedIn(profile);
       password.value = '';
       loginState.value = LoadState.loaded;

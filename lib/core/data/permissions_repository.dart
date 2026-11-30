@@ -6,7 +6,6 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/log/zl_log.dart';
-import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/common/device_signals.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 
@@ -30,7 +29,7 @@ class MockPermissionsRepository implements PermissionsRepository {
   }
 
   static const Duration _lifetime = Duration(seconds: 30);
-  // TODO(api): KYC gating is a server rule, mirror the real KYC tiers
+  // TODO(api): the server refuses these with 403 KYC_TIER_REQUIRED, permissions are not a server call
   static const Set<GuardedAction> _kycGated = {
     GuardedAction.send,
     GuardedAction.convert,
@@ -64,8 +63,8 @@ class MockPermissionsRepository implements PermissionsRepository {
   ActionPermission _permissionOf(GuardedAction action) {
     final denial = MockSwitches.deniedActions.value[MockMoneyAction.values.byName(action.name)];
     if (denial != null) return ActionPermission(isAllowed: false, reason: denial.code);
-    if (_kycGated.contains(action) && _store.user.kycStatus == KycStatus.unverified) {
-      return const ActionPermission(isAllowed: false, reason: ZlErrorCode.kycRequired);
+    if (_kycGated.contains(action) && !_store.user.canMoveMoney) {
+      return const ActionPermission(isAllowed: false, reason: ZlErrorCode.kycTierRequired);
     }
     return ActionPermission.allowed(
       disabledChannels: action == GuardedAction.send ? MockSwitches.disabledChannels.value : const {},

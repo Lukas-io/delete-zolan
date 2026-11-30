@@ -78,6 +78,7 @@ abstract final class WalletCopy {
   static const String amountToConvert = "Amount we'll convert";
   static const String amountToReceive = 'Amount you will receive';
   static const String todaysRate = "Today's rate";
+  static const String noRate = '-';
   static const String fees = 'Fees';
   static const String amountWeSend = "Amount we'll send";
   static const String insufficientBalance = 'Insufficient balance';

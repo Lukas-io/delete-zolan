@@ -1,25 +1,33 @@
-enum Currency {
-  ngn('NGN', 'Nigerian Naira', '₦', 0.00065, false),
-  usd('USD', 'US Dollar', r'$', 1.0, false),
-  gbp('GBP', 'British Pound', '£', 1.27, false),
-  eur('EUR', 'Euro', '€', 1.08, false),
-  usdt('USDT', 'Tether', r'$', 1.0, true),
-  usdc('USDC', 'USD Coin', r'$', 1.0, true);
+import 'package:zolan/model/common/crypto_network.dart';
 
-  const Currency(this.code, this.name, this.symbol, this.usdPerUnit, this.isStablecoin);
+enum Currency {
+  ngn('NGN', 'Nigerian Naira', '₦', 2, false),
+  usd('USD', 'US Dollar', r'$', 2, false),
+  gbp('GBP', 'British Pound', '£', 2, false),
+  eur('EUR', 'Euro', '€', 2, false),
+  usdt('USDT', 'Tether', r'$', 6, true),
+  usdc('USDC', 'USD Coin', r'$', 6, true);
+
+  const Currency(this.code, this.name, this.symbol, this.decimals, this.isStablecoin);
+
+  static const int displayDecimals = 2;
 
   final String code;
   final String name;
   final String symbol;
-  // TODO(api): hard-coded rate, remove when quotes come from the server
-  final double usdPerUnit;
+  final int decimals;
   final bool isStablecoin;
 
   String get flagAsset => 'assets/flags/${code.toLowerCase()}.svg';
 
-  int get decimals => 2;
-
   bool get isFiat => !isStablecoin;
+
+  // TODO(api): GAPS S5, no network endpoint exists, the list is client side
+  List<CryptoNetwork> get networks => switch (this) {
+    Currency.usdt => const [CryptoNetwork.tron, CryptoNetwork.ethereum, CryptoNetwork.bsc],
+    Currency.usdc => const [CryptoNetwork.ethereum, CryptoNetwork.solana, CryptoNetwork.polygon],
+    _ => const [],
+  };
 
   static Currency fromCode(String code) {
     final upper = code.toUpperCase();

@@ -5,7 +5,9 @@ import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
+import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/home/home_snapshot.dart';
 
@@ -21,7 +23,7 @@ class HomeController extends GetxController {
 
   final Rx<LoadState> state = LoadState.idle.obs;
   final Rxn<HomeSnapshot> snapshot = Rxn<HomeSnapshot>();
-  final Rx<KycStatus> kycStatus = KycStatus.unverified.obs;
+  final Rx<KycState> kyc = const KycState(tier: KycTier.none, status: KycStatus.notSubmitted).obs;
   final RxString firstName = ''.obs;
   // TODO(rebuild): phase 0b, one balance visibility preference shared with WalletController
   final RxBool isBalanceHidden = false.obs;
@@ -37,7 +39,7 @@ class HomeController extends GetxController {
     _changes = _wallets.changes.listen((_) => reload());
   }
 
-  bool get isVerified => kycStatus.value.isVerified;
+  bool get isVerified => kyc.value.canMoveMoney;
 
   Future<void> load({bool force = false}) async {
     if (state.value == LoadState.loading) return;
@@ -56,7 +58,7 @@ class HomeController extends GetxController {
       if (_isClosed || generation != _generation) return;
       snapshot.value = HomeSnapshot(total: total, wallets: Wallet.ranked(wallets), recent: recent, unreadCount: unread);
       firstName.value = profile.firstName;
-      _applyKyc(profile.kycStatus);
+      _applyKyc(profile.kyc);
       state.value = LoadState.loaded;
     } catch (_) {
       if (_isClosed || generation != _generation) return;
@@ -70,16 +72,16 @@ class HomeController extends GetxController {
 
   Future<void> refreshKyc() async {
     try {
-      _applyKyc(await _users.getKycStatus());
+      _applyKyc(await _users.getKyc());
     } catch (_) {
       return;
     }
   }
 
-  void _applyKyc(KycStatus status) {
-    kycStatus.value = status;
+  void _applyKyc(KycState next) {
+    kyc.value = next;
     _kycWatch?.cancel();
-    if (status == KycStatus.pending && !_isClosed) {
+    if (next.isInReview && !_isClosed) {
       _kycWatch = Timer(kycWatchInterval, refreshKyc);
     }
   }

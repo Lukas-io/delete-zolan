@@ -13,14 +13,14 @@ abstract final class ZlFormat {
   }
 
   static String money(Money value, {bool showCode = false}) {
-    final body = amount(value.abs().amount, decimals: value.currency.decimals);
+    final body = amount(value.abs().amount, decimals: Currency.displayDecimals);
     final sign = value.isNegative ? '-' : '';
     final suffix = showCode ? ' ${value.currency.code}' : '';
     return '$sign${value.currency.symbol}$body$suffix';
   }
 
   static String plain(Money value) {
-    return amount(value.amount, decimals: value.currency.decimals);
+    return amount(value.amount, decimals: Currency.displayDecimals);
   }
 
   static String compact(double value) {

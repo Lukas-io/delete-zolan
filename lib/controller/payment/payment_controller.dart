@@ -128,9 +128,9 @@ class PaymentController extends GetxController with ZlNotices {
 
   Money get balance => sendWallet?.balance ?? Money.zero(sendCurrency.value);
 
-  double get unitsPerPayout => payout.value.unitsOf(sendCurrency.value);
+  double? get unitsPerPayout => preview.value?.rate;
 
-  double get receiveAmount => amount / unitsPerPayout;
+  double get receiveAmount => preview.value?.receive ?? 0;
 
   bool get isInsufficient {
     final send = sendMoney;

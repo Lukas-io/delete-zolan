@@ -3,25 +3,14 @@ import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/common/currency.dart';
-import 'package:zolan/model/common/money.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 enum AddMoneyStep { checking, methods, bank, crypto }
 
+// TODO(rebuild): 0b part 2, live only while the add money flow is open
 class AddMoneyController extends GetxController with ZlNotices {
   AddMoneyController(this._repository, this._wallets);
-
-  static const Map<Currency, int> _mockDepositMajor = {
-    Currency.ngn: 50000,
-    Currency.usd: 100,
-    Currency.gbp: 100,
-    Currency.eur: 100,
-    Currency.usdt: 100,
-    Currency.usdc: 100,
-  };
-  static const int _defaultMockDepositMajor = 100;
 
   final WalletRepository _repository;
   final WalletController _wallets;
@@ -51,6 +40,7 @@ class AddMoneyController extends GetxController with ZlNotices {
   Future<void> createAddress(Currency target) async {
     step.value = AddMoneyStep.checking;
     try {
+      // TODO(design): network picker before a stablecoin address is created (GAPS S5)
       await _wallets.createAccount(target);
       step.value = AddMoneyStep.crypto;
     } catch (_) {
@@ -64,18 +54,10 @@ class AddMoneyController extends GetxController with ZlNotices {
   Future<bool> confirmPaid() async {
     if (isConfirming.value) return false;
     isConfirming.value = true;
-    final target = bankWallet.currency;
-    final source = _repository;
     try {
-      // TODO(api): fake deposit on I have paid; the real flow waits for the deposit webhook
-      if (source case final MockDepositSource deposits) {
-        final major = _mockDepositMajor[target] ?? _defaultMockDepositMajor;
-        await deposits.deposit(amount: Money(major.toDouble(), target), channel: PaymentChannel.bank);
-      } else {
-        await _wallets.load(isQuiet: true);
-        return false;
-      }
+      final deposit = await _repository.checkForDeposit(bankWallet.currency);
       await _wallets.load(isQuiet: true);
+      if (deposit == null) return false;
       notify(ZlNoticeKind.paymentReceived);
       return true;
     } catch (_) {

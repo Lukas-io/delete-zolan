@@ -17,7 +17,7 @@ class AccountController extends GetxController with ZlNotices {
 
   List<VerificationItem> get verification {
     final user = profile.value;
-    return user == null ? const [] : VerificationItem.fromKyc(user.kycStatus);
+    return user == null ? const [] : VerificationItem.fromKyc(user.kyc);
   }
 
   Future<void> refreshProfile() async {

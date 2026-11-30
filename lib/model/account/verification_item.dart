@@ -1,4 +1,5 @@
-import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_state.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
 
 enum VerificationKind { id, bvn, address }
 
@@ -12,15 +13,16 @@ class VerificationItem {
 
   bool get isDone => status == VerificationStatus.done;
 
-  static List<VerificationItem> fromKyc(KycStatus kyc) {
-    final (id, bvn, address) = switch (kyc) {
-      KycStatus.unverified => (VerificationStatus.notVerified, VerificationStatus.notVerified, VerificationStatus.notVerified),
-      KycStatus.pending => (VerificationStatus.inReview, VerificationStatus.inReview, VerificationStatus.notVerified),
-      KycStatus.verified => (VerificationStatus.done, VerificationStatus.done, VerificationStatus.inReview),
-    };
+  static List<VerificationItem> fromKyc(KycState kyc) {
+    final identity = kyc.canMoveMoney
+        ? VerificationStatus.done
+        : kyc.isInReview
+        ? VerificationStatus.inReview
+        : VerificationStatus.notVerified;
+    final address = kyc.tier.index >= KycTier.tier2.index ? VerificationStatus.done : VerificationStatus.notVerified;
     return [
-      VerificationItem(kind: VerificationKind.id, status: id),
-      VerificationItem(kind: VerificationKind.bvn, status: bvn),
+      VerificationItem(kind: VerificationKind.id, status: identity),
+      VerificationItem(kind: VerificationKind.bvn, status: identity),
       VerificationItem(kind: VerificationKind.address, status: address),
     ];
   }
