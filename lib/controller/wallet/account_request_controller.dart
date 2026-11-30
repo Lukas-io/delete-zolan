@@ -1,13 +1,13 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/validation/zl_bvn.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
 
-class AccountRequestController extends GetxController {
+class AccountRequestController extends GetxController with ZlNotices {
   AccountRequestController(this.currency, this._wallets);
 
   final Currency currency;
@@ -33,7 +33,7 @@ class AccountRequestController extends GetxController {
       isCreated.value = true;
       return true;
     } catch (_) {
-      ZlToast.error(Copy.somethingWentWrong);
+      notify(ZlNoticeKind.somethingWentWrong);
       return false;
     } finally {
       isSubmitting.value = false;

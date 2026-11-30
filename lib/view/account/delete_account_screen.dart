@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
@@ -17,6 +18,7 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/model/account/delete_reason.dart';
 import 'package:zolan/design/widgets/zl_text_area.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -54,7 +56,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   Future<ZlPinSheetResult<bool>> _submitPin(String pin) async {
     final isDeleted = await _controller.delete(pin);
     if (isDeleted) return const ZlPinSheetResult.done(true);
-    final error = _controller.pinError.value;
+    final error = accountFieldText(_controller.pinError.value);
     return error == null ? const ZlPinSheetResult.cancel() : ZlPinSheetResult.retry(error);
   }
 
@@ -97,9 +99,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ),
           ),
         ),
-        bottom: Obx(
-          () => ZlButton(label: AccountCopy.continueLabel, onPressed: _controller.canContinue ? _continue : null),
-        ),
+        bottom: Obx(() => ZlButton(label: Copy.continueLabel, onPressed: _controller.canContinue ? _continue : null)),
       ),
     );
   }

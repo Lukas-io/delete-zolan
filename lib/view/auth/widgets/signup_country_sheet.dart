@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -60,7 +61,7 @@ class _SearchableCountryListState extends State<_SearchableCountryList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ZlTextField(
-          placeholder: AuthSignupCopy.searchPlaceholder,
+          placeholder: Copy.search,
           leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.search,

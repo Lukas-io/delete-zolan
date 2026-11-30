@@ -15,6 +15,7 @@ import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/view/account/logout_sheet.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 import 'package:zolan/view/account/widgets/account_svg_icon.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class AccountHomeScreen extends StatefulWidget {
   const AccountHomeScreen({super.key});
@@ -23,12 +24,13 @@ class AccountHomeScreen extends StatefulWidget {
   State<AccountHomeScreen> createState() => _AccountHomeScreenState();
 }
 
-class _AccountHomeScreenState extends State<AccountHomeScreen> {
+class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeListener<AccountHomeScreen> {
   final AccountController _account = Get.find<AccountController>();
 
   @override
   void initState() {
     super.initState();
+    listenForNotices(_account.notice);
     WidgetsBinding.instance.addPostFrameCallback((_) => _account.refreshProfile());
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -17,6 +18,7 @@ import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art_sheet_body.dart';
 
@@ -29,13 +31,19 @@ class GetAccountScreen extends StatefulWidget {
   State<GetAccountScreen> createState() => _GetAccountScreenState();
 }
 
-class _GetAccountScreenState extends State<GetAccountScreen> {
+class _GetAccountScreenState extends State<GetAccountScreen> with ZlNoticeListener<GetAccountScreen> {
   late final String _tag = identityHashCode(this).toString();
   final FocusNode _bvnFocus = FocusNode();
   late final AccountRequestController _request = Get.put(
     AccountRequestController(widget.currency, Get.find<WalletController>()),
     tag: _tag,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    listenForNotices(_request.notice);
+  }
 
   @override
   void dispose() {
@@ -116,7 +124,7 @@ class _GetAccountScreenState extends State<GetAccountScreen> {
                     art: WalletArtKind.success,
                     title: WalletCopy.accountCreatedTitle,
                     body: WalletCopy.accountCreatedBody(widget.currency),
-                    primaryLabel: WalletCopy.done,
+                    primaryLabel: Copy.done,
                     onPrimary: context.pop,
                   )
                 : WalletArtSheetBody(

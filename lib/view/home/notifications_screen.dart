@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/notifications_controller.dart';
 import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -18,9 +19,9 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/view/home/widgets/home_entry_row.dart';
-import 'package:zolan/view/home/widgets/home_format.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 
+// TODO(design): N8 notification list rows and empty state
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -103,7 +104,7 @@ class _NotificationRow extends StatelessWidget {
         onTap: () => context.push(HomeRoutes.transactionDetailOf(transaction.id)),
       );
     }
-    final date = HomeFormat.date(n.createdAt);
+    final date = ZlFormat.ordinalDate(n.createdAt);
     return HomeEntryRow(
       avatar: ZlAvatar(icon: glyphOf(n.kind)),
       title: n.title,

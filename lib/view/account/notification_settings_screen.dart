@@ -8,6 +8,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/model/account/notification_toggle.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -16,7 +17,8 @@ class NotificationSettingsScreen extends StatefulWidget {
   State<NotificationSettingsScreen> createState() => _NotificationSettingsScreenState();
 }
 
-class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
+class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
+    with ZlNoticeListener<NotificationSettingsScreen> {
   static const double _rowHeight = 52;
 
   final NotificationSettingsController _controller = Get.find<NotificationSettingsController>();
@@ -24,6 +26,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   @override
   void initState() {
     super.initState();
+    listenForNotices(_controller.notice);
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 

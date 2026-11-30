@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -37,7 +38,7 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
     final isReady = await _controller.finish();
     if (!mounted) return;
     if (!isReady) {
-      ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
+      ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
       return;
     }
     ZlNav.go(context, HomeRoutes.home);
@@ -52,7 +53,7 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
         appBar: const ZlAppBar(showsBack: false),
         bottom: Obx(
           () => ZlButton(
-            label: AuthSignupCopy.done,
+            label: Copy.done,
             isLoading: _controller.finishState.value == LoadState.loading,
             onPressed: _done,
           ),

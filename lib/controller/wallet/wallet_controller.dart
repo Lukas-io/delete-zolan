@@ -20,6 +20,7 @@ class WalletController extends GetxController {
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<Wallet> wallets = <Wallet>[].obs;
   final RxList<TransactionRecord> history = <TransactionRecord>[].obs;
+  // TODO(rebuild): phase 0b, wallets load in both HomeController and WalletController
   final RxBool isBalanceHidden = false.obs;
 
   StreamSubscription<void>? _changes;

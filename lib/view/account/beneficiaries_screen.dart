@@ -23,6 +23,7 @@ import 'package:zolan/model/account/beneficiary_label.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class BeneficiariesScreen extends StatefulWidget {
   const BeneficiariesScreen({super.key});
@@ -31,7 +32,7 @@ class BeneficiariesScreen extends StatefulWidget {
   State<BeneficiariesScreen> createState() => _BeneficiariesScreenState();
 }
 
-class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
+class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNoticeListener<BeneficiariesScreen> {
   static const double _emptyOffset = 28;
 
   final BeneficiariesController _controller = Get.find<BeneficiariesController>();
@@ -39,6 +40,7 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
   @override
   void initState() {
     super.initState();
+    listenForNotices(_controller.notice);
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/motion/zl_sliver_fade_in.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +24,6 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/home/transaction_type_option.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
-import 'package:zolan/view/home/widgets/home_format.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 import 'package:zolan/view/home/widgets/transaction_filter_sheet.dart';
 
@@ -116,7 +116,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s2),
       child: ZlTextField(
         controller: _search,
-        placeholder: HomeCopy.search,
+        placeholder: Copy.search,
         keyboardType: TextInputType.text,
         textInputAction: TextInputAction.search,
         textCapitalization: TextCapitalization.none,
@@ -161,7 +161,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             const SizedBox(width: ZlSpace.s3),
             ZlPressable.text(
               onTap: _transactions.clearChips,
-              child: Text(HomeCopy.clearAll, style: context.type.bodyBold.copyWith(color: context.colors.brand)),
+              child: Text(Copy.clearAll, style: context.type.bodyBold.copyWith(color: context.colors.brand)),
             ),
           ],
         ),
@@ -172,8 +172,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   String _dateLabel(TransactionFilter filter) {
     final from = filter.from;
     final to = filter.to;
-    if (from != null && to != null) return '${HomeFormat.filterDate(from)} - ${HomeFormat.filterDate(to)}';
-    return HomeFormat.filterDate((from ?? to)!);
+    if (from != null && to != null) return '${ZlFormat.numericDate(from)} - ${ZlFormat.numericDate(to)}';
+    return ZlFormat.numericDate((from ?? to)!);
   }
 
   Widget _chip(String label, VoidCallback onRemove) {

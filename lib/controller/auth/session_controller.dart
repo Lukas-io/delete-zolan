@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/account/user_profile.dart';
 
 enum AuthStatus { unknown, onboardingRequired, signedOut, locked, signedIn }
@@ -17,7 +15,6 @@ class SessionController extends GetxController {
   }
 
   static const String _teardownName = 'session';
-  static const Duration _reasonToastDuration = Duration(seconds: 6);
 
   final SessionRepository _repository;
   final ZlSessionHub _hub;
@@ -65,8 +62,7 @@ class SessionController extends GetxController {
 
   Future<void> completeOnboarding() async {
     await _repository.markOnboarded();
-    if (status.value == AuthStatus.onboardingRequired ||
-        status.value == AuthStatus.unknown) {
+    if (status.value == AuthStatus.onboardingRequired || status.value == AuthStatus.unknown) {
       status.value = AuthStatus.signedOut;
     }
   }
@@ -117,8 +113,6 @@ class SessionController extends GetxController {
     endReason.value = reason;
     user.value = null;
     status.value = AuthStatus.signedOut;
-    final message = SessionCopy.endedMessage(reason);
-    if (message != null) ZlToast.show(message, tone: ZlToastTone.danger, duration: _reasonToastDuration);
   }
 
   @override

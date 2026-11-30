@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -134,7 +134,7 @@ class _SignupScreenState extends State<SignupScreen> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s4, ZlSpace.s4, ZlInsets.actionBottom(context)),
           child: ZlButton(
-            label: AuthSignupCopy.continueLabel,
+            label: Copy.continueLabel,
             isLoading: _controller.isContinueLoading(step),
             onPressed: _controller.canContinue(step) ? () => _actions.run(step) : null,
           ),

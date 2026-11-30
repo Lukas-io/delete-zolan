@@ -1,27 +1,27 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/format/zl_phone_format.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
+import 'package:zolan/core/services/zl_resend_countdown.dart';
+import 'package:zolan/core/validation/zl_email.dart';
+import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/zl_field_failure.dart';
 
 class SignupController extends GetxController {
   SignupController(this._repository, this._users, this._session);
 
   static const int otpLength = 6;
-  static const int pinLength = 6;
-  static const Duration resendWindow = Duration(seconds: 30);
+  static const int pinLength = ZlPin.length;
 
   static const String _scopeName = 'signup';
   static const String defaultCountry = 'Nigeria';
-
-  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final SessionRepository _repository;
   final UserRepository _users;
@@ -33,7 +33,7 @@ class SignupController extends GetxController {
   final RxString email = ''.obs;
   final RxBool isEmailTouched = false.obs;
   final RxBool isPhoneTouched = false.obs;
-  final RxnString emailServerError = RxnString();
+  final Rxn<ZlFieldFailure> emailServerError = Rxn<ZlFieldFailure>();
   final RxString firstName = ''.obs;
   final RxString lastName = ''.obs;
   final RxString phone = ''.obs;
@@ -46,20 +46,20 @@ class SignupController extends GetxController {
   final Rx<LoadState> pinState = LoadState.idle.obs;
   final Rx<LoadState> finishState = LoadState.idle.obs;
 
-  final RxnString otpError = RxnString();
+  final Rxn<ZlFieldFailure> otpError = Rxn<ZlFieldFailure>();
   final RxInt otpFailures = 0.obs;
-  final Rxn<DateTime> resendUntil = Rxn<DateTime>();
+  final ZlResendCountdown resend = ZlResendCountdown();
 
-  final RxnString pinError = RxnString();
+  final Rxn<ZlFieldFailure> pinError = Rxn<ZlFieldFailure>();
   final RxInt pinMismatches = 0.obs;
 
-  String? failureMessage;
+  ZlApiException? failure;
 
   String _firstPin = '';
 
   bool get isFirstStep => step.value.previous == null;
 
-  bool get isCountingDown => resendUntil.value?.isAfter(DateTime.now()) ?? false;
+  bool get isCountingDown => resend.isActive;
 
   SignupDraft get draft => SignupDraft(
     fullName: '${firstName.value.trim()} ${lastName.value.trim()}'.trim(),
@@ -75,15 +75,17 @@ class SignupController extends GetxController {
 
   String get phoneE164 => ZlPhoneFormat.e164(countryDialCode.value, phone.value);
 
-  bool get isEmailValid => _emailPattern.hasMatch(email.value.trim());
+  bool get isEmailValid => ZlEmail.isValid(email.value.trim());
 
   bool get canContinueNationality => country.value != null;
 
   bool get canContinueEmail => isEmailValid && emailServerError.value == null;
 
-  String? get emailError {
+  ZlFieldFailure? get emailError {
     if (emailServerError.value != null) return emailServerError.value;
-    if (isEmailTouched.value && email.value.isNotEmpty && !isEmailValid) return AuthSignupCopy.emailInvalid;
+    if (isEmailTouched.value && email.value.isNotEmpty && !isEmailValid) {
+      return const ZlFieldFailure(ZlFieldIssue.emailInvalid);
+    }
     return null;
   }
 
@@ -92,10 +94,12 @@ class SignupController extends GetxController {
 
   bool get isPhoneComplete => ZlPhoneFormat.isComplete(phone.value, countryDialCode.value);
 
-  String? get phoneError {
-    if (ZlPhoneFormat.isTooLong(phone.value, countryDialCode.value)) return AuthSignupCopy.phoneInvalid;
+  ZlFieldFailure? get phoneError {
+    if (ZlPhoneFormat.isTooLong(phone.value, countryDialCode.value)) {
+      return const ZlFieldFailure(ZlFieldIssue.phoneInvalid);
+    }
     if (isPhoneTouched.value && phone.value.isNotEmpty && !isPhoneComplete) {
-      return AuthSignupCopy.phoneInvalid;
+      return const ZlFieldFailure(ZlFieldIssue.phoneInvalid);
     }
     return null;
   }
@@ -118,10 +122,10 @@ class SignupController extends GetxController {
 
   bool isContinueLoading(SignupStep target) => target == SignupStep.password && signUpState.value == LoadState.loading;
 
-  String? get confirmPasswordError {
+  ZlFieldFailure? get confirmPasswordError {
     final typed = confirmPassword.value;
     if (typed.isEmpty || passwordsMatch || typed.length < password.value.length) return null;
-    return AuthSignupCopy.passwordMismatch;
+    return const ZlFieldFailure(ZlFieldIssue.passwordMismatch);
   }
 
   @override
@@ -155,10 +159,10 @@ class SignupController extends GetxController {
     finishState.value = LoadState.idle;
     otpError.value = null;
     otpFailures.value = 0;
-    resendUntil.value = null;
+    resend.clear();
     pinError.value = null;
     pinMismatches.value = 0;
-    failureMessage = null;
+    failure = null;
     _firstPin = '';
   }
 
@@ -197,7 +201,7 @@ class SignupController extends GetxController {
   void clearOtpError() => otpError.value = null;
 
   Future<bool> requestOtp() async {
-    failureMessage = null;
+    failure = null;
     otpRequestState.value = LoadState.loading;
     try {
       await _repository.requestOtp(email.value.trim());
@@ -205,7 +209,7 @@ class SignupController extends GetxController {
       _startCountdown();
       return true;
     } on ZlApiException catch (error) {
-      failureMessage = error.message;
+      failure = error;
       otpRequestState.value = LoadState.failed;
       return false;
     }
@@ -217,12 +221,12 @@ class SignupController extends GetxController {
   }
 
   Future<bool> verifyOtp(String code) async {
-    failureMessage = null;
+    failure = null;
     otpState.value = LoadState.loading;
     try {
       final isValid = await _repository.verifyOtp(destination: email.value.trim(), code: code);
       if (!isValid) {
-        otpError.value = AuthSignupCopy.invalidCode;
+        otpError.value = const ZlFieldFailure(ZlFieldIssue.otpInvalid);
         otpFailures.value++;
         otpState.value = LoadState.failed;
         return false;
@@ -231,14 +235,14 @@ class SignupController extends GetxController {
       otpState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
-      failureMessage = error.message;
+      failure = error;
       otpState.value = LoadState.failed;
       return false;
     }
   }
 
   Future<bool> createAccount() async {
-    failureMessage = null;
+    failure = null;
     signUpState.value = LoadState.loading;
     try {
       await _repository.signUp(draft);
@@ -246,8 +250,8 @@ class SignupController extends GetxController {
       signUpState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
-      failureMessage = error.message;
-      emailServerError.value = AuthSignupCopy.emailTaken;
+      failure = error;
+      emailServerError.value = const ZlFieldFailure(ZlFieldIssue.emailTaken);
       signUpState.value = LoadState.failed;
       return false;
     }
@@ -262,11 +266,11 @@ class SignupController extends GetxController {
 
   Future<bool> confirmPin(String pin) async {
     if (pin != _firstPin) {
-      pinError.value = AuthSignupCopy.pinMismatch;
+      pinError.value = const ZlFieldFailure(ZlFieldIssue.pinMismatch);
       pinMismatches.value++;
       return false;
     }
-    failureMessage = null;
+    failure = null;
     pinState.value = LoadState.loading;
     try {
       await _repository.setPin(pin);
@@ -274,14 +278,14 @@ class SignupController extends GetxController {
       pinState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
-      failureMessage = error.message;
+      failure = error;
       pinState.value = LoadState.failed;
       return false;
     }
   }
 
   Future<bool> finish() async {
-    failureMessage = null;
+    failure = null;
     finishState.value = LoadState.loading;
     try {
       final profile = await _users.getProfile();
@@ -289,13 +293,13 @@ class SignupController extends GetxController {
       finishState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
-      failureMessage = error.message;
+      failure = error;
       finishState.value = LoadState.failed;
       return false;
     }
   }
 
-  void _startCountdown() => resendUntil.value = DateTime.now().add(resendWindow);
+  void _startCountdown() => resend.start();
 
   @override
   void onClose() {

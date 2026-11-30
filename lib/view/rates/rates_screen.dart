@@ -20,6 +20,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/rates/widgets/rate_amount_card.dart';
 import 'package:zolan/view/rates/widgets/rate_row.dart';
 
+// TODO(design): N11 waitlist input and the double bottom bar
 class RatesScreen extends StatefulWidget {
   const RatesScreen({super.key});
 
@@ -31,7 +32,9 @@ class _RatesScreenState extends State<RatesScreen> {
   static const double _listMinHeight = 200;
 
   final RatesController _rates = Get.find<RatesController>();
-  late final TextEditingController _amount = TextEditingController(text: RatesController.defaultAmount.toStringAsFixed(0));
+  late final TextEditingController _amount = TextEditingController(
+    text: RatesController.defaultAmount.toStringAsFixed(0),
+  );
 
   @override
   void initState() {
@@ -78,7 +81,10 @@ class _RatesScreenState extends State<RatesScreen> {
   }
 
   Widget _gutter(Widget child) {
-    return Padding(padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter), child: child);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+      child: child,
+    );
   }
 
   Widget _converter() {

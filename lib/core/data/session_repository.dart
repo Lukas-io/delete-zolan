@@ -4,6 +4,8 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
+import 'package:zolan/core/validation/zl_password.dart';
+import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
@@ -15,10 +17,7 @@ abstract interface class SessionRepository {
 
   Future<void> markOnboarded();
 
-  Future<UserProfile> login({
-    required String identifier,
-    required String password,
-  });
+  Future<UserProfile> login({required String identifier, required String password});
 
   Future<void> signUp(SignupDraft draft);
 
@@ -38,11 +37,7 @@ abstract interface class SessionRepository {
 
   Future<void> requestPasswordReset(String email);
 
-  Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  });
+  Future<void> resetPassword({required String email, required String code, required String newPassword});
 
   Future<void> changePassword({required String current, required String next});
 
@@ -78,20 +73,13 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<UserProfile> login({
-    required String identifier,
-    required String password,
-  }) async {
+  Future<UserProfile> login({required String identifier, required String password}) async {
     await MockLatency.wait(MockCall.action);
     if (identifier.trim().isEmpty || password.isEmpty) {
-      throw const ZlApiException(
-        'Enter your email or phone number and password.',
-      );
+      throw const ZlApiException('Enter your email or phone number and password.');
     }
     if (password == 'wrong') {
-      throw const ZlApiException(
-        'Incorrect email or password. Please try again.',
-      );
+      throw const ZlApiException('Incorrect email or password. Please try again.');
     }
     await _openSession();
     return _store.user;
@@ -109,9 +97,7 @@ class MockSessionRepository implements SessionRepository {
       firstName: firstName,
       lastName: draft.lastName,
       email: draft.email.trim(),
-      phone: draft.phone
-          .replaceAll(RegExp(r'\D'), '')
-          .replaceFirst(RegExp(r'^0+'), ''),
+      phone: draft.phone.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^0+'), ''),
       countryDialCode: draft.countryDialCode,
       country: draft.country,
       kycStatus: KycStatus.unverified,
@@ -125,17 +111,12 @@ class MockSessionRepository implements SessionRepository {
   Future<void> requestOtp(String destination) async {
     await MockLatency.wait(MockCall.action);
     if (destination.trim().isEmpty) {
-      throw const ZlApiException(
-        'We could not send a code to this destination.',
-      );
+      throw const ZlApiException('We could not send a code to this destination.');
     }
   }
 
   @override
-  Future<bool> verifyOtp({
-    required String destination,
-    required String code,
-  }) async {
+  Future<bool> verifyOtp({required String destination, required String code}) async {
     await MockLatency.wait(MockCall.action);
     final isDigits = RegExp(r'^\d+$').hasMatch(code);
     final rightLength = code.length == 4 || code.length == 6;
@@ -146,10 +127,10 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<void> setPin(String pin) async {
     await MockLatency.wait(MockCall.action);
-    if (!_isValidPin(pin)) {
+    if (!ZlPin.isValid(pin)) {
       throw const ZlApiException('Your PIN must be 6 digits.');
     }
-    if (_isRejectedPin(pin)) {
+    if (ZlPin.isRejected(pin)) {
       throw const ZlApiException('Choose a PIN that is harder to guess.');
     }
     _store.pin = pin;
@@ -188,46 +169,36 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) async {
+  Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
     await MockLatency.wait(MockCall.action);
     if (code == '000000' || code == '0000') {
       throw const ZlApiException('That code is invalid or has expired.');
     }
-    if (newPassword.length < 8) {
+    if (!ZlPassword.meetsMinimum(newPassword)) {
       throw const ZlApiException('Password must be at least 8 characters.');
     }
     _store.password = newPassword;
   }
 
   @override
-  Future<void> changePassword({
-    required String current,
-    required String next,
-  }) async {
+  Future<void> changePassword({required String current, required String next}) async {
     await MockLatency.wait(MockCall.action);
     if (current == 'wrong') {
       throw const ZlApiException('Your current password is incorrect.');
     }
-    if (next.length < 8) {
+    if (!ZlPassword.meetsMinimum(next)) {
       throw const ZlApiException('Password must be at least 8 characters.');
     }
     _store.password = next;
   }
 
   @override
-  Future<void> changePin({
-    required String current,
-    required String next,
-  }) async {
+  Future<void> changePin({required String current, required String next}) async {
     await MockLatency.wait(MockCall.action);
     if (current != _store.pin) {
       throw const ZlApiException('Your current PIN is incorrect.', code: ZlErrorCode.pinIncorrect);
     }
-    if (!_isValidPin(next)) {
+    if (!ZlPin.isValid(next)) {
       throw const ZlApiException('Your PIN must be 6 digits.');
     }
     _store.pin = next;
@@ -270,8 +241,4 @@ class MockSessionRepository implements SessionRepository {
     MockLatency.onSessionEnd?.call(ZlErrorCode.pinLocked);
     return const ZlApiException(SessionCopy.pinLocked, code: ZlErrorCode.pinLocked);
   }
-
-  bool _isValidPin(String pin) => RegExp(r'^(\d{4}|\d{6})$').hasMatch(pin);
-
-  bool _isRejectedPin(String pin) => RegExp(r'^0+$').hasMatch(pin);
 }

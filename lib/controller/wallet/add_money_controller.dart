@@ -1,17 +1,16 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 enum AddMoneyStep { checking, methods, bank, crypto }
 
-class AddMoneyController extends GetxController {
+class AddMoneyController extends GetxController with ZlNotices {
   AddMoneyController(this._repository, this._wallets);
 
   static const Map<Currency, int> _mockDepositMajor = {
@@ -55,12 +54,12 @@ class AddMoneyController extends GetxController {
       await _wallets.createAccount(target);
       step.value = AddMoneyStep.crypto;
     } catch (_) {
-      ZlToast.error(Copy.somethingWentWrong);
+      notify(ZlNoticeKind.somethingWentWrong);
       step.value = AddMoneyStep.methods;
     }
   }
 
-  void showCardNotice() => ZlToast.show(WalletCopy.cardComingSoon);
+  void showCardNotice() => notify(ZlNoticeKind.cardComingSoon);
 
   Future<bool> confirmPaid() async {
     if (isConfirming.value) return false;
@@ -68,6 +67,7 @@ class AddMoneyController extends GetxController {
     final target = bankWallet.currency;
     final source = _repository;
     try {
+      // TODO(api): fake deposit on I have paid; the real flow waits for the deposit webhook
       if (source case final MockDepositSource deposits) {
         final major = _mockDepositMajor[target] ?? _defaultMockDepositMajor;
         await deposits.deposit(amount: Money(major.toDouble(), target), channel: PaymentChannel.bank);
@@ -76,10 +76,10 @@ class AddMoneyController extends GetxController {
         return false;
       }
       await _wallets.load(isQuiet: true);
-      ZlToast.success(WalletCopy.paymentReceived);
+      notify(ZlNoticeKind.paymentReceived);
       return true;
     } catch (_) {
-      ZlToast.error(WalletCopy.addMoneyFailed);
+      notify(ZlNoticeKind.addMoneyFailed);
       return false;
     } finally {
       isConfirming.value = false;

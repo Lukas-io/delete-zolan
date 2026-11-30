@@ -7,6 +7,7 @@ import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class SignupPinConfirmStep extends StatefulWidget {
   const SignupPinConfirmStep({super.key, required this.pad});
@@ -28,7 +29,7 @@ class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
       return;
     }
     if (_controller.pinError.value != null) return;
-    ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
+    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
     widget.pad.currentState?.clear();
   }
 
@@ -42,7 +43,7 @@ class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
         title: AuthSignupCopy.pinConfirmTitle,
         subtitle: AuthSignupCopy.pinConfirmSubtitle,
         length: SignupController.pinLength,
-        error: _controller.pinError.value,
+        error: signupFieldText(_controller.pinError.value),
         errorSignal: _controller.pinMismatches.value,
         isLoading: _controller.pinState.value == LoadState.loading,
         onChanged: _controller.clearPinError,

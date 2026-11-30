@@ -8,6 +8,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class ForgotEmailScreen extends StatefulWidget {
   const ForgotEmailScreen({super.key});
@@ -66,7 +67,7 @@ class _ForgotEmailScreenState extends State<ForgotEmailScreen> {
             placeholder: AuthForgotCopy.emailPlaceholder,
             controller: _email,
             focusNode: _focus,
-            error: _controller.shownEmailError,
+            error: forgotFieldText(_controller.shownEmailError),
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],

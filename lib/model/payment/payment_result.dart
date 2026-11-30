@@ -2,27 +2,41 @@ import 'package:zolan/model/transaction/transaction.dart';
 
 enum PaymentStatus { approved, pending, wrongPin, pinLocked, rateLimited, stepUpRequired, failed }
 
+enum PaymentFailure {
+  pinIncorrect,
+  pinLocked,
+  rateLimited,
+  stepUpAgain,
+  previewChanged,
+  payeeNotVerified,
+  blockingNotice,
+  server,
+}
+
 class PaymentResult {
-  const PaymentResult._(this.status, this.record, this.message, this.retryAfter);
+  const PaymentResult._(this.status, this.record, this.failure, this.detail, this.retryAfter);
 
-  const PaymentResult.approved(TransactionRecord record) : this._(PaymentStatus.approved, record, null, null);
+  const PaymentResult.approved(TransactionRecord record) : this._(PaymentStatus.approved, record, null, null, null);
 
-  const PaymentResult.pending() : this._(PaymentStatus.pending, null, null, null);
+  const PaymentResult.pending() : this._(PaymentStatus.pending, null, null, null, null);
 
-  const PaymentResult.wrongPin(String message) : this._(PaymentStatus.wrongPin, null, message, null);
+  const PaymentResult.wrongPin() : this._(PaymentStatus.wrongPin, null, PaymentFailure.pinIncorrect, null, null);
 
-  const PaymentResult.pinLocked(String message) : this._(PaymentStatus.pinLocked, null, message, null);
+  const PaymentResult.pinLocked() : this._(PaymentStatus.pinLocked, null, PaymentFailure.pinLocked, null, null);
 
-  const PaymentResult.rateLimited(String message, Duration? retryAfter)
-    : this._(PaymentStatus.rateLimited, null, message, retryAfter);
+  const PaymentResult.rateLimited({String? detail, Duration? retryAfter})
+    : this._(PaymentStatus.rateLimited, null, PaymentFailure.rateLimited, detail, retryAfter);
 
-  const PaymentResult.stepUpRequired(String message) : this._(PaymentStatus.stepUpRequired, null, message, null);
+  const PaymentResult.stepUpRequired()
+    : this._(PaymentStatus.stepUpRequired, null, PaymentFailure.stepUpAgain, null, null);
 
-  const PaymentResult.failed(String message) : this._(PaymentStatus.failed, null, message, null);
+  const PaymentResult.failed(PaymentFailure failure, {String? detail})
+    : this._(PaymentStatus.failed, null, failure, detail, null);
 
   final PaymentStatus status;
   final TransactionRecord? record;
-  final String? message;
+  final PaymentFailure? failure;
+  final String? detail;
   final Duration? retryAfter;
 
   bool get isApproved => status == PaymentStatus.approved;

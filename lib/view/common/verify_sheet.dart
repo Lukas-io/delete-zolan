@@ -7,7 +7,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/view/home/widgets/home_assets.dart';
 
-Future<bool> showHomeVerifySheet(BuildContext context) async {
+Future<bool> showVerifySheet(BuildContext context) async {
   final result = await showZlSheet<bool>(
     context,
     padding: const EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s8, ZlSpace.s4, ZlSpace.s4),

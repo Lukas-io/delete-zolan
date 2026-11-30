@@ -1,13 +1,13 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/auth_login_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/model/auth/login_credentials.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/zl_field_failure.dart';
 
 class LoginController extends GetxController {
   LoginController(this._repository, this._session);
@@ -19,10 +19,10 @@ class LoginController extends GetxController {
   final RxString identifier = ''.obs;
   final RxString password = ''.obs;
   final Rx<LoadState> loginState = LoadState.idle.obs;
-  final RxnString loginError = RxnString();
+  final Rxn<ZlFieldFailure> loginError = Rxn<ZlFieldFailure>();
 
   final Rx<LoadState> pinState = LoadState.idle.obs;
-  final RxnString pinError = RxnString();
+  final Rxn<ZlFieldFailure> pinError = Rxn<ZlFieldFailure>();
   final RxInt pinErrorCount = 0.obs;
   final RxBool isLoggingOut = false.obs;
   final RxBool canUseBiometrics = false.obs;
@@ -77,9 +77,9 @@ class LoginController extends GetxController {
       loginState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
-      loginError.value = error.message;
+      loginError.value = ZlFieldFailure.server(error.message);
     } catch (_) {
-      loginError.value = Copy.somethingWentWrong;
+      loginError.value = const ZlFieldFailure(ZlFieldIssue.somethingWentWrong);
     }
     loginState.value = LoadState.failed;
     return false;
@@ -114,17 +114,17 @@ class LoginController extends GetxController {
         pinState.value = LoadState.loaded;
         return true;
       }
-      _failPin(AuthLoginCopy.pinIncorrect);
+      _failPin(const ZlFieldFailure(ZlFieldIssue.pinIncorrect));
     } on ZlApiException catch (error) {
-      _failPin(error.message);
+      _failPin(ZlFieldFailure.server(error.message));
     } catch (_) {
-      _failPin(Copy.somethingWentWrong);
+      _failPin(const ZlFieldFailure(ZlFieldIssue.somethingWentWrong));
     }
     return false;
   }
 
-  void _failPin(String message) {
-    pinError.value = message;
+  void _failPin(ZlFieldFailure failure) {
+    pinError.value = failure;
     pinErrorCount.value++;
     pinState.value = LoadState.failed;
   }

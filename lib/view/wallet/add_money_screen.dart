@@ -15,6 +15,7 @@ import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/account_field.dart';
 import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/wallet/widgets/account_details_body.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_header.dart';
 
@@ -27,7 +28,7 @@ class AddMoneyScreen extends StatefulWidget {
   State<AddMoneyScreen> createState() => _AddMoneyScreenState();
 }
 
-class _AddMoneyScreenState extends State<AddMoneyScreen> {
+class _AddMoneyScreenState extends State<AddMoneyScreen> with ZlNoticeListener<AddMoneyScreen> {
   static const double _loadingHeight = 200;
 
   final AddMoneyController _add = Get.find<AddMoneyController>();
@@ -35,6 +36,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   @override
   void initState() {
     super.initState();
+    listenForNotices(_add.notice);
     _add.prepare(widget.currency);
   }
 

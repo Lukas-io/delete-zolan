@@ -1,5 +1,4 @@
 abstract final class LockCopy {
-  static const String unlockRowTitle = 'Unlock with biometrics';
   static const String devicesRowTitle = 'Devices';
 
   static const String faceId = 'Face ID';

@@ -1,0 +1,61 @@
+# Rebuild to the new design
+
+The app is being rebuilt to the new Figma design ("Zolan Mobile App (Copy)", file `VlWYlPKdYjbJtlv4a0XWPS`, page Screens `3318:2`), starting 2026-11-30. We evolve the existing code: keep what is independent of the design, rebuild the rest, delete what conflicts. Shared and Personal come first; Business follows later and must be able to slot in.
+
+Data stays on mocks. The backend is not wired in until the product owner says so, but every model and mock follows the real API recorded in [api/ENDPOINTS.md](api/ENDPOINTS.md) and [api/DESIGN-MAP.md](api/DESIGN-MAP.md), so that wiring it in later is a swap of repositories, not a rewrite.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Existing code | Evolve it. Keep the design system, the security core, module based GoRouter and mock mode. |
+| Scope order | Shared and Personal first, Business later. |
+| Conflicting logic | Delete it. No old and new versions side by side. |
+| PIN on money actions | One small policy decides which actions need the PIN (Payout yes; Convert and Withdraw switchable in one place). |
+| Features the new design does not show | Comment them out (entry points and routes), keep the code: trusted devices, the biometrics toggle in Security, receipt sharing, QR upload for Alipay and WeChat. |
+| States the design does not draw | Do not build them. Record them in "Needed designs" below for the designer. |
+
+## Phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0a | Clean up: delete dead code, merge duplicates (filter sheets, verify sheets, format helpers, list screens), comment out off-design features, add the PIN policy, move toasts and user strings out of controllers. | done |
+| 0b | State layer: models and mocks follow the API (KYC tiers, account type, six wallets with networks, quotes with server expiry), flow controllers live only while their flow is open, PaymentController split. | todo |
+| 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | todo |
+| 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | todo |
+| 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | todo |
+| 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | todo |
+
+## TODOs in the code
+
+Unfinished or deferred work is marked where it lives, with one line tagged comments. `grep -rn "TODO(" lib` lists them all.
+
+| Tag | Meaning |
+|---|---|
+| `TODO(api)` | Mock behaviour or a model shape that changes when the real backend is wired in. |
+| `TODO(design)` | Not drawn in the new design yet. Cite the "Needed designs" id (N1, N2, ...). |
+| `TODO(rebuild)` | Planned for a later phase of this rebuild. |
+| `TODO(suggest)` | An improvement noticed but not made. |
+| `TODO(off-design)` | A feature commented out until the design includes it. |
+
+## Needed designs
+
+States and screens the app needs that the new design does not draw. Not built; listed for the designer.
+
+| # | Area | Needed | Why |
+|---|---|---|---|
+| N1 | Login | Emailed sign in code screen after the password | The backend always emails a code on login (GAPS F3). |
+| N2 | Login, sign up, forgot password | Error states: wrong password, wrong or expired code, email already used, too many attempts | Only unlabeled row variants exist. |
+| N3 | KYC | Submitted, in review, approved and rejected screens after the questionnaire | The flow ends at the PEP page. |
+| N4 | Transactions | Transaction detail with status, fee, rate, reference and recipient; pending, failed and reversed variants | The drawn detail has one amount only. |
+| N5 | Convert | Review step (and PIN, if the policy turns it on) | Payout has both, Convert has neither. |
+| N6 | Withdraw | Review step, PIN and a complete success sentence ("You have withdrawn" stops short) | Same as N5. |
+| N7 | Payout | Amount, review, PIN and result for US, Euro, Africa, India, Hong Kong and Stablecoin corridors | Those groups stop at the pickers. |
+| N8 | Notifications | List with real rows, empty state | Frame has a top bar and a placeholder list only. |
+| N9 | Support, Terms | Real screens or confirmation that both open Intercom or a web page | Only notes and a stub frame. |
+| N10 | Home | Loading and error states for balances and transactions | Not drawn. |
+| N11 | Rates | Waitlist input (the copy asks what the user would send, but there is no field) and a fix for the double bottom bar | Kenya frame. |
+| N13 | Security | Where the user turns Face ID on. The passcode screen shows Face ID, but no setting or prompt enables it, so the toggle stays hidden (off-design) and only earlier opt-ins work. | Face ID login is drawn, enabling it is not. |
+| N12 | Copy | Personal screens carry Business sign up copy; sheets are titled "Wallet"; typos ("suucessful", "recipent", "Honk Kong", "Who are you send to?"); GBP success says NGN; password success says "Your transaction PIN is ready." | Copy defects across the file. |
+
+Add to this table whenever a build step finds a missing state. Do not invent the screen.

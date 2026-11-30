@@ -24,9 +24,9 @@ abstract final class WalletCopy {
 
   static const String requestAccountButton = 'Get account details';
   static const String accountCreatedTitle = 'Success';
-  static const String done = 'Done';
   static const String bvnTitle = 'Enter your BVN';
-  static const String bvnBody = 'We need your BVN to create your account. Dial *565*0# on your registered number to get your BVN';
+  static const String bvnBody =
+      'We need your BVN to create your account. Dial *565*0# on your registered number to get your BVN';
   static const String bvnLabel = 'BVN';
   static const String bvnPlaceholder = 'BVN';
   static const String verify = 'Verify';
@@ -42,8 +42,6 @@ abstract final class WalletCopy {
   static String addressCreatedBody(Currency currency) =>
       'Your ${currency.code} wallet address has been created. You can now view your address to receive money';
 
-  static const String verifyAccountTitle = 'Verify your account';
-  static const String kycBody = 'In order to proceed, we need you to complete our kyc process';
   static const String doThisLater = 'Do this later';
 
   static String accountDetailsTitle(Currency currency) => '${currency.code} Account details';
@@ -60,7 +58,6 @@ abstract final class WalletCopy {
   static const String ibanCode = 'IBAN Code';
   static const String walletAddress = 'Wallet address';
   static const String shareDetails = 'Share details';
-  static const String copy = 'Copy';
   static const String network = 'Network';
   static const String accountNumberCopied = 'Account number copied';
   static const String addressCopied = 'Address copied';

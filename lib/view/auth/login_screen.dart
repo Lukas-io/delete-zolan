@@ -16,6 +16,7 @@ import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/view/auth/widgets/login_header.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -126,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ZlPasswordField(
               controller: _password,
               focusNode: _passwordFocus,
-              error: _controller.loginError.value,
+              error: loginFieldText(_controller.loginError.value),
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.password],
               onChanged: _controller.setPassword,

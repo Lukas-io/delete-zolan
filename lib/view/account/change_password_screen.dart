@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -12,6 +13,8 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -20,7 +23,7 @@ class ChangePasswordScreen extends StatefulWidget {
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoticeListener<ChangePasswordScreen> {
   final SecurityController _security = Get.find<SecurityController>();
   final TextEditingController _current = TextEditingController();
   final TextEditingController _next = TextEditingController();
@@ -29,6 +32,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   void initState() {
     super.initState();
+    listenForNotices(_security.notice);
     _security.clearPasswordErrors();
     for (final controller in [_current, _next, _confirm]) {
       controller.addListener(_refresh);
@@ -76,7 +80,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     placeholder: AccountCopy.currentPasswordPlaceholder,
                     controller: _current,
                     autofocus: true,
-                    error: _security.currentPasswordError.value,
+                    error: accountFieldText(_security.currentPasswordError.value),
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.next,
                   ),
@@ -85,7 +89,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     label: AccountCopy.newPasswordLabel,
                     placeholder: AccountCopy.newPasswordPlaceholder,
                     controller: _next,
-                    error: _security.newPasswordError.value,
+                    error: accountFieldText(_security.newPasswordError.value),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.next,
                   ),
@@ -94,7 +98,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     label: AccountCopy.confirmPasswordLabel,
                     placeholder: AccountCopy.confirmPasswordPlaceholder,
                     controller: _confirm,
-                    error: _security.confirmPasswordError.value,
+                    error: accountFieldText(_security.confirmPasswordError.value),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _isFilled ? _submit() : null,
@@ -106,7 +110,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
         bottom: Obx(
           () => ZlButton(
-            label: AccountCopy.continueLabel,
+            label: Copy.continueLabel,
             isLoading: _security.isSavingPassword.value,
             onPressed: _isFilled ? _submit : null,
           ),

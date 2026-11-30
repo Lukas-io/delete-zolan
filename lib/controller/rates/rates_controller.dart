@@ -27,12 +27,16 @@ class RatesController extends GetxController {
     return target == null ? rates.toList() : rates.where((rate) => rate.to == target).toList();
   }
 
-  List<Currency> get filterOptions => [for (final currency in Currency.values) if (currency != from.value) currency];
+  List<Currency> get filterOptions => [
+    for (final currency in Currency.values)
+      if (currency != from.value) currency,
+  ];
 
   double get converted {
     for (final rate in rates) {
       if (rate.to == to.value) return amount.value * rate.rate;
     }
+    // TODO(api): hard-coded rates, use the server quote
     return amount.value * from.value.usdPerUnit / to.value.usdPerUnit;
   }
 

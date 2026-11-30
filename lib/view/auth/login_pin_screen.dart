@@ -10,6 +10,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class LoginPinScreen extends StatefulWidget {
   const LoginPinScreen({super.key, this.isOverlay = false});
@@ -69,7 +70,7 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
         isCentered: true,
         keepsPinOnError: true,
         showsBack: false,
-        error: _controller.pinError.value,
+        error: loginFieldText(_controller.pinError.value),
         errorSignal: _controller.pinErrorCount.value,
         isLoading: _controller.isVerifyingPin,
         onCompleted: _verify,

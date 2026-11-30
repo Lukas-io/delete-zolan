@@ -17,6 +17,7 @@ class _Contact {
   final Widget Function(Color color) icon;
 }
 
+// TODO(design): N9 support screen or confirmation that it opens Intercom
 class SupportScreen extends StatelessWidget {
   const SupportScreen({super.key});
 

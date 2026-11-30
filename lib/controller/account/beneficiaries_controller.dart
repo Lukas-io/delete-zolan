@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/load_state.dart';
 
-class BeneficiariesController extends GetxController {
+class BeneficiariesController extends GetxController with ZlNotices {
   BeneficiariesController(this._users);
 
   final UserRepository _users;
@@ -21,7 +21,7 @@ class BeneficiariesController extends GetxController {
       state.value = LoadState.loaded;
     } on ZlApiException catch (error) {
       state.value = items.isEmpty ? LoadState.failed : LoadState.loaded;
-      ZlToast.error(error.message);
+      notifyFailure(error);
     }
   }
 
@@ -31,7 +31,7 @@ class BeneficiariesController extends GetxController {
       await _users.deleteBeneficiary(beneficiary.id);
       items.removeWhere((item) => item.id == beneficiary.id);
     } on ZlApiException catch (error) {
-      ZlToast.error(error.message);
+      notifyFailure(error);
     } finally {
       removingId.value = null;
     }

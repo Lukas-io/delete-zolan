@@ -1,11 +1,11 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/notification_prefs.dart';
 import 'package:zolan/model/account/notification_toggle.dart';
 
-class NotificationSettingsController extends GetxController {
+class NotificationSettingsController extends GetxController with ZlNotices {
   NotificationSettingsController(this._users);
 
   final UserRepository _users;
@@ -21,7 +21,7 @@ class NotificationSettingsController extends GetxController {
     try {
       prefs.value = await _users.getNotificationPrefs();
     } on ZlApiException catch (error) {
-      ZlToast.error(error.message);
+      notifyFailure(error);
     }
   }
 
@@ -33,7 +33,7 @@ class NotificationSettingsController extends GetxController {
       await _users.updateNotificationPrefs(prefs.value!);
     } on ZlApiException catch (error) {
       prefs.value = previous;
-      ZlToast.error(error.message);
+      notifyFailure(error);
     }
   }
 }

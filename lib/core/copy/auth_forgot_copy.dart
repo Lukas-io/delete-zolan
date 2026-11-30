@@ -20,11 +20,9 @@ abstract final class AuthForgotCopy {
   static const String confirmPasswordPlaceholder = 'Confirm Password';
   static const String passwordTooShort = 'Minimum of 8 characters';
   static const String passwordMismatch = 'Passwords do not match';
-  static const String continueLabel = 'Continue';
 
   static const String successTitle = 'Password reset successfully';
   static const String successBody = 'You can now log in with your new password.';
-  static const String done = 'Done';
 
   static String otpSubtitle(String email) => 'Enter the 6-digit code that was sent to your $email';
 

@@ -21,6 +21,7 @@ abstract final class ZlNav {
   }
 }
 
+// TODO(suggest): ZlNav relies on a static go-pending flag and frame timing, replace with route transitions
 class ZlRoute extends GoRoute {
   ZlRoute({
     required super.path,
@@ -60,13 +61,8 @@ class ZlPage<T> extends Page<T> {
   }
 }
 
-class _ZlPageRoute<T> extends PageRoute<T>
-    with MaterialRouteTransitionMixin<T> {
-  _ZlPageRoute({
-    required ZlPage<T> page,
-    required this._fades,
-    required this.reducesMotion,
-  }) : super(settings: page);
+class _ZlPageRoute<T> extends PageRoute<T> with MaterialRouteTransitionMixin<T> {
+  _ZlPageRoute({required ZlPage<T> page, required this._fades, required this.reducesMotion}) : super(settings: page);
 
   final bool reducesMotion;
   bool _fades;
@@ -83,18 +79,15 @@ class _ZlPageRoute<T> extends PageRoute<T>
   bool get fullscreenDialog => _page.fullscreenDialog;
 
   @override
-  Duration get transitionDuration =>
-      _fades ? _fadeDuration : super.transitionDuration;
+  Duration get transitionDuration => _fades ? _fadeDuration : super.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration =>
-      _fades ? _fadeDuration : super.reverseTransitionDuration;
+  Duration get reverseTransitionDuration => _fades ? _fadeDuration : super.reverseTransitionDuration;
 
   Duration get _fadeDuration => reducesMotion ? Duration.zero : ZlMotion.goFade;
 
   @override
-  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) =>
-      !_fades && super.canTransitionFrom(previousRoute);
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) => !_fades && super.canTransitionFrom(previousRoute);
 
   @override
   bool didPop(T? result) {
@@ -118,9 +111,7 @@ class _ZlPageRoute<T> extends PageRoute<T>
       secondaryAnimation,
       child,
     );
-    final opacity = _fades
-        ? animation.drive(CurveTween(curve: ZlMotion.fadeCurve))
-        : kAlwaysCompleteAnimation;
+    final opacity = _fades ? animation.drive(CurveTween(curve: ZlMotion.fadeCurve)) : kAlwaysCompleteAnimation;
     return FadeTransition(opacity: opacity, child: platform);
   }
 }

@@ -6,8 +6,8 @@ import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
+import 'package:zolan/core/security/zl_pin_policy.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
-import 'package:zolan/core/services/wallet/wallet_format.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -17,6 +17,8 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money_permissions.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/wallet/widgets/exchange_input.dart';
 
 class ConvertScreen extends StatefulWidget {
@@ -28,13 +30,15 @@ class ConvertScreen extends StatefulWidget {
   State<ConvertScreen> createState() => _ConvertScreenState();
 }
 
-class _ConvertScreenState extends State<ConvertScreen> {
+class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<ConvertScreen> {
   final ConvertController _convert = Get.find<ConvertController>();
+  final ZlPinPolicy _pinPolicy = Get.find<ZlPinPolicy>();
   final TextEditingController _amount = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    listenForNotices(_convert.notice);
     _convert.prepare(widget.currency);
   }
 
@@ -56,7 +60,8 @@ class _ConvertScreenState extends State<ConvertScreen> {
 
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    var outcome = await _convert.convert();
+    // TODO(design): N5 convert review step before the PIN
+    var outcome = _pinPolicy.requires(GuardedAction.convert) ? await _confirmWithPin() : await _convert.convert();
     if (outcome == ConvertOutcome.needsStepUp && mounted) outcome = await _confirmWithPin();
     final isFinished = outcome == ConvertOutcome.done || outcome == ConvertOutcome.processing;
     if (isFinished && mounted) context.pushReplacement(WalletRoutes.convertSuccess);
@@ -71,7 +76,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
         final next = await _convert.convert(auth: auth);
         return switch (next) {
           ConvertOutcome.done || ConvertOutcome.processing => ZlPinSheetResult.done(next),
-          ConvertOutcome.wrongPin => ZlPinSheetResult.retry(_convert.failureMessage.value ?? StepUpCopy.pinIncorrect),
+          ConvertOutcome.wrongPin => const ZlPinSheetResult.retry(StepUpCopy.pinIncorrect),
           ConvertOutcome.needsStepUp => const ZlPinSheetResult.retry(StepUpCopy.stepUpAgain),
           ConvertOutcome.failed => const ZlPinSheetResult.cancel(),
         };
@@ -99,7 +104,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _BalanceInput(
-                balance: WalletCopy.balanceLine(WalletFormat.symbolAmount(_convert.balance)),
+                balance: WalletCopy.balanceLine(ZlFormat.symbolAmount(_convert.balance)),
                 error: isInsufficient ? WalletCopy.insufficientBalance : null,
                 input: ExchangeInput(
                   label: WalletCopy.amountToConvert,
@@ -114,7 +119,8 @@ class _ConvertScreenState extends State<ConvertScreen> {
               const SizedBox(height: ZlSpace.s4),
               _RateRow(
                 label: WalletCopy.todaysRate,
-                value: WalletFormat.inverseRate(from, to, from.usdPerUnit / to.usdPerUnit),
+                // TODO(api): show the rate from the quote, not usdPerUnit
+                value: ZlFormat.inverseRate(from, to, from.usdPerUnit / to.usdPerUnit),
               ),
               _RateRow(label: WalletCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
               _RateRow(label: WalletCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
@@ -122,7 +128,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
               ExchangeInput(
                 label: WalletCopy.amountToReceive,
                 currency: to,
-                displayValue: hasQuote ? WalletFormat.wholeOrFraction(quote!.to.amount) : null,
+                displayValue: hasQuote ? ZlFormat.wholeOrFraction(quote!.to.amount) : null,
                 onCurrencyTap: _pickTo,
               ),
             ],
@@ -186,7 +192,9 @@ class _RateRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: ZlSpace.s2),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle))),
+          Expanded(
+            child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
+          ),
           const SizedBox(width: ZlSpace.s3),
           Text(value, textAlign: TextAlign.right, style: context.type.bodyMedium),
         ],

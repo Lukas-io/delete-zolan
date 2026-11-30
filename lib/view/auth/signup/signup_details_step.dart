@@ -10,6 +10,7 @@ import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class SignupDetailsStep extends StatefulWidget {
   const SignupDetailsStep({super.key});
@@ -110,7 +111,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
                 focusNode: _phoneFocus,
                 dialCode: _dialCode,
                 onDialTap: _pickDialCode,
-                error: _controller.phoneError,
+                error: signupFieldText(_controller.phoneError),
                 onChanged: _controller.setPhone,
                 onSubmitted: (_) => _next(),
               ),

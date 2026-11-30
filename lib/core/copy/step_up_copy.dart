@@ -20,20 +20,4 @@ abstract final class StepUpCopy {
   static const String convertProcessingBody = 'We are confirming your conversion. This can take a moment.';
 
   static String rateLimited(int seconds) => 'Too many attempts. Try again in $seconds seconds.';
-
-  static const String mockPreviewFirstPayment = 'This is your first payment to this recipient.';
-  static const String mockPreviewNewDevice = 'Transfers from a new device may be held for review.';
-  static const String mockTransferFailed = 'The transfer could not be completed.';
-  static const String mockLimitExceeded = 'This transfer is above what you can send right now.';
-  static const String mockInsufficientBalance = 'Insufficient balance for this transfer.';
-  static const String mockConversionInsufficient = 'Insufficient balance for this conversion.';
-  static const String mockChannelDisabled = 'This payment method is unavailable right now.';
-  static const String mockPayeeUnresolved = 'We could not find this recipient.';
-  static const String mockPreviewMissing = 'This transfer is no longer valid. Review it again.';
-  static const String mockQuoteMissing = 'This rate is no longer valid. Get a new rate.';
-  static const String mockKeyConflict = 'This request was already used for a different transfer.';
-  static const String mockTimedOut = 'The request timed out.';
-  static const String mockAmountInvalid = 'Enter an amount greater than zero.';
-  static const String mockChooseRecipient = 'Choose who you are sending to.';
-  static const String mockSameCurrency = 'Choose two different currencies.';
 }

@@ -1,12 +1,12 @@
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/device_copy.dart';
 import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/zl_notice.dart';
 
-class DevicesController extends GetxController {
+class DevicesController extends GetxController with ZlNotices {
   DevicesController(this._devices);
 
   final DeviceRepository _devices;
@@ -14,8 +14,7 @@ class DevicesController extends GetxController {
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<TrustedDevice> items = <TrustedDevice>[].obs;
 
-  List<TrustedDevice> get others =>
-      items.where((device) => !device.isCurrent).toList();
+  List<TrustedDevice> get others => items.where((device) => !device.isCurrent).toList();
 
   Future<void> load() async {
     if (items.isEmpty) state.value = LoadState.loading;
@@ -24,7 +23,7 @@ class DevicesController extends GetxController {
       state.value = LoadState.loaded;
     } on ZlApiException catch (error) {
       state.value = items.isEmpty ? LoadState.failed : LoadState.loaded;
-      ZlToast.error(error.message);
+      notifyFailure(error);
     }
   }
 
@@ -32,29 +31,26 @@ class DevicesController extends GetxController {
     return _confirm(() async {
       await _devices.revoke(device.id, pin);
       items.removeWhere((item) => item.id == device.id);
-    }, DeviceCopy.revoked);
+    }, ZlNoticeKind.deviceRevoked);
   }
 
   Future<bool> revokeOthers(String pin) {
     return _confirm(() async {
       await _devices.revokeOthers(pin);
       items.removeWhere((item) => !item.isCurrent);
-    }, DeviceCopy.revokedOthers);
+    }, ZlNoticeKind.otherDevicesRevoked);
   }
 
-  Future<bool> _confirm(
-    Future<void> Function() action,
-    String successMessage,
-  ) async {
+  Future<bool> _confirm(Future<void> Function() action, ZlNoticeKind success) async {
     try {
       await action();
-      ZlToast.success(successMessage);
+      notify(success);
       return true;
     } on ZlApiException catch (error) {
       if (error.code == ZlErrorCode.pinIncorrect) {
         return false;
       }
-      ZlToast.error(error.message);
+      notifyFailure(error);
       return true;
     }
   }

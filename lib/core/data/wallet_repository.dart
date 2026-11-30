@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:get/get.dart';
 import 'package:zolan/core/copy/step_up_copy.dart';
+import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/mock_switches.dart';
@@ -34,15 +35,9 @@ abstract interface class WalletRepository {
 
   Future<Wallet> createAccountDetails(Currency currency, {String? bvn});
 
-  Future<ConversionQuote> getQuote({
-    required Money amount,
-    required Currency to,
-  });
+  Future<ConversionQuote> getQuote({required Money amount, required Currency to});
 
-  Future<PaymentPreview> preview({
-    required PaymentRecipient recipient,
-    required Money amount,
-  });
+  Future<PaymentPreview> preview({required PaymentRecipient recipient, required Money amount});
 
   Future<TransactionRecord> send({
     required String previewId,
@@ -53,20 +48,13 @@ abstract interface class WalletRepository {
 
   Future<TransactionRecord?> transferByKey(String idempotencyKey);
 
-  Future<TransactionRecord> convert({
-    required String quoteId,
-    required String idempotencyKey,
-    TransactionAuth? auth,
-  });
+  Future<TransactionRecord> convert({required String quoteId, required String idempotencyKey, TransactionAuth? auth});
 
   Future<List<ExchangeRate>> getRates({Currency base = Currency.usd});
 }
 
 abstract interface class MockDepositSource {
-  Future<TransactionRecord> deposit({
-    required Money amount,
-    PaymentChannel channel = PaymentChannel.bank,
-  });
+  Future<TransactionRecord> deposit({required Money amount, PaymentChannel channel = PaymentChannel.bank});
 }
 
 class _StoredPreview {
@@ -92,17 +80,9 @@ class _JournalEntry {
     return _JournalEntry(
       key: json['key'] as String,
       requestHash: json['requestHash'] as String,
-      record: TransactionRecord.fromJson(
-        json['record'] as Map<String, dynamic>,
-      ),
-      debits: [
-        for (final item in json['debits'] as List<dynamic>)
-          Money.fromJson(item as Map<String, dynamic>),
-      ],
-      credits: [
-        for (final item in json['credits'] as List<dynamic>)
-          Money.fromJson(item as Map<String, dynamic>),
-      ],
+      record: TransactionRecord.fromJson(json['record'] as Map<String, dynamic>),
+      debits: [for (final item in json['debits'] as List<dynamic>) Money.fromJson(item as Map<String, dynamic>)],
+      credits: [for (final item in json['credits'] as List<dynamic>) Money.fromJson(item as Map<String, dynamic>)],
       visibleAt: DateTime.parse(json['visibleAt'] as String),
       isApplied: false,
     );
@@ -127,13 +107,11 @@ class _JournalEntry {
 }
 
 class MockWalletRepository implements WalletRepository, MockDepositSource {
-  MockWalletRepository(
-    this._ledger, {
-    Future<bool> Function(String pin)? pinCheck,
-    ZlSecureStore? store,
-  }) : _verifyPin =
-           pinCheck ?? ((pin) => Get.find<SessionRepository>().verifyPin(pin)),
-       _store = store ?? ZlSecureStore.instance;
+  MockWalletRepository(this._ledger, {Future<bool> Function(String pin)? pinCheck, ZlSecureStore? store})
+    : _verifyPin =
+          // TODO(api): the server verifies the PIN, not a repository lookup
+          pinCheck ?? ((pin) => Get.find<SessionRepository>().verifyPin(pin)),
+      _store = store ?? ZlSecureStore.instance;
 
   static const double _conversionFeeRate = 0.005;
   static const Duration _quoteLifetime = Duration(seconds: 60);
@@ -186,21 +164,15 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     if (current.hasAccount) return current;
     final created = current.copyWith(accountDetails: _buildDetails(currency));
     _ledger.putWallet(created);
-    _ledger.addNotification(
-      title: '${currency.code} account ready',
-      kind: NotificationKind.accountReady,
-    );
+    _ledger.addNotification(title: '${currency.code} account ready', kind: NotificationKind.accountReady);
     return created;
   }
 
   @override
-  Future<TransactionRecord> deposit({
-    required Money amount,
-    PaymentChannel channel = PaymentChannel.bank,
-  }) async {
+  Future<TransactionRecord> deposit({required Money amount, PaymentChannel channel = PaymentChannel.bank}) async {
     await MockLatency.wait(MockCall.action);
     if (!amount.isPositive) {
-      throw const ZlApiException(StepUpCopy.mockAmountInvalid);
+      throw const ZlApiException(MockCopy.amountInvalid);
     }
     _ledger.credit(amount);
     final record = TransactionRecord(
@@ -215,20 +187,13 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       channel: channel,
     );
     _ledger.addTransaction(record);
-    _ledger.addNotification(
-      title: record.title,
-      kind: NotificationKind.transaction,
-      transactionId: record.id,
-    );
+    _ledger.addNotification(title: record.title, kind: NotificationKind.transaction, transactionId: record.id);
     _ledger.notifyChanged();
     return record;
   }
 
   @override
-  Future<ConversionQuote> getQuote({
-    required Money amount,
-    required Currency to,
-  }) async {
+  Future<ConversionQuote> getQuote({required Money amount, required Currency to}) async {
     await MockLatency.wait();
     final quote = _quote(amount: amount, to: to);
     _quotes[quote.id] = quote;
@@ -236,16 +201,13 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   }
 
   @override
-  Future<PaymentPreview> preview({
-    required PaymentRecipient recipient,
-    required Money amount,
-  }) async {
+  Future<PaymentPreview> preview({required PaymentRecipient recipient, required Money amount}) async {
     await MockLatency.wait();
     if (!amount.isPositive) {
-      throw const ZlApiException(StepUpCopy.mockAmountInvalid);
+      throw const ZlApiException(MockCopy.amountInvalid);
     }
     if (recipient.name.trim().isEmpty) {
-      throw const ZlApiException(StepUpCopy.mockChooseRecipient);
+      throw const ZlApiException(MockCopy.chooseRecipient);
     }
     _requireChannelEnabled(recipient.channel);
     final payee = MockPayeeRepository.evaluate(
@@ -270,15 +232,9 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       expiresAt: DateTime.now().add(_previewLifetime),
       notices: [
         if (!_ledger.hasPaid(payee.name))
-          const ServerNotice(
-            kind: ServerNoticeKind.firstPayment,
-            message: StepUpCopy.mockPreviewFirstPayment,
-          ),
+          const ServerNotice(kind: ServerNoticeKind.firstPayment, message: MockCopy.previewFirstPayment),
         if (MockSwitches.isNewDevice.value)
-          const ServerNotice(
-            kind: ServerNoticeKind.newDeviceCoolingOff,
-            message: StepUpCopy.mockPreviewNewDevice,
-          ),
+          const ServerNotice(kind: ServerNoticeKind.newDeviceCoolingOff, message: MockCopy.previewNewDevice),
       ],
     );
     _previews[preview.id] = _StoredPreview(preview, recipient);
@@ -296,12 +252,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     return _once(
       idempotencyKey,
       requestHash: 'transfer|$previewId|${note?.trim() ?? ''}',
-      commit: () => _commitTransfer(
-        previewId: previewId,
-        auth: auth,
-        key: idempotencyKey,
-        note: note,
-      ),
+      commit: () => _commitTransfer(previewId: previewId, auth: auth, key: idempotencyKey, note: note),
     );
   }
 
@@ -324,8 +275,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     return _once(
       idempotencyKey,
       requestHash: 'conversion|$quoteId',
-      commit: () =>
-          _commitConversion(quoteId: quoteId, auth: auth, key: idempotencyKey),
+      commit: () => _commitConversion(quoteId: quoteId, auth: auth, key: idempotencyKey),
     );
   }
 
@@ -340,12 +290,13 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
 
   ConversionQuote _quote({required Money amount, required Currency to}) {
     if (!amount.isPositive) {
-      throw const ZlApiException(StepUpCopy.mockAmountInvalid);
+      throw const ZlApiException(MockCopy.amountInvalid);
     }
     final from = amount.currency;
     if (from == to) {
-      throw const ZlApiException(StepUpCopy.mockSameCurrency);
+      throw const ZlApiException(MockCopy.sameCurrency);
     }
+    // TODO(api): hard-coded rates, the server quote carries the rate and a 30 minute expiry
     final rate = from.usdPerUnit / to.usdPerUnit;
     final fee = amount * _conversionFeeRate;
     final received = Money((amount - fee).amount * rate, to);
@@ -368,10 +319,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     };
     final currency = amount.currency;
     final percentMinor = (amount.minor * percentage).round();
-    final minimumMinor = Money(
-      minimumUsd / currency.usdPerUnit,
-      currency,
-    ).minor;
+    final minimumMinor = Money(minimumUsd / currency.usdPerUnit, currency).minor;
     return Money.fromMinor(max(percentMinor, minimumMinor), currency);
   }
 
@@ -384,10 +332,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     final known = _journal[key];
     if (known != null) {
       if (known.requestHash != requestHash) {
-        throw const ZlApiException(
-          StepUpCopy.mockKeyConflict,
-          code: ZlErrorCode.idempotencyConflict,
-        );
+        throw const ZlApiException(MockCopy.keyConflict, code: ZlErrorCode.idempotencyConflict);
       }
       return _applied(known);
     }
@@ -402,17 +347,12 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     }
   }
 
-  Future<TransactionRecord> _record(
-    Future<_JournalEntry> Function() commit,
-  ) async {
+  Future<TransactionRecord> _record(Future<_JournalEntry> Function() commit) async {
     final entry = await commit();
     _journal[entry.key] = entry;
     await _persistJournal();
     if (MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit) {
-      throw const ZlApiException(
-        StepUpCopy.mockTimedOut,
-        code: ZlErrorCode.timeout,
-      );
+      throw const ZlApiException(MockCopy.timedOut, code: ZlErrorCode.timeout);
     }
     return entry.record;
   }
@@ -425,24 +365,18 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   }) async {
     final stored = _previews[previewId];
     if (stored == null || stored.preview.isExpired) {
-      throw const ZlApiException(
-        StepUpCopy.mockPreviewMissing,
-        code: ZlErrorCode.quoteExpired,
-      );
+      throw const ZlApiException(MockCopy.previewMissing, code: ZlErrorCode.quoteExpired);
     }
     final preview = stored.preview;
     if (stored.consumedBy != null && stored.consumedBy != key) {
-      throw const ZlApiException(
-        StepUpCopy.mockKeyConflict,
-        code: ZlErrorCode.idempotencyConflict,
-      );
+      throw const ZlApiException(MockCopy.keyConflict, code: ZlErrorCode.idempotencyConflict);
     }
     _requireChannelEnabled(preview.channel);
     await _authorise(auth);
     _enforceOutcome();
     final currency = preview.amount.currency;
     if (_ledger.wallet(currency).balance < preview.total) {
-      throw const ZlApiException(StepUpCopy.mockInsufficientBalance);
+      throw const ZlApiException(MockCopy.insufficientBalance);
     }
     _ledger.debit(preview.total);
     stored.consumedBy = key;
@@ -451,9 +385,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     final record = TransactionRecord(
       id: _ledger.nextTransactionId(),
       type: TransactionType.transfer,
-      status: settlesInstantly
-          ? TransactionStatus.success
-          : TransactionStatus.pending,
+      status: settlesInstantly ? TransactionStatus.success : TransactionStatus.pending,
       amount: preview.amount,
       counterparty: preview.payeeName,
       reference: _ledger.nextReference(),
@@ -463,19 +395,10 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       note: trimmed.isNotEmpty ? trimmed : stored.recipient.fullSubtitle,
     );
     _ledger.addTransaction(record);
-    _ledger.addNotification(
-      title: record.title,
-      kind: NotificationKind.transaction,
-      transactionId: record.id,
-    );
+    _ledger.addNotification(title: record.title, kind: NotificationKind.transaction, transactionId: record.id);
     if (!settlesInstantly) _ledger.settleLater(record.id);
     _ledger.notifyChanged();
-    return _entry(
-      key,
-      'transfer|$previewId|$trimmed',
-      record,
-      debits: [preview.total],
-    );
+    return _entry(key, 'transfer|$previewId|$trimmed', record, debits: [preview.total]);
   }
 
   Future<_JournalEntry> _commitConversion({
@@ -485,13 +408,9 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   }) async {
     final quote = _quotes[quoteId];
     if (quote == null || quote.isExpired) {
-      throw const ZlApiException(
-        StepUpCopy.mockQuoteMissing,
-        code: ZlErrorCode.quoteExpired,
-      );
+      throw const ZlApiException(MockCopy.quoteMissing, code: ZlErrorCode.quoteExpired);
     }
-    if (auth == null &&
-        MockSwitches.sendOutcome.value == MockSendOutcome.stepUpRequired) {
+    if (auth == null && MockSwitches.sendOutcome.value == MockSendOutcome.stepUpRequired) {
       throw const ZlApiException(
         StepUpCopy.stepUpAgain,
         code: ZlErrorCode.stepUpRequired,
@@ -503,7 +422,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     if (auth != null) await _authorise(auth);
     _enforceOutcome();
     if (_ledger.wallet(quote.from.currency).balance < quote.from) {
-      throw const ZlApiException(StepUpCopy.mockConversionInsufficient);
+      throw const ZlApiException(MockCopy.conversionInsufficient);
     }
     _ledger.debit(quote.from);
     _ledger.credit(quote.to);
@@ -516,25 +435,13 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       reference: _ledger.nextReference(),
       fees: quote.fee,
       createdAt: DateTime.now(),
-      channel: quote.to.currency.isStablecoin
-          ? PaymentChannel.crypto
-          : PaymentChannel.bank,
+      channel: quote.to.currency.isStablecoin ? PaymentChannel.crypto : PaymentChannel.bank,
       counterAmount: quote.to,
     );
     _ledger.addTransaction(record);
-    _ledger.addNotification(
-      title: record.title,
-      kind: NotificationKind.transaction,
-      transactionId: record.id,
-    );
+    _ledger.addNotification(title: record.title, kind: NotificationKind.transaction, transactionId: record.id);
     _ledger.notifyChanged();
-    return _entry(
-      key,
-      'conversion|$quoteId',
-      record,
-      debits: [quote.from],
-      credits: [quote.to],
-    );
+    return _entry(key, 'conversion|$quoteId', record, debits: [quote.from], credits: [quote.to]);
   }
 
   _JournalEntry _entry(
@@ -544,8 +451,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     List<Money> debits = const [],
     List<Money> credits = const [],
   }) {
-    final lags =
-        MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit;
+    final lags = MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit;
     return _JournalEntry(
       key: key,
       requestHash: requestHash,
@@ -562,28 +468,22 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
     };
     final isCorrect = await _verifyPin(pin);
     if (!isCorrect) {
-      throw const ZlApiException(
-        StepUpCopy.pinIncorrect,
-        code: ZlErrorCode.pinIncorrect,
-      );
+      throw const ZlApiException(StepUpCopy.pinIncorrect, code: ZlErrorCode.pinIncorrect);
     }
   }
 
   void _enforceOutcome() {
     switch (MockSwitches.sendOutcome.value) {
       case MockSendOutcome.fail:
-        throw const ZlApiException(StepUpCopy.mockTransferFailed);
+        throw const ZlApiException(MockCopy.transferFailed);
       case MockSendOutcome.rateLimited:
         throw const ZlApiException(
-          StepUpCopy.mockTransferFailed,
+          MockCopy.transferFailed,
           code: ZlErrorCode.rateLimited,
           details: {'retryAfter': _retryAfterSeconds},
         );
       case MockSendOutcome.limitExceeded:
-        throw const ZlApiException(
-          StepUpCopy.mockLimitExceeded,
-          code: ZlErrorCode.limitExceeded,
-        );
+        throw const ZlApiException(MockCopy.limitExceeded, code: ZlErrorCode.limitExceeded);
       case MockSendOutcome.approve:
       case MockSendOutcome.timeoutAfterCommit:
       case MockSendOutcome.stepUpRequired:
@@ -593,10 +493,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
 
   void _requireChannelEnabled(PaymentChannel channel) {
     if (MockSwitches.disabledChannels.value.contains(channel)) {
-      throw const ZlApiException(
-        StepUpCopy.mockChannelDisabled,
-        code: ZlErrorCode.channelDisabled,
-      );
+      throw const ZlApiException(MockCopy.channelDisabled, code: ZlErrorCode.channelDisabled);
     }
   }
 
@@ -633,10 +530,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
   }
 
   Future<void> _persistJournal() {
-    return _store.write(
-      _journalKey,
-      jsonEncode([for (final entry in _journal.values) entry.toJson()]),
-    );
+    return _store.write(_journalKey, jsonEncode([for (final entry in _journal.values) entry.toJson()]));
   }
 
   ExchangeRate _rate(Currency base, Currency other) {
@@ -658,9 +552,7 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
       from: base,
       to: other,
       rate: rate,
-      change24h: bothDollar
-          ? 0.0
-          : double.parse((stable ? change / 4 : change).toStringAsFixed(2)),
+      change24h: bothDollar ? 0.0 : double.parse((stable ? change / 4 : change).toStringAsFixed(2)),
       sparkline: bothDollar ? List<double>.filled(24, rate) : points,
     );
   }
@@ -720,9 +612,6 @@ class MockWalletRepository implements WalletRepository, MockDepositSource {
 
   String _hex(int length) {
     const alphabet = '0123456789abcdef';
-    return List<String>.generate(
-      length,
-      (_) => alphabet[_random.nextInt(16)],
-    ).join();
+    return List<String>.generate(length, (_) => alphabet[_random.nextInt(16)]).join();
   }
 }

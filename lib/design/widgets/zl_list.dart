@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/zl_divider.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
-import 'package:zolan/design/widgets/zl_switch.dart';
 
 class ZlRowIcon extends StatelessWidget {
   const ZlRowIcon(this.icon, {super.key, this.color, this.background});
@@ -59,7 +57,8 @@ class ZlListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final trail = trailing ?? (onTap != null && showsChevron ? ZlIcon(ZlIcons.chevronRight, color: c.inkPlaceholder) : null);
+    final trail =
+        trailing ?? (onTap != null && showsChevron ? ZlIcon(ZlIcons.chevronRight, color: c.inkPlaceholder) : null);
     final text = Padding(
       padding: EdgeInsets.symmetric(vertical: isDense ? ZlSpace.s2h : 14),
       child: Column(
@@ -114,37 +113,6 @@ class ZlListRow extends StatelessWidget {
   }
 }
 
-class ZlToggleRow extends StatelessWidget {
-  const ZlToggleRow({
-    super.key,
-    required this.title,
-    required this.isOn,
-    required this.onChanged,
-    this.subtitle,
-    this.leading,
-    this.showsDivider = false,
-  });
-
-  final String title;
-  final String? subtitle;
-  final Widget? leading;
-  final bool isOn;
-  final ValueChanged<bool>? onChanged;
-  final bool showsDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    return ZlListRow(
-      title: title,
-      subtitle: subtitle,
-      leading: leading,
-      showsDivider: showsDivider,
-      trailing: ZlSwitch(label: title, isOn: isOn, onChanged: onChanged),
-      onTap: onChanged == null ? null : () => onChanged!(!isOn),
-    );
-  }
-}
-
 class ZlSectionHeader extends StatelessWidget {
   const ZlSectionHeader({super.key, required this.title, this.action, this.onAction});
 
@@ -193,7 +161,9 @@ class ZlDetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+      decoration: BoxDecoration(
+        border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
         child: Row(
@@ -218,48 +188,4 @@ class ZlDetailRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class ZlCopyRow extends StatelessWidget {
-  const ZlCopyRow({super.key, required this.label, required this.value, required this.onCopy, this.showsDivider = true});
-
-  final String label;
-  final String value;
-  final VoidCallback onCopy;
-  final bool showsDivider;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: context.type.bodyMedium.copyWith(color: c.inkMuted)),
-                  const SizedBox(height: 2),
-                  Text(value, style: context.type.bodyLgBold),
-                ],
-              ),
-            ),
-            const SizedBox(width: ZlSpace.s3),
-            ZlPressable.text(onTap: onCopy, child: ZlIcon(ZlIcons.copy, color: c.brand)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ZlListGroupDivider extends StatelessWidget {
-  const ZlListGroupDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) => const ZlDivider();
 }

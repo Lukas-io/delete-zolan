@@ -34,6 +34,7 @@ import 'package:zolan/model/home/home_snapshot.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 import 'package:zolan/view/home/widgets/home_verify_banner.dart';
 
+// TODO(design): N10 loading and error states for balances and transactions
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 

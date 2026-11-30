@@ -6,13 +6,9 @@ import 'package:zolan/model/common/money.dart';
 
 abstract final class ZlFormat {
   static String amount(double value, {int decimals = 2}) {
-    final format = NumberFormat.decimalPatternDigits(
-      locale: ZlLocale.tag,
-      decimalDigits: decimals,
-    );
+    final format = NumberFormat.decimalPatternDigits(locale: ZlLocale.tag, decimalDigits: decimals);
     final text = format.format(value.abs());
-    final isZeroAfterRounding =
-        double.parse(value.abs().toStringAsFixed(decimals)) == 0;
+    final isZeroAfterRounding = double.parse(value.abs().toStringAsFixed(decimals)) == 0;
     return value < 0 && !isZeroAfterRounding ? '-$text' : text;
   }
 
@@ -22,8 +18,6 @@ abstract final class ZlFormat {
     final suffix = showCode ? ' ${value.currency.code}' : '';
     return '$sign${value.currency.symbol}$body$suffix';
   }
-
-  static String moneyWithCode(Money value) => money(value, showCode: true);
 
   static String plain(Money value) {
     return amount(value.amount, decimals: value.currency.decimals);
@@ -40,19 +34,9 @@ abstract final class ZlFormat {
     return '$sign${_trim(absolute)}';
   }
 
-  static String compactMoney(Money value) {
-    final sign = value.isNegative ? '-' : '';
-    return '$sign${value.currency.symbol}${compact(value.abs().amount)}';
-  }
-
   static String signedMoney(Money value, {bool credit = true}) {
     final sign = credit ? '+' : '-';
     return '$sign${money(value.abs())}';
-  }
-
-  static String percent(double value, {bool signed = true, int decimals = 2}) {
-    final sign = signed && value > 0 ? '+' : '';
-    return '$sign${_localized(value.toStringAsFixed(decimals))}%';
   }
 
   static String rate(double value) {
@@ -78,10 +62,6 @@ abstract final class ZlFormat {
     return _dateFormat('d MMM yyyy, h:mm a', (tag) => DateFormat.yMMMd(tag).add_jm()).format(value);
   }
 
-  static String monthYear(DateTime value) {
-    return _dateFormat('MMMM yyyy', DateFormat.yMMMM).format(value);
-  }
-
   static String monthYearShort(DateTime value) {
     return _dateFormat('MMM yyyy', DateFormat.yMMM).format(value);
   }
@@ -95,6 +75,20 @@ abstract final class ZlFormat {
     return '${value.day}${_ordinalSuffix(value.day)} ${monthYearShort(value)}';
   }
 
+  static String ordinalDateTime(DateTime value) => '${ordinalDate(value)}, ${time(value)}';
+
+  static String wholeOrFraction(double value) {
+    final isWhole = double.parse(value.toStringAsFixed(2)) == value.roundToDouble();
+    return amount(value, decimals: isWhole ? 0 : 2);
+  }
+
+  static String symbolAmount(Money value) => '${value.currency.symbol}${wholeOrFraction(value.amount)}';
+
+  static String inverseRate(Currency from, Currency to, double rate) {
+    final perUnit = rate == 0 ? 0.0 : 1 / rate;
+    return '${to.symbol}1 = ${from.symbol}${amount(perUnit)}';
+  }
+
   static String relativeDay(DateTime value, {DateTime? now}) {
     final reference = now ?? DateTime.now();
     final today = DateTime(reference.year, reference.month, reference.day);
@@ -102,20 +96,6 @@ abstract final class ZlFormat {
     final difference = today.difference(day).inDays;
     if (difference == 0) return 'Today';
     if (difference == 1) return 'Yesterday';
-    return date(value);
-  }
-
-  static String relativeTime(DateTime value, {DateTime? now}) {
-    final reference = now ?? DateTime.now();
-    final difference = reference.difference(value);
-    if (difference.inSeconds < 60) return 'Just now';
-    if (difference.inMinutes < 60) return '${difference.inMinutes}m ago';
-    if (difference.inHours < 24 && value.day == reference.day) {
-      return '${difference.inHours}h ago';
-    }
-    if (relativeDay(value, now: reference) == 'Yesterday') {
-      return 'Yesterday, ${time(value)}';
-    }
     return date(value);
   }
 
@@ -136,34 +116,11 @@ abstract final class ZlFormat {
     return formatted.isEmpty ? dial : '$dial $formatted';
   }
 
-  static String maskedPhone(String dialCode, String number) {
-    final digits = number.replaceAll(RegExp(r'\D'), '');
-    final dial = dialCode.startsWith('+') ? dialCode : '+$dialCode';
-    if (digits.length <= 3) return '$dial $digits';
-    return '$dial ••• ••• ${digits.substring(digits.length - 3)}';
-  }
-
-  static String maskedEmail(String email) {
-    final at = email.indexOf('@');
-    if (at <= 1) return email;
-    return '${email[0]}•••${email.substring(at)}';
-  }
-
   static String initials(String name, {int max = 2}) {
-    final parts = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .toList();
+    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
     if (parts.isEmpty) return '';
-    final letters = parts.length == 1
-        ? parts.first[0]
-        : parts.take(max).map((part) => part[0]).join();
+    final letters = parts.length == 1 ? parts.first[0] : parts.take(max).map((part) => part[0]).join();
     return letters.toUpperCase();
-  }
-
-  static String currencyLabel(Currency currency) {
-    return '${currency.code} · ${currency.name}';
   }
 
   static String decimalSeparator() => NumberFormat.decimalPattern(ZlLocale.tag).symbols.DECIMAL_SEP;

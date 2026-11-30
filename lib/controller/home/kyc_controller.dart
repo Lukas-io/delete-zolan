@@ -10,6 +10,7 @@ class KycController extends GetxController {
   KycController(this._users);
 
   static const String thirdPartyDocumentType = 'BVN';
+  // TODO(api): hard-coded BVN, the KYC questionnaire sends the real document
   static const String thirdPartyIdNumber = '22134098761';
   static const Duration watchInterval = Duration(seconds: 3);
 
@@ -49,6 +50,7 @@ class KycController extends GetxController {
   void _apply(KycStatus next) {
     status.value = next;
     _watch?.cancel();
+    // TODO(api): the mock auto-verifies after a delay, the server decides the KYC tier
     if (next == KycStatus.pending && !_isClosed) _watch = Timer(watchInterval, _poll);
   }
 

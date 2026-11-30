@@ -21,6 +21,7 @@ import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({super.key});
@@ -29,12 +30,13 @@ class DevicesScreen extends StatefulWidget {
   State<DevicesScreen> createState() => _DevicesScreenState();
 }
 
-class _DevicesScreenState extends State<DevicesScreen> {
+class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<DevicesScreen> {
   final DevicesController _controller = Get.find<DevicesController>();
 
   @override
   void initState() {
     super.initState();
+    listenForNotices(_controller.notice);
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 
@@ -100,17 +102,12 @@ class _DevicesScreenState extends State<DevicesScreen> {
 
   Widget _list() {
     final others = _controller.others;
-    final current = _controller.items
-        .where((device) => device.isCurrent)
-        .toList();
+    final current = _controller.items.where((device) => device.isCurrent).toList();
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
       children: [
-        for (var i = 0; i < current.length; i++)
-          _currentRow(current[i]).zlEnter(context, index: i),
+        for (var i = 0; i < current.length; i++) _currentRow(current[i]).zlEnter(context, index: i),
         if (others.isEmpty)
           const ZlEmptyState(
             icon: ZlIcons.phone,
@@ -121,18 +118,10 @@ class _DevicesScreenState extends State<DevicesScreen> {
           for (var i = 0; i < others.length; i++)
             KeyedSubtree(
               key: ValueKey(others[i].id),
-              child: _DeviceRow(
-                device: others[i],
-                onRevoke: () => _revoke(others[i]),
-              ).zlEnter(context, index: i + 1),
+              child: _DeviceRow(device: others[i], onRevoke: () => _revoke(others[i])).zlEnter(context, index: i + 1),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              ZlSpace.gutter,
-              ZlSpace.s4,
-              ZlSpace.gutter,
-              0,
-            ),
+            padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, 0),
             child: ZlButton(
               label: DeviceCopy.revokeOthers,
               variant: ZlButtonVariant.destructive,
@@ -151,14 +140,8 @@ class _DevicesScreenState extends State<DevicesScreen> {
         _DeviceRow(device: device),
         if (device.notice != null)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZlSpace.gutter,
-              vertical: ZlSpace.s2,
-            ),
-            child: ZlNotice(
-              message: device.notice!,
-              tone: ZlNoticeTone.warning,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter, vertical: ZlSpace.s2),
+            child: ZlNotice(message: device.notice!, tone: ZlNoticeTone.warning),
           ),
       ],
     );
@@ -189,12 +172,7 @@ class _DeviceRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           child: Center(
-            child: Text(
-              DeviceCopy.revoke,
-              style: context.type.bodyMedium.copyWith(
-                color: context.colors.danger,
-              ),
-            ),
+            child: Text(DeviceCopy.revoke, style: context.type.bodyMedium.copyWith(color: context.colors.danger)),
           ),
         ),
       ),
@@ -203,9 +181,7 @@ class _DeviceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lastSeen = DeviceCopy.lastSeen(
-      DateTime.now().difference(device.lastSeen),
-    );
+    final lastSeen = DeviceCopy.lastSeen(DateTime.now().difference(device.lastSeen));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
       child: ZlListRow(

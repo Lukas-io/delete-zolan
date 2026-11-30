@@ -11,6 +11,7 @@ import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/view/payment/widgets/payment_failure_text.dart';
 
 class PaymentPinScreen extends StatefulWidget {
   const PaymentPinScreen({super.key, required this.channel});
@@ -41,7 +42,7 @@ class _PaymentPinScreenState extends State<PaymentPinScreen> {
       case PaymentStatus.wrongPin:
       case PaymentStatus.stepUpRequired:
         setState(() {
-          _error = result.message;
+          _error = paymentFailureText(result);
           _errorSignal++;
         });
         _pad.currentState?.clear();

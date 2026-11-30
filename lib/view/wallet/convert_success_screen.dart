@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
@@ -26,7 +27,7 @@ class ConvertSuccessScreen extends StatelessWidget {
         art: const WalletArt(WalletArtKind.convert),
         title: isProcessing ? StepUpCopy.convertProcessingTitle : WalletCopy.convertSuccessTitle,
         body: isProcessing ? StepUpCopy.convertProcessingBody : WalletCopy.convertSuccessBody,
-        primaryLabel: WalletCopy.done,
+        primaryLabel: Copy.done,
         onPrimary: finish,
       ),
     ).shielded('convert_success');

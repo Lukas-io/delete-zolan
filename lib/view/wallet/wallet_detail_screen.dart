@@ -6,10 +6,10 @@ import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
-import 'package:zolan/core/services/wallet/wallet_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_step_pager.dart';
@@ -37,7 +37,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
-import 'package:zolan/view/wallet/widgets/verify_sheet.dart';
+import 'package:zolan/view/wallet/widgets/account_created_sheet.dart';
 import 'package:zolan/view/wallet/widgets/wallet_transaction_row.dart';
 
 class WalletDetailScreen extends StatefulWidget {
@@ -373,7 +373,7 @@ class _BalancePage extends StatelessWidget {
     final details = wallet.accountDetails;
     if (details == null) return wallet.currency.accountActionLabel;
     final address = details.walletAddress;
-    return address != null ? WalletFormat.shortAddress(address) : (details.accountNumber ?? '');
+    return address != null ? ZlFormat.shortAddress(address, edge: 5) : (details.accountNumber ?? '');
   }
 
   @override

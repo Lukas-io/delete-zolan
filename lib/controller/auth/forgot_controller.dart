@@ -1,48 +1,59 @@
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/auth_forgot_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
+import 'package:zolan/core/services/zl_resend_countdown.dart';
+import 'package:zolan/core/validation/zl_email.dart';
+import 'package:zolan/core/validation/zl_password.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/zl_field_failure.dart';
+
+class ForgotResend {
+  const ForgotResend.sent() : failureMessage = null;
+
+  const ForgotResend.failed(String this.failureMessage);
+
+  final String? failureMessage;
+
+  bool get sent => failureMessage == null;
+}
 
 class ForgotController extends GetxController {
   ForgotController(this._repository);
 
-  static const Duration resendWindow = Duration(seconds: 30);
-  static const int minPasswordLength = 8;
   static const int codeLength = 6;
   static const String _scopeName = 'forgot';
-
-  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final SessionRepository _repository;
 
   final RxString email = ''.obs;
   final RxString password = ''.obs;
   final RxString confirmPassword = ''.obs;
-  final Rxn<String> emailError = Rxn<String>();
-  final Rxn<String> otpError = Rxn<String>();
+  final Rxn<ZlFieldFailure> emailError = Rxn<ZlFieldFailure>();
+  final Rxn<ZlFieldFailure> otpError = Rxn<ZlFieldFailure>();
   final RxBool isEmailTouched = false.obs;
-  final Rxn<String> resetError = Rxn<String>();
+  final Rxn<ZlFieldFailure> resetError = Rxn<ZlFieldFailure>();
   final Rx<LoadState> requestState = LoadState.idle.obs;
   final Rx<LoadState> verifyState = LoadState.idle.obs;
   final Rx<LoadState> resetState = LoadState.idle.obs;
-  final Rxn<DateTime> resendUntil = Rxn<DateTime>();
+  final ZlResendCountdown resend = ZlResendCountdown();
   final RxBool isResending = false.obs;
 
   String _code = '';
 
-  bool get isEmailValid => _emailPattern.hasMatch(email.value);
+  bool get isEmailValid => ZlEmail.isValid(email.value);
 
-  String? get shownEmailError {
+  ZlFieldFailure? get shownEmailError {
     if (emailError.value != null) return emailError.value;
-    if (isEmailTouched.value && email.value.isNotEmpty && !isEmailValid) return AuthForgotCopy.emailInvalid;
+    if (isEmailTouched.value && email.value.isNotEmpty && !isEmailValid) {
+      return const ZlFieldFailure(ZlFieldIssue.emailInvalid);
+    }
     return null;
   }
 
   bool get canRequest => isEmailValid && emailError.value == null && requestState.value != LoadState.loading;
 
-  bool get isPasswordLongEnough => password.value.length >= minPasswordLength;
+  bool get isPasswordLongEnough => ZlPassword.meetsMinimum(password.value);
 
   bool get passwordsMatch => password.value == confirmPassword.value;
 
@@ -57,7 +68,7 @@ class ForgotController extends GetxController {
       passwordsMatch &&
       resetState.value != LoadState.loading;
 
-  bool get isCountingDown => resendUntil.value?.isAfter(DateTime.now()) ?? false;
+  bool get isCountingDown => resend.isActive;
 
   @override
   void onInit() {
@@ -83,7 +94,7 @@ class ForgotController extends GetxController {
     requestState.value = LoadState.idle;
     verifyState.value = LoadState.idle;
     resetState.value = LoadState.idle;
-    resendUntil.value = null;
+    resend.clear();
   }
 
   void touchEmail() => isEmailTouched.value = true;
@@ -116,7 +127,7 @@ class ForgotController extends GetxController {
       _startCountdown();
       return true;
     } on ZlApiException {
-      emailError.value = AuthForgotCopy.emailInvalid;
+      emailError.value = const ZlFieldFailure(ZlFieldIssue.emailInvalid);
       requestState.value = LoadState.failed;
       return false;
     }
@@ -132,21 +143,21 @@ class ForgotController extends GetxController {
       verifyState.value = LoadState.loaded;
       return true;
     }
-    otpError.value = AuthForgotCopy.otpIncorrect;
+    otpError.value = const ZlFieldFailure(ZlFieldIssue.otpIncorrect);
     verifyState.value = LoadState.failed;
     return false;
   }
 
-  Future<({bool sent, String message})?> resendCode() async {
+  Future<ForgotResend?> resendCode() async {
     if (isCountingDown || isResending.value) return null;
     isResending.value = true;
     otpError.value = null;
     try {
       await _repository.requestPasswordReset(email.value);
       _startCountdown();
-      return (sent: true, message: AuthForgotCopy.resendSent);
+      return const ForgotResend.sent();
     } on ZlApiException catch (error) {
-      return (sent: false, message: error.message);
+      return ForgotResend.failed(error.message);
     } finally {
       isResending.value = false;
     }
@@ -162,13 +173,13 @@ class ForgotController extends GetxController {
       resetState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {
-      resetError.value = error.message;
+      resetError.value = ZlFieldFailure.server(error.message);
       resetState.value = LoadState.failed;
       return false;
     }
   }
 
-  void _startCountdown() => resendUntil.value = DateTime.now().add(resendWindow);
+  void _startCountdown() => resend.start();
 
   @override
   void onClose() {

@@ -6,24 +6,25 @@ abstract final class GuardCopy {
   static const String channelUnavailable = 'Unavailable';
 
   static const String deviceRestrictedTitle = 'This device is restricted';
-  static const String deviceRestrictedBody = 'Money actions are not available on this device. Contact support if you think this is a mistake.';
+  static const String deviceRestrictedBody =
+      'Money actions are not available on this device. Contact support if you think this is a mistake.';
 
   static const String unavailableTitle = 'Could not check your access';
-  static const String unavailableBody = 'We could not confirm what you can do right now. Check your connection and try again.';
-  static const String retry = 'Try again';
+  static const String unavailableBody =
+      'We could not confirm what you can do right now. Check your connection and try again.';
 
   static const String maintenanceTitle = 'Zolan is down for maintenance';
   static const String maintenanceBody = 'We are making improvements. Please try again shortly.';
 
   static const String updateTitle = 'Update Zolan to continue';
-  static const String updateBody = 'This version is no longer supported. Install the latest version from the official store.';
+  static const String updateBody =
+      'This version is no longer supported. Install the latest version from the official store.';
   static const String updateAction = 'Update';
-
-  static const String close = 'Close';
 
   static const String integritySuspicious = 'This device looks unusual. Some features may be limited.';
   static const String integrityCompromised = 'This device is rooted or jailbroken, which puts your money at risk.';
-  static const String integrityTampered = 'This copy of Zolan has been modified. Install it again from the official store.';
+  static const String integrityTampered =
+      'This copy of Zolan has been modified. Install it again from the official store.';
   static const String restrictedBanner = 'This device is restricted. Money actions are not available.';
 
   static String integrityBanner(IntegrityLevel level) => switch (level) {

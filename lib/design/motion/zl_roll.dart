@@ -1,17 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/design/format/zl_numbers.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
-
-class ZlCount extends StatelessWidget {
-  const ZlCount({super.key, required this.value, required this.style});
-
-  final int value;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) => ZlRoll(text: ZlNumbers.grouped(value), style: style);
-}
 
 class ZlRoll extends StatelessWidget {
   const ZlRoll({super.key, required this.text, required this.style, this.maxLines = 1});
@@ -44,7 +33,8 @@ class ZlRoll extends StatelessWidget {
     );
   }
 
-  Widget _fit(Widget child) => FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
+  Widget _fit(Widget child) =>
+      FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: child);
 }
 
 class _RollGlyph extends StatefulWidget {

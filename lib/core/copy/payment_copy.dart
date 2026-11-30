@@ -4,14 +4,11 @@ import 'package:zolan/model/common/payment_channel.dart';
 abstract final class PaymentCopy {
   static const String homeTitle = 'Payment';
   static const String bankTitle = 'Bank Account';
-  static const String bankBody =
-      "Send money directly to your recipient's bank account.";
+  static const String bankBody = "Send money directly to your recipient's bank account.";
   static const String alipayTitle = 'Alipay';
-  static const String alipayBody =
-      'Send funds to your Alipay using an Alipay ID or QR Code.';
+  static const String alipayBody = 'Send funds to your Alipay using an Alipay ID or QR Code.';
   static const String wechatTitle = 'WeChat';
-  static const String wechatBody =
-      'Send funds to your WeChat using an ID(username) or a QR Code.';
+  static const String wechatBody = 'Send funds to your WeChat using an ID(username) or a QR Code.';
 
   static const String recipientTitle = 'Who are you sending to?';
   static const String searchPlaceholder = Copy.search;
@@ -44,8 +41,7 @@ abstract final class PaymentCopy {
   static const String accountNumberPlaceholder = 'Account number';
   static const String accountName = 'Account name';
   static const String accountNamePlaceholder = 'Account name';
-  static const String alipayIdLabel =
-      'Alipay ID (Phone number or email linked to Alipay)';
+  static const String alipayIdLabel = 'Alipay ID (Phone number or email linked to Alipay)';
   static const String alipayIdPlaceholder = 'Alipay ID';
   static const String wechatIdLabel = 'WeChat ID (@username)';
   static const String wechatIdPlaceholder = 'WeChat ID';
@@ -53,7 +49,6 @@ abstract final class PaymentCopy {
   static const String uploadQr = 'Upload QR Code';
   static const String uploadQrHint = 'PDF, JPEG, or PNG less than 5MB';
   static const String saveBeneficiary = 'Save beneficiary';
-  static const String continueLabel = Copy.continueLabel;
 
   static const String amountTitle = 'Amount to Send';
   static const String todaysRate = "Today's rate";
@@ -72,15 +67,11 @@ abstract final class PaymentCopy {
   static const String pinTitle = 'Enter your PIN to approve transaction';
 
   static const String successTitle = 'Transfer successful!';
-  static const String successBody =
-      "Your money has been sent successfully to the recipient's bank account.";
+  static const String successBody = "Your money has been sent successfully to the recipient's bank account.";
   static const String submittedTitle = 'Transfer submitted';
-  static const String done = Copy.done;
   static const String shareReceipt = 'Share receipt';
   static const String failedTitle = 'Transaction failed';
-  static const String failedBody =
-      "We couldn't complete your transfer. Please try again.";
-  static const String tryAgain = Copy.tryAgain;
+  static const String failedBody = "We couldn't complete your transfer. Please try again.";
 
   static String balance(String amount) => 'Balance:$amount';
 
@@ -108,18 +99,13 @@ abstract final class PaymentCopy {
     };
   }
 
-  static String idLabel(PaymentChannel channel) =>
-      channel == PaymentChannel.wechat ? wechatIdLabel : alipayIdLabel;
+  static String idLabel(PaymentChannel channel) => channel == PaymentChannel.wechat ? wechatIdLabel : alipayIdLabel;
 
   static String idPlaceholder(PaymentChannel channel) {
-    return channel == PaymentChannel.wechat
-        ? wechatIdPlaceholder
-        : alipayIdPlaceholder;
+    return channel == PaymentChannel.wechat ? wechatIdPlaceholder : alipayIdPlaceholder;
   }
 
-  static String reviewIdLabel(PaymentChannel channel) =>
-      channel == PaymentChannel.wechat ? 'WeChat ID' : 'Alipay ID';
+  static String reviewIdLabel(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat ID' : 'Alipay ID';
 
-  static String reviewMethod(PaymentChannel channel) =>
-      channel == PaymentChannel.wechat ? 'WeChat' : channel.label;
+  static String reviewMethod(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat' : channel.label;
 }

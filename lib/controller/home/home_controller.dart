@@ -23,6 +23,7 @@ class HomeController extends GetxController {
   final Rxn<HomeSnapshot> snapshot = Rxn<HomeSnapshot>();
   final Rx<KycStatus> kycStatus = KycStatus.unverified.obs;
   final RxString firstName = ''.obs;
+  // TODO(rebuild): phase 0b, one balance visibility preference shared with WalletController
   final RxBool isBalanceHidden = false.obs;
 
   Timer? _kycWatch;

@@ -7,6 +7,7 @@ import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class SignupEmailStep extends StatefulWidget {
   const SignupEmailStep({super.key});
@@ -64,7 +65,7 @@ class _SignupEmailStepState extends State<SignupEmailStep> with SignupStepAction
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],
-            error: _controller.emailError,
+            error: signupFieldText(_controller.emailError),
             onChanged: _controller.setEmail,
             onSubmitted: (_) => _next(),
           ),

@@ -98,7 +98,13 @@ extension ZlEnter on Widget {
     final delay = ZlMotion.sectionStep * index.clamp(0, ZlMotion.sectionMaxSteps);
     return animate(value: isActive ? 0 : 1, target: 1)
         .fadeIn(duration: ZlMotion.sectionEnter, delay: delay, curve: ZlMotion.fadeCurve)
-        .moveY(begin: ZlMotion.sectionRise, end: 0, duration: ZlMotion.sectionEnter, delay: delay, curve: ZlMotion.glideCurve);
+        .moveY(
+          begin: ZlMotion.sectionRise,
+          end: 0,
+          duration: ZlMotion.sectionEnter,
+          delay: delay,
+          curve: ZlMotion.glideCurve,
+        );
   }
 }
 
@@ -292,11 +298,7 @@ class _ZlRevealSize extends StatelessWidget {
       child: child,
       builder: (context, child) => ClipRect(
         clipBehavior: animation.isCompleted ? Clip.none : Clip.hardEdge,
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: math.max(animation.value, 0.0),
-          child: child,
-        ),
+        child: Align(alignment: Alignment.topCenter, heightFactor: math.max(animation.value, 0.0), child: child),
       ),
     );
   }
@@ -323,29 +325,6 @@ class ZlMorph extends StatelessWidget {
       curve: ZlMotion.springSmooth,
       alignment: alignment,
       clipBehavior: clipBehavior,
-      child: child,
-    );
-  }
-}
-
-class ZlGrowBar extends StatelessWidget {
-  const ZlGrowBar({super.key, required this.share, required this.child});
-
-  final double share;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: share.clamp(0.0, 1.0)),
-      duration: ZlMotion.of(context, ZlMotion.morph),
-      curve: ZlMotion.springSmooth,
-      builder: (context, value, child) => FractionallySizedBox(
-        alignment: AlignmentDirectional.centerStart,
-        widthFactor: value.clamp(0.0, 1.0),
-        heightFactor: 1,
-        child: child,
-      ),
       child: child,
     );
   }

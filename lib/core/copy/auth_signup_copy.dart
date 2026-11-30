@@ -1,7 +1,6 @@
 abstract final class AuthSignupCopy {
   static const String supporting =
       'Create your account to save your business profile and manage cross-border payments.';
-  static const String continueLabel = 'Continue';
   static const String genericError = 'Something went wrong. Please try again.';
 
   static const String nationalityTitle = 'Nationality';
@@ -30,11 +29,9 @@ abstract final class AuthSignupCopy {
   static const String phonePlaceholder = 'Phone Number';
   static const String phoneInvalid = 'Enter a valid phone number';
   static const String dialSheetTitle = 'Select country code';
-  static const String searchPlaceholder = 'Search';
 
   static const String passwordTitle = 'Create password';
   static const String passwordLabel = 'Password';
-  static const String passwordPlaceholder = 'Password';
   static const String confirmPasswordLabel = 'Confirm Password';
   static const String confirmPasswordPlaceholder = 'Confirm Password';
   static const String passwordMismatch = 'Passwords do not match';
@@ -51,7 +48,6 @@ abstract final class AuthSignupCopy {
 
   static const String successTitle = 'PIN created successfully';
   static const String successBody = 'Your transaction PIN is ready.';
-  static const String done = 'Done';
 
   static String otpSubtitle(String email) => 'Enter the 6-digit code that was sent to your $email';
 

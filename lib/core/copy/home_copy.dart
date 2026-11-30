@@ -20,7 +20,6 @@ abstract final class HomeCopy {
   static const String noNotifications = 'No notifications';
   static const String noNotificationsBody = 'Your notifications will appear here';
   static const String transactionsTitle = 'Transactions';
-  static const String search = 'Search';
   static const String filters = 'Filters';
   static const String currency = 'Currency';
   static const String type = 'Type';
@@ -39,7 +38,6 @@ abstract final class HomeCopy {
   static const String from = 'From';
   static const String to = 'To';
   static const String datePlaceholder = 'DD-MM-YYYY';
-  static const String clearAll = 'Clear all';
   static const String applyFilter = 'Apply Filter';
   static const String transactionSummary = 'Transactions summary';
   static const String recipient = 'Recipient';

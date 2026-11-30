@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
 import 'package:zolan/core/copy/auth_forgot_copy.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -11,6 +12,7 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class ForgotNewPasswordScreen extends StatefulWidget {
   const ForgotNewPasswordScreen({super.key});
@@ -38,7 +40,7 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
       ZlNav.go(context, AuthRoutes.forgotSuccess);
       return;
     }
-    final message = _controller.resetError.value;
+    final message = forgotFieldText(_controller.resetError.value);
     if (message != null) ZlToast.error(message);
   }
 
@@ -49,7 +51,7 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
       subtitle: const Text(AuthForgotCopy.newPasswordSubtitle),
       bottom: Obx(
         () => ZlButton(
-          label: AuthForgotCopy.continueLabel,
+          label: Copy.continueLabel,
           isLoading: _controller.resetState.value == LoadState.loading,
           onPressed: _controller.canReset ? _submit : null,
         ),

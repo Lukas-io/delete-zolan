@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 enum OnboardingExit { createAccount, logIn }
@@ -17,13 +15,12 @@ class OnboardingController extends GetxController {
 
   final SessionController _session;
 
-  final PageController pages = PageController(initialPage: firstPage);
+  final RxInt advanceTick = 0.obs;
   final RxInt page = 0.obs;
   final Rx<LoadState> state = LoadState.idle.obs;
   final Rxn<OnboardingExit> exit = Rxn<OnboardingExit>();
 
   Timer? _timer;
-  int _position = firstPage;
   Duration _pageDuration = Duration.zero;
   bool _isHeld = false;
 
@@ -50,7 +47,6 @@ class OnboardingController extends GetxController {
   }
 
   void onPageChanged(int index) {
-    _position = index;
     page.value = index % pageCount;
     _schedule();
   }
@@ -76,15 +72,11 @@ class OnboardingController extends GetxController {
     _timer = Timer(autoAdvanceInterval, _advance);
   }
 
-  void _advance() {
-    if (!pages.hasClients) return;
-    pages.animateToPage(_position + 1, duration: _pageDuration, curve: ZlMotion.pageTurnCurve);
-  }
+  void _advance() => advanceTick.value++;
 
   @override
   void onClose() {
     _timer?.cancel();
-    pages.dispose();
     super.onClose();
   }
 }

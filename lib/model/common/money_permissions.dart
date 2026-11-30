@@ -1,7 +1,7 @@
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
-enum GuardedAction { send, convert, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
+enum GuardedAction { send, convert, withdraw, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
 
 class ActionPermission {
   const ActionPermission({
@@ -12,7 +12,11 @@ class ActionPermission {
     this.details = const {},
   });
 
-  const ActionPermission.allowed({this.disabledChannels = const {}}) : isAllowed = true, reason = null, message = null, details = const {};
+  const ActionPermission.allowed({this.disabledChannels = const {}})
+    : isAllowed = true,
+      reason = null,
+      message = null,
+      details = const {};
 
   final bool isAllowed;
   final ZlErrorCode? reason;

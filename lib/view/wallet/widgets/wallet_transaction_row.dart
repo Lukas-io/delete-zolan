@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/core/services/wallet/wallet_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -12,7 +11,13 @@ import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 
 class WalletTransactionRow extends StatelessWidget {
-  const WalletTransactionRow({super.key, required this.record, required this.perspective, this.onTap, this.showsDivider = true});
+  const WalletTransactionRow({
+    super.key,
+    required this.record,
+    required this.perspective,
+    this.onTap,
+    this.showsDivider = true,
+  });
 
   final TransactionRecord record;
   final Currency perspective;
@@ -38,7 +43,7 @@ class WalletTransactionRow extends StatelessWidget {
       final other = _isCredit ? record.amount.currency : record.counterAmount?.currency;
       return ZlAvatar(icon: ZlIcons.payment, badgeAsset: other?.flagAsset);
     }
-    if (record.isCredit) return ZlAvatar(initials: WalletFormat.initials(record.counterparty));
+    if (record.isCredit) return ZlAvatar(initials: ZlFormat.initials(record.counterparty));
     return const ZlAvatar(icon: ZlIcons.arrowUp);
   }
 
@@ -53,7 +58,9 @@ class WalletTransactionRow extends StatelessWidget {
         const SizedBox(width: ZlSpace.s3),
         Expanded(
           child: DecoratedBox(
-            decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+            decoration: BoxDecoration(
+              border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
               child: Row(
@@ -65,7 +72,10 @@ class WalletTransactionRow extends StatelessWidget {
                       children: [
                         Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
                         const SizedBox(height: ZlSpace.s1),
-                        Text(WalletFormat.ordinalDate(record.createdAt), style: context.type.body.copyWith(color: c.inkMuted)),
+                        Text(
+                          ZlFormat.ordinalDate(record.createdAt),
+                          style: context.type.body.copyWith(color: c.inkMuted),
+                        ),
                       ],
                     ),
                   ),
@@ -94,7 +104,10 @@ class WalletTransactionRow extends StatelessWidget {
         ),
       ],
     );
-    final body = ConstrainedBox(constraints: const BoxConstraints(minHeight: ZlSize.row), child: row);
+    final body = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: ZlSize.row),
+      child: row,
+    );
     return onTap == null ? body : ZlPressable.row(onTap: onTap, child: body);
   }
 }

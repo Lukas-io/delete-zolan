@@ -24,8 +24,8 @@ class HomeTxRow extends StatelessWidget {
     final t = transaction;
     final amountColor = t.isFailed ? c.inkSubtle : (t.isPending ? c.warning : (t.isCredit ? c.success : c.danger));
     final title = HomeFormat.titleOf(t);
-    final signed = HomeFormat.signed(t.amount, isCredit: t.isCredit);
-    final date = HomeFormat.date(t.createdAt);
+    final signed = ZlFormat.signedMoney(t.amount, credit: t.isCredit);
+    final date = ZlFormat.ordinalDate(t.createdAt);
     return HomeEntryRow(
       avatar: _usesInitials
           ? ZlAvatar(initials: ZlFormat.initials(t.counterparty))
@@ -39,7 +39,11 @@ class HomeTxRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(signed, textAlign: TextAlign.right, style: context.type.bodyBold.copyWith(color: amountColor)),
+          Text(
+            signed,
+            textAlign: TextAlign.right,
+            style: context.type.bodyBold.copyWith(color: amountColor),
+          ),
           if (t.isPending) ...[
             const SizedBox(height: ZlSpace.s1),
             Text(t.status.label, style: context.type.body.copyWith(color: c.warning)),

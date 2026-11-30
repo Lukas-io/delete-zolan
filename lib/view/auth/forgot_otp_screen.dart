@@ -14,6 +14,7 @@ import 'package:zolan/design/widgets/zl_otp_input.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class ForgotOtpScreen extends StatefulWidget {
   const ForgotOtpScreen({super.key});
@@ -51,7 +52,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
   Future<void> _resend() async {
     final result = await _controller.resendCode();
     if (result == null) return;
-    result.sent ? ZlToast.success(result.message) : ZlToast.error(result.message);
+    result.sent ? ZlToast.success(AuthForgotCopy.resendSent) : ZlToast.error(result.failureMessage!);
   }
 
   @override
@@ -69,7 +70,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
           child: Obx(
             () => ZlOtpInput(
               controller: _code,
-              error: _controller.otpError.value,
+              error: forgotFieldText(_controller.otpError.value),
               onChanged: _controller.codeChanged,
               onCompleted: _verify,
             ),
@@ -82,7 +83,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
             action: AuthForgotCopy.resendAction,
             onResend: _resend,
             countdownLabel: AuthForgotCopy.resendCountdown,
-            until: _controller.resendUntil.value,
+            until: _controller.resend.until.value,
           ),
         ),
       ],

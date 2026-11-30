@@ -4,6 +4,7 @@ import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
 import 'package:zolan/model/account/delete_reason.dart';
+import 'package:zolan/model/common/zl_field_failure.dart';
 
 class DeleteAccountController extends GetxController {
   DeleteAccountController(this._repository, this._session);
@@ -14,7 +15,7 @@ class DeleteAccountController extends GetxController {
   final Rxn<DeleteReason> reason = Rxn<DeleteReason>();
   final RxString otherText = ''.obs;
   final RxBool isDeleting = false.obs;
-  final RxnString pinError = RxnString();
+  final Rxn<ZlFieldFailure> pinError = Rxn<ZlFieldFailure>();
 
   bool get canContinue {
     final selected = reason.value;
@@ -39,7 +40,7 @@ class DeleteAccountController extends GetxController {
       return true;
     } on ZlApiException catch (error) {
       if (error.code.endsSession) return false;
-      pinError.value = error.message;
+      pinError.value = ZlFieldFailure.server(error.message);
       return false;
     } finally {
       isDeleting.value = false;

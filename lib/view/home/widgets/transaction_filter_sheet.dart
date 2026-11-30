@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -14,7 +16,6 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/home/date_range_option.dart';
 import 'package:zolan/model/home/transaction_type_option.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
-import 'package:zolan/view/home/widgets/home_format.dart';
 
 Future<TransactionFilter?> showTransactionFilterSheet(BuildContext context, TransactionFilter current) {
   return showZlSheet<TransactionFilter>(
@@ -54,7 +55,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
     super.dispose();
   }
 
-  static String _format(DateTime? value) => value == null ? '' : HomeFormat.filterDate(value);
+  static String _format(DateTime? value) => value == null ? '' : ZlFormat.numericDate(value);
 
   static DateRangeOption _rangeFor(DateTime? from, DateTime? to) {
     if (from == null && to == null) return DateRangeOption.allTime;
@@ -174,7 +175,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
           children: [
             Expanded(
               child: ZlButton(
-                label: HomeCopy.clearAll,
+                label: Copy.clearAll,
                 variant: ZlButtonVariant.secondary,
                 onPressed: () => widget.onApply(TransactionFilter.empty),
               ),

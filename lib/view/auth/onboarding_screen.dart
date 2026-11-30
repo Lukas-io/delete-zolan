@@ -26,18 +26,41 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final OnboardingController _controller = Get.find<OnboardingController>();
+  final PageController _pages = PageController(initialPage: OnboardingController.firstPage);
+  late final Worker _advanceWorker;
+  Duration _pageDuration = Duration.zero;
+  int _position = OnboardingController.firstPage;
   bool _hasInteracted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _advanceWorker = ever<int>(_controller.advanceTick, (_) => _advance());
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _controller.startAutoAdvance(ZlMotion.of(context, ZlMotion.pageTurn));
+    _pageDuration = ZlMotion.of(context, ZlMotion.pageTurn);
+    _controller.startAutoAdvance(_pageDuration);
   }
 
   @override
   void dispose() {
+    _advanceWorker.dispose();
     _controller.stopAutoAdvance();
+    _pages.dispose();
     super.dispose();
+  }
+
+  void _advance() {
+    if (!_pages.hasClients) return;
+    _pages.animateToPage(_position + 1, duration: _pageDuration, curve: ZlMotion.pageTurnCurve);
+  }
+
+  void _onPageChanged(int index) {
+    _position = index;
+    _controller.onPageChanged(index);
   }
 
   void _hold() {
@@ -64,7 +87,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [c.brand.withValues(alpha: OnboardingScreen.gradientTopAlpha), c.surface0],
+              colors: [
+                c.brand.withValues(alpha: OnboardingScreen.gradientTopAlpha),
+                c.surface0,
+              ],
               stops: const [0, OnboardingScreen.gradientEnd],
             ),
           ),
@@ -78,12 +104,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Expanded(
                     child: PageView.builder(
-                      controller: _controller.pages,
-                      onPageChanged: _controller.onPageChanged,
+                      controller: _pages,
+                      onPageChanged: _onPageChanged,
                       itemBuilder: (context, index) => OnboardingPage(
                         slide: OnboardingSlides.all[index % OnboardingSlides.count],
                         index: index,
-                        pages: _controller.pages,
+                        pages: _pages,
                         entersOnOpen: index == OnboardingController.firstPage && !_hasInteracted,
                       ),
                     ),

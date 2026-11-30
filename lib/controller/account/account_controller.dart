@@ -2,16 +2,17 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/account/verification_item.dart';
 
-class AccountController extends GetxController {
+class AccountController extends GetxController with ZlNotices {
   AccountController(this._users, this._session);
 
   final UserRepository _users;
   final SessionController _session;
 
+  // TODO(rebuild): phase 0b, profile is only SessionController.user forwarded
   Rxn<UserProfile> get profile => _session.user;
 
   List<VerificationItem> get verification {
@@ -23,7 +24,7 @@ class AccountController extends GetxController {
     try {
       _session.updateUser(await _users.getProfile());
     } on ZlApiException catch (error) {
-      ZlToast.error(error.message);
+      notifyFailure(error);
     }
   }
 }

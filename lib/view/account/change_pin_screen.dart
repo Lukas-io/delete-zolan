@@ -5,6 +5,8 @@ import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/model/account/pin_step.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class ChangePinScreen extends StatefulWidget {
   const ChangePinScreen({super.key});
@@ -13,12 +15,13 @@ class ChangePinScreen extends StatefulWidget {
   State<ChangePinScreen> createState() => _ChangePinScreenState();
 }
 
-class _ChangePinScreenState extends State<ChangePinScreen> {
+class _ChangePinScreenState extends State<ChangePinScreen> with ZlNoticeListener<ChangePinScreen> {
   final SecurityController _security = Get.find<SecurityController>();
 
   @override
   void initState() {
     super.initState();
+    listenForNotices(_security.notice);
     _security.resetPin();
   }
 
@@ -40,7 +43,7 @@ class _ChangePinScreenState extends State<ChangePinScreen> {
       return ZlPinScaffold(
         title: title,
         subtitle: subtitle,
-        error: _security.pinError.value,
+        error: accountFieldText(_security.pinError.value),
         errorSignal: _security.pinErrorCount.value,
         isLoading: _security.isCheckingPin.value,
         onChanged: _security.clearPinError,

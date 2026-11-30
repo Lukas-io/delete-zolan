@@ -42,5 +42,4 @@ abstract final class Copy {
   static const String phonePlaceholder = 'Enter phone number';
   static const String passwordLabel = 'Password';
   static const String passwordPlaceholder = 'Password';
-  static const String pullToRefresh = 'Pull to refresh';
 }

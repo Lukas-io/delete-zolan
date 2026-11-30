@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
@@ -13,6 +14,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_password_rules.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class SignupPasswordStep extends StatefulWidget {
   const SignupPasswordStep({super.key});
@@ -51,7 +53,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
       _controller.goNext();
       return;
     }
-    ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
+    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
     _controller.goTo(SignupStep.email);
   }
 
@@ -67,7 +69,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
             children: [
               ZlPasswordField(
                 label: AuthSignupCopy.passwordLabel,
-                placeholder: AuthSignupCopy.passwordPlaceholder,
+                placeholder: Copy.passwordPlaceholder,
                 controller: _password,
                 autofocus: true,
                 textInputAction: TextInputAction.next,
@@ -84,7 +86,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
                   focusNode: _confirmFocus,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
-                  error: _controller.confirmPasswordError,
+                  error: signupFieldText(_controller.confirmPasswordError),
                   onChanged: (value) => _controller.confirmPassword.value = value,
                   onSubmitted: (_) => _submit(),
                 ),

@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
@@ -19,7 +18,8 @@ import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
-class PaymentController extends GetxController {
+// TODO(rebuild): phase 0b, split recipient, preview and submit state and scope it to the flow
+class PaymentController extends GetxController with ZlNotices {
   PaymentController(this._service);
 
   static const Duration _typingPause = Duration(milliseconds: 350);
@@ -54,7 +54,7 @@ class PaymentController extends GetxController {
   final RxString description = ''.obs;
   final RxBool isSubmitting = false.obs;
   final Rxn<TransactionRecord> record = Rxn<TransactionRecord>();
-  final RxnString failureMessage = RxnString();
+  final Rxn<PaymentResult> failure = Rxn<PaymentResult>();
   final RxBool isProcessing = false.obs;
 
   Future<PaymentResult>? _submission;
@@ -70,7 +70,10 @@ class PaymentController extends GetxController {
 
   List<Currency> get recipientCurrencies {
     final present = {for (final item in recipients) item.currency};
-    return [for (final currency in Currency.values) if (present.contains(currency)) currency];
+    return [
+      for (final currency in Currency.values)
+        if (present.contains(currency)) currency,
+    ];
   }
 
   Currency? get activeRecipientCurrency {
@@ -109,9 +112,7 @@ class PaymentController extends GetxController {
   bool get canContinueDetails {
     if (accountName.value.trim().isEmpty) return false;
     if (!isBank) return accountId.value.trim().isNotEmpty;
-    return bank.value != null &&
-        accountType.value != null &&
-        accountNumber.value.trim().length >= _lookupDigits;
+    return bank.value != null && accountType.value != null && accountNumber.value.trim().length >= _lookupDigits;
   }
 
   Money get sendMoney => Money.tryParse(amountText.value, sendCurrency.value) ?? Money.zero(sendCurrency.value);
@@ -147,9 +148,7 @@ class PaymentController extends GetxController {
     query.value = '';
     recipientCurrency.value = null;
     selected.value = null;
-    payout.value = next == PaymentChannel.bank
-        ? PayoutCurrency.ngn
-        : PayoutCurrency.cny;
+    payout.value = next == PaymentChannel.bank ? PayoutCurrency.ngn : PayoutCurrency.cny;
     _clearRecipientFields();
     sendCurrency.value = Currency.ngn;
     amountText.value = '';
@@ -161,7 +160,7 @@ class PaymentController extends GetxController {
     isSubmitting.value = false;
     isProcessing.value = false;
     record.value = null;
-    failureMessage.value = null;
+    failure.value = null;
     loadRecipients();
     loadWallets();
   }
@@ -230,17 +229,18 @@ class PaymentController extends GetxController {
 
   void setSavesRecipient(bool value) => savesRecipient.value = value;
 
-  Future<void> readQrCode() async {
-    if (isReadingQr.value) return;
-    isReadingQr.value = true;
-    try {
-      final code = await _service.readQrCode();
-      accountId.value = code.id;
-      accountName.value = code.name;
-    } finally {
-      isReadingQr.value = false;
-    }
-  }
+  // TODO(off-design): hidden until the new design includes it
+  // Future<void> readQrCode() async {
+  //   if (isReadingQr.value) return;
+  //   isReadingQr.value = true;
+  //   try {
+  //     final code = await _service.readQrCode();
+  //     accountId.value = code.id;
+  //     accountName.value = code.name;
+  //   } finally {
+  //     isReadingQr.value = false;
+  //   }
+  // }
 
   void setAmountText(String value) {
     amountText.value = value;
@@ -292,15 +292,9 @@ class PaymentController extends GetxController {
   PaymentResult _settle(PaymentResult result) {
     record.value = result.record;
     isProcessing.value = result.isPending;
-    failureMessage.value = _failureText(result);
+    failure.value = result.failure == null ? null : result;
     if (result.isApproved) loadWallets();
     return result;
-  }
-
-  String? _failureText(PaymentResult result) {
-    final wait = result.retryAfter;
-    if (result.status == PaymentStatus.rateLimited && wait != null) return StepUpCopy.rateLimited(wait.inSeconds);
-    return result.message;
   }
 
   Future<({PaymentPreview? preview, PaymentResult? refusal})> _approvedPreview() async {
@@ -313,20 +307,20 @@ class PaymentController extends GetxController {
       _previewFor = key;
       fee.value = fresh.fee.amount;
       if (held == null || !held.sameTerms(fresh)) {
-        return (preview: null, refusal: const PaymentResult.failed(StepUpCopy.previewChanged));
+        return (preview: null, refusal: const PaymentResult.failed(PaymentFailure.previewChanged));
       }
       return _guarded(fresh);
     } on ZlApiException catch (error) {
-      return (preview: null, refusal: PaymentResult.failed(error.message));
+      return (preview: null, refusal: PaymentResult.failed(PaymentFailure.server, detail: error.message));
     }
   }
 
   ({PaymentPreview? preview, PaymentResult? refusal}) _guarded(PaymentPreview approved) {
     if (!approved.isPayeeMatch) {
-      return (preview: null, refusal: const PaymentResult.failed(StepUpCopy.payeeNotVerified));
+      return (preview: null, refusal: const PaymentResult.failed(PaymentFailure.payeeNotVerified));
     }
     if (approved.hasBlockingNotice) {
-      return (preview: null, refusal: const PaymentResult.failed(StepUpCopy.noticeBlocking));
+      return (preview: null, refusal: const PaymentResult.failed(PaymentFailure.blockingNotice));
     }
     return (preview: approved, refusal: null);
   }
@@ -383,7 +377,7 @@ class PaymentController extends GetxController {
       if (ticket != _feeTicket) return;
       preview.value = null;
       fee.value = 0;
-      if (!error.code.endsSession) ZlToast.error(error.message);
+      if (!error.code.endsSession) notifyFailure(error);
     } on Object {
       if (ticket != _feeTicket) return;
     }
@@ -392,10 +386,7 @@ class PaymentController extends GetxController {
 
   void _scheduleLookup() {
     _lookupTimer?.cancel();
-    final isReady =
-        isBank &&
-        bank.value != null &&
-        accountNumber.value.trim().length >= _lookupDigits;
+    final isReady = isBank && bank.value != null && accountNumber.value.trim().length >= _lookupDigits;
     if (!isReady) {
       _lookupTicket++;
       isResolvingName.value = false;

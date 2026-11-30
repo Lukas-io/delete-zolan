@@ -5,14 +5,16 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/lock_copy.dart';
+// TODO(off-design): hidden until the new design includes it
+// import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
-import 'package:zolan/design/widgets/zl_switch.dart';
+// TODO(off-design): hidden until the new design includes it
+// import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 
 class SecurityScreen extends StatefulWidget {
@@ -44,33 +46,35 @@ class _SecurityScreenState extends State<SecurityScreen> {
             leading: ZlIcon(ZlIcons.lock, color: brand),
             onTap: () => context.push(AccountRoutes.changePassword),
           ).zlEnter(context),
-          Obx(
-            () => _security.isBiometricAvailable.value
-                ? AccountSimpleRow(
-                    title: _security.biometricTitle,
-                    leading: ZlIcon(ZlIcons.fingerprint, color: brand),
-                    trailing: ZlSwitch(
-                      label: _security.biometricTitle,
-                      isOn: _security.isBiometricEnabled.value,
-                      onChanged: _security.isChangingBiometrics.value ? null : _security.setBiometricUnlock,
-                    ),
-                    onTap: _security.isChangingBiometrics.value
-                        ? null
-                        : () => _security.setBiometricUnlock(!_security.isBiometricEnabled.value),
-                  )
-                : const SizedBox.shrink(),
-          ).zlEnter(context, index: 1),
+          // TODO(off-design): hidden until the new design includes it
+          // Obx(
+          //   () => _security.isBiometricAvailable.value
+          //       ? AccountSimpleRow(
+          //           title: _security.biometricTitle,
+          //           leading: ZlIcon(ZlIcons.fingerprint, color: brand),
+          //           trailing: ZlSwitch(
+          //             label: _security.biometricTitle,
+          //             isOn: _security.isBiometricEnabled.value,
+          //             onChanged: _security.isChangingBiometrics.value ? null : _security.setBiometricUnlock,
+          //           ),
+          //           onTap: _security.isChangingBiometrics.value
+          //               ? null
+          //               : () => _security.setBiometricUnlock(!_security.isBiometricEnabled.value),
+          //         )
+          //       : const SizedBox.shrink(),
+          // ).zlEnter(context, index: 1),
           AccountSimpleRow(
             title: AccountCopy.changePin,
             leading: ZlIcon(ZlIcons.dialpad, color: brand),
             onTap: () => context.push(AccountRoutes.changePin),
           ).zlEnter(context, index: 2),
-          AccountSimpleRow(
-            title: LockCopy.devicesRowTitle,
-            leading: ZlIcon(ZlIcons.phone, color: brand),
-            showsChevron: true,
-            onTap: () => context.push(AccountRoutes.devices),
-          ).zlEnter(context, index: 3),
+          // TODO(off-design): hidden until the new design includes it
+          // AccountSimpleRow(
+          //   title: LockCopy.devicesRowTitle,
+          //   leading: ZlIcon(ZlIcons.phone, color: brand),
+          //   showsChevron: true,
+          //   onTap: () => context.push(AccountRoutes.devices),
+          // ).zlEnter(context, index: 3),
         ],
       ),
     );

@@ -2,21 +2,20 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
+import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/quote.dart';
 
 enum ConvertOutcome { done, processing, wrongPin, needsStepUp, failed }
 
-class ConvertController extends GetxController {
+class ConvertController extends GetxController with ZlNotices {
   ConvertController(this._repository, this._wallets, this._intent);
 
   static const Duration quoteDelay = Duration(milliseconds: 300);
@@ -32,7 +31,6 @@ class ConvertController extends GetxController {
   final RxBool isConverting = false.obs;
   final RxBool isQuoting = false.obs;
   final RxBool isProcessing = false.obs;
-  final RxnString failureMessage = RxnString();
   final Rxn<TransactionRecord> result = Rxn<TransactionRecord>();
 
   Timer? _debounce;
@@ -68,7 +66,6 @@ class ConvertController extends GetxController {
     isConverting.value = false;
     isQuoting.value = false;
     isProcessing.value = false;
-    failureMessage.value = null;
     if (_wallets.wallets.isEmpty) _wallets.load(isQuiet: true);
   }
 
@@ -112,7 +109,7 @@ class ConvertController extends GetxController {
       quote.value = fresh;
       _expiry = Timer(fresh.remaining, _fetchQuote);
     } catch (_) {
-      if (ticket == _ticket) ZlToast.error(WalletCopy.quoteFailed);
+      if (ticket == _ticket) notify(ZlNoticeKind.quoteFailed);
     }
     if (ticket == _ticket) isQuoting.value = false;
   }
@@ -121,7 +118,6 @@ class ConvertController extends GetxController {
     final held = quote.value;
     if (!canConvert || held == null) return ConvertOutcome.failed;
     isConverting.value = true;
-    failureMessage.value = null;
     try {
       final outcome = await _intent.run(
         kind: ZlMoneyKind.conversion,
@@ -152,26 +148,31 @@ class ConvertController extends GetxController {
   ConvertOutcome _reject(ZlApiException error) {
     switch (error.code) {
       case ZlErrorCode.pinIncorrect:
-        failureMessage.value = StepUpCopy.pinIncorrect;
         return ConvertOutcome.wrongPin;
       case ZlErrorCode.stepUpRequired:
         final methods = error.details['methods'];
         if (methods is List && !ZlStepUp.canSatisfy(methods)) {
-          ZlToast.error(StepUpCopy.methodUnavailable);
+          notify(ZlNoticeKind.stepUpMethodUnavailable);
           _requote();
           return ConvertOutcome.failed;
         }
         return ConvertOutcome.needsStepUp;
       default:
-        failureMessage.value = error.message;
-        if (!error.code.endsSession) ZlToast.error(error.message.isEmpty ? WalletCopy.conversionFailed : error.message);
+        if (!error.code.endsSession) notify(ZlNoticeKind.conversionFailed, detail: error.message);
         _requote();
         return ConvertOutcome.failed;
     }
   }
 
   String _fingerprint(ConversionQuote held) {
-    return ['conversion', held.id, held.from.currency.code, held.from.minor, held.to.currency.code, held.to.minor].join('|');
+    return [
+      'conversion',
+      held.id,
+      held.from.currency.code,
+      held.from.minor,
+      held.to.currency.code,
+      held.to.minor,
+    ].join('|');
   }
 
   void _cancelTimers() {

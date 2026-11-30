@@ -30,6 +30,7 @@ class MockPermissionsRepository implements PermissionsRepository {
   }
 
   static const Duration _lifetime = Duration(seconds: 30);
+  // TODO(api): KYC gating is a server rule, mirror the real KYC tiers
   static const Set<GuardedAction> _kycGated = {
     GuardedAction.send,
     GuardedAction.convert,
@@ -66,6 +67,8 @@ class MockPermissionsRepository implements PermissionsRepository {
     if (_kycGated.contains(action) && _store.user.kycStatus == KycStatus.unverified) {
       return const ActionPermission(isAllowed: false, reason: ZlErrorCode.kycRequired);
     }
-    return ActionPermission.allowed(disabledChannels: action == GuardedAction.send ? MockSwitches.disabledChannels.value : const {});
+    return ActionPermission.allowed(
+      disabledChannels: action == GuardedAction.send ? MockSwitches.disabledChannels.value : const {},
+    );
   }
 }

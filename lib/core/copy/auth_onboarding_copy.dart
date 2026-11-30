@@ -10,8 +10,7 @@ abstract final class AuthOnboardingCopy {
   static const String africaBody = 'Send money from one African country to another quickly and seamlessly.';
 
   static const String stablecoinsTitle = 'Send and receive Stablecoins';
-  static const String stablecoinsBody =
-      'Hold, convert and send USDT and USDC. Withdraw to your local bank in minutes.';
+  static const String stablecoinsBody = 'Hold, convert and send USDT and USDC. Withdraw to your local bank in minutes.';
 
   static const String createAccount = 'Create account';
   static const String logIn = 'Log in';
@@ -20,6 +19,4 @@ abstract final class AuthOnboardingCopy {
   static const String terms = 'Terms';
   static const String termsJoin = ' and ';
   static const String privacyPolicy = 'Privacy Policy';
-
-  static String slideOf(int index, int count) => 'Slide $index of $count';
 }

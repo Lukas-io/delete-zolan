@@ -1,15 +1,12 @@
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/security/zl_temp_files.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 
-class StatementController extends GetxController {
+class StatementController extends GetxController with ZlNotices {
   StatementController(this._transactions);
 
   static const String _scopeName = 'statement';
@@ -50,24 +47,17 @@ class StatementController extends GetxController {
 
   void setEnd(DateTime value) => end.value = value;
 
-  Future<void> download({Rect? shareOrigin}) async {
-    if (!canDownload) return;
+  Future<File?> export() async {
+    if (!canDownload) return null;
     isDownloading.value = true;
     try {
       final path = await _transactions.exportStatement(from: start.value, to: end.value);
-      await _share(File(path), shareOrigin);
+      return File(path);
     } on ZlApiException catch (error) {
-      ZlToast.error(error.message);
+      notifyFailure(error);
+      return null;
     } finally {
       isDownloading.value = false;
-    }
-  }
-
-  Future<void> _share(File file, Rect? shareOrigin) async {
-    try {
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)], sharePositionOrigin: shareOrigin));
-    } finally {
-      await ZlTempFiles.discard(file);
     }
   }
 }

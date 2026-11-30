@@ -1,4 +1,4 @@
-import 'package:zolan/core/copy/step_up_copy.dart';
+import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
@@ -36,9 +36,11 @@ class MockPayeeRepository implements PayeeRepository {
   }) {
     final outcome = MockSwitches.payeeName.value;
     if (outcome == MockPayeeName.unresolved) {
-      throw const ZlApiException(StepUpCopy.mockPayeeUnresolved, code: ZlErrorCode.payeeUnresolved);
+      throw const ZlApiException(MockCopy.payeeUnresolved, code: ZlErrorCode.payeeUnresolved);
     }
-    final registered = PaymentDirectory.holderFor(channel == PaymentChannel.bank ? '${payout.code}$identifier' : identifier);
+    final registered = PaymentDirectory.holderFor(
+      channel == PaymentChannel.bank ? '${payout.code}$identifier' : identifier,
+    );
     final claimed = claimedName?.trim() ?? '';
     if (claimed.isEmpty) return ResolvedPayee(name: registered, isMatch: true);
     if (outcome == MockPayeeName.mismatch) {

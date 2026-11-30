@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
@@ -132,7 +133,7 @@ class StablecoinDetailsBody extends StatelessWidget {
         ),
         const SizedBox(height: ZlSpace.s2h),
         ZlButton(
-          label: WalletCopy.copy,
+          label: Copy.copy,
           variant: ZlButtonVariant.outlined,
           onPressed: () => copyToClipboard(WalletCopy.walletAddress, _address, toast: WalletCopy.addressCopied),
         ),

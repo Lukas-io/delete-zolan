@@ -9,6 +9,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
 import 'package:zolan/view/auth/widgets/signup_shake.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 
 class SignupOtpStep extends StatefulWidget {
   const SignupOtpStep({super.key});
@@ -36,7 +37,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
   Future<void> _request() async {
     final isSent = await _controller.requestOtp();
     if (!mounted || isSent) return;
-    ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
+    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
   }
 
   Future<void> _resend() async {
@@ -49,7 +50,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
       return;
     }
     if (!_controller.isCountingDown) {
-      ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.genericError);
+      ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
     }
   }
 
@@ -61,7 +62,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
       _controller.goNext();
       return;
     }
-    ZlToast.error(_controller.failureMessage ?? AuthSignupCopy.invalidCode);
+    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.invalidCode);
     await Future<void>.delayed(ZlMotion.morph);
     if (mounted) _code.clear();
   }
@@ -78,7 +79,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
             child: ZlOtpInput(
               length: SignupController.otpLength,
               controller: _code,
-              error: _controller.otpError.value,
+              error: signupFieldText(_controller.otpError.value),
               onChanged: (_) => _controller.clearOtpError(),
               onCompleted: _verify,
             ),
@@ -90,7 +91,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
             action: AuthSignupCopy.resendAction,
             onResend: _resend,
             countdownLabel: AuthSignupCopy.resendCountdown,
-            until: _controller.resendUntil.value,
+            until: _controller.resend.until.value,
             textAlign: TextAlign.start,
           ),
         ),

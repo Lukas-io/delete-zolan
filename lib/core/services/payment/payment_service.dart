@@ -1,4 +1,3 @@
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/payee_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
@@ -10,7 +9,8 @@ import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-import 'package:zolan/model/payment/payment_directory.dart';
+// TODO(off-design): hidden until the new design includes it
+// import 'package:zolan/model/payment/payment_directory.dart';
 import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payment_result.dart';
@@ -56,14 +56,15 @@ class PaymentService {
     return payee.name;
   }
 
-  Future<({String id, String name})> readQrCode() async {
-    final payee = await _payees.resolve(
-      channel: PaymentChannel.alipay,
-      payout: PayoutCurrency.cny,
-      identifier: PaymentDirectory.mockQrId,
-    );
-    return (id: PaymentDirectory.mockQrId, name: payee.name);
-  }
+  // TODO(off-design): hidden until the new design includes it
+  // Future<({String id, String name})> readQrCode() async {
+  //   final payee = await _payees.resolve(
+  //     channel: PaymentChannel.alipay,
+  //     payout: PayoutCurrency.cny,
+  //     identifier: PaymentDirectory.mockQrId,
+  //   );
+  //   return (id: PaymentDirectory.mockQrId, name: payee.name);
+  // }
 
   Future<PaymentResult> submit({
     required PaymentPreview preview,
@@ -97,11 +98,11 @@ class PaymentService {
 
   PaymentResult _resultFor(ZlApiException error) {
     return switch (error.code) {
-      ZlErrorCode.pinIncorrect => PaymentResult.wrongPin(StepUpCopy.pinIncorrect),
-      ZlErrorCode.pinLocked => PaymentResult.pinLocked(StepUpCopy.pinLocked),
-      ZlErrorCode.rateLimited => PaymentResult.rateLimited(error.message, _retryAfterOf(error)),
-      ZlErrorCode.stepUpRequired => PaymentResult.stepUpRequired(StepUpCopy.stepUpAgain),
-      _ => PaymentResult.failed(error.message),
+      ZlErrorCode.pinIncorrect => const PaymentResult.wrongPin(),
+      ZlErrorCode.pinLocked => const PaymentResult.pinLocked(),
+      ZlErrorCode.rateLimited => PaymentResult.rateLimited(detail: error.message, retryAfter: _retryAfterOf(error)),
+      ZlErrorCode.stepUpRequired => const PaymentResult.stepUpRequired(),
+      _ => PaymentResult.failed(PaymentFailure.server, detail: error.message),
     };
   }
 

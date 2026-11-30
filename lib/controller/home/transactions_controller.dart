@@ -21,7 +21,11 @@ class TransactionsController extends GetxController {
   int _generation = 0;
   bool _isClosed = false;
 
-  bool get hasChips => filter.value.currency != null || filter.value.type != null || filter.value.from != null || filter.value.to != null;
+  bool get hasChips =>
+      filter.value.currency != null ||
+      filter.value.type != null ||
+      filter.value.from != null ||
+      filter.value.to != null;
 
   Future<void> open() {
     _debounce?.cancel();
@@ -32,6 +36,7 @@ class TransactionsController extends GetxController {
   }
 
   Future<void> load() async {
+    // TODO(suggest): the debounce and ticket guard is repeated in five controllers, extract one helper
     final generation = ++_generation;
     if (items.isEmpty) state.value = LoadState.loading;
     try {
@@ -39,6 +44,7 @@ class TransactionsController extends GetxController {
       if (_isClosed || generation != _generation) return;
       items.assignAll(found);
       state.value = LoadState.loaded;
+      // TODO(suggest): the failure is swallowed, keep a typed error for the failed state
     } catch (_) {
       if (_isClosed || generation != _generation) return;
       if (items.isEmpty) state.value = LoadState.failed;

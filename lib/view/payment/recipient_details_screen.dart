@@ -23,7 +23,9 @@ import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
 import 'package:zolan/view/payment/widgets/payment_toggle_row.dart';
-import 'package:zolan/view/payment/widgets/payment_upload_box.dart';
+
+// TODO(off-design): hidden until the new design includes it
+// import 'package:zolan/view/payment/widgets/payment_upload_box.dart';
 
 class RecipientDetailsScreen extends StatefulWidget {
   const RecipientDetailsScreen({super.key, required this.channel});
@@ -36,15 +38,9 @@ class RecipientDetailsScreen extends StatefulWidget {
 
 class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   final PaymentController _payment = Get.find<PaymentController>();
-  late final TextEditingController _number = TextEditingController(
-    text: _payment.accountNumber.value,
-  );
-  late final TextEditingController _name = TextEditingController(
-    text: _payment.accountName.value,
-  );
-  late final TextEditingController _id = TextEditingController(
-    text: _payment.accountId.value,
-  );
+  late final TextEditingController _number = TextEditingController(text: _payment.accountNumber.value);
+  late final TextEditingController _name = TextEditingController(text: _payment.accountName.value);
+  late final TextEditingController _id = TextEditingController(text: _payment.accountId.value);
   final FocusNode _numberFocus = FocusNode();
   final FocusNode _idFocus = FocusNode();
   final List<Worker> _workers = [];
@@ -101,21 +97,12 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   }
 
   Future<void> _pickCountry() async {
-    final options = _isBank
-        ? PayoutCurrency.values
-        : const [PayoutCurrency.cny];
+    final options = _isBank ? PayoutCurrency.values : const [PayoutCurrency.cny];
     final picked = await showPaymentOptionSheet<PayoutCurrency>(
       context,
       title: Copy.selectCountry,
       selected: _payment.payout.value,
-      options: [
-        for (final item in options)
-          PaymentOption(
-            label: item.country,
-            value: item,
-            flagAsset: item.flagAsset,
-          ),
-      ],
+      options: [for (final item in options) PaymentOption(label: item.country, value: item, flagAsset: item.flagAsset)],
     );
     if (picked != null) _payment.choosePayout(picked);
   }
@@ -131,10 +118,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       title: PaymentCopy.selectBankTitle,
       selected: _payment.bank.value,
       hasSearch: true,
-      options: [
-        for (final bank in _payment.banks)
-          PaymentOption(label: bank, value: bank),
-      ],
+      options: [for (final bank in _payment.banks) PaymentOption(label: bank, value: bank)],
     );
     if (picked == null) return;
     _payment.chooseBank(picked);
@@ -146,10 +130,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       context,
       title: PaymentCopy.selectAccountTypeTitle,
       selected: _payment.accountType.value,
-      options: [
-        for (final type in PaymentDirectory.accountTypes)
-          PaymentOption(label: type, value: type),
-      ],
+      options: [for (final type in PaymentDirectory.accountTypes) PaymentOption(label: type, value: type)],
     );
     if (picked == null) return;
     _payment.chooseAccountType(picked);
@@ -192,10 +173,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
             onChanged: _payment.setAccountNumber,
             error: _errorOf(_numberFocus, value, _accountNumberCheck(value)),
             trailing: _payment.isResolvingName.value
-                ? ZlSpinner(
-                    color: context.colors.inkSubtle,
-                    size: ZlSize.iconField,
-                  )
+                ? ZlSpinner(color: context.colors.inkSubtle, size: ZlSize.iconField)
                 : null,
           );
         }),
@@ -235,16 +213,17 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       ),
       const SizedBox(height: ZlSpace.field),
       _nameField(),
-      const SizedBox(height: ZlSpace.field),
-      const PaymentOrDivider(),
-      const SizedBox(height: ZlSpace.field),
-      Obx(
-        () => PaymentUploadBox(
-          onTap: _payment.readQrCode,
-          isLoading: _payment.isReadingQr.value,
-        ),
-      ),
-      const SizedBox(height: ZlSpace.s2),
+      // TODO(off-design): hidden until the new design includes it
+      // const SizedBox(height: ZlSpace.field),
+      // const PaymentOrDivider(),
+      // const SizedBox(height: ZlSpace.field),
+      // Obx(
+      //   () => PaymentUploadBox(
+      //     onTap: _payment.readQrCode,
+      //     isLoading: _payment.isReadingQr.value,
+      //   ),
+      // ),
+      // const SizedBox(height: ZlSpace.s2),
     ];
   }
 
@@ -254,7 +233,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       title: PaymentCopy.detailsTitle,
       bottom: Obx(
         () => ZlButton(
-          label: PaymentCopy.continueLabel,
+          label: Copy.continueLabel,
           onPressed: _payment.canContinueDetails && _areFormatsValid
               ? () => context.push(PaymentRoutes.amountOf(widget.channel.code))
               : null,
@@ -265,10 +244,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
           () => ZlSelectField(
             label: PaymentCopy.recipientCountry,
             value: _payment.payout.value.country,
-            leading: ZlFlag(
-              asset: _payment.payout.value.flagAsset,
-              size: ZlSize.flagRow,
-            ),
+            leading: ZlFlag(asset: _payment.payout.value.flagAsset, size: ZlSize.flagRow),
             onTap: _pickCountry,
           ),
         ),
