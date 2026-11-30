@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
 enum MockSessionOutcome { ok, expireNext, revokeNext, suspendNext }
@@ -11,8 +12,6 @@ enum MockSendOutcome { approve, fail, timeoutAfterCommit, rateLimited, limitExce
 enum MockPayeeName { match, mismatch, unresolved }
 
 enum MockBiometrics { available, unavailable, changed }
-
-enum MockMoneyAction { send, convert, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
 
 enum MockDenialReason {
   kycTierRequired(ZlErrorCode.kycTierRequired),
@@ -44,9 +43,7 @@ abstract final class MockSwitches {
   static final RxBool maintenance = false.obs;
   static final Rx<MockBiometrics> biometrics = MockBiometrics.available.obs;
   static final RxBool forceCaptured = false.obs;
-  static final Rx<Map<MockMoneyAction, MockDenialReason>> deniedActions = Rx<Map<MockMoneyAction, MockDenialReason>>(
-    {},
-  );
+  static final Rx<Map<GuardedAction, MockDenialReason>> deniedActions = Rx<Map<GuardedAction, MockDenialReason>>({});
   static final RxBool permissionsUnavailable = false.obs;
   static final RxBool mismatchedDepositAddress = false.obs;
   static final RxBool convertDisabled = false.obs;
@@ -56,7 +53,7 @@ abstract final class MockSwitches {
 
   static String depositAddressOf(String address) => mismatchedDepositAddress.value ? mismatchedAddressSample : address;
 
-  static void setDenial(MockMoneyAction action, MockDenialReason? reason) {
+  static void setDenial(GuardedAction action, MockDenialReason? reason) {
     final next = {...deniedActions.value};
     if (reason == null) {
       next.remove(action);

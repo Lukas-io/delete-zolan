@@ -4,7 +4,6 @@ import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/core/security/zl_pin_policy.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/config_repository.dart';
 import 'package:zolan/core/data/data_module.dart';
@@ -47,7 +46,6 @@ class AppModule implements ZolanModule {
     ZlData.register();
     final hub = Get.put(ZlSessionHub(), permanent: true);
     hub.register('tokens', (_) => ZlSecureStore.instance.clear());
-    ZlUserScope.register('login_form', _resetLoginForm);
     hub.register('userScope', (_) => ZlUserScope.resetAll());
     hub.register('tempFiles', (_) => ZlTempFiles.purge());
     MockLatency.onSessionEnd = hub.endFor;
@@ -59,9 +57,5 @@ class AppModule implements ZolanModule {
     final config = Get.put(ZlRemoteConfig(Get.find<ConfigRepository>(), signals), permanent: true);
     final guard = Get.put(ZlMoneyGuard(Get.find<PermissionsRepository>(), config, signals), permanent: true);
     hub.register('permissions', (_) => guard.clear());
-  }
-
-  void _resetLoginForm() {
-    if (Get.isRegistered<LoginController>()) Get.find<LoginController>().reset();
   }
 }

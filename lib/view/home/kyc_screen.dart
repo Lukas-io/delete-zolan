@@ -34,12 +34,6 @@ class _KycScreenState extends State<KycScreen> {
 
   final KycController _kyc = Get.find<KycController>();
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _kyc.load());
-  }
-
   void _close() {
     if (context.canPop()) context.pop();
   }

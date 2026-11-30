@@ -23,13 +23,6 @@ class DeleteAccountController extends GetxController {
     return !selected.isOthers || otherText.value.trim().isNotEmpty;
   }
 
-  void reset() {
-    reason.value = null;
-    otherText.value = '';
-    pinError.value = null;
-    isDeleting.value = false;
-  }
-
   Future<bool> delete(String pin) async {
     if (isDeleting.value) return false;
     isDeleting.value = true;

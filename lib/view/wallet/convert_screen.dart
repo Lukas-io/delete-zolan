@@ -16,15 +16,13 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
-import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/exchange_input.dart';
 
 class ConvertScreen extends StatefulWidget {
-  const ConvertScreen({super.key, this.currency = Currency.ngn});
-
-  final Currency currency;
+  const ConvertScreen({super.key});
 
   @override
   State<ConvertScreen> createState() => _ConvertScreenState();
@@ -33,13 +31,12 @@ class ConvertScreen extends StatefulWidget {
 class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<ConvertScreen> {
   final ConvertController _convert = Get.find<ConvertController>();
   final ZlPinPolicy _pinPolicy = Get.find<ZlPinPolicy>();
-  final TextEditingController _amount = TextEditingController();
+  late final ZlRxText _amount = ZlRxText(_convert.amountText);
 
   @override
   void initState() {
     super.initState();
     listenForNotices(_convert.notice);
-    _convert.prepare(widget.currency);
   }
 
   @override
@@ -109,7 +106,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
                 input: ExchangeInput(
                   label: WalletCopy.amountToConvert,
                   currency: from,
-                  controller: _amount,
+                  controller: _amount.controller,
                   autofocus: true,
                   hasError: isInsufficient,
                   onChanged: _convert.setAmountText,

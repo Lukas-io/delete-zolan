@@ -61,7 +61,7 @@ class MockPermissionsRepository implements PermissionsRepository {
   }
 
   ActionPermission _permissionOf(GuardedAction action) {
-    final denial = MockSwitches.deniedActions.value[MockMoneyAction.values.byName(action.name)];
+    final denial = MockSwitches.deniedActions.value[action];
     if (denial != null) return ActionPermission(isAllowed: false, reason: denial.code);
     if (_kycGated.contains(action) && !_store.user.canMoveMoney) {
       return const ActionPermission(isAllowed: false, reason: ZlErrorCode.kycTierRequired);

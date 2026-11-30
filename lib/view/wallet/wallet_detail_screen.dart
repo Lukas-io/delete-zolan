@@ -41,9 +41,7 @@ import 'package:zolan/view/wallet/widgets/account_created_sheet.dart';
 import 'package:zolan/view/wallet/widgets/wallet_transaction_row.dart';
 
 class WalletDetailScreen extends StatefulWidget {
-  const WalletDetailScreen({super.key, required this.currency});
-
-  final Currency currency;
+  const WalletDetailScreen({super.key});
 
   @override
   State<WalletDetailScreen> createState() => _WalletDetailScreenState();
@@ -53,14 +51,12 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   static const int _visibleTransactions = 5;
 
   final WalletController _wallets = Get.find<WalletController>();
-  late final String _tag = identityHashCode(this).toString();
-  late final WalletDetailController _detail = Get.put(WalletDetailController(_wallets, widget.currency), tag: _tag);
+  final WalletDetailController _detail = Get.find<WalletDetailController>();
   final ValueNotifier<PageController?> _activePager = ValueNotifier<PageController?>(null);
 
   @override
   void dispose() {
     _activePager.dispose();
-    Get.delete<WalletDetailController>(tag: _tag);
     super.dispose();
   }
 

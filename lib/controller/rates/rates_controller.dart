@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_loads.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/rate.dart';
 
-class RatesController extends GetxController {
+class RatesController extends GetxController with ZlLoads {
   RatesController(this._wallets);
 
   static const double defaultAmount = 100;
@@ -19,8 +21,7 @@ class RatesController extends GetxController {
   final Rxn<Currency> filter = Rxn<Currency>();
   final RxDouble amount = defaultAmount.obs;
 
-  int _generation = 0;
-  bool _isClosed = false;
+  final ZlStaleGuard _guard = ZlStaleGuard();
 
   List<ExchangeRate> get visibleRates {
     final target = filter.value;
@@ -42,18 +43,16 @@ class RatesController extends GetxController {
   Future<void> load({bool force = false}) async {
     if (state.value == LoadState.loading) return;
     if (!force && state.value == LoadState.loaded) return;
-    final base = from.value;
-    final generation = ++_generation;
-    if (rates.isEmpty) state.value = LoadState.loading;
-    try {
-      final found = await _wallets.getRates(base: base);
-      if (_isClosed || generation != _generation) return;
-      rates.assignAll(found);
-      state.value = LoadState.loaded;
-    } catch (_) {
-      if (_isClosed || generation != _generation) return;
-      if (rates.isEmpty) state.value = LoadState.failed;
-    }
+    final ticket = _guard.begin();
+    final hasData = rates.isNotEmpty;
+    await trackLoad(
+      state,
+      () => _wallets.getRates(base: from.value),
+      apply: rates.assignAll,
+      showsLoading: !hasData,
+      keepsStateOnFailure: hasData,
+      isStale: () => _guard.isStale(ticket),
+    );
   }
 
   Future<void> reload() => load(force: true);
@@ -82,7 +81,7 @@ class RatesController extends GetxController {
   void pickFilter(Currency? next) => filter.value = next;
 
   Future<void> _reloadBase() async {
-    _generation++;
+    _guard.cancel();
     rates.clear();
     state.value = LoadState.idle;
     await load(force: true);
@@ -90,7 +89,7 @@ class RatesController extends GetxController {
 
   @override
   void onClose() {
-    _isClosed = true;
+    _guard.cancel();
     super.onClose();
   }
 }

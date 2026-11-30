@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
@@ -15,9 +14,10 @@ import 'package:zolan/model/wallet/quote.dart';
 
 enum ConvertOutcome { done, processing, wrongPin, needsStepUp, failed }
 
-// TODO(rebuild): 0b part 2, live only while the convert flow is open
 class ConvertController extends GetxController with ZlNotices {
-  ConvertController(this._repository, this._wallets, this._intent);
+  ConvertController(this._repository, this._wallets, this._intent, Currency initial)
+    : from = initial.obs,
+      to = (initial == Currency.usd ? Currency.ngn : Currency.usd).obs;
 
   static const Duration quoteDelay = Duration(milliseconds: 300);
 
@@ -25,8 +25,8 @@ class ConvertController extends GetxController with ZlNotices {
   final WalletController _wallets;
   final ZlMoneyIntent _intent;
 
-  final Rx<Currency> from = Currency.ngn.obs;
-  final Rx<Currency> to = Currency.usd.obs;
+  final Rx<Currency> from;
+  final Rx<Currency> to;
   final RxString amountText = ''.obs;
   final Rxn<ConversionQuote> quote = Rxn<ConversionQuote>();
   final RxBool isConverting = false.obs;
@@ -34,9 +34,8 @@ class ConvertController extends GetxController with ZlNotices {
   final RxBool isProcessing = false.obs;
   final Rxn<TransactionRecord> result = Rxn<TransactionRecord>();
 
-  Timer? _debounce;
-  Timer? _expiry;
-  int _ticket = 0;
+  final ZlStaleGuard _quotes = ZlStaleGuard();
+  final ZlStaleGuard _expiry = ZlStaleGuard();
 
   Money get money => Money.tryParse(amountText.value, from.value) ?? Money.zero(from.value);
 
@@ -51,23 +50,16 @@ class ConvertController extends GetxController with ZlNotices {
   bool get canConvert => amount > 0 && !isInsufficient && hasQuote && !isConverting.value;
 
   @override
-  void onClose() {
-    _cancelTimers();
-    super.onClose();
+  void onReady() {
+    super.onReady();
+    if (_wallets.wallets.isEmpty) _wallets.load(isQuiet: true);
   }
 
-  void prepare(Currency initial) {
-    _cancelTimers();
-    _ticket++;
-    from.value = initial;
-    to.value = initial == Currency.usd ? Currency.ngn : Currency.usd;
-    amountText.value = '';
-    quote.value = null;
-    result.value = null;
-    isConverting.value = false;
-    isQuoting.value = false;
-    isProcessing.value = false;
-    if (_wallets.wallets.isEmpty) _wallets.load(isQuiet: true);
+  @override
+  void onClose() {
+    _quotes.cancel();
+    _expiry.cancel();
+    super.onClose();
   }
 
   void setAmountText(String value) {
@@ -90,30 +82,30 @@ class ConvertController extends GetxController with ZlNotices {
   }
 
   void _requote() {
-    _cancelTimers();
-    _ticket++;
+    _quotes.cancel();
+    _expiry.cancel();
     quote.value = null;
     if (!money.isPositive || isInsufficient) {
       isQuoting.value = false;
       return;
     }
     isQuoting.value = true;
-    _debounce = Timer(quoteDelay, _fetchQuote);
+    _quotes.debounce(quoteDelay, _fetchQuote);
   }
 
   Future<void> _fetchQuote() async {
-    final ticket = ++_ticket;
+    final ticket = _quotes.begin();
     final wanted = money;
     try {
       final fresh = await _repository.getQuote(amount: wanted, to: to.value);
-      if (ticket != _ticket) return;
+      if (_quotes.isStale(ticket)) return;
       quote.value = fresh;
       // TODO(design): GAPS M5, 60 second timer vs 30 minute quote
-      _expiry = Timer(fresh.remaining, _fetchQuote);
-    } catch (_) {
-      if (ticket == _ticket) notify(ZlNoticeKind.quoteFailed);
+      _expiry.debounce(fresh.remaining, _fetchQuote);
+    } on Object {
+      if (!_quotes.isStale(ticket)) notify(ZlNoticeKind.quoteFailed);
     }
-    if (ticket == _ticket) isQuoting.value = false;
+    if (!_quotes.isStale(ticket)) isQuoting.value = false;
   }
 
   Future<ConvertOutcome> convert({TransactionAuth? auth}) async {
@@ -175,10 +167,5 @@ class ConvertController extends GetxController with ZlNotices {
       held.to.code,
       held.toAmount.minor,
     ].join('|');
-  }
-
-  void _cancelTimers() {
-    _debounce?.cancel();
-    _expiry?.cancel();
   }
 }

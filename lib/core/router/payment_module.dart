@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
+import 'package:zolan/controller/payment/payment_recipients_controller.dart';
+import 'package:zolan/controller/payment/recipient_form_controller.dart';
+import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/payee_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
@@ -25,6 +29,7 @@ import 'package:zolan/view/payment/payment_review_screen.dart';
 import 'package:zolan/view/payment/payment_success_screen.dart';
 import 'package:zolan/view/payment/recipient_details_screen.dart';
 import 'package:zolan/view/payment/recipient_screen.dart';
+import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 
 class PaymentModule implements ZolanModule {
@@ -35,49 +40,25 @@ class PaymentModule implements ZolanModule {
     builder: (context, state) => const PaymentHomeScreen(),
   );
 
-  static PaymentChannel _channelOf(GoRouterState state) =>
-      PaymentChannel.fromCode(state.pathParameters['channel']);
+  static PaymentChannel _channelOf(GoRouterState state) => PaymentChannel.fromCode(state.pathParameters['channel']);
+
+  static ZlRoute _flowRoute(String path, Widget screen) {
+    return ZlRoute(
+      path: path,
+      builder: (context, state) => _PaymentFlowScope(channel: _channelOf(state), child: screen),
+    );
+  }
 
   @override
   List<RouteBase> get routes => [
-    ZlRoute(
-      path: PaymentRoutes.recipient,
-      builder: (context, state) => RecipientScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.currency,
-      builder: (context, state) =>
-          PaymentCurrencyScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.recipientDetails,
-      builder: (context, state) =>
-          RecipientDetailsScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.amount,
-      builder: (context, state) =>
-          PaymentAmountScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.review,
-      builder: (context, state) =>
-          PaymentReviewScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.pin,
-      builder: (context, state) => PaymentPinScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.success,
-      builder: (context, state) =>
-          PaymentSuccessScreen(channel: _channelOf(state)),
-    ),
-    ZlRoute(
-      path: PaymentRoutes.failed,
-      builder: (context, state) =>
-          PaymentFailedScreen(channel: _channelOf(state)),
-    ),
+    _flowRoute(PaymentRoutes.recipient, const RecipientScreen()),
+    _flowRoute(PaymentRoutes.currency, const PaymentCurrencyScreen()),
+    _flowRoute(PaymentRoutes.recipientDetails, const RecipientDetailsScreen()),
+    _flowRoute(PaymentRoutes.amount, const PaymentAmountScreen()),
+    _flowRoute(PaymentRoutes.review, const PaymentReviewScreen()),
+    _flowRoute(PaymentRoutes.pin, const PaymentPinScreen()),
+    _flowRoute(PaymentRoutes.success, const PaymentSuccessScreen()),
+    _flowRoute(PaymentRoutes.failed, const PaymentFailedScreen()),
   ];
 
   static Future<void> _resumePending(ZlMoneyIntent intent) async {
@@ -102,9 +83,31 @@ class PaymentModule implements ZolanModule {
       ),
       fenix: true,
     );
-    Get.lazyPut<PaymentController>(
-      () => PaymentController(Get.find<PaymentService>()),
-      fenix: true,
+  }
+}
+
+class _PaymentFlowScope extends StatelessWidget {
+  const _PaymentFlowScope({required this.channel, required this.child});
+
+  final PaymentChannel channel;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlFlowScope<PaymentRecipientsController>(
+      create: () => PaymentRecipientsController(Get.find<PaymentService>(), channel),
+      child: ZlFlowScope<RecipientFormController>(
+        create: () => RecipientFormController(Get.find<PaymentService>(), channel),
+        child: ZlFlowScope<PaymentController>(
+          create: () => PaymentController(
+            Get.find<PaymentService>(),
+            Get.find<PaymentRecipientsController>(),
+            Get.find<RecipientFormController>(),
+            Get.find<WalletController>(),
+          ),
+          child: child,
+        ),
+      ),
     );
   }
 }

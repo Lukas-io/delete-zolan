@@ -33,12 +33,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   final NotificationsController _notifications = Get.find<NotificationsController>();
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _notifications.load());
-  }
-
-  @override
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: const ZlAppBar(title: HomeCopy.notificationsTitle),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/controller/account/account_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -13,11 +13,11 @@ class PersonalDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final account = Get.find<AccountController>();
+    final session = Get.find<SessionController>();
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.personalDetailsTitle),
       body: Obx(() {
-        final profile = account.profile.value;
+        final profile = session.user.value;
         if (profile == null) return const SizedBox.shrink();
         final rows = <(String, String)>[
           (AccountCopy.firstName, profile.firstName),

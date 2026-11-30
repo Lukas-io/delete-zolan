@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
-import 'package:zolan/controller/account/account_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/session_copy.dart';
@@ -19,6 +19,7 @@ import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/model/account/delete_reason.dart';
 import 'package:zolan/design/widgets/zl_text_area.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -29,14 +30,8 @@ class DeleteAccountScreen extends StatefulWidget {
 
 class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   final DeleteAccountController _controller = Get.find<DeleteAccountController>();
-  final AccountController _account = Get.find<AccountController>();
-  final TextEditingController _otherText = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.reset();
-  }
+  final SessionController _session = Get.find<SessionController>();
+  late final ZlRxText _otherText = ZlRxText(_controller.otherText);
 
   @override
   void dispose() {
@@ -63,7 +58,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final firstName = _account.profile.value?.firstName ?? '';
+    final firstName = _session.user.value?.firstName ?? '';
     return ZlTapAway(
       child: ZlScaffold(
         appBar: const ZlAppBar(title: AccountCopy.deleteTitle),
@@ -89,7 +84,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(top: ZlSpace.s2),
                     child: ZlTextArea(
-                      controller: _otherText,
+                      controller: _otherText.controller,
                       sensitivity: ZlFieldSensitivity.free,
                       onChanged: (value) => _controller.otherText.value = value,
                     ),

@@ -11,6 +11,7 @@ import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 
 class SignupDetailsStep extends StatefulWidget {
   const SignupDetailsStep({super.key});
@@ -21,9 +22,9 @@ class SignupDetailsStep extends StatefulWidget {
 
 class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAction<SignupDetailsStep> {
   final SignupController _controller = Get.find<SignupController>();
-  late final TextEditingController _firstName = TextEditingController(text: _controller.firstName.value);
-  late final TextEditingController _lastName = TextEditingController(text: _controller.lastName.value);
-  late final TextEditingController _phone = TextEditingController(text: _controller.phone.value);
+  late final ZlRxText _firstName = ZlRxText(_controller.firstName);
+  late final ZlRxText _lastName = ZlRxText(_controller.lastName);
+  late final ZlRxText _phone = ZlRxText(_controller.phone);
   final FocusNode _lastNameFocus = FocusNode();
   final FocusNode _phoneFocus = FocusNode();
 
@@ -82,7 +83,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
             ZlTextField(
               label: AuthSignupCopy.firstNameLabel,
               placeholder: AuthSignupCopy.firstNamePlaceholder,
-              controller: _firstName,
+              controller: _firstName.controller,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
@@ -94,7 +95,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
             ZlTextField(
               label: AuthSignupCopy.lastNameLabel,
               placeholder: AuthSignupCopy.lastNamePlaceholder,
-              controller: _lastName,
+              controller: _lastName.controller,
               focusNode: _lastNameFocus,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
@@ -107,7 +108,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
               () => ZlPhoneField(
                 label: AuthSignupCopy.phoneLabel,
                 placeholder: AuthSignupCopy.phonePlaceholder,
-                controller: _phone,
+                controller: _phone.controller,
                 focusNode: _phoneFocus,
                 dialCode: _dialCode,
                 onDialTap: _pickDialCode,

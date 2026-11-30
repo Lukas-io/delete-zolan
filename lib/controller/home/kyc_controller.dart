@@ -1,6 +1,7 @@
-import 'dart:async';
-
 import 'package:get/get.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/controller/common/zl_loads.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/validation/zl_nin.dart';
@@ -9,13 +10,14 @@ import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/common/load_state.dart';
 
-// TODO(rebuild): 0b part 2, live only while the verification flow is open
-class KycController extends GetxController {
-  KycController(this._users);
+class KycController extends GetxController with ZlLoads {
+  KycController(this._users, this._session);
 
   static const Duration watchInterval = Duration(seconds: 3);
 
   final UserRepository _users;
+  final SessionController _session;
+  final ZlStaleGuard _watch = ZlStaleGuard();
 
   final Rx<LoadState> state = LoadState.idle.obs;
   final Rx<KycState> kyc = const KycState(tier: KycTier.none, status: KycStatus.notSubmitted).obs;
@@ -23,22 +25,17 @@ class KycController extends GetxController {
   final RxBool isSubmitting = false.obs;
   final RxnString error = RxnString();
 
-  Timer? _watch;
-  bool _isClosed = false;
-
   bool get canSubmit => ZlNin.validate(nin.value).isValid && !isSubmitting.value;
 
   void setNin(String value) => nin.value = value;
 
-  Future<void> load() async {
-    state.value = LoadState.loading;
-    try {
-      _apply(await _users.getKyc());
-      state.value = LoadState.loaded;
-    } catch (_) {
-      state.value = LoadState.failed;
-    }
+  @override
+  void onReady() {
+    super.onReady();
+    load();
   }
+
+  Future<void> load() => trackLoad(state, _users.getKyc, apply: _apply);
 
   Future<void> submit() async {
     if (!canSubmit) return;
@@ -63,22 +60,24 @@ class KycController extends GetxController {
 
   void _apply(KycState next) {
     kyc.value = next;
-    _watch?.cancel();
-    if (next.isInReview && !_isClosed) _watch = Timer(watchInterval, _poll);
+    _session.updateKyc(next);
+    _watch.cancel();
+    if (next.isInReview) _watch.debounce(watchInterval, _poll);
   }
 
   Future<void> _poll() async {
+    final ticket = _watch.begin();
     try {
-      _apply(await _users.getKyc());
-    } catch (_) {
-      return;
+      final next = await _users.getKyc();
+      if (!_watch.isStale(ticket)) _apply(next);
+    } on Object catch (failure) {
+      loadError.value = failure.toString();
     }
   }
 
   @override
   void onClose() {
-    _isClosed = true;
-    _watch?.cancel();
+    _watch.cancel();
     super.onClose();
   }
 }

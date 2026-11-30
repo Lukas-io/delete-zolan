@@ -8,15 +8,12 @@ import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/payment/widgets/payment_failure_text.dart';
 
 class PaymentPinScreen extends StatefulWidget {
-  const PaymentPinScreen({super.key, required this.channel});
-
-  final PaymentChannel channel;
+  const PaymentPinScreen({super.key});
 
   @override
   State<PaymentPinScreen> createState() => _PaymentPinScreenState();
@@ -32,7 +29,7 @@ class _PaymentPinScreenState extends State<PaymentPinScreen> {
     setState(() => _error = null);
     final result = await _payment.submit(ZlStepUp.fromPin(pin));
     if (!mounted) return;
-    final code = widget.channel.code;
+    final code = _payment.channel.code;
     switch (result.status) {
       case PaymentStatus.approved:
         ZlHaptics.sent();

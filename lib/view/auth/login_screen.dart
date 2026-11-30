@@ -17,6 +17,7 @@ import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/view/auth/widgets/login_header.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -27,15 +28,9 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final LoginController _controller = Get.find<LoginController>();
-  final TextEditingController _identifier = TextEditingController();
-  final TextEditingController _password = TextEditingController();
+  late final ZlRxText _identifier = ZlRxText(_controller.identifier);
+  late final ZlRxText _password = ZlRxText(_controller.password);
   final FocusNode _passwordFocus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.reset();
-  }
 
   @override
   void dispose() {
@@ -113,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ZlTextField(
               label: AuthLoginCopy.identifierLabel,
               placeholder: AuthLoginCopy.identifierPlaceholder,
-              controller: _identifier,
+              controller: _identifier.controller,
               autofocus: true,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
@@ -125,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: ZlSpace.field),
             ZlPasswordField(
-              controller: _password,
+              controller: _password.controller,
               focusNode: _passwordFocus,
               error: loginFieldText(_controller.loginError.value),
               textInputAction: TextInputAction.done,

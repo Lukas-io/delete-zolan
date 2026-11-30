@@ -11,6 +11,7 @@ import 'package:zolan/core/router/lock_overlay.dart';
 import 'package:zolan/core/router/modules.dart';
 import 'package:zolan/core/router/route_depth.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/router/zl_path.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -79,7 +80,7 @@ abstract final class ZolanRouter {
     if (path == AuthRoutes.loginPin || _recoveryPaths.contains(path)) return null;
     final isAuthPath = _publicPaths.contains(path);
     final from = isAuthPath ? null : state.uri.toString();
-    return Uri(path: AuthRoutes.loginPin, queryParameters: from == null ? null : {_fromKey: from}).toString();
+    return ZlPath.withQuery(AuthRoutes.loginPin, {_fromKey: from});
   }
 
   static String? _signedInTarget(GoRouterState state) {
@@ -120,10 +121,7 @@ abstract final class ZolanRouter {
   static String returnTarget(String? from) {
     if (from == null || !from.startsWith('/') || from.startsWith('//')) return HomeRoutes.home;
     final path = Uri.tryParse(from)?.path;
-    if (path == null ||
-        path == AuthRoutes.loginPin ||
-        path == AuthRoutes.lock ||
-        _publicPaths.contains(path)) {
+    if (path == null || path == AuthRoutes.loginPin || path == AuthRoutes.lock || _publicPaths.contains(path)) {
       return HomeRoutes.home;
     }
     return from;

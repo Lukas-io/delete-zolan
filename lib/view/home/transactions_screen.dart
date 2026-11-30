@@ -39,12 +39,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   final TextEditingController _search = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _transactions.open());
-  }
-
-  @override
   void dispose() {
     _search.dispose();
     super.dispose();

@@ -15,7 +15,6 @@ import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
-import 'package:zolan/model/wallet/wallet.dart';
 
 class PaymentService {
   PaymentService(this._wallets, this._users, this._payees, this._intent, this._guard);
@@ -29,14 +28,6 @@ class PaymentService {
   Future<List<Beneficiary>> recipients(PaymentChannel channel) => _users.getBeneficiaries(channel: channel);
 
   Future<void> removeRecipient(String id) => _users.deleteBeneficiary(id);
-
-  Future<List<Wallet>> sendableWallets() async {
-    final wallets = await _wallets.getWallets();
-    return [
-      for (final wallet in wallets)
-        if (wallet.currency.isFiat) wallet,
-    ];
-  }
 
   Future<PaymentPreview> preview({required PaymentRecipient recipient, required Money amount}) {
     return _wallets.preview(recipient: recipient, amount: amount);

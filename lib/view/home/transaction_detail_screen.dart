@@ -35,12 +35,6 @@ class TransactionDetailScreen extends StatefulWidget {
 class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   final TransactionDetailController _detail = Get.find<TransactionDetailController>();
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _detail.load(widget.transactionId));
-  }
-
   // TODO(off-design): hidden until the new design includes it
   // Future<void> _share(BuildContext buttonContext, TransactionRecord record) async {
   //   await SharePlus.instance.share(
@@ -66,7 +60,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
           child: isReady
               ? _summary(record)
               : state == LoadState.failed
-              ? ZlStateCard(onAction: () => _detail.load(widget.transactionId))
+              ? ZlStateCard(onAction: _detail.load)
               : const ZlContentSpinner(),
         ),
       );

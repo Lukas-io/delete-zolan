@@ -3,6 +3,7 @@ import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
+import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -13,14 +14,11 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 
 class PaymentCurrencyScreen extends StatefulWidget {
-  const PaymentCurrencyScreen({super.key, required this.channel});
-
-  final PaymentChannel channel;
+  const PaymentCurrencyScreen({super.key});
 
   @override
   State<PaymentCurrencyScreen> createState() => _PaymentCurrencyScreenState();
@@ -28,6 +26,7 @@ class PaymentCurrencyScreen extends StatefulWidget {
 
 class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
   final PaymentController _payment = Get.find<PaymentController>();
+  final RecipientFormController _form = Get.find<RecipientFormController>();
   String _query = '';
 
   List<PayoutCurrency> get _visible {
@@ -40,8 +39,8 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
   }
 
   void _pick(PayoutCurrency currency) {
-    _payment.choosePayout(currency);
-    context.push(PaymentRoutes.recipientDetailsOf(widget.channel.code));
+    _form.choosePayout(currency);
+    context.push(PaymentRoutes.recipientDetailsOf(_payment.channel.code));
   }
 
   @override

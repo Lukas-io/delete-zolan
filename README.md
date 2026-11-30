@@ -81,7 +81,7 @@ Flows: `auth`, `home`, `wallet`, `rates`, `payment`, `account`.
 
 1. Add the path to `lib/core/router/<flow>_routes.dart`.
 2. Add the `GoRoute` in `<flow>_module.dart`. Screens that cover the tab bar use `parentNavigatorKey: rootNavigatorKey`.
-3. Register any new controller in that module's `bind()` with `Get.lazyPut(..., fenix: true)`.
+3. Controllers live only while their route is open: wrap the route in `ZlFlowRoute<T>` (or `ZlFlowScope<T>` for sheets), passing flow input from path or query params. App-lifetime controllers (session, home, wallets, rates, account tab) are registered in the module's `bind()` with `Get.lazyPut(..., fenix: true)`.
 4. Put the screen in `lib/view/<flow>/` and its strings in `lib/core/copy/<flow>_copy.dart`.
 
 ## Conventions

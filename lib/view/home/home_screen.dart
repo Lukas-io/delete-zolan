@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/home_controller.dart';
+import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
@@ -29,7 +30,10 @@ import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/design/widgets/zl_wallet_card.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/model/home/home_snapshot.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money.dart';
+import 'package:zolan/model/transaction/transaction.dart';
+import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 import 'package:zolan/view/home/widgets/home_verify_banner.dart';
 
@@ -45,50 +49,35 @@ class _HomeScreenState extends State<HomeScreen> {
   static const double _emptyHeight = 165;
 
   final HomeController _home = Get.find<HomeController>();
-  bool _wasAway = false;
+  final WalletController _wallets = Get.find<WalletController>();
+  final SessionController _session = Get.find<SessionController>();
 
   @override
   void initState() {
     super.initState();
-    ZolanRouter.router.routerDelegate.addListener(_onRouteChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _home.reload();
       Get.find<ZlMoneyGuard>().prefetch();
     });
   }
 
-  @override
-  void dispose() {
-    ZolanRouter.router.routerDelegate.removeListener(_onRouteChanged);
-    super.dispose();
-  }
-
-  void _onRouteChanged() {
-    final isHome = ZolanRouter.router.routerDelegate.currentConfiguration.uri.path == HomeRoutes.home;
-    if (isHome && _wasAway) _home.reload();
-    _wasAway = !isHome;
-  }
-
-  Future<void> _open(String route) async {
-    await context.push(route);
-    if (mounted) await _home.reload();
-  }
-
   Future<void> _openKyc() async {
-    await _open(HomeRoutes.kyc);
+    await context.push(HomeRoutes.kyc);
+    // TODO(suggest): ZlMoneyGuard should listen to SessionController.user instead of being invalidated here
     Get.find<ZlMoneyGuard>().invalidate();
-  }
-
-  Future<void> _reloadAfter(Future<void> action) async {
-    await action;
-    if (mounted) await _home.reload();
   }
 
   void _send() => ZlMoneyNav.startSend(context);
 
-  void _add() => _reloadAfter(ZlMoneyNav.startAddMoney(context));
+  void _add() => ZlMoneyNav.startAddMoney(context);
 
-  void _convert() => _reloadAfter(ZlMoneyNav.startConvert(context));
+  void _convert() => ZlMoneyNav.startConvert(context);
+
+  _HomeData _data() => _HomeData(
+    total: _wallets.total.value ?? Money.zero(Currency.usd),
+    wallets: _wallets.ranked,
+    recent: _wallets.recent,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
         showsBack: false,
         leadingTitle: true,
         bottom: Obx(() {
-          final name = _home.firstName.value;
+          final name = _session.user.value?.firstName ?? '';
           return Text(
             name.isEmpty ? HomeCopy.greeting : '${HomeCopy.greeting} $name',
             maxLines: 1,
@@ -105,17 +94,15 @@ class _HomeScreenState extends State<HomeScreen> {
             style: context.type.h6,
           );
         }),
-        trailing: _BellButton(home: _home, onTap: () => _open(HomeRoutes.notifications)),
+        trailing: _BellButton(home: _home, onTap: () => context.push(HomeRoutes.notifications)),
       ),
       body: Obx(() {
-        final state = _home.state.value;
-        final snapshot = _home.snapshot.value;
-        final phase = snapshot != null ? LoadState.loaded : state;
+        final phase = _home.phase;
         return ZlHandoff(
           value: phase,
           child: switch (phase) {
-            LoadState.loaded => _content(snapshot!),
-            LoadState.failed => ZlStateCard(onAction: () => _home.load(force: true), onRefresh: _home.reload),
+            LoadState.loaded => _content(_data()),
+            LoadState.failed => ZlStateCard(onAction: _home.reload, onRefresh: _home.reload),
             _ => const ZlContentSpinner(),
           },
         );
@@ -123,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ).shielded('home');
   }
 
-  Widget _content(HomeSnapshot snapshot) {
+  Widget _content(_HomeData snapshot) {
     return ZlPullRefresh(
       onRefresh: _home.reload,
       child: ListView(
@@ -132,12 +119,18 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: _BalanceBlock(home: _home, snapshot: snapshot, onSend: _send, onAdd: _add, onConvert: _convert),
+            child: _BalanceBlock(
+              wallets: _wallets,
+              snapshot: snapshot,
+              onSend: _send,
+              onAdd: _add,
+              onConvert: _convert,
+            ),
           ).zlEnter(context),
           const SizedBox(height: ZlSpace.group),
           _walletSection(snapshot).zlEnter(context, index: 1),
           Obx(() {
-            final status = _home.kyc.value;
+            final status = _home.kyc;
             if (status.canMoveMoney) return const SizedBox.shrink();
             final isPending = status.isInReview;
             return Padding(
@@ -156,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _walletSection(HomeSnapshot snapshot) {
+  Widget _walletSection(_HomeData snapshot) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -165,14 +158,14 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ZlSectionHeader(
             title: HomeCopy.wallet,
             action: Copy.seeAll,
-            onAction: () => _open(WalletRoutes.wallets),
+            onAction: () => context.push(WalletRoutes.wallets),
           ),
         ),
         const SizedBox(height: ZlSpace.s3),
         SizedBox(
           height: ZlSize.walletCardHeight,
           child: Obx(() {
-            final isHidden = _home.isBalanceHidden.value;
+            final isHidden = _wallets.isBalanceHidden.value;
             return ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
@@ -183,8 +176,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 return ZlWalletCard(
                   wallet: wallet,
                   isBalanceHidden: isHidden,
-                  onTap: () => _open(WalletRoutes.walletDetailOf(wallet.currency.code)),
-                  onGetAccount: () => _reloadAfter(ZlMoneyNav.startGetAccount(context, wallet.currency)),
+                  onTap: () => context.push(WalletRoutes.walletDetailOf(wallet.currency.code)),
+                  onGetAccount: () => ZlMoneyNav.startGetAccount(context, wallet.currency),
                 );
               },
             );
@@ -194,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _recentSection(HomeSnapshot snapshot) {
+  Widget _recentSection(_HomeData snapshot) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
       child: Column(
@@ -203,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ZlSectionHeader(
             title: HomeCopy.recentTransactions,
             action: Copy.seeAll,
-            onAction: () => _open(HomeRoutes.transactions),
+            onAction: () => context.push(HomeRoutes.transactions),
           ),
           SizedBox(height: snapshot.recent.isEmpty ? ZlSpace.s4 : 0),
           if (snapshot.recent.isEmpty)
@@ -220,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
               HomeTxRow(
                 transaction: snapshot.recent[i],
                 showsDivider: i < snapshot.recent.length - 1,
-                onTap: () => _open(HomeRoutes.transactionDetailOf(snapshot.recent[i].id)),
+                onTap: () => context.push(HomeRoutes.transactionDetailOf(snapshot.recent[i].id)),
               ),
         ],
       ),
@@ -255,7 +248,7 @@ class _BellButton extends StatelessWidget {
                   right: 1,
                   top: 1,
                   child: Obx(() {
-                    final hasUnread = (home.snapshot.value?.unreadCount ?? 0) > 0;
+                    final hasUnread = home.unreadCount.value > 0;
                     return ZlPresence(
                       isVisible: hasUnread,
                       child: Container(
@@ -277,15 +270,15 @@ class _BellButton extends StatelessWidget {
 
 class _BalanceBlock extends StatelessWidget {
   const _BalanceBlock({
-    required this.home,
+    required this.wallets,
     required this.snapshot,
     required this.onSend,
     required this.onAdd,
     required this.onConvert,
   });
 
-  final HomeController home;
-  final HomeSnapshot snapshot;
+  final WalletController wallets;
+  final _HomeData snapshot;
   final VoidCallback onSend;
   final VoidCallback onAdd;
   final VoidCallback onConvert;
@@ -301,7 +294,7 @@ class _BalanceBlock extends StatelessWidget {
             Text(HomeCopy.totalBalance, style: context.type.body.copyWith(color: c.inkSubtle)),
             const SizedBox(width: ZlSpace.s2),
             Obx(() {
-              final isHidden = home.isBalanceHidden.value;
+              final isHidden = wallets.isBalanceHidden.value;
               return Semantics(
                 button: true,
                 label: isHidden ? Copy.showBalance : Copy.hideBalance,
@@ -309,7 +302,7 @@ class _BalanceBlock extends StatelessWidget {
                 child: ZlPressable.text(
                   onTap: () {
                     ZlHaptics.toggled();
-                    home.toggleBalance();
+                    wallets.toggleBalance();
                   },
                   child: ZlIcon(isHidden ? ZlIcons.eyeOff : ZlIcons.eye, size: ZlSize.iconField, color: c.inkSubtle),
                 ),
@@ -319,7 +312,7 @@ class _BalanceBlock extends StatelessWidget {
         ),
         const SizedBox(height: ZlSpace.s1),
         Obx(() {
-          final text = home.isBalanceHidden.value ? HomeCopy.hiddenBalance : snapshot.total.formatted;
+          final text = wallets.isBalanceHidden.value ? HomeCopy.hiddenBalance : snapshot.total.formatted;
           return ZlLargeTitle(
             text,
             align: ZlLargeTitleAlign.center,
@@ -351,4 +344,12 @@ class _BalanceBlock extends StatelessWidget {
       ],
     );
   }
+}
+
+class _HomeData {
+  const _HomeData({required this.total, required this.wallets, required this.recent});
+
+  final Money total;
+  final List<Wallet> wallets;
+  final List<TransactionRecord> recent;
 }

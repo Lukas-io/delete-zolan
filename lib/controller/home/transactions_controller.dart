@@ -1,12 +1,12 @@
-import 'dart:async';
-
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_loads.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
 
-class TransactionsController extends GetxController {
+class TransactionsController extends GetxController with ZlLoads {
   TransactionsController(this._transactions);
 
   static const Duration searchDebounce = Duration(milliseconds: 250);
@@ -17,9 +17,7 @@ class TransactionsController extends GetxController {
   final RxList<TransactionRecord> items = <TransactionRecord>[].obs;
   final Rx<TransactionFilter> filter = TransactionFilter.empty.obs;
 
-  Timer? _debounce;
-  int _generation = 0;
-  bool _isClosed = false;
+  final ZlStaleGuard _guard = ZlStaleGuard();
 
   bool get hasChips =>
       filter.value.currency != null ||
@@ -27,33 +25,27 @@ class TransactionsController extends GetxController {
       filter.value.from != null ||
       filter.value.to != null;
 
-  Future<void> open() {
-    _debounce?.cancel();
-    items.clear();
-    filter.value = TransactionFilter.empty;
-    state.value = LoadState.idle;
-    return load();
+  @override
+  void onReady() {
+    super.onReady();
+    load();
   }
 
-  Future<void> load() async {
-    // TODO(suggest): the debounce and ticket guard is repeated in five controllers, extract one helper
-    final generation = ++_generation;
-    if (items.isEmpty) state.value = LoadState.loading;
-    try {
-      final found = await _transactions.getTransactions(filter: filter.value);
-      if (_isClosed || generation != _generation) return;
-      items.assignAll(found);
-      state.value = LoadState.loaded;
-      // TODO(suggest): the failure is swallowed, keep a typed error for the failed state
-    } catch (_) {
-      if (_isClosed || generation != _generation) return;
-      if (items.isEmpty) state.value = LoadState.failed;
-    }
+  Future<void> load() {
+    final ticket = _guard.begin();
+    final hasData = items.isNotEmpty;
+    return trackLoad(
+      state,
+      () => _transactions.getTransactions(filter: filter.value),
+      apply: items.assignAll,
+      showsLoading: !hasData,
+      keepsStateOnFailure: hasData,
+      isStale: () => _guard.isStale(ticket),
+    );
   }
 
   void search(String text) {
-    _debounce?.cancel();
-    _debounce = Timer(searchDebounce, () {
+    _guard.debounce(searchDebounce, () {
       final trimmed = text.trim();
       filter.value = trimmed.isEmpty ? filter.value.copyWith(clearQuery: true) : filter.value.copyWith(query: trimmed);
       load();
@@ -87,8 +79,7 @@ class TransactionsController extends GetxController {
 
   @override
   void onClose() {
-    _isClosed = true;
-    _debounce?.cancel();
+    _guard.cancel();
     super.onClose();
   }
 }

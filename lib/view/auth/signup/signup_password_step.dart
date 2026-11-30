@@ -15,6 +15,7 @@ import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_password_rules.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 
 class SignupPasswordStep extends StatefulWidget {
   const SignupPasswordStep({super.key});
@@ -25,8 +26,8 @@ class SignupPasswordStep extends StatefulWidget {
 
 class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStepAction<SignupPasswordStep> {
   final SignupController _controller = Get.find<SignupController>();
-  late final TextEditingController _password = TextEditingController(text: _controller.password.value);
-  late final TextEditingController _confirm = TextEditingController(text: _controller.confirmPassword.value);
+  late final ZlRxText _password = ZlRxText(_controller.password);
+  late final ZlRxText _confirm = ZlRxText(_controller.confirmPassword);
   final FocusNode _confirmFocus = FocusNode();
 
   @override
@@ -70,7 +71,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
               ZlPasswordField(
                 label: AuthSignupCopy.passwordLabel,
                 placeholder: Copy.passwordPlaceholder,
-                controller: _password,
+                controller: _password.controller,
                 autofocus: true,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
@@ -82,7 +83,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
                 () => ZlPasswordField(
                   label: AuthSignupCopy.confirmPasswordLabel,
                   placeholder: AuthSignupCopy.confirmPasswordPlaceholder,
-                  controller: _confirm,
+                  controller: _confirm.controller,
                   focusNode: _confirmFocus,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],

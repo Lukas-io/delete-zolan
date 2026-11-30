@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
+import 'package:zolan/controller/auth/lock_controller.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/onboarding_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
@@ -10,7 +11,7 @@ import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/router.dart';
-import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/auth/forgot_email_screen.dart';
 import 'package:zolan/view/auth/forgot_new_password_screen.dart';
@@ -25,36 +26,46 @@ import 'package:zolan/view/auth/signup_success_screen.dart';
 class AuthModule implements ZolanModule {
   const AuthModule();
 
+  static ZlFlowRoute<T> _flow<T extends GetxController>(String path, T Function() create, Widget screen) {
+    return ZlFlowRoute<T>(path: path, create: (state) => create(), builder: (context, state) => screen);
+  }
+
+  static OnboardingController _onboarding() => OnboardingController(Get.find<SessionController>());
+
+  static LoginController _login() => LoginController(Get.find<SessionRepository>(), Get.find<SessionController>());
+
+  static LockController _lock() => LockController(Get.find<SessionRepository>(), Get.find<SessionController>());
+
+  static SignupController _signup() =>
+      SignupController(Get.find<SessionRepository>(), Get.find<UserRepository>(), Get.find<SessionController>());
+
+  static ForgotController _forgot() => ForgotController(Get.find<SessionRepository>());
+
   @override
   List<RouteBase> get routes => [
-    ZlRoute(path: AuthRoutes.onboarding, builder: (context, state) => const OnboardingScreen()),
-    ZlRoute(path: AuthRoutes.login, builder: (context, state) => const LoginScreen()),
-    ZlRoute(path: AuthRoutes.loginPin, builder: (context, state) => const LoginPinScreen()),
+    _flow(AuthRoutes.onboarding, _onboarding, const OnboardingScreen()),
+    _flow(AuthRoutes.login, _login, const LoginScreen()),
+    _flow(AuthRoutes.loginPin, _lock, const LoginPinScreen()),
     GoRoute(
       path: AuthRoutes.lock,
       parentNavigatorKey: rootNavigatorKey,
       pageBuilder: (context, state) => NoTransitionPage<void>(
         key: state.pageKey,
         name: AuthRoutes.lock,
-        child: const PopScope(canPop: false, child: LoginPinScreen(isOverlay: true)),
+        child: ZlFlowScope<LockController>(
+          create: _lock,
+          child: const PopScope(canPop: false, child: LoginPinScreen(isOverlay: true)),
+        ),
       ),
     ),
-    ZlRoute(path: AuthRoutes.signup, builder: (context, state) => const SignupScreen()),
-    ZlRoute(path: AuthRoutes.signupSuccess, builder: (context, state) => const SignupSuccessScreen()),
-    ZlRoute(path: AuthRoutes.forgotEmail, builder: (context, state) => const ForgotEmailScreen()),
-    ZlRoute(path: AuthRoutes.forgotOtp, builder: (context, state) => const ForgotOtpScreen()),
-    ZlRoute(path: AuthRoutes.forgotNewPassword, builder: (context, state) => const ForgotNewPasswordScreen()),
-    ZlRoute(path: AuthRoutes.forgotSuccess, builder: (context, state) => const ForgotSuccessScreen()),
+    _flow(AuthRoutes.signup, _signup, const SignupScreen()),
+    _flow(AuthRoutes.signupSuccess, _signup, const SignupSuccessScreen()),
+    _flow(AuthRoutes.forgotEmail, _forgot, const ForgotEmailScreen()),
+    _flow(AuthRoutes.forgotOtp, _forgot, const ForgotOtpScreen()),
+    _flow(AuthRoutes.forgotNewPassword, _forgot, const ForgotNewPasswordScreen()),
+    _flow(AuthRoutes.forgotSuccess, _forgot, const ForgotSuccessScreen()),
   ];
 
   @override
-  void bind() {
-    final session = Get.find<SessionController>();
-    final sessions = Get.find<SessionRepository>();
-    final users = Get.find<UserRepository>();
-    Get.lazyPut(() => OnboardingController(session), fenix: true);
-    Get.lazyPut(() => LoginController(sessions, session), fenix: true);
-    Get.lazyPut(() => SignupController(sessions, users, session), fenix: true);
-    Get.lazyPut(() => ForgotController(sessions), fenix: true);
-  }
+  void bind() {}
 }

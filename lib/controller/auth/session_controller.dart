@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
+import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/user_profile.dart';
 
 enum AuthStatus { unknown, onboardingRequired, signedOut, locked, signedIn }
@@ -75,6 +76,12 @@ class SessionController extends GetxController {
 
   void updateUser(UserProfile profile) {
     user.value = profile;
+  }
+
+  void updateKyc(KycState kyc) {
+    final current = user.value;
+    if (current == null) return;
+    user.value = current.copyWith(kycTier: kyc.tier, kycStatus: kyc.status);
   }
 
   Future<void> logout() async {

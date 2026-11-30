@@ -47,7 +47,6 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void initState() {
     super.initState();
-    _controller.reset();
     _stepWatch = ever<SignupStep>(_controller.step, _onStep);
   }
 

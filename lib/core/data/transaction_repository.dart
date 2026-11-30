@@ -7,11 +7,7 @@ import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
 
 abstract interface class TransactionRepository {
-  Future<List<TransactionRecord>> getTransactions({
-    TransactionFilter? filter,
-    int limit = 50,
-    int offset = 0,
-  });
+  Future<List<TransactionRecord>> getTransactions({TransactionFilter? filter, int limit = 50, int offset = 0});
 
   Future<List<TransactionRecord>> getRecent({int count = 5});
 
@@ -32,27 +28,20 @@ class MockTransactionRepository implements TransactionRepository {
   final MockLedger _ledger;
 
   @override
-  Future<List<TransactionRecord>> getTransactions({
-    TransactionFilter? filter,
-    int limit = 50,
-    int offset = 0,
-  }) async {
+  Future<List<TransactionRecord>> getTransactions({TransactionFilter? filter, int limit = 50, int offset = 0}) async {
     await MockLatency.wait(MockCall.list);
     final active = filter ?? TransactionFilter.empty;
     final matching = _ledger.transactions.where(active.matches).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     if (offset >= matching.length) return const [];
-    final end = offset + limit > matching.length
-        ? matching.length
-        : offset + limit;
+    final end = offset + limit > matching.length ? matching.length : offset + limit;
     return List<TransactionRecord>.unmodifiable(matching.sublist(offset, end));
   }
 
   @override
   Future<List<TransactionRecord>> getRecent({int count = 5}) async {
     await MockLatency.wait(MockCall.list);
-    final sorted = [..._ledger.transactions]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sorted = [..._ledger.transactions]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return List<TransactionRecord>.unmodifiable(sorted.take(count));
   }
 
@@ -69,9 +58,8 @@ class MockTransactionRepository implements TransactionRepository {
   Future<List<AppNotification>> getNotifications() async {
     await MockLatency.wait(MockCall.list);
     final byId = {for (final record in _ledger.transactions) record.id: record};
-    final sorted = [
-      for (final item in _ledger.notifications) item.copyWith(transaction: byId[item.transactionId]),
-    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final sorted = [for (final item in _ledger.notifications) item.copyWith(transaction: byId[item.transactionId])]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return List<AppNotification>.unmodifiable(sorted);
   }
 
@@ -82,6 +70,7 @@ class MockTransactionRepository implements TransactionRepository {
       final item = _ledger.notifications[index];
       if (!item.read) _ledger.notifications[index] = item.copyWith(read: true);
     }
+    _ledger.notifyChanged();
   }
 
   @override

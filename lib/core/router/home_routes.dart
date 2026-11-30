@@ -1,3 +1,5 @@
+import 'package:zolan/core/router/zl_path.dart';
+
 abstract final class HomeRoutes {
   static const String home = '/home';
   static const String notifications = '/notifications';
@@ -5,5 +7,5 @@ abstract final class HomeRoutes {
   static const String transactions = '/transactions';
   static const String transactionDetail = '/transactions/:id';
 
-  static String transactionDetailOf(String id) => '/transactions/:id'.replaceFirst(':id', id);
+  static String transactionDetailOf(String id) => ZlPath.of(transactionDetail, {'id': id});
 }

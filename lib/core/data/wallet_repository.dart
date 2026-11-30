@@ -563,7 +563,15 @@ class MockWalletRepository implements WalletRepository {
     );
   }
 
-  Wallet _priced(Wallet wallet) => wallet.copyWith(usdValue: MockRates.usdOf(wallet.balance));
+  Wallet _priced(Wallet wallet) {
+    return wallet.copyWith(usdValue: MockRates.usdOf(wallet.balance), accountDetails: _served(wallet.accountDetails));
+  }
+
+  AccountDetails? _served(AccountDetails? details) {
+    final address = details?.walletAddress;
+    if (details == null || address == null) return details;
+    return details.copyWith(walletAddress: MockSwitches.depositAddressOf(address));
+  }
 
   void _requireAccountAllowed(Currency currency, {required bool consent}) {
     if (currency.isStablecoin) return;

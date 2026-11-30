@@ -16,8 +16,8 @@ class WalletDetailController extends GetxController {
   Currency get currency => group.value.currencies[page.value];
 
   @override
-  void onInit() {
-    super.onInit();
+  void onReady() {
+    super.onReady();
     _wallets.load(isQuiet: _wallets.wallets.isNotEmpty);
   }
 

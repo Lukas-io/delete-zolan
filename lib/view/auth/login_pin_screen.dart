@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/auth/login_controller.dart';
+import 'package:zolan/controller/auth/lock_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/router.dart';
@@ -22,12 +23,12 @@ class LoginPinScreen extends StatefulWidget {
 }
 
 class _LoginPinScreenState extends State<LoginPinScreen> {
-  final LoginController _controller = Get.find<LoginController>();
+  final LockController _controller = Get.find<LockController>();
+  final SessionController _session = Get.find<SessionController>();
 
   @override
   void initState() {
     super.initState();
-    _controller.reset();
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFirstFrame());
   }
 
@@ -61,11 +62,16 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
     ZlNav.go(context, AuthRoutes.login);
   }
 
+  String get _firstName {
+    final name = _session.user.value?.firstName.trim() ?? '';
+    return name.isEmpty ? AuthLoginCopy.fallbackName : name;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Obx(
       () => ZlPinScaffold(
-        title: AuthLoginCopy.welcomeBack(_controller.firstName),
+        title: AuthLoginCopy.welcomeBack(_firstName),
         subtitle: AuthLoginCopy.pinSubtitle,
         isCentered: true,
         keepsPinOnError: true,

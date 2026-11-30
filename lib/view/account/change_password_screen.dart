@@ -4,7 +4,7 @@ import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/account/security_controller.dart';
+import 'package:zolan/controller/account/change_password_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -24,7 +24,7 @@ class ChangePasswordScreen extends StatefulWidget {
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoticeListener<ChangePasswordScreen> {
-  final SecurityController _security = Get.find<SecurityController>();
+  final ChangePasswordController _security = Get.find<ChangePasswordController>();
   final TextEditingController _current = TextEditingController();
   final TextEditingController _next = TextEditingController();
   final TextEditingController _confirm = TextEditingController();

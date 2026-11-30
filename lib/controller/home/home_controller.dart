@@ -1,95 +1,122 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
-import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/controller/common/zl_loads.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
+import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/model/home/home_snapshot.dart';
 
-class HomeController extends GetxController {
-  HomeController(this._wallets, this._transactions, this._users);
+class HomeController extends GetxController with ZlLoads {
+  HomeController(this._walletChanges, this._wallets, this._transactions, this._users, this._session);
 
-  static const int recentCount = 5;
   static const Duration kycWatchInterval = Duration(seconds: 4);
 
-  final WalletRepository _wallets;
+  static const String _scopeName = 'home';
+
+  static const KycState _unverified = KycState(tier: KycTier.none, status: KycStatus.notSubmitted);
+
+  final WalletRepository _walletChanges;
+  final WalletController _wallets;
   final TransactionRepository _transactions;
   final UserRepository _users;
+  final SessionController _session;
+  final ZlStaleGuard _unreadLoads = ZlStaleGuard();
+  final ZlStaleGuard _kycWatch = ZlStaleGuard();
 
-  final Rx<LoadState> state = LoadState.idle.obs;
-  final Rxn<HomeSnapshot> snapshot = Rxn<HomeSnapshot>();
-  final Rx<KycState> kyc = const KycState(tier: KycTier.none, status: KycStatus.notSubmitted).obs;
-  final RxString firstName = ''.obs;
-  // TODO(rebuild): phase 0b, one balance visibility preference shared with WalletController
-  final RxBool isBalanceHidden = false.obs;
+  final Rx<LoadState> unreadState = LoadState.idle.obs;
+  final RxInt unreadCount = 0.obs;
 
-  Timer? _kycWatch;
   StreamSubscription<void>? _changes;
-  int _generation = 0;
-  bool _isClosed = false;
+  Worker? _userWatch;
+
+  KycState get kyc => _session.user.value?.kyc ?? _unverified;
+
+  bool get isVerified => kyc.canMoveMoney;
+
+  LoadState get phase {
+    final wallets = _wallets.state.value;
+    final unread = unreadState.value;
+    if (wallets == LoadState.loaded && unread == LoadState.loaded) return LoadState.loaded;
+    if (wallets == LoadState.failed || unread == LoadState.failed) return LoadState.failed;
+    return LoadState.loading;
+  }
 
   @override
   void onInit() {
     super.onInit();
-    _changes = _wallets.changes.listen((_) => reload());
+    _changes = _walletChanges.changes.listen((_) => _loadUnread(isQuiet: true));
+    _userWatch = ever(_session.user, (_) => _watchKyc());
+    ZlUserScope.register(_scopeName, reset);
+    _watchKyc();
   }
 
-  bool get isVerified => kyc.value.canMoveMoney;
+  Future<void> reload() async {
+    await Future.wait([
+      _wallets.load(isQuiet: true),
+      _loadUnread(isQuiet: unreadState.value == LoadState.loaded),
+      _refreshProfile(),
+    ]);
+  }
 
-  Future<void> load({bool force = false}) async {
-    if (state.value == LoadState.loading) return;
-    if (!force && state.value == LoadState.loaded) return;
-    final hasValue = snapshot.value != null;
-    if (!hasValue) state.value = LoadState.loading;
-    final generation = ++_generation;
+  void reset() {
+    _unreadLoads.cancel();
+    _kycWatch.cancel();
+    unreadCount.value = 0;
+    unreadState.value = LoadState.idle;
+  }
+
+  Future<void> _loadUnread({bool isQuiet = false}) {
+    final ticket = _unreadLoads.begin();
+    final hasData = unreadState.value == LoadState.loaded;
+    return trackLoad(
+      unreadState,
+      _transactions.unreadNotificationCount,
+      apply: (count) => unreadCount.value = count,
+      showsLoading: !isQuiet && !hasData,
+      keepsStateOnFailure: hasData,
+      isStale: () => _unreadLoads.isStale(ticket),
+    );
+  }
+
+  Future<void> _refreshProfile() async {
     try {
-      final (total, wallets, recent, unread, profile) = await (
-        _wallets.getTotalBalanceUsd(),
-        _wallets.getWallets(),
-        _transactions.getRecent(count: recentCount),
-        _transactions.unreadNotificationCount(),
-        _users.getProfile(),
-      ).wait;
-      if (_isClosed || generation != _generation) return;
-      snapshot.value = HomeSnapshot(total: total, wallets: Wallet.ranked(wallets), recent: recent, unreadCount: unread);
-      firstName.value = profile.firstName;
-      _applyKyc(profile.kyc);
-      state.value = LoadState.loaded;
-    } catch (_) {
-      if (_isClosed || generation != _generation) return;
-      if (!hasValue) state.value = LoadState.failed;
+      _session.updateUser(await _users.getProfile());
+    } on Object catch (error) {
+      loadError.value = error.toString();
     }
   }
 
-  Future<void> reload() => load(force: true);
-
-  void toggleBalance() => isBalanceHidden.toggle();
-
-  Future<void> refreshKyc() async {
-    try {
-      _applyKyc(await _users.getKyc());
-    } catch (_) {
-      return;
-    }
+  void _watchKyc() {
+    _kycWatch.cancel();
+    if (!kyc.isInReview) return;
+    _kycWatch.debounce(kycWatchInterval, _refreshKyc);
   }
 
-  void _applyKyc(KycState next) {
-    kyc.value = next;
-    _kycWatch?.cancel();
-    if (next.isInReview && !_isClosed) {
-      _kycWatch = Timer(kycWatchInterval, refreshKyc);
+  Future<void> _refreshKyc() async {
+    final ticket = _kycWatch.begin();
+    try {
+      final next = await _users.getKyc();
+      if (_kycWatch.isStale(ticket)) return;
+      _session.updateKyc(next);
+    } on Object catch (error) {
+      loadError.value = error.toString();
     }
   }
 
   @override
   void onClose() {
-    _isClosed = true;
-    _kycWatch?.cancel();
+    ZlUserScope.unregister(_scopeName);
+    _unreadLoads.cancel();
+    _kycWatch.cancel();
+    _userWatch?.dispose();
     _changes?.cancel();
     super.onClose();
   }

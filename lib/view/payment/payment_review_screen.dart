@@ -15,13 +15,12 @@ import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_format.dart';
 import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_rows.dart';
 
 class PaymentReviewScreen extends StatefulWidget {
-  const PaymentReviewScreen({super.key, required this.channel});
-
-  final PaymentChannel channel;
+  const PaymentReviewScreen({super.key});
 
   @override
   State<PaymentReviewScreen> createState() => _PaymentReviewScreenState();
@@ -29,9 +28,7 @@ class PaymentReviewScreen extends StatefulWidget {
 
 class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
   final PaymentController _payment = Get.find<PaymentController>();
-  late final TextEditingController _description = TextEditingController(
-    text: _payment.description.value,
-  );
+  late final ZlRxText _description = ZlRxText(_payment.description);
 
   @override
   void dispose() {
@@ -39,11 +36,11 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
     super.dispose();
   }
 
-  Future<void> _openPin() => context.push<Object?>(PaymentRoutes.pinOf(widget.channel.code));
+  Future<void> _openPin() => context.push<Object?>(PaymentRoutes.pinOf(_payment.channel.code));
 
   List<Widget> _recipientRows(PaymentRecipient recipient, PaymentPreview? held) {
     final name = held?.payeeName ?? recipient.name;
-    final rows = widget.channel == PaymentChannel.bank
+    final rows = _payment.channel == PaymentChannel.bank
         ? [
             (PaymentCopy.accountName, name),
             (PaymentCopy.bankName, recipient.bankName ?? ''),
@@ -51,20 +48,11 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
           ]
         : [
             (PaymentCopy.accountName, name),
-            (
-              PaymentCopy.paymentMethod,
-              PaymentCopy.reviewMethod(widget.channel),
-            ),
-            (PaymentCopy.reviewIdLabel(widget.channel), recipient.identifier),
+            (PaymentCopy.paymentMethod, PaymentCopy.reviewMethod(_payment.channel)),
+            (PaymentCopy.reviewIdLabel(_payment.channel), recipient.identifier),
           ];
     return [
-      for (final row in rows)
-        PaymentInfoRow(
-          label: row.$1,
-          value: row.$2,
-          isInk: true,
-          verticalPadding: ZlSpace.s3,
-        ),
+      for (final row in rows) PaymentInfoRow(label: row.$1, value: row.$2, isInk: true, verticalPadding: ZlSpace.s3),
     ];
   }
 
@@ -79,10 +67,7 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
         ),
         const SizedBox(height: ZlSpace.s3),
       ],
-      for (final notice in held.notices) ...[
-        ZlServerNotice.fromServer(notice),
-        const SizedBox(height: ZlSpace.s3),
-      ],
+      for (final notice in held.notices) ...[ZlServerNotice.fromServer(notice), const SizedBox(height: ZlSpace.s3)],
     ];
   }
 
@@ -105,7 +90,7 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
           ZlTextField(
             label: PaymentCopy.descriptionLabel,
             placeholder: PaymentCopy.descriptionPlaceholder,
-            controller: _description,
+            controller: _description.controller,
             sensitivity: ZlFieldSensitivity.free,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
@@ -119,7 +104,7 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
   List<Widget> _amountRows(PaymentPreview? held) {
     final recipient = _payment.recipient;
     final send = held?.amount.currency.symbol ?? _payment.sendCurrency.value.symbol;
-    final payout = held?.payout.symbol ?? _payment.payout.value.symbol;
+    final payout = held?.payout.symbol ?? _payment.payout.symbol;
     return [
       PaymentInfoRow(
         label: PaymentCopy.amountToSend,

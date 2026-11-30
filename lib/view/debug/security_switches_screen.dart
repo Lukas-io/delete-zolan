@@ -10,6 +10,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_divider.dart';
+import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
@@ -165,7 +166,7 @@ class SecuritySwitchesScreen extends StatelessWidget {
               onChanged: (value) => MockSwitches.permissionsUnavailable.value = value,
             ),
           ),
-          for (final action in MockMoneyAction.values)
+          for (final action in GuardedAction.values)
             Obx(
               () => _DenialRow(
                 action: action,
@@ -281,7 +282,7 @@ class _ChoiceRow<T> extends StatelessWidget {
 class _DenialRow extends StatelessWidget {
   const _DenialRow({required this.action, required this.selected, required this.onSelect});
 
-  final MockMoneyAction action;
+  final GuardedAction action;
   final MockDenialReason? selected;
   final ValueChanged<MockDenialReason?> onSelect;
 

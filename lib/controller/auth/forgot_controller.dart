@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/core/services/zl_resend_countdown.dart';
 import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/core/validation/zl_password.dart';
@@ -22,7 +21,6 @@ class ForgotController extends GetxController {
   ForgotController(this._repository);
 
   static const int codeLength = 6;
-  static const String _scopeName = 'forgot';
 
   final SessionRepository _repository;
 
@@ -70,31 +68,10 @@ class ForgotController extends GetxController {
 
   bool get isCountingDown => resend.isActive;
 
-  @override
-  void onInit() {
-    super.onInit();
-    ZlUserScope.register(_scopeName, begin);
-  }
-
   void clearSecrets() {
     _code = '';
     password.value = '';
     confirmPassword.value = '';
-  }
-
-  void begin() {
-    _code = '';
-    email.value = '';
-    password.value = '';
-    confirmPassword.value = '';
-    emailError.value = null;
-    isEmailTouched.value = false;
-    otpError.value = null;
-    resetError.value = null;
-    requestState.value = LoadState.idle;
-    verifyState.value = LoadState.idle;
-    resetState.value = LoadState.idle;
-    resend.clear();
   }
 
   void touchEmail() => isEmailTouched.value = true;
@@ -183,7 +160,6 @@ class ForgotController extends GetxController {
 
   @override
   void onClose() {
-    ZlUserScope.unregister(_scopeName);
     clearSecrets();
     super.onClose();
   }

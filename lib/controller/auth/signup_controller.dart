@@ -4,7 +4,6 @@ import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/format/zl_phone_format.dart';
-import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:zolan/core/services/zl_resend_countdown.dart';
 import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
@@ -14,13 +13,13 @@ import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
 
+// TODO(suggest): split the otp and pin steps out of this controller, it is over 250 lines
 class SignupController extends GetxController {
   SignupController(this._repository, this._users, this._session);
 
   static const int otpLength = 6;
   static const int pinLength = ZlPin.length;
 
-  static const String _scopeName = 'signup';
   static const String defaultCountry = 'Nigeria';
 
   final SessionRepository _repository;
@@ -128,42 +127,9 @@ class SignupController extends GetxController {
     return const ZlFieldFailure(ZlFieldIssue.passwordMismatch);
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    ZlUserScope.register(_scopeName, reset);
-  }
-
   void clearPasswords() {
     password.value = '';
     confirmPassword.value = '';
-  }
-
-  void reset() {
-    step.value = SignupStep.nationality;
-    country.value = defaultCountry;
-    countryDialCode.value = SignupDraft().countryDialCode;
-    email.value = '';
-    isEmailTouched.value = false;
-    emailServerError.value = null;
-    firstName.value = '';
-    lastName.value = '';
-    phone.value = '';
-    isPhoneTouched.value = false;
-    password.value = '';
-    confirmPassword.value = '';
-    otpRequestState.value = LoadState.idle;
-    otpState.value = LoadState.idle;
-    signUpState.value = LoadState.idle;
-    pinState.value = LoadState.idle;
-    finishState.value = LoadState.idle;
-    otpError.value = null;
-    otpFailures.value = 0;
-    resend.clear();
-    pinError.value = null;
-    pinMismatches.value = 0;
-    failure = null;
-    _firstPin = '';
   }
 
   void goNext() {
@@ -303,7 +269,6 @@ class SignupController extends GetxController {
 
   @override
   void onClose() {
-    ZlUserScope.unregister(_scopeName);
     clearPasswords();
     _firstPin = '';
     super.onClose();

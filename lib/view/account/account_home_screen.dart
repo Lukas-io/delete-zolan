@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -26,6 +27,7 @@ class AccountHomeScreen extends StatefulWidget {
 
 class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeListener<AccountHomeScreen> {
   final AccountController _account = Get.find<AccountController>();
+  final SessionController _session = Get.find<SessionController>();
 
   @override
   void initState() {
@@ -39,7 +41,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
     return ZlScaffold(
       appBar: const ZlAppBar(showsBack: false),
       body: Obx(() {
-        final profile = _account.profile.value;
+        final profile = _session.user.value;
         return ListView(
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s2, ZlSpace.gutter, ZlSpace.s6),
           children: [

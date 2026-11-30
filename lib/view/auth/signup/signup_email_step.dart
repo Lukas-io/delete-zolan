@@ -8,6 +8,7 @@ import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 
 class SignupEmailStep extends StatefulWidget {
   const SignupEmailStep({super.key});
@@ -18,7 +19,7 @@ class SignupEmailStep extends StatefulWidget {
 
 class _SignupEmailStepState extends State<SignupEmailStep> with SignupStepAction<SignupEmailStep> {
   final SignupController _controller = Get.find<SignupController>();
-  late final TextEditingController _email = TextEditingController(text: _controller.email.value);
+  late final ZlRxText _email = ZlRxText(_controller.email);
   final FocusNode _focus = FocusNode();
 
   @override
@@ -59,7 +60,7 @@ class _SignupEmailStepState extends State<SignupEmailStep> with SignupStepAction
           () => ZlTextField(
             label: AuthSignupCopy.emailLabel,
             placeholder: AuthSignupCopy.emailPlaceholder,
-            controller: _email,
+            controller: _email.controller,
             focusNode: _focus,
             autofocus: true,
             keyboardType: TextInputType.emailAddress,

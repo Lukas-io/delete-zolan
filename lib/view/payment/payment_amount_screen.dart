@@ -8,18 +8,16 @@ import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/services/zl_deferred_press.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_format.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/payment/widgets/payment_amount_card.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_rows.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
 
 class PaymentAmountScreen extends StatefulWidget {
-  const PaymentAmountScreen({super.key, required this.channel});
-
-  final PaymentChannel channel;
+  const PaymentAmountScreen({super.key});
 
   @override
   State<PaymentAmountScreen> createState() => _PaymentAmountScreenState();
@@ -33,7 +31,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
   }
 
   final PaymentController _payment = Get.find<PaymentController>();
-  late final TextEditingController _amount = TextEditingController(text: _payment.amountText.value);
+  late final ZlRxText _amount = ZlRxText(_payment.amountText);
 
   final ZlDeferredPress _continuePress = ZlDeferredPress();
 
@@ -43,7 +41,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
     _continuePress.run(
       isBusy: _payment.isEstimating,
       canProceed: () => mounted && _payment.canContinueAmount,
-      proceed: () => context.push(PaymentRoutes.reviewOf(widget.channel.code)),
+      proceed: () => context.push(PaymentRoutes.reviewOf(_payment.channel.code)),
     );
   }
 
@@ -58,7 +56,6 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
     final picked = await showBalanceSheet(context, wallets: _payment.wallets, selected: _payment.sendCurrency.value);
     if (picked == null) return;
     _payment.chooseSendCurrency(picked);
-    _amount.clear();
   }
 
   @override
@@ -82,7 +79,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
             label: PaymentCopy.amountTitle,
             symbol: send.symbol,
             decimals: send.decimals,
-            controller: _amount,
+            controller: _amount.controller,
             autofocus: true,
             onChanged: _payment.setAmountText,
             balance: PaymentCopy.balance(PaymentFormat.withSymbol(send.symbol, _payment.balance.amount, trimmed: true)),
@@ -93,7 +90,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
         const SizedBox(height: ZlSpace.s4),
         Obx(() {
           final send = _payment.sendCurrency.value;
-          final payout = _payment.payout.value;
+          final payout = _payment.payout;
           final amount = _payment.amount;
           final units = _payment.unitsPerPayout;
           return Column(
@@ -120,7 +117,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
         }),
         const SizedBox(height: ZlSpace.s4),
         Obx(() {
-          final payout = _payment.payout.value;
+          final payout = _payment.payout;
           final receive = _payment.receiveAmount;
           return PaymentAmountCard(
             label: _payment.recipient.name,

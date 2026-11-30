@@ -4,7 +4,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
-import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/core/validation/zl_crypto_address.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
@@ -87,7 +86,7 @@ class StablecoinDetailsBody extends StatelessWidget {
 
   final Wallet wallet;
 
-  String get _address => MockSwitches.depositAddressOf(wallet.accountDetails?.walletAddress ?? '');
+  String get _address => wallet.accountDetails?.walletAddress ?? '';
 
   @override
   Widget build(BuildContext context) {

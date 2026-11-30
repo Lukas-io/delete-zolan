@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/account/security_controller.dart';
+import 'package:zolan/controller/account/change_pin_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/model/account/pin_step.dart';
@@ -16,13 +16,12 @@ class ChangePinScreen extends StatefulWidget {
 }
 
 class _ChangePinScreenState extends State<ChangePinScreen> with ZlNoticeListener<ChangePinScreen> {
-  final SecurityController _security = Get.find<SecurityController>();
+  final ChangePinController _security = Get.find<ChangePinController>();
 
   @override
   void initState() {
     super.initState();
     listenForNotices(_security.notice);
-    _security.resetPin();
   }
 
   Future<void> _submit(String pin) async {

@@ -11,15 +11,12 @@ import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/view/payment/widgets/payment_result_art.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
-  const PaymentSuccessScreen({super.key, required this.channel});
-
-  final PaymentChannel channel;
+  const PaymentSuccessScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +40,7 @@ class PaymentSuccessScreen extends StatelessWidget {
             ? StepUpCopy.processingBody
             : isSettled
             ? PaymentCopy.successBody
-            : PaymentCopy.submittedBody(channel),
+            : PaymentCopy.submittedBody(payment.channel),
         primaryLabel: Copy.done,
         onPrimary: () => ZlNav.go(context, PaymentRoutes.payment),
         // TODO(off-design): hidden until the new design includes it

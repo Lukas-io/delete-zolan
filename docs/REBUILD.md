@@ -20,7 +20,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | Phase | Scope | Status |
 |---|---|---|
 | 0a | Clean up: delete dead code, merge duplicates (filter sheets, verify sheets, format helpers, list screens), comment out off-design features, add the PIN policy, move toasts and user strings out of controllers. | done |
-| 0b | State layer: models and mocks follow the API (KYC tiers, account type, six wallets with networks, quotes with server expiry), flow controllers live only while their flow is open, PaymentController split. | todo |
+| 0b | State layer: models and mocks follow the API (KYC tiers, account type, six wallets with networks, quotes with server expiry), flow controllers live only while their flow is open, PaymentController split. | done |
 | 1 | Entry: onboarding carousel, Individual or Business picker, sign up, login with passcode and Face ID, forgot password. | todo |
 | 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | todo |
 | 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | todo |

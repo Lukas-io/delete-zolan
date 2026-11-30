@@ -1,3 +1,5 @@
+import 'package:zolan/core/router/zl_path.dart';
+
 abstract final class PaymentRoutes {
   static const String payment = '/payment';
   static const String recipient = '/payment/:channel/recipient';
@@ -11,14 +13,12 @@ abstract final class PaymentRoutes {
 
   static String recipientOf(String channelCode) => _of(recipient, channelCode);
   static String currencyOf(String channelCode) => _of(currency, channelCode);
-  static String recipientDetailsOf(String channelCode) =>
-      _of(recipientDetails, channelCode);
+  static String recipientDetailsOf(String channelCode) => _of(recipientDetails, channelCode);
   static String amountOf(String channelCode) => _of(amount, channelCode);
   static String reviewOf(String channelCode) => _of(review, channelCode);
   static String pinOf(String channelCode) => _of(pin, channelCode);
   static String successOf(String channelCode) => _of(success, channelCode);
   static String failedOf(String channelCode) => _of(failed, channelCode);
 
-  static String _of(String pattern, String channelCode) =>
-      pattern.replaceFirst(':channel', channelCode);
+  static String _of(String pattern, String channelCode) => ZlPath.of(pattern, {'channel': ZlPath.code(channelCode)});
 }

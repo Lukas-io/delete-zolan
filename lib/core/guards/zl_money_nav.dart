@@ -21,9 +21,8 @@ abstract final class ZlMoneyNav {
     ZlNav.go(context, PaymentRoutes.payment);
   }
 
-  static Future<void> startChannel(BuildContext context, PaymentChannel channel, {VoidCallback? onAllowed}) async {
+  static Future<void> startChannel(BuildContext context, PaymentChannel channel) async {
     if (!await allows(context, GuardedAction.send, channel: channel) || !context.mounted) return;
-    onAllowed?.call();
     await context.push(PaymentRoutes.recipientOf(channel.code));
   }
 
@@ -34,12 +33,12 @@ abstract final class ZlMoneyNav {
 
   static Future<void> startConvert(BuildContext context, {Currency? currency}) async {
     if (!await allows(context, GuardedAction.convert) || !context.mounted) return;
-    await context.push(WalletRoutes.convert, extra: currency);
+    await context.push(WalletRoutes.convertOf(currencyCode: currency?.code));
   }
 
   static Future<void> startAddMoney(BuildContext context, {Currency? currency}) async {
     if (!await allows(context, GuardedAction.addMoney) || !context.mounted) return;
-    await context.push(WalletRoutes.addMoney, extra: currency);
+    await context.push(WalletRoutes.addMoneyOf(currencyCode: currency?.code));
   }
 
   static Future<bool?> startGetAccount(BuildContext context, Currency currency, {bool replace = false}) async {

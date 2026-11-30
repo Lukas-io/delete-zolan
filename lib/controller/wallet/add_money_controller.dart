@@ -8,26 +8,27 @@ import 'package:zolan/model/wallet/wallet.dart';
 
 enum AddMoneyStep { checking, methods, bank, crypto }
 
-// TODO(rebuild): 0b part 2, live only while the add money flow is open
 class AddMoneyController extends GetxController with ZlNotices {
-  AddMoneyController(this._repository, this._wallets);
+  AddMoneyController(this._repository, this._wallets, Currency initial)
+    : currency = initial.obs,
+      step = (_wallets.wallets.isEmpty ? AddMoneyStep.checking : AddMoneyStep.methods).obs;
 
   final WalletRepository _repository;
   final WalletController _wallets;
 
-  final Rx<AddMoneyStep> step = AddMoneyStep.checking.obs;
-  final Rx<Currency> currency = Currency.ngn.obs;
+  final Rx<AddMoneyStep> step;
+  final Rx<Currency> currency;
   final RxBool isConfirming = false.obs;
 
   Wallet get bankWallet => _wallets.walletOf(currency.value.isStablecoin ? Currency.ngn : currency.value);
 
   Wallet get cryptoWallet => _wallets.walletOf(currency.value.isStablecoin ? currency.value : Currency.usdt);
 
-  Future<void> prepare(Currency initial) async {
-    currency.value = initial;
-    isConfirming.value = false;
-    step.value = AddMoneyStep.checking;
-    if (_wallets.wallets.isEmpty) await _wallets.load(isQuiet: true);
+  @override
+  Future<void> onReady() async {
+    super.onReady();
+    if (step.value != AddMoneyStep.checking) return;
+    await _wallets.load(isQuiet: true);
     step.value = AddMoneyStep.methods;
   }
 

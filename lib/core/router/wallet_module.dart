@@ -1,11 +1,14 @@
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/wallet/account_request_controller.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
+import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -23,11 +26,21 @@ import 'package:zolan/core/router/zl_nav.dart';
 class WalletModule implements ZolanModule {
   const WalletModule();
 
-  static Currency _currencyOf(GoRouterState state) => Currency.fromCode(state.pathParameters['currency']!);
+  static Currency _currencyOf(GoRouterState state) =>
+      Currency.fromCode(state.pathParameters[WalletRoutes.currencyParam]!);
 
-  static Currency _extraCurrency(GoRouterState state) {
-    final extra = state.extra;
-    return extra is Currency ? extra : Currency.ngn;
+  static Currency _queryCurrency(GoRouterState state) {
+    final code = state.uri.queryParameters[WalletRoutes.currencyParam];
+    return code == null ? Currency.ngn : Currency.fromCode(code);
+  }
+
+  static ConvertController _convertFor(GoRouterState state) {
+    return ConvertController(
+      Get.find<WalletRepository>(),
+      Get.find<WalletController>(),
+      Get.find<ZlMoneyIntent>(),
+      _queryCurrency(state),
+    );
   }
 
   @override
@@ -36,15 +49,19 @@ class WalletModule implements ZolanModule {
       path: WalletRoutes.wallets,
       pageBuilder: (context, state) => WalletSheetPage<void>(key: state.pageKey, child: const WalletsScreen()),
     ),
-    ZlRoute(
+    ZlFlowRoute<WalletDetailController>(
       path: WalletRoutes.walletDetail,
-      builder: (context, state) => WalletDetailScreen(currency: _currencyOf(state)),
+      create: (state) => WalletDetailController(Get.find<WalletController>(), _currencyOf(state)),
+      builder: (context, state) => const WalletDetailScreen(),
     ),
     GoRoute(
       path: WalletRoutes.getAccount,
       pageBuilder: (context, state) {
         final currency = _currencyOf(state);
-        final screen = GetAccountScreen(currency: currency);
+        final screen = ZlFlowScope<AccountRequestController>(
+          create: () => AccountRequestController(currency, Get.find<WalletController>()),
+          child: const GetAccountScreen(),
+        );
         if (currency.needsBvn) return ZlPage<bool>(key: state.pageKey, child: screen);
         return WalletSheetPage<bool>(key: state.pageKey, child: screen);
       },
@@ -60,28 +77,29 @@ class WalletModule implements ZolanModule {
       path: WalletRoutes.addMoney,
       pageBuilder: (context, state) => WalletSheetPage<void>(
         key: state.pageKey,
-        child: AddMoneyScreen(currency: _extraCurrency(state)),
+        child: ZlFlowScope<AddMoneyController>(
+          create: () =>
+              AddMoneyController(Get.find<WalletRepository>(), Get.find<WalletController>(), _queryCurrency(state)),
+          child: const AddMoneyScreen(),
+        ),
       ),
     ),
-    ZlRoute(
+    ZlFlowRoute<ConvertController>(
       path: WalletRoutes.convert,
-      builder: (context, state) => ConvertScreen(currency: _extraCurrency(state)),
+      create: _convertFor,
+      builder: (context, state) => const ConvertScreen(),
     ),
-    ZlRoute(path: WalletRoutes.convertSuccess, builder: (context, state) => const ConvertSuccessScreen()),
+    ZlFlowRoute<ConvertController>(
+      path: WalletRoutes.convertSuccess,
+      create: _convertFor,
+      builder: (context, state) => const ConvertSuccessScreen(),
+    ),
   ];
 
   @override
   void bind() {
     Get.lazyPut<WalletController>(
       () => WalletController(Get.find<WalletRepository>(), Get.find<TransactionRepository>()),
-      fenix: true,
-    );
-    Get.lazyPut<AddMoneyController>(
-      () => AddMoneyController(Get.find<WalletRepository>(), Get.find<WalletController>()),
-      fenix: true,
-    );
-    Get.lazyPut<ConvertController>(
-      () => ConvertController(Get.find<WalletRepository>(), Get.find<WalletController>(), Get.find<ZlMoneyIntent>()),
       fenix: true,
     );
   }

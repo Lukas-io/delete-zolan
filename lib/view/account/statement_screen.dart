@@ -33,7 +33,6 @@ class _StatementScreenState extends State<StatementScreen> with ZlNoticeListener
   void initState() {
     super.initState();
     listenForNotices(_statement.notice);
-    _statement.reset();
   }
 
   @override
