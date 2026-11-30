@@ -64,7 +64,7 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
       canPop: false,
       child: ZlScaffold(
         appBar: const ZlAppBar(showsBack: false),
-        bottom: Obx(() => ZlButton(label: Copy.done, onPressed: _done)),
+        bottom: ZlButton(label: Copy.done, onPressed: _done),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, _topInset, ZlSpace.gutter, 0),
           child: Column(

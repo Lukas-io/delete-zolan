@@ -15,7 +15,10 @@ class ZlProgressBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth + 2 * ZlSpace.s2;
-        return OverflowBox(minWidth: width, maxWidth: width, child: _track(context, c));
+        return SizedBox(
+          height: 6,
+          child: OverflowBox(minWidth: width, maxWidth: width, child: _track(context, c)),
+        );
       },
     );
   }

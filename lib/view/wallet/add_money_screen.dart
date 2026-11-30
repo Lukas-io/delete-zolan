@@ -84,11 +84,9 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WalletSheetHeader(title: WalletCopy.bankTransfer, onClose: context.pop),
-        Obx(
-          () => BankDetailsBody(
-            fields: AccountField.bankTransfer(wallet),
-            onShare: (origin) => shareText(shareTextOf(wallet, AccountField.bankTransfer(wallet)), origin: origin),
-          ),
+        BankDetailsBody(
+          fields: AccountField.bankTransfer(wallet),
+          onShare: (origin) => shareText(shareTextOf(wallet, AccountField.bankTransfer(wallet)), origin: origin),
         ),
       ],
     );

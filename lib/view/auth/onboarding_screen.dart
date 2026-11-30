@@ -162,13 +162,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       );
                     }),
                   ),
-                  Obx(
-                    () => ZlTextLink(
-                      label: AuthOnboardingCopy.switchToBusiness,
-                      onTap: () {
-                        if (!_controller.isBusy) _finish(OnboardingExit.business);
-                      },
-                    ),
+                  ZlTextLink(
+                    label: AuthOnboardingCopy.switchToBusiness,
+                    onTap: () {
+                      if (!_controller.isBusy) _finish(OnboardingExit.business);
+                    },
                   ),
                   const SizedBox(height: ZlSpace.s4),
                 ],
