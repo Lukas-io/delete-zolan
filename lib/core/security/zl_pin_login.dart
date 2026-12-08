@@ -1,14 +1,10 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
-import 'package:zolan/core/security/zl_session_hub.dart';
 
 class ZlPinLogin extends GetxService {
-  ZlPinLogin(this._store, this._biometrics, ZlSessionHub hub) {
-    hub.register(_teardownName, (_) => _reset());
-  }
+  ZlPinLogin(this._store, this._biometrics);
 
-  static const String _teardownName = 'pinLogin';
   static const String _disabledKey = 'zl_pin_login_disabled';
 
   final ZlSecureStore _store;
@@ -41,10 +37,5 @@ class ZlPinLogin extends GetxService {
   Future<void> _readEnabled() async {
     final stored = await _store.read(_disabledKey);
     isEnabled.value = (stored ?? '').isEmpty;
-  }
-
-  Future<void> _reset() async {
-    isEnabled.value = true;
-    await _store.delete(_disabledKey);
   }
 }

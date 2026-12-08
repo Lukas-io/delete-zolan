@@ -99,6 +99,8 @@ abstract final class AccountCopy {
   static const String securityTitle = 'Security';
   static const String changePassword = 'Change Password';
   static const String changePin = 'Change Zolan PIN';
+  static const String pinLoginOffTitle = 'Enter your PIN';
+  static const String pinLoginOffBody = 'Confirm your PIN to log in with your password instead.';
 
   static const String changePasswordTitle = 'Change Password';
   static const String changePasswordHint = 'Minimum of 8 characters';

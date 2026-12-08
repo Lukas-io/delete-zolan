@@ -12,7 +12,9 @@ import 'package:zolan/model/common/zl_field_failure.dart';
 enum LoginOutcome { failed, signedIn, needsCode }
 
 class LoginController extends GetxController with ZlAuthenticatorCodeEntry {
-  LoginController(this._repository, this._session);
+  LoginController(this._repository, this._session) {
+    identifier.value = _session.lastIdentifier;
+  }
 
   final SessionRepository _repository;
   final SessionController _session;

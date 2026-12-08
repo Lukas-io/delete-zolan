@@ -4,17 +4,21 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/copy/lock_copy.dart';
+import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/core/security/zl_pin_login.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 
 class SecurityController extends GetxController with WidgetsBindingObserver, ZlNotices {
-  SecurityController({ZlBiometrics? biometrics, ZlPinLogin? pinLogin})
+  SecurityController({ZlBiometrics? biometrics, ZlPinLogin? pinLogin, SessionRepository? sessions})
     : _biometrics = biometrics ?? Get.find<ZlBiometrics>(),
-      _pinLogin = pinLogin ?? Get.find<ZlPinLogin>();
+      _pinLogin = pinLogin ?? Get.find<ZlPinLogin>(),
+      _sessions = sessions ?? Get.find<SessionRepository>();
 
   final ZlBiometrics _biometrics;
   final ZlPinLogin _pinLogin;
+  final SessionRepository _sessions;
 
   final RxBool isBiometricAvailable = false.obs;
   final RxBool isChangingBiometrics = false.obs;
@@ -49,6 +53,14 @@ class SecurityController extends GetxController with WidgetsBindingObserver, ZlN
   Future<void> refreshBiometrics() async {
     await Future.wait([_biometrics.load(), _pinLogin.load()]);
     isBiometricAvailable.value = await _biometrics.isAvailable() || _biometrics.isEnabled.value;
+  }
+
+  Future<bool> confirmPin(String pin) async {
+    try {
+      return await _sessions.verifyPin(pin);
+    } on ZlApiException {
+      return false;
+    }
   }
 
   Future<void> setPinLogin(bool value) async {

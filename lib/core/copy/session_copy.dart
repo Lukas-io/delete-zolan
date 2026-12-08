@@ -23,6 +23,6 @@ abstract final class SessionCopy {
     ZlSessionEndReason.suspended => endedSuspended,
     ZlSessionEndReason.pinLocked => endedPinLocked,
     ZlSessionEndReason.deviceRevoked => endedDeviceRevoked,
-    ZlSessionEndReason.loggedOut || ZlSessionEndReason.deleted => null,
+    ZlSessionEndReason.loggedOut || ZlSessionEndReason.deleted || ZlSessionEndReason.passwordRequired => null,
   };
 }

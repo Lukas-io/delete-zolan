@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/copy/two_factor_copy.dart';
 import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
@@ -15,6 +16,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 
@@ -32,6 +34,20 @@ class _SecurityScreenState extends State<SecurityScreen> {
   void initState() {
     super.initState();
     unawaited(_security.refreshBiometrics());
+  }
+
+  Future<void> _togglePinLogin(bool value) async {
+    if (value) return _security.setPinLogin(true);
+    final isConfirmed = await showZlPinSheet<bool>(
+      context,
+      title: AccountCopy.pinLoginOffTitle,
+      subtitle: AccountCopy.pinLoginOffBody,
+      onSubmit: (pin) async {
+        if (!await _security.confirmPin(pin)) return const ZlPinSheetResult.retry(SessionCopy.pinIncorrect);
+        return const ZlPinSheetResult.done(true);
+      },
+    );
+    if (isConfirmed ?? false) await _security.setPinLogin(false);
   }
 
   @override
@@ -54,11 +70,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
               trailing: ZlSwitch(
                 label: LockCopy.logInWithPin,
                 isOn: _security.isPinLoginEnabled.value,
-                onChanged: _security.isChangingPinLogin.value ? null : _security.setPinLogin,
+                onChanged: _security.isChangingPinLogin.value ? null : _togglePinLogin,
               ),
               onTap: _security.isChangingPinLogin.value
                   ? null
-                  : () => _security.setPinLogin(!_security.isPinLoginEnabled.value),
+                  : () => _togglePinLogin(!_security.isPinLoginEnabled.value),
             ),
           ).zlEnter(context, index: 1),
           AccountSimpleRow(

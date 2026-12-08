@@ -55,7 +55,7 @@ class AppModule implements ZolanModule {
     Get.put(SessionController(Get.find<SessionRepository>(), hub), permanent: true);
     final biometrics = Get.put(ZlBiometrics(ZlSecureStore.instance, hub), permanent: true);
     Get.put(ZlBiometricOffer(ZlSecureStore.instance, biometrics), permanent: true);
-    final pinLogin = Get.put(ZlPinLogin(ZlSecureStore.instance, biometrics, hub), permanent: true);
+    final pinLogin = Get.put(ZlPinLogin(ZlSecureStore.instance, biometrics), permanent: true);
     Get.put(ZlAppLock(Get.find<SessionController>(), pinLogin), permanent: true);
     final signals = Get.put(ZlDeviceSignals(Get.find<PermissionsRepository>()), permanent: true);
     Get.put(ZlCountries(Get.find<ConfigRepository>()), permanent: true);

@@ -28,6 +28,8 @@ class SessionController extends GetxController {
   final Rxn<AccountType> accountType = Rxn<AccountType>();
   final Rxn<ZlSessionEndReason> endReason = Rxn<ZlSessionEndReason>();
 
+  String lastIdentifier = '';
+
   bool get isBusiness => user.value?.isBusiness ?? false;
 
   AccountType get side => isBusiness ? AccountType.business : AccountType.individual;
@@ -49,7 +51,18 @@ class SessionController extends GetxController {
       return;
     }
     user.value = restored;
-    status.value = await Get.find<ZlPinLogin>().isRequired() ? AuthStatus.locked : AuthStatus.signedIn;
+    if (await Get.find<ZlPinLogin>().isRequired()) {
+      status.value = AuthStatus.locked;
+      return;
+    }
+    await requirePasswordLogin();
+  }
+
+  Future<void> requirePasswordLogin() async {
+    lastIdentifier = user.value?.email ?? '';
+    await end(ZlSessionEndReason.passwordRequired);
+    user.value = null;
+    status.value = AuthStatus.signedOut;
   }
 
   Future<bool> _isOnboarded() async {

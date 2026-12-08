@@ -11,9 +11,10 @@ enum ZlSessionEndReason {
   suspended,
   deleted,
   pinLocked,
-  deviceRevoked;
+  deviceRevoked,
+  passwordRequired;
 
-  bool get isUserInitiated => this == loggedOut || this == deleted;
+  bool get isUserInitiated => this == loggedOut || this == deleted || this == passwordRequired;
 }
 
 typedef ZlSessionTeardown = FutureOr<void> Function(ZlSessionEndReason reason);

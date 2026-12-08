@@ -87,10 +87,13 @@ class ZlAppLock extends GetxService with WidgetsBindingObserver {
     try {
       final leftAt = _backgroundedAt;
       _backgroundedAt = null;
-      final shouldLock =
-          leftAt != null && !_isDeliberateExit && _session.isSignedIn && _pinLogin.isEnabled.value && _hasExpired(leftAt);
+      final shouldLock = leftAt != null && !_isDeliberateExit && _session.isSignedIn && _hasExpired(leftAt);
       _isDeliberateExit = false;
-      if (shouldLock) await _lockAndWaitForSurface();
+      if (shouldLock && _pinLogin.isEnabled.value) {
+        await _lockAndWaitForSurface();
+      } else if (shouldLock) {
+        await _session.requirePasswordLogin();
+      }
       await _invoke('releaseCover');
     } finally {
       _isResuming = false;
