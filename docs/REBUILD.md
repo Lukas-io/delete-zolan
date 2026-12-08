@@ -141,6 +141,10 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
 | N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
+| N73 | Account | Two-factor authentication once enabled: manage, turn off, and the wrong-code state (frame 3974:164336 lists three rows and does not fit the flow) | Row shows On and is not tappable; wrong code shakes the boxes. |
+| N74 | Auth | Create password draws rule chips, while the brief says the list was removed | Chips built as drawn, rules served by the mock. |
+| N75 | Account | Notification channels: charge details and failure state | Toggle settles, failure shows a notice and reverts. |
+| N76 | Account | Add bank account with account name lookup (name is typed today) | Not changed, owned by Wallet (N32). |
 | N80 | KYC | Account verification cards for Not verified, Rejected (with a reason) and Locked levels | Only Verified and Under review are drawn. |
 
 Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the recipient list (All, flag chips, More sheet with Remove), Send to new recipient opens the Payment type sheet (Bank Account, Alipay, WeChat), then the currency list for Bank Account. China, Alipay and WeChat run on to amount, review, PIN, success and failure as drawn. US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong and Stablecoin are drawn only down to the recipient form and its sheets, so N7 and N36 stay open (the app continues them through the same amount, review and PIN steps). N34, N37 and N38 are unchanged by the new frames. N39 is resolved for entry (the Payment type sheet plus the currency list picks the corridor); Mobile money and Ghana still have no own landing frame, they follow the picked currency.

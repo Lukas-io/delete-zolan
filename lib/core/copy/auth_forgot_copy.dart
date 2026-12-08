@@ -18,7 +18,7 @@ abstract final class AuthForgotCopy {
   static const String newPasswordPlaceholder = 'New password';
   static const String confirmPasswordLabel = 'Confirm Password';
   static const String confirmPasswordPlaceholder = 'Confirm Password';
-  static const String passwordTooShort = 'Minimum of 8 characters';
+  static const String passwordTooShort = 'Password does not meet the requirements.';
   static const String passwordMismatch = 'Passwords do not match';
 
   // TODO(design): N12 the design shows the PIN success body here, the body below is written for the password reset

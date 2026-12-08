@@ -12,6 +12,7 @@ class DeleteAccountController extends GetxController {
   final SessionRepository _repository;
   final SessionController _session;
 
+  final RxList<DeleteReason> reasons = <DeleteReason>[].obs;
   final Rxn<DeleteReason> reason = Rxn<DeleteReason>();
   final RxString otherText = ''.obs;
   final RxBool isDeleting = false.obs;
@@ -21,6 +22,15 @@ class DeleteAccountController extends GetxController {
     final selected = reason.value;
     if (selected == null) return false;
     return !selected.isOthers || otherText.value.trim().isNotEmpty;
+  }
+
+  Future<void> loadReasons() async {
+    if (reasons.isNotEmpty) return;
+    try {
+      reasons.assignAll(await _repository.getDeleteReasons());
+    } on ZlApiException catch (error) {
+      pinError.value = ZlFieldFailure.server(error.message);
+    }
   }
 
   Future<bool> delete(String pin) async {

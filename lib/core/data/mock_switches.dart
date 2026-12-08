@@ -51,6 +51,7 @@ abstract final class MockSwitches {
   static final RxBool convertDisabled = false.obs;
   static final RxBool usdAccountComingSoon = false.obs;
   static final RxBool configNotice = false.obs;
+  static final RxBool twoFactorInvalidCode = false.obs;
   static final RxBool kybSubmitFails = false.obs;
   static final RxBool kybAutoVerify = true.obs;
   static final RxBool teamAddFails = false.obs;
@@ -98,6 +99,7 @@ abstract final class MockSwitches {
     convertDisabled.value = false;
     usdAccountComingSoon.value = false;
     configNotice.value = false;
+    twoFactorInvalidCode.value = false;
     kybSubmitFails.value = false;
     kybAutoVerify.value = true;
     teamAddFails.value = false;

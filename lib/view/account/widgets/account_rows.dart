@@ -10,7 +10,7 @@ class AccountMenuRow extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.onTap,
+    this.onTap,
     this.showsDivider = true,
     this.isDestructive = false,
     this.hasDestructiveTitle = false,
@@ -20,7 +20,7 @@ class AccountMenuRow extends StatelessWidget {
   final ZlIcons icon;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool showsDivider;
   final bool isDestructive;
   final bool hasDestructiveTitle;
@@ -31,13 +31,7 @@ class AccountMenuRow extends StatelessWidget {
     final c = context.colors;
     final row = Row(
       children: [
-        Container(
-          width: ZlSize.leading,
-          height: ZlSize.leading,
-          decoration: BoxDecoration(color: isDestructive ? c.dangerSoft : c.fill, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: ZlIcon(icon, size: ZlSize.iconField, color: isDestructive ? c.danger : c.ink),
-        ),
+        ZlIcon(icon, size: ZlSize.iconBar, color: isDestructive ? c.danger : c.brand),
         const SizedBox(width: ZlSpace.s3),
         Expanded(
           child: DecoratedBox(
@@ -73,15 +67,12 @@ class AccountMenuRow extends StatelessWidget {
       ],
     );
     return Semantics(
-      button: true,
+      button: onTap != null,
       label: '$title, $subtitle',
       excludeSemantics: true,
-      child: ZlPressable.row(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: ZlSize.row),
-          child: row,
-        ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: ZlSize.row),
+        child: onTap == null ? row : ZlPressable.row(onTap: onTap, child: row),
       ),
     );
   }

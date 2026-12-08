@@ -8,7 +8,6 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
-import 'package:zolan/model/auth/signup_password_rule.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
@@ -96,11 +95,14 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
           ),
         ),
         Obx(() {
-          final met = {
-            for (final rule in SignupPasswordRule.values)
-              if (_controller.isRuleMet(rule)) rule,
-          };
-          return SignupPasswordRules(metRules: met);
+          final rules = _controller.passwordRules;
+          return SignupPasswordRules(
+            rules: rules,
+            metRules: {
+              for (final rule in rules)
+                if (_controller.isRuleMet(rule)) rule,
+            },
+          );
         }),
       ],
     );

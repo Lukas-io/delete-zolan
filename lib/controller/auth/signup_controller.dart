@@ -1,15 +1,18 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/format/zl_phone_format.dart';
+import 'package:zolan/core/services/zl_password_policy.dart';
 import 'package:zolan/core/services/zl_resend_countdown.dart';
 import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
-import 'package:zolan/model/auth/signup_password_rule.dart';
+import 'package:zolan/model/auth/password_policy.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
@@ -26,6 +29,13 @@ class SignupController extends GetxController {
   final SessionRepository _repository;
   final UserRepository _users;
   final SessionController _session;
+  late final ZlPasswordPolicy _policy = ZlPasswordPolicy(_repository);
+
+  @override
+  void onInit() {
+    super.onInit();
+    unawaited(_policy.load());
+  }
 
   final Rx<SignupStep> step = SignupStep.nationality.obs;
   final RxnString country = RxnString(defaultCountry);
@@ -104,9 +114,11 @@ class SignupController extends GetxController {
     return null;
   }
 
-  bool isRuleMet(SignupPasswordRule rule) => rule.isMet(password.value);
+  List<PasswordRule> get passwordRules => _policy.rules;
 
-  bool get areRulesMet => SignupPasswordRule.values.every(isRuleMet);
+  bool isRuleMet(PasswordRule rule) => _policy.isMet(rule, password.value);
+
+  bool get areRulesMet => _policy.isSatisfiedBy(password.value);
 
   bool get passwordsMatch => password.value == confirmPassword.value;
 

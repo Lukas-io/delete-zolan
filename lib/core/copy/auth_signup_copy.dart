@@ -36,9 +36,10 @@ abstract final class AuthSignupCopy {
   static const String confirmPasswordPlaceholder = 'Confirm Password';
   static const String passwordMismatch = 'Passwords do not match';
   static const String ruleMinLength = 'Minimum of 8 characters';
-  static const String ruleNumber = 'Must include a number';
-  static const String ruleLetter = 'Must include a letter';
-  static const String ruleSymbol = r'Must include a symbol ($?!,% etc)';
+  static const String ruleUppercase = 'Uppercase';
+  static const String ruleLowercase = 'Lowercase';
+  static const String ruleNumber = 'Number';
+  static const String ruleSymbol = 'Special characters';
 
   static const String pinTitle = 'Create a new PIN';
   static const String pinSubtitle = 'Create a new 6-digit code';
