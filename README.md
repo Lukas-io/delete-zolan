@@ -11,7 +11,7 @@ flutter pub get
 flutter run
 ```
 
-iOS bundle id and Android application id are both `com.zolan.mobile`. The app is portrait only.
+App ids follow the Firebase project `zolan-technologies`: debug builds are `com.zolan.staging`, release and profile builds are `com.zolan` (iOS bundle id and Android application id alike; the Android namespace stays `com.zolan.mobile`). Firebase config lives in `ios/Runner/GoogleService-Info.plist` (staging only so far) and `android/app/google-services.json` (both ids); Firebase itself is not wired in yet. The app is portrait only.
 
 ## Data
 

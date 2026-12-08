@@ -23,6 +23,7 @@ import 'package:zolan/view/auth/login_pin_screen.dart';
 import 'package:zolan/view/auth/login_screen.dart';
 import 'package:zolan/view/auth/onboarding_screen.dart';
 import 'package:zolan/view/auth/signup/signup_screen.dart';
+import 'package:zolan/view/auth/signup_notifications_screen.dart';
 import 'package:zolan/view/auth/signup_success_screen.dart';
 
 class AuthModule implements ZolanModule {
@@ -63,6 +64,7 @@ class AuthModule implements ZolanModule {
     ),
     _flow(AuthRoutes.signup, _signup, const SignupScreen()),
     _flow(AuthRoutes.signupSuccess, _signup, const SignupSuccessScreen()),
+    _flow(AuthRoutes.signupNotifications, _signup, const SignupNotificationsScreen()),
     _flow(AuthRoutes.forgotEmail, _forgot, const ForgotEmailScreen()),
     _flow(AuthRoutes.forgotOtp, _forgot, const ForgotOtpScreen()),
     _flow(AuthRoutes.forgotNewPassword, _forgot, const ForgotNewPasswordScreen()),

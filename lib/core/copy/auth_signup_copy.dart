@@ -49,6 +49,12 @@ abstract final class AuthSignupCopy {
   static const String successTitle = 'PIN created successfully';
   static const String successBody = 'Your transaction PIN is ready.';
 
+  static const String notificationsTitle = 'Enable notifications';
+  static const String notificationsBody =
+      "You'll receive personalised notifications about transactions and account changes";
+  static const String notificationsEnable = 'Enable notifications';
+  static const String notificationsSkip = 'Skip now';
+
   static const String accountCreatedTitle = 'Account created successfully';
   static const String accountCreatedBody = 'You have successfully created your account';
 

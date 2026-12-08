@@ -40,6 +40,7 @@ abstract final class ZolanRouter {
     AuthRoutes.login,
     AuthRoutes.signup,
     AuthRoutes.signupSuccess,
+    AuthRoutes.signupNotifications,
     ..._recoveryPaths,
   };
 

@@ -1,6 +1,6 @@
 # Rebuild to the new design
 
-The app is being rebuilt to the new Figma design ("Zolan Mobile App (Copy)", file `VlWYlPKdYjbJtlv4a0XWPS`, page Screens `3318:2`), starting 2026-11-30. We evolve the existing code: keep what is independent of the design, rebuild the rest, delete what conflicts. Shared and Personal come first; Business follows later and must be able to slot in.
+The app is being rebuilt to the new Figma design, starting 2026-11-30. Phases 0 to 4 followed design v2 (file `VlWYlPKdYjbJtlv4a0XWPS`). From 2026-12-01 the target is design v3 (file `uuxgNtq5PHFYq8BlUnXsPv`): Payout is renamed Send, Personal KYC is reworked (in-app ID verification with NIN, proof of address, declarations), the BVN step and the Convert timer are gone. We evolve the existing code: keep what is independent of the design, rebuild the rest, delete what conflicts. Shared and Personal come first; Business follows later and must be able to slot in.
 
 Data stays on mocks. The backend is not wired in until the product owner says so, but every model and mock follows the real API recorded in [api/ENDPOINTS.md](api/ENDPOINTS.md) and [api/DESIGN-MAP.md](api/DESIGN-MAP.md), so that wiring it in later is a swap of repositories, not a rewrite.
 
@@ -25,6 +25,16 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | 2 | Home, tab bar, wallets (request, BVN, account details, address and network), add money, transactions and filters, notifications. | done (Personal) |
 | 3 | Convert, Withdraw, Payout (generic, Alipay, WeChat, other corridors as far as drawn), Rates and the waitlist. | done (Personal) |
 | 4 | Personal KYC questionnaire, referrals, support, Account area (details, photo, address, beneficiaries, verification, security, bank accounts, notifications, statement, log out, delete). | done (Personal) |
+| 5 | Design v3 on Personal: Send rename and Payment type, KYC rework, BVN step removed, timer removed, banner. | in progress |
+| 6 | Business: carousel, sign up, KYB, home and wallets, account, business details, team members with roles. | planned |
+
+## Latest design (file `LK3LLacuxoVVMxLmF965j9`, 2026-12-08)
+
+Compared with v3: an Enable notifications step after PIN created in both sign up flows (built, it asks for push permission before the Account created sheet); two-factor authentication setup with an authenticator app (scan QR, enter code, enabled) in Personal and Business Account; a "No notification" empty state; a "The first deposit is free" add money sheet; Business transaction filters (Currency, Type, Date); the Business account picker moved into the Business onboarding section; the password rules list under Create password is gone; the loose "Pay suppliers anywhere" slide is gone.
+
+## Push and crash reporting
+
+Firebase project `zolan-technologies`. `ZlCrashReporter` (lib/core/services/zl_crash_reporter.dart) sends redacted crashes and `ZlLog` errors to Crashlytics, off in debug builds. `ZlPush` (lib/core/services/zl_push.dart) registers with Firebase Cloud Messaging after sign in, unregisters on sign out, shows a toast in the foreground and opens Notifications on tap. Server side is GAPS S16. iOS release builds need `ios/Firebase/prod/GoogleService-Info.plist` for `com.zolan`; the build stops with an error until it is added.
 
 ## TODOs in the code
 
@@ -102,6 +112,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N56 | Account | Bank account list loading and error states, confirmation before removing | Not drawn. |
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
+| N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.
 

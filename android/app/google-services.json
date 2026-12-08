@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "903065327184",
+    "project_id": "zolan-technologies",
+    "storage_bucket": "zolan-technologies.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:903065327184:android:b8cfbdb654c3e33f2ba355",
+        "android_client_info": {
+          "package_name": "com.zolan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALR3lq70ZXl-5DV96O8X7fo_S-pd2MjHw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:903065327184:android:a4e5446048405b742ba355",
+        "android_client_info": {
+          "package_name": "com.zolan.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALR3lq70ZXl-5DV96O8X7fo_S-pd2MjHw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -6,6 +6,7 @@ abstract final class AuthRoutes {
   static const String lock = '/lock';
   static const String signup = '/signup';
   static const String signupSuccess = '/signup/success';
+  static const String signupNotifications = '/signup/notifications';
   static const String forgotEmail = '/forgot/email';
   static const String forgotOtp = '/forgot/otp';
   static const String forgotNewPassword = '/forgot/new-password';

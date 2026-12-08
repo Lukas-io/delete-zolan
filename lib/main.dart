@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -7,6 +8,8 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/services/keyboard/zl_keyboard.dart';
+import 'package:zolan/core/services/zl_crash_reporter.dart';
+import 'package:zolan/core/services/zl_push.dart';
 import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_text_scaler.dart';
 import 'package:zolan/design/theme/zl_theme.dart';
@@ -20,6 +23,8 @@ import 'package:zolan/view/debug/debug_entry.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await ZlCrashReporter.install();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   ZlKeyboard.instance.install();
@@ -30,6 +35,7 @@ Future<void> main() async {
   await ZlLocale.load();
   await initializeZolan();
   await Get.find<SessionController>().bootstrap();
+  Get.put(ZlPush(Get.find<SessionController>()), permanent: true);
   ZlToast.install(rootNavigatorKey);
   bindSessionEndToast(Get.find<SessionController>());
   runApp(const Zolan());

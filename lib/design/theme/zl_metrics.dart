@@ -54,6 +54,7 @@ abstract final class ZlSize {
   static const double toggleWidth = 36;
   static const double toggleHeight = 20;
   static const double resultArt = 160;
+  static const double promptArt = 120;
   static const double emptyBlock = 272;
   static const double resultTopGap = 61;
 }
