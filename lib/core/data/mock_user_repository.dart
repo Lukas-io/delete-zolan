@@ -36,7 +36,7 @@ class MockUserRepository implements UserRepository {
   Future<UserProfile> updateProfile(UserProfile profile) async {
     await MockLatency.wait(MockCall.action);
     if (profile.firstName.trim().isEmpty) {
-      throw const ZlApiException('First name cannot be empty.');
+      throw const ZlApiException(MockCopy.firstNameEmpty);
     }
     _store.user = _store.user.copyWith(
       firstName: profile.firstName,

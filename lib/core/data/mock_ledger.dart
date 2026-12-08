@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_ledger_seed.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
@@ -46,7 +47,7 @@ class MockLedger {
     final current = wallet(amount.currency);
     final next = current.balance - amount;
     if (next.isNegative) {
-      throw const ZlApiException('Insufficient balance in this wallet.');
+      throw const ZlApiException(MockCopy.walletInsufficient);
     }
     putWallet(current.copyWith(balance: next));
   }
@@ -125,7 +126,7 @@ class MockLedger {
         ),
       ),
     );
-    addNotification(title: 'NGN bank account created', kind: NotificationKind.accountReady);
+    addNotification(title: MockCopy.ngnAccountCreated, kind: NotificationKind.accountReady);
     notifyChanged();
   }
 

@@ -4,6 +4,12 @@ abstract final class MockCopy {
   static const String previewNewDevice = 'Transfers from a new device may be held for review.';
   static const String transferFailed = 'The transfer could not be completed.';
   static const String limitExceeded = 'This transfer is above what you can send right now.';
+  static const String walletInsufficient = 'Insufficient balance in this wallet.';
+  static const String ngnAccountCreated = 'NGN bank account created';
+  static const String transactionNotFound = 'Transaction not found.';
+  static const String permissionsUnavailable = 'Permissions unavailable.';
+  static const String firstNameEmpty = 'First name cannot be empty.';
+  static const String businessVerified = 'Business verified';
   static const String insufficientBalance = 'Insufficient balance for this transfer.';
   static const String conversionInsufficient = 'Insufficient balance for this conversion.';
   static const String channelDisabled = 'This payment method is unavailable right now.';
