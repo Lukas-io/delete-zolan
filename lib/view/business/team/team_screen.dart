@@ -37,6 +37,7 @@ class TeamScreen extends StatefulWidget {
 
 class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScreen> {
   final TeamController _controller = Get.find<TeamController>();
+  final RxSet<String> _collapsing = <String>{}.obs;
 
   @override
   void initState() {
@@ -105,7 +106,9 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
       isDestructive: true,
     );
     if (!isConfirmed) return;
+    _collapsing.add(member.id);
     final isRemoved = await _controller.remove(member);
+    _collapsing.remove(member.id);
     if (!isRemoved) return;
     ZlHaptics.success();
     ZlToast.success(TeamCopy.removed);
@@ -154,15 +157,16 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
           child: ZlStateCard(onAction: _controller.load),
         );
       case LoadState.loaded:
-        return _TeamList(controller: _controller, onOpen: _openDetail, onMore: _openMore);
+        return _TeamList(controller: _controller, collapsing: _collapsing, onOpen: _openDetail, onMore: _openMore);
     }
   }
 }
 
 class _TeamList extends StatelessWidget {
-  const _TeamList({required this.controller, required this.onOpen, required this.onMore});
+  const _TeamList({required this.controller, required this.collapsing, required this.onOpen, required this.onMore});
 
   final TeamController controller;
+  final RxSet<String> collapsing;
   final ValueChanged<TeamMember> onOpen;
   final ValueChanged<TeamMember> onMore;
 
@@ -186,7 +190,7 @@ class _TeamList extends StatelessWidget {
                 ZlPresence(
                   key: ValueKey(members[i].id),
                   axis: Axis.vertical,
-                  isVisible: !controller.collapsingIds.contains(members[i].id),
+                  isVisible: !collapsing.contains(members[i].id),
                   child: _TeamRow(
                     member: members[i],
                     role: controller.roleLabel(members[i].roleId),

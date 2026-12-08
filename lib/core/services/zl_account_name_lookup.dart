@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 

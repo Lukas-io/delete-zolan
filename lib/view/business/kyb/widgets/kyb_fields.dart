@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/widgets/zl_phone_field.dart';
+import 'package:zolan/design/widgets/zl_pickers.dart';
+import 'package:zolan/model/common/zl_country.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
 
 class KybTextField extends StatefulWidget {
   const KybTextField({
@@ -79,8 +82,7 @@ class KybPhoneField extends StatefulWidget {
 class _KybPhoneFieldState extends State<KybPhoneField> {
   late final TextEditingController _controller = TextEditingController(text: widget.initial);
 
-  ZlDialCode get _dialCode =>
-      ZlDialCode.all.firstWhere((code) => code.dial == widget.dial, orElse: () => ZlDialCode.nigeria);
+  ZlCountry get _country => ZlCountries.to.byDial(widget.dial);
 
   @override
   void dispose() {
@@ -89,7 +91,12 @@ class _KybPhoneFieldState extends State<KybPhoneField> {
   }
 
   Future<void> _pickDial() async {
-    final picked = await showSignupDialSheet(context, selected: _dialCode);
+    final picked = await showZlCountrySheet(
+      context,
+      title: AuthSignupCopy.dialSheetTitle,
+      selected: _country,
+      showsDial: true,
+    );
     if (picked != null) widget.onDialChanged(picked.dial);
   }
 
@@ -99,7 +106,7 @@ class _KybPhoneFieldState extends State<KybPhoneField> {
       label: widget.label,
       placeholder: widget.placeholder,
       controller: _controller,
-      dialCode: _dialCode,
+      country: _country,
       onDialTap: _pickDial,
       sensitivity: ZlFieldSensitivity.personal,
       onChanged: widget.onChanged,

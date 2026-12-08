@@ -8,8 +8,6 @@ enum KycTier {
 
   final String wire;
 
-  bool get canMoveMoney => this != KycTier.none;
-
   static KycTier fromWire(String? value) {
     for (final tier in values) {
       if (tier.wire == value) return tier;

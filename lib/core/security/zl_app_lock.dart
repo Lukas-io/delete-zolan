@@ -7,10 +7,11 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/log/zl_log.dart';
+import 'package:zolan/core/services/zl_remote_config.dart';
 
 abstract final class ZlLockPolicy {
-  static const Duration lockTimeout = Duration(seconds: 60);
-  static const Duration externalLinkPause = Duration(minutes: 2);
+  static Duration get lockTimeout => ZlRemoteConfig.to.timings.lockTimeout;
+  static Duration get externalLinkPause => ZlRemoteConfig.to.timings.externalLinkPause;
   static const Duration biometricPromptPause = Duration(minutes: 1);
   static const bool biometricUnlockDefault = false;
 

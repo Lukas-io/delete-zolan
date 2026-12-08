@@ -12,6 +12,8 @@ import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
+import 'package:zolan/model/account/kyc_flags.dart';
+import 'package:zolan/model/account/account_type.dart';
 
 // TODO(api): GAPS S18 and S19 levels 2 and 3 and the review result have no endpoints, level 1 follows GAPS F7
 class MockKyc {
@@ -23,6 +25,17 @@ class MockKyc {
   final MockAccountStore _store;
   final MockLedger _ledger;
 
+  // TODO(api): GAPS S74 the capability flags (move money, complete, verify card) are not served with the KYC state
+  static KycFlags flagsFor(KycTier tier, AccountType accountType) {
+    final canMoveMoney = tier != KycTier.none;
+    final isComplete = tier == KycTier.tier3;
+    return KycFlags(
+      canMoveMoney: canMoveMoney,
+      isComplete: isComplete,
+      showsVerifyCard: accountType == AccountType.business ? !canMoveMoney : !isComplete,
+    );
+  }
+
   KycState state() {
     final levels = <KycLevel>[];
     var isPreviousApproved = true;
@@ -32,7 +45,12 @@ class MockKyc {
       levels.add(isLocked ? KycLevel(kind: kind, status: KycLevelStatus.locked) : stored);
       isPreviousApproved = stored.status == KycLevelStatus.approved;
     }
-    return KycState(tier: _store.user.kycTier, status: _store.user.kycStatus, levels: levels);
+    return KycState(
+      tier: _store.user.kycTier,
+      status: _store.user.kycStatus,
+      flags: _store.user.kycFlags,
+      levels: levels,
+    );
   }
 
   KycFormSpec form(KycLevelKind kind) => MockKycForms.of(kind);
@@ -90,9 +108,13 @@ class MockKyc {
         ? KycStatus.processing
         : levels.any((level) => level.status == KycLevelStatus.rejected)
         ? KycStatus.failed
-        : tier.canMoveMoney
+        : flagsFor(tier, _store.user.accountType).canMoveMoney
         ? KycStatus.verified
         : KycStatus.notSubmitted;
-    _store.user = _store.user.copyWith(kycTier: tier, kycStatus: status);
+    _store.user = _store.user.copyWith(
+      kycTier: tier,
+      kycStatus: status,
+      kycFlags: flagsFor(tier, _store.user.accountType),
+    );
   }
 }

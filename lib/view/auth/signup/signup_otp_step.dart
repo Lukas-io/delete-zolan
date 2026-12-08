@@ -10,6 +10,7 @@ import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
 import 'package:zolan/view/auth/widgets/signup_shake.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/controller/auth/signup_otp_flow.dart';
 
 class SignupOtpStep extends StatefulWidget {
   const SignupOtpStep({super.key});
@@ -21,6 +22,8 @@ class SignupOtpStep extends StatefulWidget {
 class _SignupOtpStepState extends State<SignupOtpStep> {
   final SignupController _controller = Get.find<SignupController>();
   final TextEditingController _code = TextEditingController();
+
+  SignupOtpFlow get _otp => _controller.otp;
 
   @override
   void initState() {
@@ -35,34 +38,34 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
   }
 
   Future<void> _request() async {
-    final isSent = await _controller.requestOtp();
+    final isSent = await _otp.request();
     if (!mounted || isSent) return;
-    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
+    ZlToast.error(_otp.failure?.message ?? AuthSignupCopy.genericError);
   }
 
   Future<void> _resend() async {
-    _controller.clearOtpError();
+    _otp.clearError();
     _code.clear();
-    final isSent = await _controller.resendOtp();
+    final isSent = await _otp.requestAgain();
     if (!mounted) return;
     if (isSent) {
       ZlToast.success(AuthSignupCopy.resendSent);
       return;
     }
-    if (!_controller.isCountingDown) {
-      ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
+    if (!_otp.resend.isActive) {
+      ZlToast.error(_otp.failure?.message ?? AuthSignupCopy.genericError);
     }
   }
 
   Future<void> _verify(String code) async {
-    if (_controller.otpState.value == LoadState.loading) return;
-    final isValid = await _controller.verifyOtp(code);
+    if (_otp.verifyState.value == LoadState.loading) return;
+    final isValid = await _otp.verify(code);
     if (!mounted) return;
     if (isValid) {
       _controller.goNext();
       return;
     }
-    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.invalidCode);
+    ZlToast.error(_otp.failure?.message ?? AuthSignupCopy.invalidCode);
     await Future<void>.delayed(ZlMotion.morph);
     if (mounted) _code.clear();
   }
@@ -71,27 +74,29 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
   Widget build(BuildContext context) {
     return SignupStepLayout(
       title: AuthSignupCopy.otpTitle,
-      subtitle: AuthSignupCopy.otpSubtitle(_controller.email.value.trim()),
+      subtitle: AuthSignupCopy.otpSubtitle(_controller.trimmedEmail),
       children: [
-        Obx(
-          () => SignupShake(
-            signal: _controller.otpFailures.value,
+        Obx(() {
+          final length = _otp.length.value;
+          if (length == null) return const SizedBox.shrink();
+          return SignupShake(
+            signal: _otp.failures.value,
             child: ZlOtpInput(
-              length: SignupController.otpLength,
+              length: length,
               controller: _code,
-              error: signupFieldText(_controller.otpError.value),
-              onChanged: (_) => _controller.clearOtpError(),
+              error: signupFieldText(_otp.error.value),
+              onChanged: (_) => _otp.clearError(),
               onCompleted: _verify,
             ),
-          ),
-        ),
+          );
+        }),
         Obx(
           () => AuthResendLine(
             prompt: AuthSignupCopy.resendPrompt,
             action: AuthSignupCopy.resendAction,
             onResend: _resend,
             countdownLabel: AuthSignupCopy.resendCountdown,
-            until: _controller.resend.until.value,
+            until: _otp.resend.until.value,
             textAlign: TextAlign.start,
           ),
         ),

@@ -33,7 +33,7 @@ class _HomeBannersState extends State<HomeBanners> {
     return Column(
       children: [
         SizedBox(
-          height: HomeBanner.height,
+          height: ZlBannerMetrics.height,
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.kinds.length,
@@ -51,8 +51,6 @@ class _HomeBannersState extends State<HomeBanners> {
 class HomeBanner extends StatelessWidget {
   const HomeBanner({super.key, required this.kind});
 
-  static const double height = 110;
-
   final HomeBannerKind kind;
 
   @override
@@ -65,10 +63,10 @@ class HomeBanner extends StatelessWidget {
       HomeBannerKind.stablecoin => c.bannerGreen,
     };
     final (text, style, textWidth) = switch (kind) {
-      HomeBannerKind.africa => (HomeCopy.bannerAfrica, context.type.bodyLgBold, 156.0),
-      HomeBannerKind.usdChina => (HomeCopy.bannerUsdChina, context.type.bodyLgBold, 156.0),
-      HomeBannerKind.india => (HomeCopy.bannerIndia, context.type.h5, 155.0),
-      HomeBannerKind.stablecoin => (HomeCopy.bannerStablecoin, context.type.h6, 165.0),
+      HomeBannerKind.africa => (HomeCopy.bannerAfrica, context.type.bodyLgBold, ZlBannerMetrics.africaTextWidth),
+      HomeBannerKind.usdChina => (HomeCopy.bannerUsdChina, context.type.bodyLgBold, ZlBannerMetrics.usdChinaTextWidth),
+      HomeBannerKind.india => (HomeCopy.bannerIndia, context.type.h5, ZlBannerMetrics.indiaTextWidth),
+      HomeBannerKind.stablecoin => (HomeCopy.bannerStablecoin, context.type.h6, ZlBannerMetrics.stablecoinTextWidth),
     };
     final textBlock = Padding(
       padding: const EdgeInsets.all(ZlSpace.s4),
@@ -78,7 +76,7 @@ class HomeBanner extends StatelessWidget {
       ),
     );
     return Container(
-      height: height,
+      height: ZlBannerMetrics.height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(ZlRadius.card)),
       child: Row(
@@ -96,7 +94,7 @@ class _BannerArt extends StatelessWidget {
 
   final HomeBannerKind kind;
 
-  static const double _africaTilt = -32.86 * math.pi / 180;
+  static const double _africaTilt = ZlBannerMetrics.africaTiltDegrees * math.pi / 180;
 
   @override
   Widget build(BuildContext context) {
@@ -105,35 +103,54 @@ class _BannerArt extends StatelessWidget {
         clipBehavior: Clip.hardEdge,
         children: [
           Positioned(
-            left: -46.5,
-            top: -127,
-            width: 296.173,
-            height: 289.154,
+            left: ZlBannerMetrics.africaFrame.left,
+            top: ZlBannerMetrics.africaFrame.top,
+            width: ZlBannerMetrics.africaFrame.width,
+            height: ZlBannerMetrics.africaFrame.height,
             child: Center(
               child: Transform.rotate(
                 angle: _africaTilt,
-                child: Image.asset(HomeAssets.bannerAfrica, width: 223.478, height: 199.883, fit: BoxFit.cover),
+                child: Image.asset(
+                  HomeAssets.bannerAfrica,
+                  width: ZlBannerMetrics.africaImage.width,
+                  height: ZlBannerMetrics.africaImage.height,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),
         ],
       ),
-      HomeBannerKind.usdChina => _placed(HomeAssets.bannerUsdChina, left: 17.5, top: -19, size: 138),
-      HomeBannerKind.india => _placed(HomeAssets.bannerIndia, left: 39.5, top: 4, size: 102),
+      HomeBannerKind.usdChina => _placed(
+        HomeAssets.bannerUsdChina,
+        offset: ZlBannerMetrics.usdChinaOffset,
+        size: ZlBannerMetrics.usdChinaSize,
+      ),
+      HomeBannerKind.india => _placed(HomeAssets.bannerIndia, offset: ZlBannerMetrics.indiaOffset, size: ZlBannerMetrics.indiaSize),
       HomeBannerKind.stablecoin => Stack(
         clipBehavior: Clip.hardEdge,
         children: [
-          Positioned(left: 65, top: 13, width: 56, height: 56, child: Image.asset(HomeAssets.bannerUsdc)),
-          Positioned(left: 35, top: 41, width: 56, height: 56, child: Image.asset(HomeAssets.bannerUsdt)),
+          _coin(HomeAssets.bannerUsdc, ZlBannerMetrics.usdcOffset),
+          _coin(HomeAssets.bannerUsdt, ZlBannerMetrics.usdtOffset),
         ],
       ),
     };
   }
 
-  Widget _placed(String asset, {required double left, required double top, required double size}) {
+  Widget _coin(String asset, Offset offset) {
+    return Positioned(
+      left: offset.dx,
+      top: offset.dy,
+      width: ZlBannerMetrics.coinSize,
+      height: ZlBannerMetrics.coinSize,
+      child: Image.asset(asset),
+    );
+  }
+
+  Widget _placed(String asset, {required Offset offset, required double size}) {
     return Stack(
       clipBehavior: Clip.hardEdge,
-      children: [Positioned(left: left, top: top, width: size, height: size, child: Image.asset(asset))],
+      children: [Positioned(left: offset.dx, top: offset.dy, width: size, height: size, child: Image.asset(asset))],
     );
   }
 }

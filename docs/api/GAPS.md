@@ -60,6 +60,11 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S68 | Served payment corridor rules: account number length and pattern per payout currency, wallet id pattern, crypto network list with label and address pattern. The mock serves them from the payment catalog. | open, Send recipient details |
 | S69 | Rates quote with fee, net amount and converted amount for either side, and the Rates defaults (default pay currency, recent currencies and their limit). | open, Rates calculator |
 | S70 | Per action rule whether a PIN is needed (`requiresPin` on each guarded action of the permissions response). | open, Convert, Withdraw, Send |
+| S71 | Countries (name, dial code, flag, phone length and grouping) and the default country are served by the mock `ConfigRepository.getCountries`. They should come from the server. | Sign up, Business details, Team |
+| S72 | App timings (resend countdown, lock timeout, external link pause, verification poll interval) and upload rules (accepted file types, image width and quality) are served by the mock `ConfigRepository.load`. They should come from the server config. | Sign up, Lock, KYC, KYB |
+| S73 | The PIN policy (length, rejected patterns) is served by the mock `SessionRepository.getPinPolicy` and the OTP code length with the OTP request response. The server serves neither. | Sign up, Change PIN, Forgot password |
+| S74 | KYC capability flags (can move money, verification complete, show the verify card) come with the mock KYC state and the signed in user. The server only returns the tier and status. | Home, Account verification |
+| S75 | Business owner rules (minimum and maximum age, ownership bounds) are served by the mock `BusinessOptions.ownerRules`. They should come from the server. | Business KYB owners |
 | S55 | Turning authenticator two-factor off (Deactivate 2FA on the Two-factor screen). Only setup and confirm are known; the app asks the mock to disable it. | Account, 2FA |
 
 ## Backend features with no screen

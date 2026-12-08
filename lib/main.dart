@@ -7,6 +7,7 @@ import 'package:zolan/core/config/zl_env.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/core/router/router.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/core/services/keyboard/zl_keyboard.dart';
 import 'package:zolan/core/services/zl_crash_reporter.dart';
 import 'package:zolan/core/services/zl_push.dart';
@@ -20,6 +21,7 @@ import 'package:zolan/view/common/session_end_toast.dart';
 import 'package:zolan/view/common/startup_error_app.dart';
 import 'package:zolan/view/common/update_gate.dart';
 import 'package:zolan/view/debug/debug_entry.dart';
+import 'package:zolan/core/services/zl_pin_rules.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +36,8 @@ Future<void> main() async {
   }
   await ZlLocale.load();
   await initializeZolan();
+  await Get.find<ZlCountries>().load();
+  await Get.find<ZlPinRules>().load();
   await Get.find<SessionController>().bootstrap();
   Get.put(ZlPush(Get.find<SessionController>()), permanent: true);
   ZlToast.install(rootNavigatorKey);

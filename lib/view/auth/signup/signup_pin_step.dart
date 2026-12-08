@@ -23,7 +23,6 @@ class SignupPinStep extends StatelessWidget {
       showsKeypad: false,
       title: AuthSignupCopy.pinTitle,
       subtitle: AuthSignupCopy.pinSubtitle,
-      length: SignupController.pinLength,
       onCompleted: _completed,
     );
   }

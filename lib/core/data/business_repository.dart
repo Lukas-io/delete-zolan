@@ -48,9 +48,6 @@ abstract interface class BusinessRepository {
 class MockBusinessRepository implements BusinessRepository {
   MockBusinessRepository(this._store, this._verifier);
 
-  static const double _minimumOwnership = 25;
-  static const double _maximumOwnership = 100;
-
   final MockAccountStore _store;
   final MockKybVerifier _verifier;
 
@@ -214,13 +211,14 @@ class MockBusinessRepository implements BusinessRepository {
   }
 
   void _validateOwner(BusinessOwner owner) {
+    final rules = MockBusinessCatalog.options.ownerRules;
     final isValid =
         owner.fullName.trim().isNotEmpty &&
         ZlEmail.isValid(owner.email.trim()) &&
         owner.phone.trim().isNotEmpty &&
         owner.residentialAddress.trim().isNotEmpty &&
-        owner.ownershipPercent >= _minimumOwnership &&
-        owner.ownershipPercent <= _maximumOwnership &&
+        owner.ownershipPercent >= rules.minOwnershipPercent &&
+        owner.ownershipPercent <= rules.maxOwnershipPercent &&
         owner.idDocument != null;
     if (!isValid) throw _invalid(MockCopy.ownerInvalid);
   }

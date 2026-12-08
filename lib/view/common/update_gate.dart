@@ -8,7 +8,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
-import 'package:zolan/design/widgets/zl_notice.dart';
+import 'package:zolan/design/widgets/zl_notice_banner.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 
 class ZlUpdateGate extends StatelessWidget {
@@ -91,7 +91,7 @@ class _BannerStack extends StatelessWidget {
               for (final message in messages)
                 Padding(
                   padding: const EdgeInsets.only(bottom: ZlSpace.s1),
-                  child: ZlNotice(message: message, tone: ZlNoticeTone.warning),
+                  child: ZlNoticeBanner(message: message, tone: ZlNoticeTone.warning),
                 ),
             ],
           ),

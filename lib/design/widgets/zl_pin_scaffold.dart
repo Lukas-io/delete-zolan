@@ -11,6 +11,7 @@ import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_keypad.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
+import 'package:zolan/core/services/zl_pin_rules.dart';
 
 class ZlPinScaffold extends StatefulWidget {
   const ZlPinScaffold({
@@ -18,7 +19,7 @@ class ZlPinScaffold extends StatefulWidget {
     required this.title,
     required this.onCompleted,
     this.subtitle,
-    this.length = 6,
+    this.length,
     this.error,
     this.errorSignal = 0,
     this.onChanged,
@@ -37,7 +38,7 @@ class ZlPinScaffold extends StatefulWidget {
 
   final String title;
   final String? subtitle;
-  final int length;
+  final int? length;
   final String? error;
   final int errorSignal;
   final ValueChanged<String> onCompleted;
@@ -65,6 +66,7 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   late final AnimationController _shake = AnimationController(vsync: this, duration: ZlMotion.morph);
   String _pin = '';
   int _filled = 0;
+  int get _length => widget.length ?? ZlPinRules.to.length;
   bool _isFailed = false;
 
   @override
@@ -120,13 +122,13 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   void _digit(String digit) {
     if (widget.isLoading) return;
     if (_isFailed) _reset();
-    if (_filled >= widget.length) return;
+    if (_filled >= _length) return;
     widget.onChanged?.call();
     setState(() {
       _pin += digit;
       _filled = _pin.length;
     });
-    if (_filled == widget.length) _submit();
+    if (_filled == _length) _submit();
   }
 
   void _submit() {
@@ -150,7 +152,7 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   }
 
   bool _isFocused(int index) {
-    final active = _filled.clamp(0, widget.length - 1);
+    final active = _filled.clamp(0, _length - 1);
     return !widget.isLoading && widget.error == null && index == active;
   }
 
@@ -185,11 +187,11 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
       },
       child: Semantics(
         container: true,
-        value: '$_filled/${widget.length}',
+        value: '$_filled/$_length',
         child: Row(
           mainAxisAlignment: widget.isCentered ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
-            for (var i = 0; i < widget.length; i++) ...[
+            for (var i = 0; i < _length; i++) ...[
               if (i > 0) const SizedBox(width: ZlSpace.s2),
               ZlOtpBox(isFilledMark: i < _filled, isFocused: _isFocused(i), hasError: hasError),
             ],

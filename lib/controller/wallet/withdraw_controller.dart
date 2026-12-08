@@ -4,7 +4,7 @@ import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/core/services/zl_money_settlement.dart';

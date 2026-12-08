@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/controller/debug/debug_controller.dart';
 import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
-import 'package:zolan/core/data/mock_currencies.dart';
-import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/security/zl_integrity_policy.dart';
@@ -18,12 +16,6 @@ import 'package:zolan/design/widgets/zl_divider.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-
-// TODO(api): deposits arrive by webhook, this only exists to test the mock ledger
-Future<void> _simulateDeposit() async {
-  await Get.find<WalletRepository>().checkForDeposit(MockCurrencies.ngn);
-  await Get.find<WalletController>().load(isQuiet: true);
-}
 
 class SecuritySwitchesScreen extends StatelessWidget {
   const SecuritySwitchesScreen({super.key});
@@ -187,7 +179,11 @@ class SecuritySwitchesScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: ZlSpace.s2),
-          ZlButton(label: DebugCopy.simulateDeposit, variant: ZlButtonVariant.outlined, onPressed: _simulateDeposit),
+          ZlButton(
+            label: DebugCopy.simulateDeposit,
+            variant: ZlButtonVariant.outlined,
+            onPressed: Get.find<DebugController>().simulateDeposit,
+          ),
           const _SectionHeader(DebugCopy.sectionScreen),
           Obx(
             () => _ToggleRow(

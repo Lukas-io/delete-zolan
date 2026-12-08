@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_email_entry.dart';
+import 'package:zolan/controller/common/zl_password_confirmation.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/zl_password_policy.dart';
 import 'package:zolan/core/services/zl_resend_countdown.dart';
-import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
 
@@ -20,10 +21,8 @@ class ForgotResend {
 }
 
 // TODO(design): N2 wrong or expired code and too many attempts show inline text only
-class ForgotController extends GetxController {
+class ForgotController extends GetxController with ZlEmailEntry, ZlPasswordConfirmation {
   ForgotController(this._repository);
-
-  static const int codeLength = 6;
 
   final SessionRepository _repository;
   late final ZlPasswordPolicy _policy = ZlPasswordPolicy(_repository);
@@ -34,12 +33,8 @@ class ForgotController extends GetxController {
     unawaited(_policy.load());
   }
 
-  final RxString email = ''.obs;
-  final RxString password = ''.obs;
-  final RxString confirmPassword = ''.obs;
-  final Rxn<ZlFieldFailure> emailError = Rxn<ZlFieldFailure>();
+  final RxnInt otpLength = RxnInt();
   final Rxn<ZlFieldFailure> otpError = Rxn<ZlFieldFailure>();
-  final RxBool isEmailTouched = false.obs;
   final Rxn<ZlFieldFailure> resetError = Rxn<ZlFieldFailure>();
   final Rx<LoadState> requestState = LoadState.idle.obs;
   final Rx<LoadState> verifyState = LoadState.idle.obs;
@@ -49,26 +44,13 @@ class ForgotController extends GetxController {
 
   String _code = '';
 
-  bool get isEmailValid => ZlEmail.isValid(email.value);
-
-  ZlFieldFailure? get shownEmailError {
-    if (emailError.value != null) return emailError.value;
-    if (isEmailTouched.value && email.value.isNotEmpty && !isEmailValid) {
-      return const ZlFieldFailure(ZlFieldIssue.emailInvalid);
-    }
-    return null;
-  }
-
-  bool get canRequest => isEmailValid && emailError.value == null && requestState.value != LoadState.loading;
+  bool get canRequest => isEmailAccepted && requestState.value != LoadState.loading;
 
   bool get isPasswordLongEnough => _policy.isSatisfiedBy(password.value);
 
-  bool get passwordsMatch => password.value == confirmPassword.value;
-
   bool get showsPasswordTooShort => confirmPassword.value.isNotEmpty && !isPasswordLongEnough;
 
-  bool get showsMismatch =>
-      isPasswordLongEnough && confirmPassword.value.length >= password.value.length && !passwordsMatch;
+  bool get showsMismatchError => isPasswordLongEnough && showsMismatch;
 
   bool get canReset =>
       isPasswordLongEnough &&
@@ -76,19 +58,9 @@ class ForgotController extends GetxController {
       passwordsMatch &&
       resetState.value != LoadState.loading;
 
-  bool get isCountingDown => resend.isActive;
-
   void clearSecrets() {
     _code = '';
-    password.value = '';
-    confirmPassword.value = '';
-  }
-
-  void touchEmail() => isEmailTouched.value = true;
-
-  void emailChanged(String value) {
-    email.value = value.trim();
-    emailError.value = null;
+    clearPasswords();
   }
 
   void codeChanged(String value) {
@@ -109,12 +81,13 @@ class ForgotController extends GetxController {
     if (!canRequest) return false;
     requestState.value = LoadState.loading;
     try {
-      await _repository.requestPasswordReset(email.value);
+      final request = await _repository.requestPasswordReset(trimmedEmail);
+      otpLength.value = request.length;
       requestState.value = LoadState.loaded;
-      _startCountdown();
+      resend.start();
       return true;
     } on ZlApiException {
-      emailError.value = const ZlFieldFailure(ZlFieldIssue.emailInvalid);
+      emailServerError.value = const ZlFieldFailure(ZlFieldIssue.emailInvalid);
       requestState.value = LoadState.failed;
       return false;
     }
@@ -124,7 +97,7 @@ class ForgotController extends GetxController {
     if (verifyState.value == LoadState.loading) return false;
     verifyState.value = LoadState.loading;
     otpError.value = null;
-    final isValid = await _repository.verifyOtp(destination: email.value, code: code);
+    final isValid = await _repository.verifyOtp(destination: trimmedEmail, code: code);
     if (isValid) {
       _code = code;
       verifyState.value = LoadState.loaded;
@@ -136,12 +109,13 @@ class ForgotController extends GetxController {
   }
 
   Future<ForgotResend?> resendCode() async {
-    if (isCountingDown || isResending.value) return null;
+    if (resend.isActive || isResending.value) return null;
     isResending.value = true;
     otpError.value = null;
     try {
-      await _repository.requestPasswordReset(email.value);
-      _startCountdown();
+      final request = await _repository.requestPasswordReset(trimmedEmail);
+      otpLength.value = request.length;
+      resend.start();
       return const ForgotResend.sent();
     } on ZlApiException catch (error) {
       return ForgotResend.failed(error.message);
@@ -155,7 +129,7 @@ class ForgotController extends GetxController {
     resetState.value = LoadState.loading;
     resetError.value = null;
     try {
-      await _repository.resetPassword(email: email.value, code: _code, newPassword: password.value);
+      await _repository.resetPassword(email: trimmedEmail, code: _code, newPassword: password.value);
       clearSecrets();
       resetState.value = LoadState.loaded;
       return true;
@@ -165,8 +139,6 @@ class ForgotController extends GetxController {
       return false;
     }
   }
-
-  void _startCountdown() => resend.start();
 
   @override
   void onClose() {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/controller/auth/onboarding_controller.dart';
 import 'package:zolan/core/copy/auth_copy.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/view/auth/widgets/onboarding_accounts_art.dart';
 
@@ -27,34 +27,42 @@ abstract final class OnboardingSlides {
     OnboardingSlide(
       title: AuthOnboardingCopy.asiaTitle,
       body: AuthOnboardingCopy.asiaBody,
-      bodyWidth: 285,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthAsia,
       art: Image.asset('$_root/onboarding_asia.png', fit: BoxFit.contain),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.globallyTitle,
       body: AuthOnboardingCopy.globallyBody,
-      bodyWidth: 219,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthGlobally,
       art: Image.asset('$_root/onboarding_globally.png', fit: BoxFit.contain),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.africaTitle,
       body: AuthOnboardingCopy.africaBody,
-      bodyWidth: 260,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthAfrica,
       art: Image.asset('$_root/onboarding_africa.png', fit: BoxFit.contain),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.stablecoinsTitle,
       body: AuthOnboardingCopy.stablecoinsBody,
-      bodyWidth: 277,
-      art: const FittedBox(
+      bodyWidth: ZlOnboardingMetrics.bodyWidthStablecoins,
+      art: FittedBox(
         child: SizedBox(
-          width: 282,
-          height: 258,
+          width: ZlOnboardingMetrics.stablecoinArt.width,
+          height: ZlOnboardingMetrics.stablecoinArt.height,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned(left: 98, top: -6, child: _Coin(asset: '$_root/onboarding_usdc.png')),
-              Positioned(left: -6, top: 74, child: _Coin(asset: '$_root/onboarding_usdt.png')),
+              Positioned(
+                left: ZlOnboardingMetrics.usdcOffset.dx,
+                top: ZlOnboardingMetrics.usdcOffset.dy,
+                child: _Coin(asset: '$_root/onboarding_usdc.png'),
+              ),
+              Positioned(
+                left: ZlOnboardingMetrics.usdtOffset.dx,
+                top: ZlOnboardingMetrics.usdtOffset.dy,
+                child: _Coin(asset: '$_root/onboarding_usdt.png'),
+              ),
             ],
           ),
         ),
@@ -66,49 +74,48 @@ abstract final class OnboardingSlides {
     OnboardingSlide(
       title: AuthOnboardingCopy.suppliersTitle,
       body: AuthOnboardingCopy.suppliersBody,
-      bodyWidth: 285,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthSuppliers,
       art: Image.asset('$_root/onboarding_suppliers.png', fit: BoxFit.contain),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.ratesTitle,
       body: AuthOnboardingCopy.ratesBody,
-      bodyWidth: 343,
-      titleWidth: 219,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthWide,
+      titleWidth: ZlOnboardingMetrics.titleWidthRates,
       art: Image.asset('$_root/onboarding_rates.png', fit: BoxFit.contain),
     ),
     const OnboardingSlide(
       title: AuthOnboardingCopy.accountsTitle,
       body: AuthOnboardingCopy.accountsBody,
-      bodyWidth: 343,
-      titleWidth: 249,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthWide,
+      titleWidth: ZlOnboardingMetrics.titleWidthAccounts,
       art: OnboardingAccountsArt(),
     ),
     OnboardingSlide(
       title: AuthOnboardingCopy.teamTitle,
       body: AuthOnboardingCopy.teamBody,
-      bodyWidth: 343,
+      bodyWidth: ZlOnboardingMetrics.bodyWidthWide,
       art: Image.asset('$_root/onboarding_team.png', fit: BoxFit.contain),
     ),
   ];
 
-  static List<OnboardingSlide> of(AccountType side) {
-    final slides = side == AccountType.business ? business : personal;
-    assert(slides.length == OnboardingController.pageCount);
-    return slides;
-  }
+  static int get pageCount => personal.length;
 
-  static const Size artBox = Size(330, 310);
+  static int get firstPage => pageCount * 1000;
+
+  static List<OnboardingSlide> of(AccountType side) {
+    assert(personal.length == business.length);
+    return side == AccountType.business ? business : personal;
+  }
 }
 
 class _Coin extends StatelessWidget {
   const _Coin({required this.asset});
 
-  static const double size = 190;
-
   final String asset;
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(asset, width: size, height: size, fit: BoxFit.cover);
+    return Image.asset(asset, width: ZlOnboardingMetrics.coinSize, height: ZlOnboardingMetrics.coinSize, fit: BoxFit.cover);
   }
 }

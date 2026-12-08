@@ -2,7 +2,7 @@ class BusinessProfile {
   const BusinessProfile({
     required this.businessName,
     required this.email,
-    this.phoneDialCode = '+234',
+    required this.phoneDialCode,
     this.phone = '',
     this.companyTypeId,
     this.registrationNumber = '',

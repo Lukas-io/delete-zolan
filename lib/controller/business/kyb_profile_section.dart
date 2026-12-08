@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_section.dart';
 import 'package:zolan/core/data/business_repository.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/model/business/business_profile.dart';
 
 class KybProfileSection implements KybSection {
@@ -8,7 +9,11 @@ class KybProfileSection implements KybSection {
 
   final BusinessRepository _repository;
 
-  final Rx<BusinessProfile> profile = const BusinessProfile(businessName: '', email: '').obs;
+  final Rx<BusinessProfile> profile = BusinessProfile(
+    businessName: '',
+    email: '',
+    phoneDialCode: ZlCountries.to.defaultCountry.dial,
+  ).obs;
 
   void hydrate(BusinessProfile value) => profile.value = value;
 

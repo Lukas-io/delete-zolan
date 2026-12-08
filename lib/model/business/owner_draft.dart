@@ -3,10 +3,10 @@ import 'package:zolan/model/business/business_owner.dart';
 
 class OwnerDraft {
   const OwnerDraft({
+    required this.phoneDialCode,
     this.id,
     this.fullName = '',
     this.email = '',
-    this.phoneDialCode = '+234',
     this.phone = '',
     this.dateOfBirth,
     this.genderId,

@@ -1,35 +1,23 @@
 class SignupDraft {
-  SignupDraft({
+  const SignupDraft({
+    required this.countryDialCode,
+    required this.country,
     this.fullName = '',
     this.email = '',
     this.phone = '',
-    this.countryDialCode = '+234',
-    this.country = 'Nigeria',
     this.password = '',
     this.referralCode = '',
     this.acceptedTerms = false,
   });
 
-  factory SignupDraft.fromJson(Map<String, dynamic> json) {
-    return SignupDraft(
-      fullName: json['fullName'] as String? ?? '',
-      email: json['email'] as String? ?? '',
-      phone: json['phone'] as String? ?? '',
-      countryDialCode: json['countryDialCode'] as String? ?? '+234',
-      country: json['country'] as String? ?? 'Nigeria',
-      referralCode: json['referralCode'] as String? ?? '',
-      acceptedTerms: json['acceptedTerms'] as bool? ?? false,
-    );
-  }
-
-  String fullName;
-  String email;
-  String phone;
-  String countryDialCode;
-  String country;
-  String password;
-  String referralCode;
-  bool acceptedTerms;
+  final String fullName;
+  final String email;
+  final String phone;
+  final String countryDialCode;
+  final String country;
+  final String password;
+  final String referralCode;
+  final bool acceptedTerms;
 
   String get firstName {
     final parts = _nameParts;
@@ -46,36 +34,4 @@ class SignupDraft {
   List<String> get _nameParts {
     return fullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
   }
-
-  SignupDraft copyWith({
-    String? fullName,
-    String? email,
-    String? phone,
-    String? countryDialCode,
-    String? country,
-    String? password,
-    String? referralCode,
-    bool? acceptedTerms,
-  }) {
-    return SignupDraft(
-      fullName: fullName ?? this.fullName,
-      email: email ?? this.email,
-      phone: phone ?? this.phone,
-      countryDialCode: countryDialCode ?? this.countryDialCode,
-      country: country ?? this.country,
-      password: password ?? this.password,
-      referralCode: referralCode ?? this.referralCode,
-      acceptedTerms: acceptedTerms ?? this.acceptedTerms,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'fullName': fullName,
-    'email': email,
-    'phone': phone,
-    'countryDialCode': countryDialCode,
-    'country': country,
-    'referralCode': referralCode,
-    'acceptedTerms': acceptedTerms,
-  };
 }

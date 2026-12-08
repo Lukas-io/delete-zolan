@@ -29,6 +29,7 @@ abstract final class Copy {
   static const String linkUnavailable = 'Could not open this link';
   static const String fileUnavailable = 'Could not open this file';
   static const String selectCountry = 'Select country';
+  static String countryWithDial(String country, String dial) => '$country ($dial)';
   static const String selectCurrency = 'Select currency';
   static const String getAccount = 'Get account';
   static const String emptyTransactionsTitle = 'No transactions';

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_section.dart';
 import 'package:zolan/core/data/business_repository.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/model/business/business_document.dart';
 import 'package:zolan/model/business/business_owner.dart';
@@ -14,8 +15,10 @@ class KybOwnersSection implements KybSection {
   final BusinessRepository _repository;
 
   final RxList<BusinessOwner> owners = <BusinessOwner>[].obs;
-  final Rx<OwnerDraft> draft = const OwnerDraft().obs;
+  final Rx<OwnerDraft> draft = _blankDraft().obs;
   final RxInt formRevision = 0.obs;
+
+  static OwnerDraft _blankDraft() => OwnerDraft(phoneDialCode: ZlCountries.to.defaultCountry.dial);
 
   void hydrate(List<BusinessOwner> saved) => owners.assignAll(saved);
 
@@ -48,13 +51,13 @@ class KybOwnersSection implements KybSection {
     final saved = current.isEditing ? await _repository.updateOwner(owner) : await _repository.addOwner(owner);
     final index = owners.indexWhere((item) => item.id == saved.id);
     index < 0 ? owners.add(saved) : owners[index] = saved;
-    _reset(const OwnerDraft());
+    _reset(_blankDraft());
   }
 
   Future<void> remove(String id) async {
     await _repository.removeOwner(id);
     owners.removeWhere((owner) => owner.id == id);
-    if (draft.value.id == id) _reset(const OwnerDraft());
+    if (draft.value.id == id) _reset(_blankDraft());
   }
 
   @override

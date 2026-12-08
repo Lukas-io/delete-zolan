@@ -79,7 +79,7 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
                   label: AuthForgotCopy.confirmPasswordLabel,
                   placeholder: AuthForgotCopy.confirmPasswordPlaceholder,
                   focusNode: _confirmFocus,
-                  error: _controller.showsMismatch ? AuthForgotCopy.passwordMismatch : null,
+                  error: _controller.showsMismatchError ? AuthForgotCopy.passwordMismatch : null,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
                   onChanged: _controller.confirmPasswordChanged,

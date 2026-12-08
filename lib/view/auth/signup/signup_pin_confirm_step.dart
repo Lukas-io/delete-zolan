@@ -42,7 +42,6 @@ class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
         showsKeypad: false,
         title: AuthSignupCopy.pinConfirmTitle,
         subtitle: AuthSignupCopy.pinConfirmSubtitle,
-        length: SignupController.pinLength,
         error: signupFieldText(_controller.pinError.value),
         errorSignal: _controller.pinMismatches.value,
         isLoading: _controller.pinState.value == LoadState.loading,

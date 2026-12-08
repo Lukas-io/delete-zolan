@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_option_sheet.dart';
 import 'package:zolan/design/widgets/zl_phone_field.dart';
+import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/auth/business_signup.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/business/business_option.dart';
+import 'package:zolan/model/common/zl_country.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
-import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 
@@ -68,13 +70,15 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
     if (!_phoneFocus.hasFocus) _controller.touchPhone();
   }
 
-  ZlDialCode get _dialCode {
-    final dial = _controller.countryDialCode.value;
-    return ZlDialCode.all.firstWhere((option) => option.dial == dial, orElse: () => ZlDialCode.nigeria);
-  }
+  ZlCountry get _country => ZlCountries.to.byDial(_controller.countryDialCode.value);
 
   Future<void> _pickDialCode() async {
-    final picked = await showSignupDialSheet(context, selected: _dialCode);
+    final picked = await showZlCountrySheet(
+      context,
+      title: AuthSignupCopy.dialSheetTitle,
+      selected: _country,
+      showsDial: true,
+    );
     if (picked == null) return;
     _controller.countryDialCode.value = picked.dial;
   }
@@ -186,7 +190,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
                 placeholder: AuthSignupCopy.phonePlaceholder,
                 controller: _phone.controller,
                 focusNode: _phoneFocus,
-                dialCode: _dialCode,
+                country: _country,
                 onDialTap: _pickDialCode,
                 error: signupFieldText(_controller.phoneError),
                 onChanged: _controller.setPhone,

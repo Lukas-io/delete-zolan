@@ -79,5 +79,4 @@ abstract final class AuthSignupCopy {
 
   static String resendCountdown(int seconds) => 'Resend code in ${seconds}s';
 
-  static String dialRowTitle(String country, String dial) => '$country ($dial)';
 }

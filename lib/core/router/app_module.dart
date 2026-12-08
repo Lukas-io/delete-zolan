@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/security/zl_app_lock.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ import 'package:zolan/core/security/zl_session_hub.dart';
 import 'package:zolan/core/security/zl_temp_files.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
+import 'package:zolan/core/services/zl_pin_rules.dart';
 
 class AppModule implements ZolanModule {
   const AppModule();
@@ -52,6 +54,8 @@ class AppModule implements ZolanModule {
     Get.put(ZlBiometrics(ZlSecureStore.instance, hub), permanent: true);
     Get.put(ZlAppLock(Get.find<SessionController>()), permanent: true);
     final signals = Get.put(ZlDeviceSignals(Get.find<PermissionsRepository>()), permanent: true);
+    Get.put(ZlCountries(Get.find<ConfigRepository>()), permanent: true);
+    Get.put(ZlPinRules(Get.find<SessionRepository>()), permanent: true);
     final config = Get.put(ZlRemoteConfig(Get.find<ConfigRepository>(), signals), permanent: true);
     final guard = Get.put(ZlMoneyGuard(Get.find<PermissionsRepository>(), config, signals), permanent: true);
     hub.register('permissions', (_) => guard.clear());

@@ -11,6 +11,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/view/account/widgets/account_details_body.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 
 class BusinessDetailsScreen extends StatefulWidget {
   const BusinessDetailsScreen({super.key});
@@ -68,7 +69,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> with ZlNo
                   onTap: () => context.push(AccountRoutes.editAddress),
                 ),
                 // TODO(design): N141 Country draws a chevron, destination unknown
-                ZlDetailRow(label: AccountCopy.country, value: user.countryName, showsDivider: true),
+                ZlDetailRow(label: AccountCopy.country, value: ZlCountries.to.nameOfCode(user.country), showsDivider: true),
               ],
             ),
             AccountContactSection(

@@ -37,6 +37,12 @@ class ZlRemoteConfig extends GetxService with WidgetsBindingObserver {
 
   Set<PaymentChannel> get disabledChannels => config.value?.disabledChannels ?? const {};
 
+  AppTimings get timings => config.value?.timings ?? AppTimings.fallback;
+
+  UploadRules get uploads => config.value?.uploads ?? UploadRules.fallback;
+
+  static ZlRemoteConfig get to => Get.find<ZlRemoteConfig>();
+
   String? get notice => config.value?.notice;
 
   String? get updateUrl => config.value?.updateUrl;

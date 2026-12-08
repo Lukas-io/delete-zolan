@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/kyc_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -19,18 +16,6 @@ import 'package:zolan/view/home/widgets/kyc_level_card.dart';
 
 class AccountVerificationScreen extends StatelessWidget {
   const AccountVerificationScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ZlFlowScope<KycController>(
-      create: () => KycController(Get.find<UserRepository>(), Get.find<SessionController>()),
-      child: const _VerificationBody(),
-    );
-  }
-}
-
-class _VerificationBody extends StatelessWidget {
-  const _VerificationBody();
 
   Future<void> _open(BuildContext context, KycController kyc, KycLevel level) async {
     await context.push<bool>(HomeRoutes.kycLevelOf(level.kind));

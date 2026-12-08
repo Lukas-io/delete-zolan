@@ -15,7 +15,6 @@ import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
-import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/home/home_screen.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
@@ -25,6 +24,7 @@ import 'package:zolan/view/home/notifications_screen.dart';
 import 'package:zolan/view/referral/referral_screen.dart';
 import 'package:zolan/view/home/transaction_detail_screen.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
+import 'package:zolan/controller/home/kyc_controller.dart';
 
 class HomeModule implements ZolanModule {
   const HomeModule();
@@ -33,6 +33,10 @@ class HomeModule implements ZolanModule {
     path: HomeRoutes.home,
     builder: (context, state) => const HomeScreen(),
   );
+
+  static KycController createKycController() {
+    return KycController(Get.find<UserRepository>(), Get.find<SessionController>());
+  }
 
   @override
   List<RouteBase> get routes => [
@@ -46,7 +50,11 @@ class HomeModule implements ZolanModule {
       create: (state) => ReferralController(Get.find<ReferralRepository>()),
       builder: (context, state) => const ReferralScreen(),
     ),
-    ZlRoute(path: HomeRoutes.kyc, builder: (context, state) => const AccountVerificationScreen()),
+    ZlFlowRoute<KycController>(
+      path: HomeRoutes.kyc,
+      create: (state) => createKycController(),
+      builder: (context, state) => const AccountVerificationScreen(),
+    ),
     ZlFlowRoute<KycFlowController>(
       path: HomeRoutes.kycLevel,
       create: (state) => KycFlowController(

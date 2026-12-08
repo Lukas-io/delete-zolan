@@ -1,16 +1,15 @@
 enum KycStatus {
-  notSubmitted('NOT_SUBMITTED', 'Not verified'),
-  pending('PENDING', 'Pending review'),
-  created('CREATED', 'Pending review'),
-  processing('PROCESSING', 'Pending review'),
+  notSubmitted('NOT_SUBMITTED'),
+  pending('PENDING'),
+  created('CREATED'),
+  processing('PROCESSING'),
   // TODO(api): the names of the verified and failed tier 1 statuses are not recorded yet
-  verified('VERIFIED', 'Verified'),
-  failed('FAILED', 'Verification failed');
+  verified('VERIFIED'),
+  failed('FAILED');
 
-  const KycStatus(this.wire, this.label);
+  const KycStatus(this.wire);
 
   final String wire;
-  final String label;
 
   bool get isInReview => this == pending || this == created || this == processing;
 

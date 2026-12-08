@@ -38,4 +38,21 @@ abstract final class MockCopy {
   static const String kycIncomplete = 'Some required details are missing.';
   static const String kycNinInvalid = 'A NIN is exactly 11 digits.';
   static const String kycRejectionReason = 'The details did not match our records.';
+  static const String loginFieldsRequired = 'Enter your email or phone number and password.';
+  static const String loginIncorrect = 'Incorrect email or password. Please try again.';
+  static const String loginCodeInvalid = 'Invalid code. Please try again.';
+  static const String emailExists = 'An account with this email already exists.';
+  static const String otpDestinationInvalid = 'We could not send a code to this destination.';
+  static const String pinWeak = 'Choose a PIN that is harder to guess.';
+  static const String emailInvalid = 'Enter a valid email address.';
+  static const String resetCodeInvalid = 'That code is invalid or has expired.';
+  static const String currentPasswordIncorrect = 'Your current password is incorrect.';
+  static const String currentPinIncorrect = 'Your current PIN is incorrect.';
+  static const String weakPassword = 'Password does not meet the requirements.';
+  static const String twoFactorCodeIncorrect = 'That code is incorrect. Check your authenticator app and try again.';
+  static const String recipientNameRequired = 'Recipient name is required.';
+  static const String recipientDuplicate = 'This recipient is already saved.';
+  static const String recipientNotFound = 'Recipient not found.';
+
+  static String pinLength(int length) => 'Your PIN must be $length digits.';
 }

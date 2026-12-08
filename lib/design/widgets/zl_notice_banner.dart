@@ -5,8 +5,8 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 
 enum ZlNoticeTone { info, success, warning, danger }
 
-class ZlNotice extends StatelessWidget {
-  const ZlNotice({super.key, required this.message, this.tone = ZlNoticeTone.info, this.icon});
+class ZlNoticeBanner extends StatelessWidget {
+  const ZlNoticeBanner({super.key, required this.message, this.tone = ZlNoticeTone.info, this.icon});
 
   final String message;
   final ZlNoticeTone tone;

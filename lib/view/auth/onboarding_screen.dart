@@ -30,29 +30,29 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final OnboardingController _controller = Get.find<OnboardingController>();
   final SessionController _session = Get.find<SessionController>();
-  final PageController _pages = PageController(initialPage: OnboardingController.firstPage);
+  final PageController _pages = PageController(initialPage: OnboardingSlides.firstPage);
   late final Worker _advanceWorker;
   Duration _pageDuration = Duration.zero;
-  int _position = OnboardingController.firstPage;
+  int _position = OnboardingSlides.firstPage;
   bool _hasInteracted = false;
 
   @override
   void initState() {
     super.initState();
-    _advanceWorker = ever<int>(_controller.advanceTick, (_) => _advance());
+    _advanceWorker = ever<int>(_controller.autoAdvance.ticks, (_) => _advance());
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _pageDuration = ZlMotion.of(context, ZlMotion.pageTurn);
-    _controller.startAutoAdvance(_pageDuration);
+    _controller.autoAdvance.start(_pageDuration);
   }
 
   @override
   void dispose() {
     _advanceWorker.dispose();
-    _controller.stopAutoAdvance();
+    _controller.autoAdvance.stop();
     _pages.dispose();
     super.dispose();
   }
@@ -64,19 +64,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onPageChanged(int index) {
     _position = index;
-    _controller.onPageChanged(index);
+    _controller.onPageChanged(index % OnboardingSlides.pageCount);
   }
 
   void _selectSide(int index) {
     final side = index == 0 ? AccountType.individual : AccountType.business;
     _controller.selectSide(side);
-    _pages.jumpToPage(OnboardingController.firstPage);
+    _pages.jumpToPage(OnboardingSlides.firstPage);
     setState(() => _hasInteracted = false);
   }
 
   void _hold() {
     _hasInteracted = true;
-    _controller.hold();
+    _controller.autoAdvance.hold();
   }
 
   Future<void> _finish(OnboardingExit exit) async {
@@ -124,8 +124,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           child: Listener(
             onPointerDown: (_) => _hold(),
-            onPointerUp: (_) => _controller.release(),
-            onPointerCancel: (_) => _controller.release(),
+            onPointerUp: (_) => _controller.autoAdvance.release(),
+            onPointerCancel: (_) => _controller.autoAdvance.release(),
             child: Padding(
               padding: EdgeInsets.only(top: media.padding.top, bottom: media.viewPadding.bottom),
               child: Column(
@@ -153,7 +153,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           count: slides.length,
                           index: index,
                           pages: _pages,
-                          entersOnOpen: index == OnboardingController.firstPage && !_hasInteracted,
+                          entersOnOpen: index == OnboardingSlides.firstPage && !_hasInteracted,
                         ),
                       );
                     }),

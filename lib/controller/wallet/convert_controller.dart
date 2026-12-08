@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_step_up.dart';

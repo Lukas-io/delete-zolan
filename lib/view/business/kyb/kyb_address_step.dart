@@ -6,12 +6,13 @@ import 'package:zolan/core/copy/kyb_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
-import 'package:zolan/design/widgets/zl_phone_field.dart';
+import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/services/zl_countries.dart';
+import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_upload_box.dart';
 import 'package:zolan/model/business/business_address.dart';
 import 'package:zolan/model/business/business_option.dart';
-import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
 import 'package:zolan/view/business/kyb/kyb_file_source_sheet.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_fields.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_pickers.dart';
@@ -29,9 +30,12 @@ class KybAddressStep extends StatelessWidget {
   void _change(BusinessAddress value) => kyb.address.change(value);
 
   Future<void> _pickCountry(BuildContext context) async {
-    final current = ZlDialCode.all.where((code) => code.country == _address.country).firstOrNull;
-    final picked = await showSignupCountrySheet(context, selected: current);
-    if (picked != null) _change(_address.copyWith(country: picked.country));
+    final picked = await showZlCountrySheet(
+      context,
+      title: AuthSignupCopy.countrySheetTitle,
+      selected: ZlCountries.to.byCountry(_address.country),
+    );
+    if (picked != null) _change(_address.copyWith(country: picked.name));
   }
 
   Future<void> _pickProof(BuildContext context) async {
@@ -40,10 +44,10 @@ class KybAddressStep extends StatelessWidget {
   }
 
   Widget _countryField(BuildContext context) {
-    final current = ZlDialCode.all.where((code) => code.country == _address.country).firstOrNull;
+    final current = ZlCountries.to.byCountry(_address.country);
     return ZlSelectField(
       label: KybCopy.country,
-      value: current?.country,
+      value: current?.name,
       placeholder: KybCopy.countryPlaceholder,
       leading: current == null ? null : ZlFlag(asset: current.flagAsset, size: ZlSize.flagRow),
       onTap: () => _pickCountry(context),

@@ -41,8 +41,8 @@ class OnboardingPage extends StatelessWidget {
               index: index,
               beat: OnboardingBeat.art,
               child: SizedBox(
-                width: OnboardingSlides.artBox.width,
-                height: math.min(OnboardingSlides.artBox.height, box.maxHeight * _artShare),
+                width: ZlOnboardingMetrics.artBox.width,
+                height: math.min(ZlOnboardingMetrics.artBox.height, box.maxHeight * _artShare),
                 child: ExcludeSemantics(child: slide.art).zlEnter(context, isActive: entersOnOpen),
               ),
             ),

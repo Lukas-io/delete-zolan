@@ -127,6 +127,13 @@ abstract final class MockBusinessCatalog {
     proofOfAddressTypes: _of(const ['Utility bill', 'Bank Statement']),
     idDocumentTypes: _of(const ['Passport', 'National ID']),
     genders: _of(const ['Male', 'Female', 'Others']),
+    // TODO(api): GAPS S75 owner age and ownership rules are not served
+    ownerRules: const OwnerRules(
+      minAgeYears: 18,
+      maxAgeYears: 100,
+      minOwnershipPercent: 25,
+      maxOwnershipPercent: 100,
+    ),
     documentSlots: const [
       BusinessDocumentSlot(id: 'cac', label: 'CAC', isRequired: true),
       BusinessDocumentSlot(id: 'memart', label: 'Memorandum and Articles of Association', isRequired: true),

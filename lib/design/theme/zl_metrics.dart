@@ -62,3 +62,43 @@ abstract final class ZlSize {
 abstract final class ZlInput {
   static const EdgeInsets scrollPadding = EdgeInsets.fromLTRB(16, 16, 16, 112);
 }
+
+abstract final class ZlOnboardingMetrics {
+  static const Size artBox = Size(330, 310);
+
+  static const double bodyWidthAsia = 285;
+  static const double bodyWidthGlobally = 219;
+  static const double bodyWidthAfrica = 260;
+  static const double bodyWidthStablecoins = 277;
+  static const double bodyWidthSuppliers = 285;
+  static const double bodyWidthWide = 343;
+  static const double titleWidthRates = 219;
+  static const double titleWidthAccounts = 249;
+
+  static const Size stablecoinArt = Size(282, 258);
+  static const double coinSize = 190;
+  static const Offset usdcOffset = Offset(98, -6);
+  static const Offset usdtOffset = Offset(-6, 74);
+}
+
+abstract final class ZlBannerMetrics {
+  static const double height = 110;
+
+  static const double africaTextWidth = 156;
+  static const double usdChinaTextWidth = 156;
+  static const double indiaTextWidth = 155;
+  static const double stablecoinTextWidth = 165;
+
+  static const double africaTiltDegrees = -32.86;
+  static const Rect africaFrame = Rect.fromLTWH(-46.5, -127, 296.173, 289.154);
+  static const Size africaImage = Size(223.478, 199.883);
+
+  static const Offset usdChinaOffset = Offset(17.5, -19);
+  static const double usdChinaSize = 138;
+  static const Offset indiaOffset = Offset(39.5, 4);
+  static const double indiaSize = 102;
+
+  static const double coinSize = 56;
+  static const Offset usdcOffset = Offset(65, 13);
+  static const Offset usdtOffset = Offset(35, 41);
+}

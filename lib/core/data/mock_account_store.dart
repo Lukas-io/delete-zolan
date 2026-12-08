@@ -4,6 +4,7 @@ import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_payment_catalog.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
+import 'package:zolan/core/data/mock_config.dart';
 import 'package:zolan/core/data/mock_business_store.dart';
 import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/model/account/account_type.dart';
@@ -16,6 +17,7 @@ import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/core/data/mock_kyc.dart';
 
 class MockAccountStore {
   MockAccountStore() {
@@ -42,6 +44,7 @@ class MockAccountStore {
       'emailTwoFactorEnabled': false,
       'kycTier': KycTier.none.wire,
       'kycStatus': KycStatus.notSubmitted.wire,
+      'kycFlags': MockKyc.flagsFor(KycTier.none, AccountType.individual).toJson(),
       'createdAt': now.subtract(const Duration(days: 75)).toIso8601String(),
     });
     user = user.copyWith(
@@ -54,7 +57,7 @@ class MockAccountStore {
       ),
     );
     beneficiaries = _seedBeneficiaries(now);
-    business.reset(const BusinessProfile(businessName: '', email: ''));
+    business.reset(BusinessProfile(businessName: '', email: '', phoneDialCode: MockConfig.defaultDial));
   }
 
   void useBusinessPersona() {
@@ -72,10 +75,13 @@ class MockAccountStore {
       'accountType': AccountType.business.wire,
       'kycTier': KycTier.none.wire,
       'kycStatus': KycStatus.notSubmitted.wire,
+      'kycFlags': MockKyc.flagsFor(KycTier.none, AccountType.business).toJson(),
       'createdAt': DateTime.now().subtract(const Duration(days: 10)).toIso8601String(),
     });
     beneficiaries = [];
-    business.reset(const BusinessProfile(businessName: 'Zolan.inc', email: businessPersonaEmail));
+    business.reset(
+      BusinessProfile(businessName: 'Zolan.inc', email: businessPersonaEmail, phoneDialCode: MockConfig.defaultDial),
+    );
     business.team.add(
       const TeamMember(
         id: 'tm_1',

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/services/zl_pin_entry_flow.dart';
 import 'package:zolan/model/account/pin_step.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
 import 'package:zolan/model/common/zl_notice.dart';
@@ -13,20 +14,22 @@ class ChangePinController extends GetxController with ZlNotices {
 
   final Rx<PinStep> pinStep = PinStep.current.obs;
   final RxBool isCheckingPin = false.obs;
-  final Rxn<ZlFieldFailure> pinError = Rxn<ZlFieldFailure>();
-  final RxInt pinErrorCount = 0.obs;
+  final ZlPinEntryFlow _entry = ZlPinEntryFlow();
   String _currentPin = '';
-  String _createdPin = '';
 
-  void clearPinError() => pinError.value = null;
+  Rxn<ZlFieldFailure> get pinError => _entry.error;
+
+  RxInt get pinErrorCount => _entry.errorCount;
+
+  void clearPinError() => _entry.clearError();
 
   Future<bool> submitPin(String pin) async {
-    pinError.value = null;
+    _entry.clearError();
     switch (pinStep.value) {
       case PinStep.current:
         return _verifyCurrent(pin);
       case PinStep.created:
-        _createdPin = pin;
+        _entry.start(pin);
         pinStep.value = PinStep.confirm;
         return false;
       case PinStep.confirm:
@@ -34,24 +37,19 @@ class ChangePinController extends GetxController with ZlNotices {
     }
   }
 
-  void _failPin(ZlFieldFailure failure) {
-    pinError.value = failure;
-    pinErrorCount.value++;
-  }
-
   Future<bool> _verifyCurrent(String pin) async {
     isCheckingPin.value = true;
     try {
       final isValid = await _session.verifyPin(pin);
       if (!isValid) {
-        _failPin(const ZlFieldFailure(ZlFieldIssue.pinIncorrect));
+        _entry.reject(const ZlFieldFailure(ZlFieldIssue.pinIncorrect));
         return false;
       }
       _currentPin = pin;
       pinStep.value = PinStep.created;
       return false;
     } on ZlApiException catch (error) {
-      _failPin(ZlFieldFailure.server(error.message));
+      _entry.reject(ZlFieldFailure.server(error.message));
       return false;
     } finally {
       isCheckingPin.value = false;
@@ -59,18 +57,19 @@ class ChangePinController extends GetxController with ZlNotices {
   }
 
   Future<bool> _confirm(String pin) async {
-    if (pin != _createdPin) {
-      _failPin(const ZlFieldFailure(ZlFieldIssue.pinMismatch));
-      return false;
-    }
     isCheckingPin.value = true;
     try {
-      await _session.changePin(current: _currentPin, next: pin);
-      notify(ZlNoticeKind.pinChanged);
-      return true;
-    } on ZlApiException catch (error) {
-      _failPin(ZlFieldFailure.server(error.message));
-      return false;
+      final result = await _entry.confirm(pin, (next) => _session.changePin(current: _currentPin, next: next));
+      switch (result) {
+        case ZlPinEntryResult.committed:
+          notify(ZlNoticeKind.pinChanged);
+          return true;
+        case ZlPinEntryResult.failed:
+          _entry.reject(ZlFieldFailure.server(_entry.failure!.message));
+          return false;
+        case ZlPinEntryResult.mismatch:
+          return false;
+      }
     } finally {
       isCheckingPin.value = false;
     }
@@ -79,7 +78,7 @@ class ChangePinController extends GetxController with ZlNotices {
   @override
   void onClose() {
     _currentPin = '';
-    _createdPin = '';
+    _entry.reset();
     super.onClose();
   }
 }

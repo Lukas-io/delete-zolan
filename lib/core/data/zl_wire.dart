@@ -5,6 +5,7 @@ import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/wallet/quote.dart';
+import 'package:zolan/model/account/kyc_flags.dart';
 
 abstract final class ZlWire {
   static const int apiDecimals = 8;
@@ -43,6 +44,7 @@ abstract final class ZlWire {
       emailTwoFactorEnabled: json['emailTwoFactorEnabled'] as bool? ?? true,
       kycTier: KycTier.fromWire(json['kycTier'] as String?),
       kycStatus: KycStatus.fromWire(json['kycStatus'] as String?),
+      kycFlags: KycFlags.fromJson(json['kycFlags'] as Map<String, dynamic>? ?? const {}),
       createdAt: DateTime.parse(json['createdAt'] as String),
       accountType: AccountType.fromWire(json['accountType'] as String?),
     );
