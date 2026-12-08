@@ -3,20 +3,21 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
-import 'package:zolan/core/services/kyb_status_poller.dart';
+import 'package:zolan/core/services/zl_verification_watcher.dart';
 import 'package:zolan/model/business/kyb_state.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/account/kyc_flags.dart';
 
 class HomeController extends GetxController with ZlLoads {
   HomeController(
@@ -28,11 +29,13 @@ class HomeController extends GetxController with ZlLoads {
     this._session,
   );
 
-  static const Duration kycWatchInterval = Duration(seconds: 4);
-
   static const String _scopeName = 'home';
 
-  static const KycState _unverified = KycState(tier: KycTier.none, status: KycStatus.notSubmitted);
+  static const KycState _unverified = KycState(
+    tier: KycTier.none,
+    status: KycStatus.notSubmitted,
+    flags: KycFlags.none(),
+  );
 
   final WalletRepository _walletRepository;
   final WalletController _wallets;
@@ -41,9 +44,9 @@ class HomeController extends GetxController with ZlLoads {
   final BusinessRepository _business;
   final SessionController _session;
   final ZlStaleGuard _unreadLoads = ZlStaleGuard();
-  final ZlStaleGuard _kycWatch = ZlStaleGuard();
   final StreamController<void> _kybVerified = StreamController<void>.broadcast();
-  late final KybStatusPoller _kybPoller = KybStatusPoller(_business);
+  late final ZlVerificationWatcher<KycState> _kycWatcher = ZlVerificationWatcher.kyc(_users);
+  late final ZlVerificationWatcher<KybState> _kybWatcher = ZlVerificationWatcher.kyb(_business);
 
   final Rx<LoadState> unreadState = LoadState.idle.obs;
   final RxInt unreadCount = 0.obs;
@@ -59,9 +62,7 @@ class HomeController extends GetxController with ZlLoads {
 
   Stream<void> get kybVerified => _kybVerified.stream;
 
-  bool get isVerified => kyc.canMoveMoney;
-
-  bool get showsVerifyCard => _session.isBusiness ? !kyc.canMoveMoney : !kyc.isComplete;
+  bool get showsVerifyCard => kyc.showsVerifyCard;
 
   String get greetingName {
     final user = _session.user.value;
@@ -96,7 +97,7 @@ class HomeController extends GetxController with ZlLoads {
   }
 
   Future<bool> takeFirstDepositOffer() async {
-    if (_hasOfferedFirstDeposit || !isVerified) return false;
+    if (_hasOfferedFirstDeposit) return false;
     try {
       final isFree = await _walletRepository.isFirstDepositFree();
       _hasOfferedFirstDeposit = isFree;
@@ -109,8 +110,7 @@ class HomeController extends GetxController with ZlLoads {
   void reset() {
     _hasOfferedFirstDeposit = false;
     _unreadLoads.cancel();
-    _kycWatch.cancel();
-    _kybPoller.stop();
+    _stopWatching();
     _wasInReview = false;
     businessName.value = '';
     unreadCount.value = 0;
@@ -163,37 +163,25 @@ class HomeController extends GetxController with ZlLoads {
   }
 
   void _watchKyc() {
-    _kycWatch.cancel();
-    if (!kyc.isInReview) return _kybPoller.stop();
-    if (_session.isBusiness) return _watchKyb();
-    _kycWatch.debounce(kycWatchInterval, _refreshKyc);
+    if (!kyc.isInReview) return _stopWatching();
+    if (_session.isBusiness) return _kybWatcher.start(_onKybState);
+    _kycWatcher.start(_session.updateKyc);
   }
 
-  void _watchKyb() {
-    if (!_kybPoller.isRunning) _kybPoller.start(_onKybState);
+  void _stopWatching() {
+    _kycWatcher.stop();
+    _kybWatcher.stop();
   }
 
   void _onKybState(KybState state) {
     if (state.status == KybStatus.verified) _refreshProfile();
   }
 
-  Future<void> _refreshKyc() async {
-    final ticket = _kycWatch.begin();
-    try {
-      final next = await _users.getKyc();
-      if (_kycWatch.isStale(ticket)) return;
-      _session.updateKyc(next);
-    } on Object catch (error) {
-      loadError.value = error.toString();
-    }
-  }
-
   @override
   void onClose() {
     ZlUserScope.unregister(_scopeName);
     _unreadLoads.cancel();
-    _kycWatch.cancel();
-    _kybPoller.stop();
+    _stopWatching();
     unawaited(_kybVerified.close());
     _userWatch?.dispose();
     _changes?.cancel();

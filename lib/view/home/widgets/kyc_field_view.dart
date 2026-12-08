@@ -13,8 +13,8 @@ import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_upload_box.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
-import 'package:zolan/view/home/widgets/kyc_option_sheet.dart';
 import 'package:zolan/view/home/widgets/kyc_yes_no.dart';
+import 'package:zolan/design/widgets/zl_option_sheet.dart';
 
 class KycFieldView extends StatelessWidget {
   const KycFieldView({super.key, required this.flow, required this.field});
@@ -45,8 +45,26 @@ class KycFieldView extends StatelessWidget {
       value: flow.summaryOf(field),
       placeholder: field.placeholder,
       leading: flag == null ? null : ZlFlag(asset: flag, size: ZlSize.flagRow),
-      onTap: () => showKycOptionSheet(context, flow, field),
+      onTap: () => _pickOption(context),
     );
+  }
+
+  Future<void> _pickOption(BuildContext context) async {
+    final isMulti = field.kind == KycFieldKind.multi;
+    final picked = await showZlOptionSheet<KycOption>(
+      context,
+      title: field.sheetTitle,
+      options: field.options,
+      labelOf: (option) => option.label,
+      selected: field.optionOf(flow.textOf(field.id)),
+      leadingOf: (option) {
+        final flag = option.flagAsset;
+        return flag == null ? null : ZlFlag(asset: flag, size: ZlSize.flagRow);
+      },
+      isChecked: isMulti ? (option) => flow.listOf(field.id).contains(option.label) : null,
+      onToggle: isMulti ? (option) => flow.toggle(field.id, option.label) : null,
+    );
+    if (picked != null && !isMulti) flow.setText(field.id, picked.label);
   }
 
   Widget _upload() {

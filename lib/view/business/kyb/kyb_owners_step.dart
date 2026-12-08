@@ -11,7 +11,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_date_picker.dart';
-import 'package:zolan/design/widgets/zl_notice.dart';
+import 'package:zolan/design/widgets/zl_notice_banner.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/design/widgets/zl_upload_box.dart';
@@ -29,9 +29,6 @@ class KybOwnersStep extends StatelessWidget {
 
   final KybController kyb;
 
-  static const int _minimumAgeYears = 18;
-  static const int _maximumAgeYears = 100;
-
   BusinessOptions get _options => kyb.options.value!;
 
   OwnerDraft get _draft => kyb.owners.draft.value;
@@ -42,11 +39,12 @@ class KybOwnersStep extends StatelessWidget {
 
   Future<void> _pickBirthday(BuildContext context) async {
     final today = DateTime.now();
-    final latest = DateTime(today.year - _minimumAgeYears, today.month, today.day);
+    final rules = _options.ownerRules;
+    final latest = DateTime(today.year - rules.minAgeYears, today.month, today.day);
     final picked = await showZlDatePicker(
       context,
       initial: _draft.dateOfBirth ?? latest,
-      first: DateTime(today.year - _maximumAgeYears),
+      first: DateTime(today.year - rules.maxAgeYears),
       last: latest,
     );
     if (picked != null) {
@@ -220,7 +218,7 @@ class KybOwnersStep extends StatelessWidget {
     return KybStepPage(
       title: KybCopy.ownersTitle,
       children: [
-        const ZlNotice(message: KybCopy.ownersNotice, tone: ZlNoticeTone.warning),
+        const ZlNoticeBanner(message: KybCopy.ownersNotice, tone: ZlNoticeTone.warning),
         _owners(),
         _form(context),
         Obx(

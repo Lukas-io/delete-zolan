@@ -59,7 +59,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: AuthForgotCopy.otpTitle,
-      subtitle: Obx(() => Text(AuthForgotCopy.otpSubtitle(_controller.email.value))),
+      subtitle: Obx(() => Text(AuthForgotCopy.otpSubtitle(_controller.trimmedEmail))),
       children: [
         AnimatedBuilder(
           animation: _shake,
@@ -69,6 +69,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
           },
           child: Obx(
             () => ZlOtpInput(
+              length: _controller.otpLength.value!,
               controller: _code,
               error: forgotFieldText(_controller.otpError.value),
               onChanged: _controller.codeChanged,

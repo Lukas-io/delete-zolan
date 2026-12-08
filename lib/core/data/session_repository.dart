@@ -1,6 +1,7 @@
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
+import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_identity.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
@@ -8,7 +9,6 @@ import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
-import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
@@ -16,14 +16,19 @@ import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/auth/business_signup.dart';
 import 'package:zolan/model/auth/login_result.dart';
 import 'package:zolan/model/account/delete_reason.dart';
+import 'package:zolan/model/auth/otp_request.dart';
 import 'package:zolan/model/auth/password_policy.dart';
+import 'package:zolan/model/auth/pin_policy.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/business/business_profile.dart';
+import 'package:zolan/core/data/mock_kyc.dart';
 
 abstract interface class SessionRepository {
   Future<List<DeleteReason>> getDeleteReasons();
 
   Future<PasswordPolicy> getPasswordPolicy({AccountType accountType = AccountType.individual});
+
+  Future<PinPolicy> getPinPolicy();
 
   Future<BusinessSignupOptions> getBusinessSignupOptions();
 
@@ -39,7 +44,7 @@ abstract interface class SessionRepository {
 
   Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual, BusinessSignupDetails? business});
 
-  Future<void> requestOtp(String destination);
+  Future<OtpRequest> requestOtp(String destination);
 
   Future<bool> verifyOtp({required String destination, required String code});
 
@@ -53,7 +58,7 @@ abstract interface class SessionRepository {
 
   void discardLocalSession();
 
-  Future<void> requestPasswordReset(String email);
+  Future<OtpRequest> requestPasswordReset(String email);
 
   Future<void> resetPassword({required String email, required String code, required String newPassword});
 
@@ -69,26 +74,6 @@ abstract interface class SessionRepository {
 class MockSessionRepository implements SessionRepository {
   MockSessionRepository(this._store, this._ledger, {ZlTokenStore? tokens}) : _tokens = tokens ?? ZlSecureStore.instance;
 
-  static const String _mockAccessToken = 'mock-access-token';
-  static const String _mockRefreshToken = 'mock-refresh-token';
-  static const String _mockChallengeId = 'mock-challenge';
-
-  static const PasswordPolicy _individualPolicy = PasswordPolicy(
-    minLength: 8,
-    rules: [
-      PasswordRule.minLength,
-      PasswordRule.uppercase,
-      PasswordRule.lowercase,
-      PasswordRule.number,
-      PasswordRule.symbol,
-    ],
-  );
-  static const PasswordPolicy _businessPolicy = PasswordPolicy(
-    minLength: 8,
-    rules: [PasswordRule.minLength, PasswordRule.number, PasswordRule.letter, PasswordRule.symbol],
-  );
-  static const String _weakPasswordMessage = 'Password does not meet the requirements.';
-
   final MockAccountStore _store;
   final MockLedger _ledger;
   final ZlTokenStore _tokens;
@@ -98,6 +83,13 @@ class MockSessionRepository implements SessionRepository {
     // TODO(api): GAPS S21 password rules are not served by the backend
     await MockLatency.wait();
     return _policyFor(accountType);
+  }
+
+  @override
+  Future<PinPolicy> getPinPolicy() async {
+    // TODO(api): GAPS S72 PIN length and rules and the OTP length are not served by the backend
+    await MockLatency.wait();
+    return MockIdentity.pinPolicy;
   }
 
   @override
@@ -111,21 +103,14 @@ class MockSessionRepository implements SessionRepository {
   Future<List<DeleteReason>> getDeleteReasons() async {
     // TODO(api): GAPS S4 delete account reasons are not served by the backend
     await MockLatency.wait();
-    return const [
-      DeleteReason(id: 'no_longer_needed', label: AccountCopy.reasonNoLongerNeeded),
-      DeleteReason(id: 'switching', label: AccountCopy.reasonSwitching),
-      DeleteReason(id: 'mistake', label: AccountCopy.reasonMistake),
-      DeleteReason(id: 'not_satisfied', label: AccountCopy.reasonNotSatisfied),
-      DeleteReason(id: 'trouble', label: AccountCopy.reasonTrouble),
-      DeleteReason(id: 'others', label: AccountCopy.reasonOthers, isOthers: true),
-    ];
+    return MockIdentity.deleteReasons;
   }
 
   PasswordPolicy _policyFor(AccountType accountType) =>
-      accountType == AccountType.business ? _businessPolicy : _individualPolicy;
+      accountType == AccountType.business ? MockIdentity.businessPasswordPolicy : MockIdentity.individualPasswordPolicy;
 
   void _requireStrong(String password, {AccountType accountType = AccountType.individual}) {
-    if (!_policyFor(accountType).isSatisfiedBy(password)) throw const ZlApiException(_weakPasswordMessage);
+    if (!_policyFor(accountType).isSatisfiedBy(password)) throw const ZlApiException(MockCopy.weakPassword);
   }
 
   @override
@@ -147,14 +132,14 @@ class MockSessionRepository implements SessionRepository {
   Future<LoginResult> login({required String email, required String password}) async {
     await MockLatency.wait(MockCall.action);
     if (email.trim().isEmpty || password.isEmpty) {
-      throw const ZlApiException('Enter your email or phone number and password.');
+      throw const ZlApiException(MockCopy.loginFieldsRequired);
     }
-    if (password == 'wrong') {
-      throw const ZlApiException('Incorrect email or password. Please try again.', statusCode: 401);
+    if (password == MockIdentity.wrongPassword) {
+      throw const ZlApiException(MockCopy.loginIncorrect, statusCode: 401);
     }
     // TODO(design): N1 emailed sign in code screen, the mock persona has the sign in code switched off
     _switchPersona(email);
-    if (_store.user.emailTwoFactorEnabled) return const LoginResult.challenge(challengeId: _mockChallengeId);
+    if (_store.user.emailTwoFactorEnabled) return const LoginResult.challenge(challengeId: MockIdentity.challengeId);
     await _openSession();
     return LoginResult.signedIn(_store.user);
   }
@@ -166,8 +151,8 @@ class MockSessionRepository implements SessionRepository {
     required String code,
   }) async {
     await MockLatency.wait(MockCall.action);
-    if (challengeId != _mockChallengeId || !_isAcceptedCode(code)) {
-      throw const ZlApiException('Invalid code. Please try again.', statusCode: 400);
+    if (challengeId != MockIdentity.challengeId || !_isAcceptedCode(code)) {
+      throw const ZlApiException(MockCopy.loginCodeInvalid, statusCode: 400);
     }
     await _openSession();
     return _store.user;
@@ -182,9 +167,9 @@ class MockSessionRepository implements SessionRepository {
     await MockLatency.wait(MockCall.action);
     _requireStrong(draft.password, accountType: accountType);
     if (accountType == AccountType.business) _requireBusinessDetails(business);
-    if (draft.email.trim().toLowerCase() == 'exists@zolan.app') {
+    if (draft.email.trim().toLowerCase() == MockIdentity.existingEmail) {
       throw const ZlApiException(
-        'An account with this email already exists.',
+        MockCopy.emailExists,
         code: ZlErrorCode.emailAlreadyExists,
         statusCode: 409,
       );
@@ -206,6 +191,7 @@ class MockSessionRepository implements SessionRepository {
       'kycTier': KycTier.none.wire,
       'accountType': accountType.wire,
       'kycStatus': KycStatus.notSubmitted.wire,
+      'kycFlags': MockKyc.flagsFor(KycTier.none, accountType).toJson(),
       'createdAt': DateTime.now().toIso8601String(),
     });
     if (business != null) _openBusiness(draft, business);
@@ -214,11 +200,12 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<void> requestOtp(String destination) async {
+  Future<OtpRequest> requestOtp(String destination) async {
     await MockLatency.wait(MockCall.action);
     if (destination.trim().isEmpty) {
-      throw const ZlApiException('We could not send a code to this destination.');
+      throw const ZlApiException(MockCopy.otpDestinationInvalid);
     }
+    return const OtpRequest(length: MockIdentity.otpLength);
   }
 
   @override
@@ -230,12 +217,8 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<void> setPin(String pin) async {
     await MockLatency.wait(MockCall.action);
-    if (!ZlPin.isValid(pin)) {
-      throw const ZlApiException('Your PIN must be 6 digits.');
-    }
-    if (ZlPin.isRejected(pin)) {
-      throw const ZlApiException('Choose a PIN that is harder to guess.');
-    }
+    _requireValidPin(pin);
+    if (MockIdentity.pinPolicy.isRejected(pin)) throw const ZlApiException(MockCopy.pinWeak);
     _store.pin = pin;
   }
 
@@ -264,18 +247,19 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<void> requestPasswordReset(String email) async {
+  Future<OtpRequest> requestPasswordReset(String email) async {
     await MockLatency.wait(MockCall.action);
     if (email.trim().isEmpty || !email.contains('@')) {
-      throw const ZlApiException('Enter a valid email address.');
+      throw const ZlApiException(MockCopy.emailInvalid);
     }
+    return const OtpRequest(length: MockIdentity.otpLength);
   }
 
   @override
   Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
     await MockLatency.wait(MockCall.action);
-    if (code == '000000' || code == '0000') {
-      throw const ZlApiException('That code is invalid or has expired.');
+    if (MockIdentity.rejectedCodes.contains(code)) {
+      throw const ZlApiException(MockCopy.resetCodeInvalid);
     }
     _requireStrong(newPassword);
     _store.password = newPassword;
@@ -284,8 +268,8 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<void> changePassword({required String current, required String next}) async {
     await MockLatency.wait(MockCall.action);
-    if (current == 'wrong') {
-      throw const ZlApiException('Your current password is incorrect.');
+    if (current == MockIdentity.wrongPassword) {
+      throw const ZlApiException(MockCopy.currentPasswordIncorrect);
     }
     _requireStrong(next);
     _store.password = next;
@@ -295,11 +279,9 @@ class MockSessionRepository implements SessionRepository {
   Future<void> changePin({required String current, required String next}) async {
     await MockLatency.wait(MockCall.action);
     if (current != _store.pin) {
-      throw const ZlApiException('Your current PIN is incorrect.', code: ZlErrorCode.pinIncorrect);
+      throw const ZlApiException(MockCopy.currentPinIncorrect, code: ZlErrorCode.pinIncorrect);
     }
-    if (!ZlPin.isValid(next)) {
-      throw const ZlApiException('Your PIN must be 6 digits.');
-    }
+    _requireValidPin(next);
     _store.pin = next;
   }
 
@@ -355,17 +337,22 @@ class MockSessionRepository implements SessionRepository {
     _ledger.seedBusiness();
   }
 
+  void _requireValidPin(String pin) {
+    if (!MockIdentity.pinPolicy.isValid(pin)) {
+      throw ZlApiException(MockCopy.pinLength(MockIdentity.pinPolicy.length));
+    }
+  }
+
   bool _isAcceptedCode(String code) {
     final isDigits = RegExp(r'^\d+$').hasMatch(code);
-    final rightLength = code.length == 4 || code.length == 6;
-    if (!isDigits || !rightLength) return false;
-    return code != '0000' && code != '000000';
+    if (!isDigits || !MockIdentity.codeLengths.contains(code.length)) return false;
+    return !MockIdentity.rejectedCodes.contains(code);
   }
 
   Future<void> _openSession() async {
     _store.hasSession = true;
     if (!MockSwitches.persistSession.value) return;
-    await _tokens.save(accessToken: _mockAccessToken, refreshToken: _mockRefreshToken);
+    await _tokens.save(accessToken: MockIdentity.accessToken, refreshToken: MockIdentity.refreshToken);
   }
 
   bool _checkPin(String pin) {

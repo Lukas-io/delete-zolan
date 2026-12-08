@@ -55,6 +55,11 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S22 | Notification channels (Email, Both SMS and Email with monthly charge, SMS) with masked contact details and an on/off toggle each. No endpoint lists or changes them. | open, Figma: Account Notification |
 | S23 | Account name lookup for a bank account (number and bank to holder name) before saving, and the delete account reason list. No endpoint serves either; the mock serves the reasons and the name lookup (`BankAccountRepository.resolveName`). | question, Figma: Account Bank account |
 | S65 | Saved bank accounts must carry the profile holder name ("any other account will be flagged"). Nothing says how a mismatch is reported, refused or flagged, so the app shows the looked up name and does not compare it. | question, Figma: Withdraw Add your bank account |
+| S70 | Countries (name, dial code, flag, phone length and grouping) and the default country are served by the mock `ConfigRepository.getCountries`. They should come from the server. | Sign up, Business details, Team |
+| S71 | App timings (resend countdown, lock timeout, external link pause, verification poll interval) and upload rules (accepted file types, image width and quality) are served by the mock `ConfigRepository.load`. They should come from the server config. | Sign up, Lock, KYC, KYB |
+| S72 | The PIN policy (length, rejected patterns) is served by the mock `SessionRepository.getPinPolicy` and the OTP code length with the OTP request response. The server serves neither. | Sign up, Change PIN, Forgot password |
+| S73 | KYC capability flags (can move money, verification complete, show the verify card) come with the mock KYC state and the signed in user. The server only returns the tier and status. | Home, Account verification |
+| S74 | Business owner rules (minimum and maximum age, ownership bounds) are served by the mock `BusinessOptions.ownerRules`. They should come from the server. | Business KYB owners |
 | S55 | Turning authenticator two-factor off (Deactivate 2FA on the Two-factor screen). Only setup and confirm are known; the app asks the mock to disable it. | Account, 2FA |
 
 ## Backend features with no screen

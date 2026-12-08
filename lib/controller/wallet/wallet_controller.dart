@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';

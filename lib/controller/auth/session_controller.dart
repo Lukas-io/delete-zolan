@@ -87,7 +87,7 @@ class SessionController extends GetxController {
   void updateKyc(KycState kyc) {
     final current = user.value;
     if (current == null) return;
-    user.value = current.copyWith(kycTier: kyc.tier, kycStatus: kyc.status);
+    user.value = current.copyWith(kycTier: kyc.tier, kycStatus: kyc.status, kycFlags: kyc.flags);
   }
 
   Future<void> logout() async {

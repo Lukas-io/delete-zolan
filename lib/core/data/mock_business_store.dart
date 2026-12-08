@@ -1,4 +1,5 @@
 import 'package:zolan/core/data/mock_business_catalog.dart';
+import 'package:zolan/core/data/mock_config.dart';
 import 'package:zolan/model/business/business_address.dart';
 import 'package:zolan/model/business/business_document.dart';
 import 'package:zolan/model/business/business_owner.dart';
@@ -8,7 +9,7 @@ import 'package:zolan/model/business/team_member.dart';
 
 class MockBusinessStore {
   MockBusinessStore() {
-    reset(const BusinessProfile(businessName: '', email: ''));
+    reset(BusinessProfile(businessName: '', email: '', phoneDialCode: MockConfig.defaultDial));
   }
 
   late BusinessProfile profile;

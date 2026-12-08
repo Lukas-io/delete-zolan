@@ -13,6 +13,20 @@ class BusinessDocumentSlot {
   final bool isRequired;
 }
 
+class OwnerRules {
+  const OwnerRules({
+    required this.minAgeYears,
+    required this.maxAgeYears,
+    required this.minOwnershipPercent,
+    required this.maxOwnershipPercent,
+  });
+
+  final int minAgeYears;
+  final int maxAgeYears;
+  final double minOwnershipPercent;
+  final double maxOwnershipPercent;
+}
+
 class BusinessOptions {
   const BusinessOptions({
     required this.companyTypes,
@@ -26,6 +40,7 @@ class BusinessOptions {
     required this.idDocumentTypes,
     required this.genders,
     required this.documentSlots,
+    required this.ownerRules,
   });
 
   final List<BusinessOption> companyTypes;
@@ -39,6 +54,7 @@ class BusinessOptions {
   final List<BusinessOption> idDocumentTypes;
   final List<BusinessOption> genders;
   final List<BusinessDocumentSlot> documentSlots;
+  final OwnerRules ownerRules;
 
   static String labelOf(List<BusinessOption> options, String? id) {
     for (final option in options) {

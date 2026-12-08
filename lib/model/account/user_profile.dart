@@ -5,6 +5,7 @@ import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
 import 'package:zolan/model/account/user_address.dart';
+import 'package:zolan/model/account/kyc_flags.dart';
 
 class UserProfile {
   const UserProfile({
@@ -20,6 +21,7 @@ class UserProfile {
     required this.emailTwoFactorEnabled,
     required this.kycTier,
     required this.kycStatus,
+    required this.kycFlags,
     required this.createdAt,
     // TODO(api): no account type field on the server (GAPS B5, draft 27)
     this.accountType = AccountType.individual,
@@ -41,6 +43,7 @@ class UserProfile {
   final bool emailTwoFactorEnabled;
   final KycTier kycTier;
   final KycStatus kycStatus;
+  final KycFlags kycFlags;
   final DateTime createdAt;
   final AccountType accountType;
   final UserAddress? address;
@@ -48,26 +51,15 @@ class UserProfile {
   final String? photoPath;
   final bool isAuthenticatorEnabled;
 
-  static const Map<String, String> _countryNames = {
-    'NG': 'Nigeria',
-    'GH': 'Ghana',
-    'KE': 'Kenya',
-    'ZA': 'South Africa',
-    'US': 'United States',
-    'GB': 'United Kingdom',
-  };
-
-  String get countryName => _countryNames[country] ?? country;
-
   String get fullName => '$firstName $lastName'.trim();
 
   String get initials => ZlFormat.initials(fullName);
 
-  bool get canMoveMoney => kycTier.canMoveMoney;
+  bool get canMoveMoney => kycFlags.canMoveMoney;
 
   bool get isBusiness => accountType == AccountType.business;
 
-  KycState get kyc => KycState(tier: kycTier, status: kycStatus);
+  KycState get kyc => KycState(tier: kycTier, status: kycStatus, flags: kycFlags);
 
   UserProfile copyWith({
     String? email,
@@ -80,6 +72,7 @@ class UserProfile {
     bool? emailTwoFactorEnabled,
     KycTier? kycTier,
     KycStatus? kycStatus,
+    KycFlags? kycFlags,
     AccountType? accountType,
     UserAddress? address,
     NextOfKin? nextOfKin,
@@ -99,6 +92,7 @@ class UserProfile {
       emailTwoFactorEnabled: emailTwoFactorEnabled ?? this.emailTwoFactorEnabled,
       kycTier: kycTier ?? this.kycTier,
       kycStatus: kycStatus ?? this.kycStatus,
+      kycFlags: kycFlags ?? this.kycFlags,
       createdAt: createdAt,
       accountType: accountType ?? this.accountType,
       address: address ?? this.address,

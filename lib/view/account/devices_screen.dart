@@ -13,7 +13,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-import 'package:zolan/design/widgets/zl_notice.dart';
+import 'package:zolan/design/widgets/zl_notice_banner.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
@@ -141,7 +141,7 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
         if (device.notice != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter, vertical: ZlSpace.s2),
-            child: ZlNotice(message: device.notice!, tone: ZlNoticeTone.warning),
+            child: ZlNoticeBanner(message: device.notice!, tone: ZlNoticeTone.warning),
           ),
       ],
     );

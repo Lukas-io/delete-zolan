@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/business/team_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/team_copy.dart';
+import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -17,6 +19,7 @@ import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/business/business_option.dart';
 import 'package:zolan/model/business/team_member.dart';
+import 'package:zolan/model/common/zl_country.dart';
 import 'package:zolan/view/business/team/widgets/team_role_picker.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
@@ -36,16 +39,13 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   late final TextEditingController _last = TextEditingController(text: _member?.lastName);
   late final TextEditingController _email = TextEditingController(text: _member?.email);
   late final TextEditingController _phone = TextEditingController(text: _member?.phone);
-  late final ValueNotifier<ZlDialCode> _dialCode = ValueNotifier(_initialDialCode);
+  late final ValueNotifier<ZlCountry> _country = ValueNotifier(ZlCountries.to.byDial(_member?.phoneDialCode));
   late final ValueNotifier<String?> _genderId = ValueNotifier(_member?.genderId);
   late final ValueNotifier<String?> _roleId = ValueNotifier(_member?.roleId);
   final RxBool _isSaving = false.obs;
   late final Listenable _fields = Listenable.merge([_first, _last, _email, _phone, _genderId, _roleId]);
 
   bool get _isEditing => _member != null;
-
-  ZlDialCode get _initialDialCode =>
-      ZlDialCode.all.firstWhere((option) => option.dial == _member?.phoneDialCode, orElse: () => ZlDialCode.nigeria);
 
   bool get _canSubmit =>
       [_first, _last, _email, _phone].every((field) => field.text.trim().isNotEmpty) &&
@@ -63,15 +63,20 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
     for (final controller in [_first, _last, _email, _phone]) {
       controller.dispose();
     }
-    for (final notifier in [_dialCode, _genderId, _roleId]) {
+    for (final notifier in [_country, _genderId, _roleId]) {
       notifier.dispose();
     }
     super.dispose();
   }
 
   Future<void> _pickDialCode() async {
-    final picked = await showZlDialCodeSheet(context, selected: _dialCode.value);
-    if (picked != null) _dialCode.value = picked;
+    final picked = await showZlCountrySheet(
+      context,
+      title: Copy.selectCountry,
+      selected: _country.value,
+      showsDial: true,
+    );
+    if (picked != null) _country.value = picked;
   }
 
   Future<void> _pickGender() async {
@@ -91,7 +96,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
     firstName: _first.text.trim(),
     lastName: _last.text.trim(),
     email: _email.text.trim(),
-    phoneDialCode: _dialCode.value.dial,
+    phoneDialCode: _country.value.dial,
     phone: _phone.text.trim(),
     genderId: _genderId.value!,
     roleId: _roleId.value!,
@@ -168,13 +173,13 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
               ),
             ),
             _spaced(
-              ValueListenableBuilder<ZlDialCode>(
-                valueListenable: _dialCode,
-                builder: (context, dialCode, _) => ZlPhoneField(
+              ValueListenableBuilder<ZlCountry>(
+                valueListenable: _country,
+                builder: (context, country, _) => ZlPhoneField(
                   label: TeamCopy.phoneNumber,
                   placeholder: TeamCopy.phonePlaceholder,
                   controller: _phone,
-                  dialCode: dialCode,
+                  country: country,
                   onDialTap: _pickDialCode,
                   sensitivity: ZlFieldSensitivity.personal,
                 ),

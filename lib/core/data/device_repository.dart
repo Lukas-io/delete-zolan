@@ -6,6 +6,7 @@ import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/account/trusted_device.dart';
+import 'package:zolan/core/data/mock_identity.dart';
 
 abstract interface class DeviceRepository {
   Future<List<TrustedDevice>> list();
@@ -16,39 +17,19 @@ abstract interface class DeviceRepository {
 }
 
 class MockDeviceRepository implements DeviceRepository {
-  MockDeviceRepository(this._session) : _others = _seedOthers();
-
-  static const String _newDeviceNotice = 'This is a new device. Your account may apply extra checks on it for now.';
+  MockDeviceRepository(this._session) : _others = MockIdentity.otherDevices(DateTime.now());
 
   final SessionRepository _session;
   final List<TrustedDevice> _others;
   int _failedPinAttempts = 0;
 
-  static List<TrustedDevice> _seedOthers() {
-    final now = DateTime.now();
-    return [
-      TrustedDevice(
-        id: 'mock-device-1',
-        name: 'iPhone 14',
-        platform: DevicePlatform.ios,
-        lastSeen: now.subtract(const Duration(hours: 3)),
-      ),
-      TrustedDevice(
-        id: 'mock-device-2',
-        name: 'Pixel 7',
-        platform: DevicePlatform.android,
-        lastSeen: now.subtract(const Duration(days: 6)),
-      ),
-    ];
-  }
-
   Future<TrustedDevice> _current() async => TrustedDevice(
     id: await ZlSecureStore.instance.loadDeviceId(),
-    name: 'This phone',
+    name: MockIdentity.currentDeviceName,
     platform: defaultTargetPlatform == TargetPlatform.android ? DevicePlatform.android : DevicePlatform.ios,
     lastSeen: DateTime.now(),
     isCurrent: true,
-    notice: MockSwitches.isNewDevice.value ? _newDeviceNotice : null,
+    notice: MockSwitches.isNewDevice.value ? MockIdentity.newDeviceNotice : null,
   );
 
   @override

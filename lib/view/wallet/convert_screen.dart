@@ -15,13 +15,16 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
-import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
 import 'package:zolan/view/wallet/widgets/exchange_input.dart';
+import 'package:zolan/design/widgets/zl_option_sheet.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/model/common/currency.dart';
 
 class ConvertScreen extends StatefulWidget {
   const ConvertScreen({super.key});
@@ -47,13 +50,24 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
     super.dispose();
   }
 
+  Future<Currency?> _pickCurrency(Currency selected) {
+    return showZlOptionSheet<Currency>(
+      context,
+      title: Copy.selectCurrency,
+      options: Currency.values,
+      labelOf: (currency) => '${currency.code} · ${currency.name}',
+      selected: selected,
+      leadingOf: (currency) => ZlFlag.currency(currency, size: ZlSize.flagRow),
+    );
+  }
+
   Future<void> _pickFrom() async {
-    final picked = await showZlCurrencySheet(context, selected: _convert.from.value);
+    final picked = await _pickCurrency(_convert.from.value);
     if (picked != null) _convert.setFrom(picked);
   }
 
   Future<void> _pickTo() async {
-    final picked = await showZlCurrencySheet(context, selected: _convert.to.value);
+    final picked = await _pickCurrency(_convert.to.value);
     if (picked != null) _convert.setTo(picked);
   }
 

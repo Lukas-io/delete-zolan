@@ -8,7 +8,7 @@ import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/services/kyb_status_poller.dart';
+import 'package:zolan/core/services/zl_verification_watcher.dart';
 import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/model/business/business_address.dart';
 import 'package:zolan/model/business/business_document.dart';
@@ -19,7 +19,7 @@ import 'package:zolan/model/business/kyb_state.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 class KybController extends GetxController with ZlNotices, ZlLoads {
-  KybController(this._repository) : _poller = KybStatusPoller(_repository) {
+  KybController(this._repository) : _watcher = ZlVerificationWatcher.kyb(_repository) {
     profile = KybProfileSection(_repository);
     address = KybAddressSection(_repository);
     documents = KybDocumentsSection(_repository);
@@ -27,7 +27,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   }
 
   final BusinessRepository _repository;
-  final KybStatusPoller _poller;
+  final ZlVerificationWatcher<KybState> _watcher;
 
   late final KybProfileSection profile;
   late final KybAddressSection address;
@@ -69,7 +69,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
 
   @override
   void onClose() {
-    _poller.stop();
+    _watcher.stop();
     super.onClose();
   }
 
@@ -153,7 +153,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   }
 
   void _watchReview() {
-    if (state.status == KybStatus.inReview) _poller.start((latest) => kyb.value = latest);
+    if (state.status == KybStatus.inReview) _watcher.start((latest) => kyb.value = latest);
   }
 }
 

@@ -10,32 +10,7 @@ import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_focus_area.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_route_focus.dart';
-
-@immutable
-class ZlDialCode {
-  const ZlDialCode(this.country, this.dial, this.flagAsset);
-
-  final String country;
-  final String dial;
-  final String flagAsset;
-
-  static const ZlDialCode nigeria = ZlDialCode('Nigeria', '+234', 'assets/flags/ngn.svg');
-
-  static const List<ZlDialCode> all = [
-    nigeria,
-    ZlDialCode('Ghana', '+233', 'assets/flags/ghs.svg'),
-    ZlDialCode('South Africa', '+27', 'assets/flags/zar.svg'),
-    ZlDialCode('Kenya', '+254', 'assets/flags/kes.svg'),
-    ZlDialCode('United States of America', '+1', 'assets/flags/usd.svg'),
-    ZlDialCode('China', '+86', 'assets/flags/cny.svg'),
-  ];
-
-  @override
-  bool operator ==(Object other) => other is ZlDialCode && other.dial == dial && other.country == country;
-
-  @override
-  int get hashCode => Object.hash(country, dial);
-}
+import 'package:zolan/model/common/zl_country.dart';
 
 class ZlPhoneField extends StatefulWidget {
   const ZlPhoneField({
@@ -44,7 +19,7 @@ class ZlPhoneField extends StatefulWidget {
     this.placeholder = Copy.phonePlaceholder,
     this.controller,
     this.focusNode,
-    this.dialCode = ZlDialCode.nigeria,
+    required this.country,
     this.onDialTap,
     this.helper,
     this.error,
@@ -58,7 +33,7 @@ class ZlPhoneField extends StatefulWidget {
   final String placeholder;
   final TextEditingController? controller;
   final FocusNode? focusNode;
-  final ZlDialCode dialCode;
+  final ZlCountry country;
   final VoidCallback? onDialTap;
   final String? helper;
   final String? error;
@@ -99,13 +74,13 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
   @override
   void didUpdateWidget(ZlPhoneField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.dialCode.dial != widget.dialCode.dial) _reformat();
+    if (oldWidget.country.dial != widget.country.dial) _reformat();
   }
 
   void _reformat() {
     final controller = widget.controller;
     if (controller == null) return;
-    final text = ZlPhoneFormat.format(controller.text, widget.dialCode.dial);
+    final text = ZlPhoneFormat.format(controller.text, widget.country.dial);
     if (text == controller.text) return;
     controller.value = TextEditingValue(
       text: text,
@@ -138,9 +113,9 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                     padding: const EdgeInsets.only(left: ZlSpace.s3, right: ZlSpace.s2),
                     child: Row(
                       children: [
-                        ZlFlag(asset: widget.dialCode.flagAsset),
+                        ZlFlag(asset: widget.country.flagAsset),
                         const SizedBox(width: ZlSpace.s1),
-                        Text(widget.dialCode.dial, style: type.bodyMedium.copyWith(color: c.inkMuted)),
+                        Text(widget.country.dial, style: type.bodyMedium.copyWith(color: c.inkMuted)),
                         const SizedBox(width: ZlSpace.s1),
                         ZlIcon(ZlIcons.chevronDown, size: ZlSize.iconField, color: c.inkSubtle),
                       ],
@@ -159,7 +134,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                       autocorrect: widget.sensitivity.allowsSuggestions,
                       enableSuggestions: widget.sensitivity.allowsSuggestions,
                       enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
-                      inputFormatters: [ZlPhoneFormatter(widget.dialCode.dial)],
+                      inputFormatters: [ZlPhoneFormatter(widget.country.dial)],
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
                       scrollPadding: ZlInput.scrollPadding,

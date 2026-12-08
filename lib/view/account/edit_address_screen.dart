@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:zolan/core/services/zl_document_picker.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -59,7 +59,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
 
   Future<void> _pickBill() async {
     // TODO(design): N51 utility bill accepts PDF, JPEG or PNG, only images can be picked for now
-    final path = await pickImagePath(ImageSource.gallery);
+    final path = await pickImagePath(ZlDocumentSource.library);
     if (path == null) return;
     _bill.value = KycUpload(name: path.split('/').last, sizeBytes: await File(path).length(), path: path);
   }

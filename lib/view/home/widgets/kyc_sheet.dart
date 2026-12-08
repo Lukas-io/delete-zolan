@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/kyc_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/kyc_copy.dart';
-import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -19,6 +17,7 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/view/home/widgets/kyc_level_view.dart';
+import 'package:zolan/core/router/home_module.dart';
 
 Future<void> showKycSheet(BuildContext context) async {
   final next = await showZlSheet<KycLevelKind>(
@@ -26,7 +25,7 @@ Future<void> showKycSheet(BuildContext context) async {
     hasClose: false,
     padding: const EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s6, ZlSpace.s4, ZlSpace.s4),
     builder: (sheetContext) => ZlFlowScope<KycController>(
-      create: () => KycController(Get.find<UserRepository>(), Get.find<SessionController>()),
+      create: HomeModule.createKycController,
       child: _KycSheetBody(onContinue: (kind) => Navigator.of(sheetContext).pop(kind)),
     ),
   );

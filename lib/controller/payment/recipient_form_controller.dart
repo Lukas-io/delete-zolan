@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/model/common/payment_channel.dart';
