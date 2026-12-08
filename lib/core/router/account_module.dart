@@ -75,7 +75,7 @@ class AccountModule implements ZolanModule {
       initial: account.addressFields,
       onSave: account.saveAddress,
       notice: account.notice,
-      fieldErrors: account.fieldErrors,
+      fieldErrors: account,
     );
   }
 

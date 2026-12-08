@@ -87,7 +87,7 @@ class KybAddressStep extends StatelessWidget {
       children: [
         KybTextField(
           label: KybCopy.street,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'street',
           initial: initial.street,
           capitalization: TextCapitalization.words,
@@ -95,7 +95,7 @@ class KybAddressStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.city,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'city',
           initial: initial.city,
           capitalization: TextCapitalization.words,
@@ -120,7 +120,7 @@ class KybAddressStep extends StatelessWidget {
         Obx(() => _countryField(context)),
         KybTextField(
           label: KybCopy.postalCode,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'postalCode',
           initial: initial.postalCode,
           capitalization: TextCapitalization.characters,

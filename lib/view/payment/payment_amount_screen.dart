@@ -9,7 +9,6 @@ import 'package:zolan/core/services/zl_deferred_press.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/model/payment/payment_format.dart';
-import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/payment/widgets/payment_amount_card.dart';
@@ -84,9 +83,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
             autofocus: true,
             onChanged: _payment.setAmountText,
             balance: PaymentCopy.balance(PaymentFormat.withSymbol(send.symbol, _payment.balance.amount, trimmed: true)),
-            error: _payment.isInsufficient
-                ? PaymentCopy.insufficientBalance
-                : moneyFieldText(_payment.amountError.value),
+            error: _payment.isInsufficient ? PaymentCopy.insufficientBalance : _payment.amountError,
             chip: PaymentCurrencyChip(code: send.code, flagAsset: send.flagAsset, onTap: _pickBalance),
           );
         }),

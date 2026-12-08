@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/core/services/zl_document_picker.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -31,7 +32,7 @@ class EditAddressScreen extends StatefulWidget {
   final AddressFields? initial;
   final Future<bool> Function(AddressFields fields) onSave;
   final Rxn<ZlNotice> notice;
-  final RxMap<String, String>? fieldErrors;
+  final ZlFormErrors? fieldErrors;
 
   @override
   State<EditAddressScreen> createState() => _EditAddressScreenState();
@@ -99,8 +100,8 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
           sensitivity: ZlFieldSensitivity.personal,
           keyboardType: type,
           textCapitalization: TextCapitalization.words,
-          error: errorField == null ? null : widget.fieldErrors?[errorField],
-          onChanged: errorField == null ? null : (_) => widget.fieldErrors?.remove(errorField),
+          error: errorField == null ? null : widget.fieldErrors?.fieldErrorOf(errorField),
+          onChanged: errorField == null ? null : (_) => widget.fieldErrors?.clearFieldError(errorField),
         ),
       ),
     );

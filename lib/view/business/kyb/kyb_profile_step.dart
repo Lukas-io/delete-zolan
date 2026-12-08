@@ -65,7 +65,7 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.registrationNumber,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'registrationNumber',
           initial: initial.registrationNumber,
           capitalization: TextCapitalization.characters,
@@ -73,7 +73,7 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.tradingName,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'tradingName',
           helper: KybCopy.tradingNameHelper,
           initial: initial.tradingName,
@@ -82,14 +82,14 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.description,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'description',
           initial: initial.description,
           onChanged: (value) => _change(_profile.copyWith(description: value)),
         ),
         KybTextField(
           label: KybCopy.email,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'email',
           initial: initial.email,
           keyboardType: TextInputType.emailAddress,
@@ -98,7 +98,7 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.taxId,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'taxId',
           initial: initial.taxId,
           capitalization: TextCapitalization.characters,
@@ -119,7 +119,7 @@ class KybProfileStep extends StatelessWidget {
         Obx(
           () => KybPhoneField(
             label: KybCopy.phone,
-            errors: kyb.fieldErrors,
+            errors: kyb,
             field: 'phone',
             placeholder: KybCopy.phonePlaceholder,
             dial: _profile.phoneDialCode,
@@ -174,7 +174,7 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.website,
-          errors: kyb.fieldErrors,
+          errors: kyb,
           field: 'website',
           placeholder: KybCopy.websitePlaceholder,
           initial: initial.website,

@@ -67,7 +67,7 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
     FocusManager.instance.primaryFocus?.unfocus();
     final isSubmitted = await _kyb.next();
     if (!isSubmitted) {
-      if (_kyb.fieldErrors.hasAny) ZlHaptics.error();
+      if (_kyb.hasFieldErrors) ZlHaptics.error();
       return;
     }
     ZlHaptics.success();
@@ -110,7 +110,10 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
   }
 
   Widget _loading() {
-    return ZlScaffold(appBar: ZlAppBar(onBack: _leave), body: const ZlContentSpinner());
+    return ZlScaffold(
+      appBar: ZlAppBar(onBack: _leave),
+      body: const ZlContentSpinner(),
+    );
   }
 
   Widget _failed() {

@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/zl_stale_guard.dart';
-import 'package:zolan/controller/common/zl_amount_errors.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
@@ -15,7 +15,7 @@ import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/quote.dart';
 
-class ConvertController extends GetxController with ZlNotices, ZlAmountErrors {
+class ConvertController extends GetxController with ZlNotices, ZlFormErrors {
   ConvertController(this._repository, this._wallets, this._intent, Currency initial)
     : from = initial.obs,
       to = Currency.fromCode(initial.defaultConvertCode).obs;

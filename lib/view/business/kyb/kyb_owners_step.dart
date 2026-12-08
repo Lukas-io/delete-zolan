@@ -62,7 +62,7 @@ class KybOwnersStep extends StatelessWidget {
     if (await kyb.addOwner()) {
       ZlHaptics.success();
       ZlToast.success(KybCopy.ownerAdded);
-    } else if (kyb.fieldErrors.hasAny) {
+    } else if (kyb.hasFieldErrors) {
       ZlHaptics.error();
     }
   }
@@ -99,7 +99,7 @@ class KybOwnersStep extends StatelessWidget {
           children: [
             KybTextField(
               label: KybCopy.fullName,
-              errors: kyb.fieldErrors,
+              errors: kyb,
               field: 'fullName',
               initial: initial.fullName,
               capitalization: TextCapitalization.words,
@@ -108,7 +108,7 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             KybTextField(
               label: KybCopy.emailAddress,
-              errors: kyb.fieldErrors,
+              errors: kyb,
               field: 'email',
               initial: initial.email,
               keyboardType: TextInputType.emailAddress,
@@ -119,7 +119,7 @@ class KybOwnersStep extends StatelessWidget {
             Obx(
               () => KybPhoneField(
                 label: KybCopy.phoneNumber,
-                errors: kyb.fieldErrors,
+                errors: kyb,
                 field: 'phone',
                 placeholder: KybCopy.phonePlaceholder,
                 dial: _draft.phoneDialCode,
@@ -157,7 +157,7 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             KybTextField(
               label: KybCopy.residentialAddress,
-              errors: kyb.fieldErrors,
+              errors: kyb,
               field: 'residentialAddress',
               initial: initial.residentialAddress,
               capitalization: TextCapitalization.words,
@@ -166,7 +166,7 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             KybTextField(
               label: KybCopy.ownership,
-              errors: kyb.fieldErrors,
+              errors: kyb,
               field: 'ownership',
               initial: initial.ownership,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),

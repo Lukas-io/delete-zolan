@@ -56,7 +56,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   void initState() {
     super.initState();
     listenForNotices(_team.notice);
-    _team.fieldErrors.reset();
+    _team.resetFieldErrors();
   }
 
   @override
@@ -129,13 +129,13 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
       () => ZlTextField(
         label: label,
         placeholder: label,
-        error: _team.fieldErrors.of(field),
+        error: _team.fieldErrorOf(field),
         controller: controller,
         sensitivity: ZlFieldSensitivity.personal,
         textCapitalization: capitalization,
         keyboardType: keyboardType,
         textInputAction: TextInputAction.next,
-        onChanged: (_) => _team.fieldErrors.clear(field),
+        onChanged: (_) => _team.clearFieldError(field),
       ),
     );
   }
@@ -176,12 +176,12 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
                   () => ZlPhoneField(
                     label: TeamCopy.phoneNumber,
                     placeholder: TeamCopy.phonePlaceholder,
-                    error: _team.fieldErrors.of('phone'),
+                    error: _team.fieldErrorOf('phone'),
                     controller: _phone,
                     country: country,
                     onDialTap: _pickDialCode,
                     sensitivity: ZlFieldSensitivity.personal,
-                    onChanged: (_) => _team.fieldErrors.clear('phone'),
+                    onChanged: (_) => _team.clearFieldError('phone'),
                   ),
                 ),
               ),
