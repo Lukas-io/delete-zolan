@@ -33,6 +33,7 @@ dependencies:
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   firebase_crashlytics: ^6.1.0
+  file_picker: ^13.5.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
@@ -53,6 +54,7 @@ flutter:
     - assets/images/account/
     - assets/images/rates/
     - assets/images/common/
+    - assets/images/business/
 
   fonts:
     - family: Cabinet Grotesk

@@ -14,6 +14,7 @@ abstract final class Copy {
   static const String tryAgain = 'Try again';
   static const String retry = 'Retry';
   static const String search = 'Search';
+  static const String remove = 'Remove';
   static const String clearAll = 'Clear all';
   static const String copy = 'Copy';
   static const String copied = 'Copied';
@@ -26,6 +27,7 @@ abstract final class Copy {
   static const String somethingWentWrong = 'Something went wrong';
   static const String pageLoadFailedBody = 'We could not load this page. Check your connection and try again.';
   static const String linkUnavailable = 'Could not open this link';
+  static const String fileUnavailable = 'Could not open this file';
   static const String selectCountry = 'Select country';
   static const String selectCurrency = 'Select currency';
   static const String getAccount = 'Get account';

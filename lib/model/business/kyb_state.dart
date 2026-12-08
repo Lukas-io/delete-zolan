@@ -11,6 +11,13 @@ enum KybStatus {
   bool get isOpenForEditing => this == notStarted || this == inProgress;
 }
 
+abstract final class KybStepIds {
+  static const String businessInfo = 'business_info';
+  static const String address = 'address';
+  static const String documents = 'documents';
+  static const String owners = 'owners';
+}
+
 class KybStep {
   const KybStep({required this.id, required this.isDone});
 

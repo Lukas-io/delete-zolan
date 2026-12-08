@@ -1,11 +1,12 @@
 import 'package:zolan/model/business/business_option.dart';
+import 'package:zolan/model/business/kyb_state.dart';
 import 'package:zolan/model/business/team_member.dart';
 
 abstract final class MockBusinessCatalog {
-  static const String stepBusinessInfo = 'business_info';
-  static const String stepAddress = 'address';
-  static const String stepDocuments = 'documents';
-  static const String stepOwners = 'owners';
+  static const String stepBusinessInfo = KybStepIds.businessInfo;
+  static const String stepAddress = KybStepIds.address;
+  static const String stepDocuments = KybStepIds.documents;
+  static const String stepOwners = KybStepIds.owners;
 
   static const List<String> kybStepOrder = [stepBusinessInfo, stepAddress, stepDocuments, stepOwners];
 
@@ -101,6 +102,12 @@ abstract final class MockBusinessCatalog {
       'Above \$1,000,000',
     ]),
     payoutCounts: _of(const ['1 - 10', '11 - 50', '51 - 200', '201 - 1,000', 'Above 1,000']),
+    states: _of(const [
+      'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta',
+      'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'Federal Capital Territory', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano',
+      'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau',
+      'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara',
+    ]),
     proofOfAddressTypes: _of(const ['Utility bill', 'Bank Statement']),
     idDocumentTypes: _of(const ['Passport', 'National ID']),
     genders: _of(const ['Male', 'Female', 'Others']),
