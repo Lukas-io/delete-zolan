@@ -1,19 +1,19 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
+import 'package:zolan/controller/common/zl_removals.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
 
-class BankAccountsController extends GetxController with ZlNotices, ZlLoads {
+class BankAccountsController extends GetxController with ZlNotices, ZlLoads, ZlRemovals {
   BankAccountsController(this._repository);
 
   final BankAccountRepository _repository;
 
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<BankAccount> items = <BankAccount>[].obs;
-  final RxBool isRemoving = false.obs;
 
   @override
   void onReady() {
@@ -30,14 +30,14 @@ class BankAccountsController extends GetxController with ZlNotices, ZlLoads {
   );
 
   Future<void> remove(BankAccount account) async {
-    isRemoving.value = true;
     try {
-      await _repository.delete(account.id);
-      items.removeWhere((item) => item.id == account.id);
+      await removeCollapsing(
+        account.id,
+        delete: () => _repository.delete(account.id),
+        drop: () => items.removeWhere((item) => item.id == account.id),
+      );
     } on ZlApiException catch (error) {
       notifyFailure(error);
-    } finally {
-      isRemoving.value = false;
     }
   }
 }

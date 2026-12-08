@@ -543,6 +543,18 @@ abstract class ZlStrings {
   /// **'Remove bank account'**
   String get accountRemoveBankAccount;
 
+  /// No description provided for @accountRemoveBankAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this bank account?'**
+  String get accountRemoveBankAccountTitle;
+
+  /// No description provided for @accountRemoveBankAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add it again later.'**
+  String get accountRemoveBankAccountBody;
+
   /// No description provided for @accountTermsAndPrivacyRow.
   ///
   /// In en, this message translates to:

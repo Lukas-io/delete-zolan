@@ -4,6 +4,7 @@ import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/account/devices_controller.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -120,7 +121,11 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
           for (var i = 0; i < others.length; i++)
             KeyedSubtree(
               key: ValueKey(others[i].id),
-              child: _DeviceRow(device: others[i], onRevoke: () => _revoke(others[i])).zlEnter(context, index: i + 1),
+              child: ZlPresence(
+                isVisible: !_controller.removing.contains(others[i].id),
+                axis: Axis.vertical,
+                child: _DeviceRow(device: others[i], onRevoke: () => _revoke(others[i])).zlEnter(context, index: i + 1),
+              ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, 0),

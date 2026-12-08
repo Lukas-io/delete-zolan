@@ -75,6 +75,8 @@
   "accountBankAccountRowBody": "Manage your linked accounts",
   "accountBankAccountsTitle": "Bank account",
   "accountRemoveBankAccount": "Remove bank account",
+  "accountRemoveBankAccountTitle": "Remove this bank account?",
+  "accountRemoveBankAccountBody": "You can add it again later.",
   "accountTermsAndPrivacyRow": "Terms & Privacy Policy",
   "accountDeleteConfirmTitle": "Delete account?",
   "accountDeleteConfirmBody": "Type 'delete' below to confirm that you really want to delete your account",

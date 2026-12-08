@@ -239,6 +239,12 @@ class ZlStringsEn extends ZlStrings {
   String get accountRemoveBankAccount => 'Remove bank account';
 
   @override
+  String get accountRemoveBankAccountTitle => 'Remove this bank account?';
+
+  @override
+  String get accountRemoveBankAccountBody => 'You can add it again later.';
+
+  @override
   String get accountTermsAndPrivacyRow => 'Terms & Privacy Policy';
 
   @override
