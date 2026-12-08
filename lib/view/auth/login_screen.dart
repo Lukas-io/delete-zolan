@@ -6,6 +6,7 @@ import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -158,20 +159,16 @@ class _LoginScreenState extends State<LoginScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AnimatedSize(
-          duration: ZlMotion.of(context, ZlMotion.quick),
-          curve: ZlMotion.fadeCurve,
-          alignment: Alignment.bottomCenter,
-          child: isKeyboardUp
-              ? const SizedBox(width: double.infinity)
-              : Padding(
-                  padding: const EdgeInsets.only(bottom: ZlSpace.s6),
-                  child: ZlLinkText(
-                    text: context.strings.authLoginNewUserPrompt,
-                    link: context.strings.authLoginCreateAccount,
-                    onTap: _createAccount,
-                  ),
-                ),
+        ZlReveal(
+          isVisible: !isKeyboardUp,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: ZlSpace.s6),
+            child: ZlLinkText(
+              text: context.strings.authLoginNewUserPrompt,
+              link: context.strings.authLoginCreateAccount,
+              onTap: _createAccount,
+            ),
+          ),
         ),
         Obx(
           () => ZlButton(

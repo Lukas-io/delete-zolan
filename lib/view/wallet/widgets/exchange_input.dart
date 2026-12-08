@@ -123,7 +123,7 @@ class _ExchangeInputState extends State<ExchangeInput> {
                 ),
               ),
               const SizedBox(width: ZlSpace.s3),
-              ZlCurrencyChip(currency: widget.currency, onTap: widget.onCurrencyTap),
+              ZlCurrencyChip.currency(widget.currency, onTap: widget.onCurrencyTap),
             ],
           ),
         ),
