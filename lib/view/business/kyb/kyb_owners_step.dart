@@ -22,7 +22,7 @@ import 'package:zolan/view/business/kyb/widgets/kyb_fields.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_owner_row.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_pickers.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_step_page.dart';
-import 'package:zolan/view/home/widgets/kyc_yes_no.dart';
+import 'package:zolan/view/kyc/widgets/kyc_yes_no.dart';
 
 class KybOwnersStep extends StatelessWidget {
   const KybOwnersStep({super.key, required this.kyb});

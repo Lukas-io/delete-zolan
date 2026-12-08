@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/account/kyc_flow_controller.dart';
+import 'package:zolan/controller/kyc/kyc_flow_controller.dart';
 import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -18,7 +18,7 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
-import 'package:zolan/view/home/widgets/kyc_field_view.dart';
+import 'package:zolan/view/kyc/widgets/kyc_field_view.dart';
 
 class KycScreen extends StatefulWidget {
   const KycScreen({super.key});

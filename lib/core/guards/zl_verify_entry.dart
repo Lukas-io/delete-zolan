@@ -5,7 +5,7 @@ import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/guard_copy.dart';
 import 'package:zolan/core/router/business_routes.dart';
 import 'package:zolan/view/common/guard_notice_sheet.dart';
-import 'package:zolan/view/home/widgets/kyc_sheet.dart';
+import 'package:zolan/view/kyc/widgets/kyc_sheet.dart';
 
 abstract final class ZlVerifyEntry {
   static bool get _isBusiness => Get.find<SessionController>().isBusiness;

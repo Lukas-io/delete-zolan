@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:zolan/controller/business/kyb_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_section.dart';
 import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/model/business/business_profile.dart';

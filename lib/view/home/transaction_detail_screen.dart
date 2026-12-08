@@ -17,7 +17,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
-import 'package:zolan/view/home/widgets/home_format.dart';
+import 'package:zolan/core/format/home_format.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
 
 class TransactionDetailScreen extends StatefulWidget {

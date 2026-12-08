@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/home/kyc_controller.dart';
+import 'package:zolan/controller/kyc/kyc_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
@@ -16,7 +16,7 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
-import 'package:zolan/view/home/widgets/kyc_level_view.dart';
+import 'package:zolan/view/kyc/widgets/kyc_level_view.dart';
 import 'package:zolan/core/router/home_module.dart';
 
 Future<void> showKycSheet(BuildContext context) async {
@@ -59,7 +59,10 @@ class _KycSheetBody extends StatelessWidget {
           final state = kyc.state.value;
           if (state == LoadState.failed) return ZlStateCard(onAction: kyc.load);
           if (state != LoadState.loaded) {
-            return SizedBox(height: loadingHeight, child: Center(child: ZlSpinner(color: c.inkSubtle)));
+            return SizedBox(
+              height: loadingHeight,
+              child: Center(child: ZlSpinner(color: c.inkSubtle)),
+            );
           }
           final levels = kyc.kyc.value.levels;
           return Column(

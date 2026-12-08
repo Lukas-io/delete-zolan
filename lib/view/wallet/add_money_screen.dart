@@ -16,7 +16,7 @@ import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/wallet/account_field.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/guards/zl_verify_entry.dart';
-import 'package:zolan/view/wallet/widgets/kyc_incomplete_sheet.dart';
+import 'package:zolan/view/kyc/widgets/kyc_incomplete_sheet.dart';
 import 'package:zolan/view/wallet/widgets/bank_details_body.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_header.dart';
 

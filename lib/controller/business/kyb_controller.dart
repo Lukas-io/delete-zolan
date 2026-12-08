@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
-import 'package:zolan/controller/business/kyb_address_section.dart';
-import 'package:zolan/controller/business/kyb_documents_section.dart';
-import 'package:zolan/controller/business/kyb_owners_section.dart';
-import 'package:zolan/controller/business/kyb_profile_section.dart';
-import 'package:zolan/controller/business/kyb_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_address_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_documents_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_owners_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_profile_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_section.dart';
 import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';

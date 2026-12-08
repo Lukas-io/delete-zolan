@@ -17,7 +17,11 @@ class KycController extends GetxController with ZlLoads {
   late final ZlVerificationWatcher<KycState> _watcher = ZlVerificationWatcher.kyc(_users);
 
   final Rx<LoadState> state = LoadState.idle.obs;
-  final Rx<KycState> kyc = const KycState(tier: KycTier.none, status: KycStatus.notSubmitted, flags: KycFlags.none()).obs;
+  final Rx<KycState> kyc = const KycState(
+    tier: KycTier.none,
+    status: KycStatus.notSubmitted,
+    flags: KycFlags.none(),
+  ).obs;
 
   @override
   void onReady() {

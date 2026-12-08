@@ -5,7 +5,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
-import 'package:zolan/view/home/widgets/kyc_level_view.dart';
+import 'package:zolan/view/kyc/widgets/kyc_level_view.dart';
 
 class KycLevelCard extends StatelessWidget {
   const KycLevelCard({super.key, required this.level, this.onTap});

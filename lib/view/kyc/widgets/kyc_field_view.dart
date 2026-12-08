@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/controller/account/kyc_flow_controller.dart';
+import 'package:zolan/controller/kyc/kyc_flow_controller.dart';
 import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -13,7 +13,7 @@ import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_upload_box.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
-import 'package:zolan/view/home/widgets/kyc_yes_no.dart';
+import 'package:zolan/view/kyc/widgets/kyc_yes_no.dart';
 import 'package:zolan/design/widgets/zl_option_sheet.dart';
 
 class KycFieldView extends StatelessWidget {
