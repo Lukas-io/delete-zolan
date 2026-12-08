@@ -3,16 +3,29 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_check.dart';
 import 'package:zolan/model/auth/password_policy.dart';
 
 class SignupPasswordRules extends StatelessWidget {
-  const SignupPasswordRules({super.key, required this.rules, required this.metRules});
+  const SignupPasswordRules({super.key, required this.rules, required this.metRules, this.isList = false});
 
   final List<PasswordRule> rules;
   final Set<PasswordRule> metRules;
+  final bool isList;
 
   @override
   Widget build(BuildContext context) {
+    if (isList) {
+      return Column(
+        children: [
+          for (final rule in rules)
+            Padding(
+              padding: const EdgeInsets.only(bottom: ZlSpace.s2h),
+              child: ZlCheckRow(label: rule.sentence, isMet: metRules.contains(rule)),
+            ),
+        ],
+      );
+    }
     return Wrap(
       spacing: ZlSpace.s2,
       runSpacing: ZlSpace.s2,

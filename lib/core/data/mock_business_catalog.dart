@@ -1,3 +1,4 @@
+import 'package:zolan/model/auth/business_signup.dart';
 import 'package:zolan/model/business/business_option.dart';
 import 'package:zolan/model/business/kyb_state.dart';
 import 'package:zolan/model/business/team_member.dart';
@@ -22,6 +23,21 @@ abstract final class MockBusinessCatalog {
 
   static String _slug(String label) =>
       label.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+
+  static final BusinessSignupOptions signupOptions = BusinessSignupOptions(
+    interests: _of(const [
+      'Receive global payments',
+      'Send money internationally',
+      'Hold multiple currencies',
+      'Send or receive stablecoins',
+    ]),
+    referralSources: _of(const [
+      'A business referral',
+      'Online search',
+      'Social media',
+      'Others (Chatbots - ChatGPT, Claude, Meta AI, etc)',
+    ]),
+  );
 
   static final BusinessOptions options = BusinessOptions(
     companyTypes: _of(const [

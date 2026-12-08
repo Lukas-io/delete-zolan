@@ -98,6 +98,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
           final rules = _controller.passwordRules;
           return SignupPasswordRules(
             rules: rules,
+            isList: _controller.isBusiness,
             metRules: {
               for (final rule in rules)
                 if (_controller.isRuleMet(rule)) rule,

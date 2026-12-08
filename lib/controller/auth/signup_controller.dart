@@ -11,7 +11,9 @@ import 'package:zolan/core/services/zl_resend_countdown.dart';
 import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/model/auth/business_signup.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
+import 'package:zolan/model/business/business_option.dart';
 import 'package:zolan/model/auth/password_policy.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
@@ -29,12 +31,13 @@ class SignupController extends GetxController {
   final SessionRepository _repository;
   final UserRepository _users;
   final SessionController _session;
-  late final ZlPasswordPolicy _policy = ZlPasswordPolicy(_repository);
+  late final ZlPasswordPolicy _policy = ZlPasswordPolicy(_repository, accountType: accountType);
 
   @override
   void onInit() {
     super.onInit();
     unawaited(_policy.load());
+    if (isBusiness) unawaited(loadBusinessOptions());
   }
 
   final Rx<SignupStep> step = SignupStep.nationality.obs;
@@ -44,7 +47,13 @@ class SignupController extends GetxController {
   final RxBool isEmailTouched = false.obs;
   final RxBool isPhoneTouched = false.obs;
   final Rxn<ZlFieldFailure> emailServerError = Rxn<ZlFieldFailure>();
+  final RxString businessName = ''.obs;
   final RxString firstName = ''.obs;
+  final RxString middleName = ''.obs;
+  final Rxn<BusinessOption> interest = Rxn<BusinessOption>();
+  final Rxn<BusinessOption> referralSource = Rxn<BusinessOption>();
+  final Rxn<BusinessSignupOptions> businessOptions = Rxn<BusinessSignupOptions>();
+
   final RxString lastName = ''.obs;
   final RxString phone = ''.obs;
   final RxString password = ''.obs;
@@ -67,12 +76,19 @@ class SignupController extends GetxController {
 
   String _firstPin = '';
 
+  AccountType get accountType => _session.accountType.value ?? AccountType.individual;
+
+  bool get isBusiness => accountType == AccountType.business;
+
   bool get isFirstStep => step.value.previous == null;
 
   bool get isCountingDown => resend.isActive;
 
   SignupDraft get draft => SignupDraft(
-    fullName: '${firstName.value.trim()} ${lastName.value.trim()}'.trim(),
+    fullName: [firstName.value, middleName.value, lastName.value]
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .join(' '),
     email: email.value.trim(),
     phone: phoneDigits,
     countryDialCode: countryDialCode.value,
@@ -100,7 +116,22 @@ class SignupController extends GetxController {
   }
 
   bool get canContinueDetails =>
-      firstName.value.trim().isNotEmpty && lastName.value.trim().isNotEmpty && isPhoneComplete;
+      firstName.value.trim().isNotEmpty &&
+      lastName.value.trim().isNotEmpty &&
+      isPhoneComplete &&
+      (!isBusiness || _isBusinessDetailsComplete);
+
+  bool get _isBusinessDetailsComplete =>
+      businessName.value.trim().isNotEmpty && interest.value != null && referralSource.value != null;
+
+  BusinessSignupDetails? get _businessDetails => isBusiness && _isBusinessDetailsComplete
+      ? BusinessSignupDetails(
+          businessName: businessName.value,
+          middleName: middleName.value.trim(),
+          primaryInterestId: interest.value!.id,
+          referralSourceId: referralSource.value!.id,
+        )
+      : null;
 
   bool get isPhoneComplete => ZlPhoneFormat.isComplete(phone.value, countryDialCode.value);
 
@@ -179,6 +210,15 @@ class SignupController extends GetxController {
 
   void clearOtpError() => otpError.value = null;
 
+  Future<void> loadBusinessOptions() async {
+    if (businessOptions.value != null) return;
+    try {
+      businessOptions.value = await _repository.getBusinessSignupOptions();
+    } on ZlApiException catch (error) {
+      failure = error;
+    }
+  }
+
   Future<bool> requestOtp() async {
     failure = null;
     otpRequestState.value = LoadState.loading;
@@ -225,7 +265,7 @@ class SignupController extends GetxController {
     failure = null;
     signUpState.value = LoadState.loading;
     try {
-      await _repository.signUp(draft, accountType: _session.accountType.value ?? AccountType.individual);
+      await _repository.signUp(draft, accountType: accountType, business: _businessDetails);
       clearPasswords();
       signUpState.value = LoadState.loaded;
       return true;
