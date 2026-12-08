@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/business/team_controller.dart';
+import 'package:zolan/core/copy/team_copy.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/design/widgets/zl_option_sheet.dart';
+import 'package:zolan/design/widgets/zl_phone_field.dart';
+import 'package:zolan/design/widgets/zl_pickers.dart';
+import 'package:zolan/design/widgets/zl_select_field.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/model/business/business_option.dart';
+import 'package:zolan/model/business/team_member.dart';
+import 'package:zolan/view/business/team/widgets/team_role_picker.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
+
+class TeamMemberFormScreen extends StatefulWidget {
+  const TeamMemberFormScreen({super.key, this.memberId});
+
+  final String? memberId;
+
+  @override
+  State<TeamMemberFormScreen> createState() => _TeamMemberFormScreenState();
+}
+
+class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoticeListener<TeamMemberFormScreen> {
+  final TeamController _team = Get.find<TeamController>();
+  late final TeamMember? _member = widget.memberId == null ? null : _team.memberById(widget.memberId!);
+  late final TextEditingController _first = TextEditingController(text: _member?.firstName);
+  late final TextEditingController _last = TextEditingController(text: _member?.lastName);
+  late final TextEditingController _email = TextEditingController(text: _member?.email);
+  late final TextEditingController _phone = TextEditingController(text: _member?.phone);
+  late final ValueNotifier<ZlDialCode> _dialCode = ValueNotifier(_initialDialCode);
+  late final ValueNotifier<String?> _genderId = ValueNotifier(_member?.genderId);
+  late final ValueNotifier<String?> _roleId = ValueNotifier(_member?.roleId);
+  final RxBool _isSaving = false.obs;
+  late final Listenable _fields = Listenable.merge([_first, _last, _email, _phone, _genderId, _roleId]);
+
+  bool get _isEditing => _member != null;
+
+  ZlDialCode get _initialDialCode =>
+      ZlDialCode.all.firstWhere((option) => option.dial == _member?.phoneDialCode, orElse: () => ZlDialCode.nigeria);
+
+  bool get _canSubmit =>
+      [_first, _last, _email, _phone].every((field) => field.text.trim().isNotEmpty) &&
+      _genderId.value != null &&
+      _roleId.value != null;
+
+  @override
+  void initState() {
+    super.initState();
+    listenForNotices(_team.notice);
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [_first, _last, _email, _phone]) {
+      controller.dispose();
+    }
+    for (final notifier in [_dialCode, _genderId, _roleId]) {
+      notifier.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickDialCode() async {
+    final picked = await showZlDialCodeSheet(context, selected: _dialCode.value);
+    if (picked != null) _dialCode.value = picked;
+  }
+
+  Future<void> _pickGender() async {
+    final selected = _team.genders.firstWhereOrNull((option) => option.id == _genderId.value);
+    final picked = await showZlOptionSheet<BusinessOption>(
+      context,
+      title: TeamCopy.gender,
+      options: _team.genders,
+      selected: selected,
+      labelOf: (option) => option.label,
+    );
+    if (picked != null) _genderId.value = picked.id;
+  }
+
+  TeamMember get _draft => TeamMember(
+    id: _member?.id ?? '',
+    firstName: _first.text.trim(),
+    lastName: _last.text.trim(),
+    email: _email.text.trim(),
+    phoneDialCode: _dialCode.value.dial,
+    phone: _phone.text.trim(),
+    genderId: _genderId.value!,
+    roleId: _roleId.value!,
+    status: _member?.status ?? TeamMemberStatus.active,
+  );
+
+  Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _isSaving.value = true;
+    final isSaved = await (_isEditing ? _team.edit(_draft) : _team.add(_draft));
+    _isSaving.value = false;
+    if (!isSaved) {
+      ZlHaptics.error();
+      return;
+    }
+    ZlHaptics.success();
+    ZlToast.success(_isEditing ? TeamCopy.updated : TeamCopy.added);
+    if (mounted) context.pop();
+  }
+
+  Widget _spaced(Widget child) => Padding(
+    padding: const EdgeInsets.only(bottom: ZlSpace.s4),
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: ZlAppBar(title: _isEditing ? TeamCopy.editTitle : TeamCopy.addTitle, leadingTitle: true),
+      bottom: ListenableBuilder(
+        listenable: _fields,
+        builder: (context, _) => Obx(
+          () => ZlButton(
+            label: _isEditing ? TeamCopy.confirm : TeamCopy.submit,
+            isLoading: _isSaving.value,
+            onPressed: _canSubmit ? _submit : null,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _spaced(
+              ZlTextField(
+                label: TeamCopy.firstName,
+                placeholder: TeamCopy.firstName,
+                controller: _first,
+                sensitivity: ZlFieldSensitivity.personal,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+              ),
+            ),
+            _spaced(
+              ZlTextField(
+                label: TeamCopy.lastName,
+                placeholder: TeamCopy.lastName,
+                controller: _last,
+                sensitivity: ZlFieldSensitivity.personal,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+              ),
+            ),
+            _spaced(
+              ZlTextField(
+                label: TeamCopy.emailAddress,
+                placeholder: TeamCopy.emailAddress,
+                controller: _email,
+                sensitivity: ZlFieldSensitivity.personal,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+              ),
+            ),
+            _spaced(
+              ValueListenableBuilder<ZlDialCode>(
+                valueListenable: _dialCode,
+                builder: (context, dialCode, _) => ZlPhoneField(
+                  label: TeamCopy.phoneNumber,
+                  placeholder: TeamCopy.phonePlaceholder,
+                  controller: _phone,
+                  dialCode: dialCode,
+                  onDialTap: _pickDialCode,
+                  sensitivity: ZlFieldSensitivity.personal,
+                ),
+              ),
+            ),
+            _spaced(
+              ValueListenableBuilder<String?>(
+                valueListenable: _genderId,
+                builder: (context, genderId, _) => Obx(
+                  () => ZlSelectField(
+                    label: TeamCopy.gender,
+                    value: genderId == null ? null : _team.genderLabel(genderId),
+                    placeholder: TeamCopy.gender,
+                    onTap: _pickGender,
+                  ),
+                ),
+              ),
+            ),
+            ValueListenableBuilder<String?>(
+              valueListenable: _roleId,
+              builder: (context, roleId, _) => Obx(
+                () => TeamRolePicker(
+                  roles: _team.roles.toList(),
+                  selectedId: roleId,
+                  onSelected: (id) => _roleId.value = id,
+                ),
+              ),
+            ),
+            const SizedBox(height: ZlSpace.s6),
+          ],
+        ),
+      ),
+    );
+  }
+}

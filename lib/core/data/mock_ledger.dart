@@ -12,9 +12,7 @@ import 'package:zolan/model/wallet/wallet.dart';
 
 class MockLedger {
   MockLedger() {
-    _seedWallets();
-    _seedTransactions();
-    _seedNotifications();
+    seedPersonal();
   }
 
   final Map<Currency, Wallet> wallets = {};
@@ -97,6 +95,42 @@ class MockLedger {
       if (record.status != TransactionStatus.pending) return;
       transactions[index] = record.copyWith(status: TransactionStatus.success);
     });
+  }
+
+  void seedPersonal() {
+    _seedWallets();
+    _seedTransactions();
+    _seedNotifications();
+  }
+
+  void seedBusiness() {
+    _seedWallets();
+    for (final wallet in List<Wallet>.of(wallets.values)) {
+      final isStablecoin = wallet.currency.isStablecoin;
+      wallets[wallet.currency] = Wallet(
+        currency: wallet.currency,
+        balance: Money.zero(wallet.currency),
+        accountDetails: isStablecoin ? wallet.accountDetails : null,
+      );
+    }
+    transactions.clear();
+    notifications.clear();
+    notifyChanged();
+  }
+
+  void provisionNgnAccount({required String holder, required String reference}) {
+    putWallet(
+      wallet(Currency.ngn).copyWith(
+        accountDetails: AccountDetails(
+          accountName: 'Zolan / $holder',
+          bankName: 'Wema Bank',
+          accountNumber: '7812345690',
+          reference: reference,
+        ),
+      ),
+    );
+    addNotification(title: 'NGN bank account created', kind: NotificationKind.accountReady);
+    notifyChanged();
   }
 
   void _seedWallets() {

@@ -4,7 +4,70 @@ abstract final class KycCopy {
   static const String yes = 'Yes';
   static const String no = 'No';
   static const String continueLabel = 'Continue';
-  static const String back = 'Back';
+  static const String submit = 'Submit';
+  static const String tryAgain = 'Try again';
+
+  static const String sheetTitle = 'Complete your KYC Verification';
+  static const String sheetBody = 'Verify your details to unlock more features and higher transaction limits.';
+  static const String identityTitle = 'ID Verification';
+  static const String identityBody = 'Verify your identity with a valid ID.';
+  static const String addressTitle = 'Proof of Address';
+  static const String addressBody = 'Confirm your residential address with a supporting document.';
+  static const String dueDiligenceTitle = 'Enhanced Due Diligence';
+  static const String dueDiligenceBody = 'Provide additional information for enhanced verification.';
+
+  static const String statusApproved = 'Done';
+  static const String statusInReview = 'In review';
+  static const String statusNotVerified = 'Not verified';
+  static const String statusRejected = 'Rejected';
+  static const String statusLocked = 'Locked';
+  static const String rejectedBody = 'We could not verify these details.';
+  static const String lockedBody = 'Complete the previous level first.';
+
+  static const String cardTitle = 'Complete your KYC';
+  static const String cardBody = 'Verify your identity to unlock secure payments.';
+  static const String cardAction = 'Verify';
+  static const String cardPendingTitle = 'Pending review';
+  static const String cardPendingBody = 'We will let you know once your details are reviewed';
+  static const String cardFailedTitle = 'Verification failed';
+  static const String cardFailedBody = 'We could not verify your details. Try again.';
+  static const String submitted = 'Submitted. We will let you know once your details are reviewed.';
+  static const String levelApprovedNotification = 'Verification approved';
+
+  static const String country = 'Country';
+  static const String documentType = 'Document type';
+  static const String documentTypePlaceholder = 'Select document type';
+  static const String documentSheet = 'Document type';
+  static const String documentPassport = 'Passport';
+  static const String documentLicense = 'Driver License';
+  static const String documentNin = 'NIN';
+  static const String ninTitle = 'Enter your NIN';
+  static const String ninBody = 'We need your NIN to create your account. Dial *346# on your registered number to get your NIN';
+  static const String ninLabel = 'NIN';
+  static const String ninPlaceholder = 'Enter your NIN';
+  static const String passportTitle = 'Enter your passport number';
+  static const String passportLabel = 'Passport number';
+  static const String licenseTitle = 'Enter your driver license number';
+  static const String licenseLabel = 'Driver license number';
+  static const String documentBody = 'Enter the number exactly as it appears on your document.';
+  static const String documentNumberPlaceholder = 'Enter document number';
+
+  static const String houseNumber = 'House Number';
+  static const String streetName = 'Street Name';
+  static const String city = 'City';
+  static const String state = 'State';
+  static const String postalCode = 'Postal Code';
+  static const String proofType = 'Proof of Address type';
+  static const String proofTypePlaceholder = 'Select proof of address type';
+  static const String proofSheet = 'Proof of address type';
+  static const String proofUtilityBill = 'Utility bill';
+  static const String proofBankStatement = 'Bank statement';
+  static const String proofTenancy = 'Tenancy agreement';
+  static const String proofUpload = 'Upload document';
+  static const String uploadFile = 'Upload file';
+  static const String uploadFormats = 'PDF, JPEG, or PNG';
+  static const String uploadFailed = 'We could not read that file. Try another.';
+  static const String removeFile = 'Remove file';
 
   static const String employmentTitle = 'Personal and Employment Information';
   static const String employmentStatus = 'What is your current employment status?';
@@ -12,10 +75,6 @@ abstract final class KycCopy {
   static const String occupation = 'What is your current occupation?';
   static const String occupationPlaceholder = 'Enter occupation';
   static const String employer = 'What is the name of your employer or business?';
-  static const String jobTitle = 'What is your job title or primary business activity?';
-  static const String jobTitlePlaceholder = 'Job title';
-  static const String residence = 'What country do you currently reside in?';
-  static const String residencePlaceholder = 'Select country';
   static const String nationalitySheet = 'Nationality';
   static const String monthlyIncome = 'What is your estimated average monthly income?';
   static const String monthlyIncomePlaceholder = 'Select monthly income';
@@ -26,12 +85,7 @@ abstract final class KycCopy {
   static const String fundsSourceSheet = 'Source of funds';
   static const String fundsReceive = 'How do you typically receive these funds?';
   static const String fundsReceiveSheet = 'How do you receive these funds?';
-  static const String fundsOwnAccounts =
-      'Will the funds you intend to transact with on Zolan come from bank accounts or financial accounts held in your name?';
-  static const String fundsCanProve =
-      'Can you provide supporting documentation to verify your source of funds if requested?';
-  static const String fundsDocuments = 'Which documents can you provide to support your source of funds?';
-  static const String fundsDocumentsSheet = 'Source of Funds Documents';
+  static const String fundsOwnAccounts = 'Are the funds held in an account under your name?';
 
   static const String wealthTitle = 'Source of Wealth';
   static const String wealthSource = 'What is the primary source of your accumulated wealth?';
@@ -40,36 +94,30 @@ abstract final class KycCopy {
       'Approximately how long have you been earning or accumulating wealth from your primary source?';
   static const String wealthYearsSheet = 'Years Earning from Primary Source';
 
-  static const String useTitle = 'Intended Use of Zolan';
+  static const String useTitle = 'Purpose and expected activity';
   static const String usePurpose = 'What is the primary reason you intend to use Zolan?';
   static const String usePurposeSheet = 'Primary Purpose of Using Zolan';
   static const String useCountries =
       'Which countries do you expect to send money to or receive money from through Zolan?';
   static const String useVolume = 'What is your expected total monthly transaction volume on Zolan?';
   static const String useVolumeSheet = 'Expected Monthly Transaction Volume';
-  static const String useAverage = 'What is the average amount you expect to transact per transaction?';
-  static const String useAverageSheet = 'Average Transaction Amount';
   static const String useFrequency = 'How frequently do you expect to transact on Zolan?';
   static const String useFrequencySheet = 'Expected Transaction Frequency';
-  static const String useFor =
-      'Will you be making transactions on Zolan solely for yourself or on behalf of another person?';
-  static const String useForSheet = 'Who Are You Transacting For?';
 
-  static const String recipientTitle = 'Recipient and Transaction Information';
-  static const String recipientWho = 'Who will typically receive the funds you send through Zolan?';
-  static const String recipientWhoSheet = 'Who Do You Usually Send Funds To?';
-  static const String recipientRelationship =
-      'What is your relationship with the individuals or entities receiving your transfers?';
-  static const String recipientPurpose = 'What is the primary purpose of your transfers?';
-  static const String recipientPurposeSheet = 'Primary Transfer Purpose';
-  static const String recipientThirdParty =
-      'Do you expect to regularly receive funds from third parties through Zolan?';
-
-  static const String pepTitle = 'Politically Exposed Person Declaration';
+  static const String pepTitle = 'Politically exposed persons (PEP)';
   static const String pepPosition =
       'Are you currently, or have you previously been, entrusted with a prominent public position or function in Nigeria or another country?';
   static const String pepAssociate =
       'Are you a close family member or known close associate of someone who currently holds or previously held a prominent public position?';
+
+  static const String declarationsTitle = 'Declarations';
+  static const List<String> declarations = [
+    'The information I have given is accurate and complete.',
+    'The funds I will use come from lawful sources, belong to me or I am authorised to use them, and I know of no legal restriction on using Zolan for the purposes I declared.',
+    'I agree that Zolan and its licensed partners may run identity, sanctions, PEP and other compliance checks, and I will provide more information or documents if reasonably asked.',
+    'I will tell Zolan about material changes to this information',
+    "I have read Zolan's Privacy Notice, including how my information and documents are processed and shared.",
+  ];
 
   static const List<String> employmentStatuses = [
     'Employed (Full-time)',
@@ -81,18 +129,6 @@ abstract final class KycCopy {
     'Retired',
     'Unemployed',
     'Other',
-  ];
-  // TODO(design): N52 the Nationality sheet draws business types instead of countries, this list is a stand in
-  static const List<String> countries = [
-    'Nigeria',
-    'Ghana',
-    'Kenya',
-    'South Africa',
-    'United States',
-    'United Kingdom',
-    'China',
-    'India',
-    'Hong Kong',
   ];
   static const List<String> monthlyIncomes = [
     'Below \$100',
@@ -118,17 +154,6 @@ abstract final class KycCopy {
     'Payment from clients or customers',
     'Other (please specify)',
   ];
-  static const List<String> fundsDocumentsOptions = [
-    'Recent personal bank statements',
-    'Payslips',
-    'Employment letter',
-    'Tax returns',
-    'Business registration documents',
-    'Business bank statements',
-    'Investment statements',
-    'Client contracts or invoices',
-    'Other supporting documentation',
-  ];
   static const List<String> wealthSources = [
     'Employment and salary earnings',
     'Business ownership',
@@ -147,48 +172,6 @@ abstract final class KycCopy {
     'More than 10 years',
   ];
   static const List<String> usePurposes = [
-    'Sending money to family and friends abroad',
-    'Sending money to suppliers or business partners',
-    'Paying for goods or services internationally',
-    'Receiving money from abroad',
-    'Making personal international transfers',
-    'Sending money across African countries',
-    'Receiving money across African countries',
-    'Other (please specify)',
-  ];
-  static const List<String> useVolumes = [
-    'Below \$500',
-    '\$500-\$2,000',
-    '\$2,001-\$5,000',
-    '\$5,001-\$10,000',
-    '\$10,001-\$25,000',
-    'Above \$25,000',
-  ];
-  static const List<String> useAverages = [
-    'Below \$100',
-    '\$100-\$500',
-    '\$501-\$1,000',
-    '\$1,001-\$5,000',
-    '\$5,001-\$10,000',
-    'Above \$10,000',
-  ];
-  static const List<String> useFrequencies = ['Daily', 'Several times a week', 'Weekly', 'Monthly', 'Occasionally'];
-  static const List<String> useForOptions = [
-    'Solely for myself',
-    'On behalf of family members',
-    'On behalf of friends',
-    'On behalf of another individual',
-    'A combination of the above',
-  ];
-  static const List<String> recipientWhoOptions = [
-    'Family members',
-    'Friends',
-    'Business partners',
-    'Suppliers',
-    'Service providers',
-    'Other (please specify)',
-  ];
-  static const List<String> transferPurposes = [
     'Family support',
     'Education expenses',
     'Medical expenses',
@@ -199,4 +182,13 @@ abstract final class KycCopy {
     'Investment',
     'Other (please specify)',
   ];
+  static const List<String> useVolumes = [
+    'Below \$500',
+    '\$500-\$2,000',
+    '\$2,001-\$5,000',
+    '\$5,001-\$10,000',
+    '\$10,001-\$25,000',
+    'Above \$25,000',
+  ];
+  static const List<String> useFrequencies = ['Daily', 'Several times a week', 'Weekly', 'Monthly', 'Occasionally'];
 }

@@ -5,16 +5,17 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_palette.dart';
 
 class ZlProgressBar extends StatelessWidget {
-  const ZlProgressBar({super.key, required this.value});
+  const ZlProgressBar({super.key, required this.value, this.bleed = ZlSpace.s2});
 
   final double value;
+  final double bleed;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth + 2 * ZlSpace.s2;
+        final width = box.maxWidth + 2 * bleed;
         return SizedBox(
           height: 6,
           child: OverflowBox(minWidth: width, maxWidth: width, child: _track(context, c)),

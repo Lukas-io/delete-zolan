@@ -44,7 +44,7 @@ abstract final class ZlWire {
       kycTier: KycTier.fromWire(json['kycTier'] as String?),
       kycStatus: KycStatus.fromWire(json['kycStatus'] as String?),
       createdAt: DateTime.parse(json['createdAt'] as String),
-      accountType: AccountType.individual,
+      accountType: AccountType.fromWire(json['accountType'] as String?),
     );
   }
 

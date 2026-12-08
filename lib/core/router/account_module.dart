@@ -22,10 +22,12 @@ import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/account_routes.dart';
+import 'package:zolan/core/router/business_module.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/account/account_activity_screen.dart';
 import 'package:zolan/view/account/account_home_screen.dart';
+import 'package:zolan/view/shell/account_side_view.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
 import 'package:zolan/view/account/account_verification_screen.dart';
 import 'package:zolan/view/account/bank_accounts_screen.dart';
@@ -50,7 +52,8 @@ class AccountModule implements ZolanModule {
 
   static final GoRoute tabRoute = GoRoute(
     path: AccountRoutes.account,
-    builder: (context, state) => const AccountHomeScreen(),
+    builder: (context, state) =>
+        AccountSideView(personal: const AccountHomeScreen(), business: BusinessModule.accountScreen?.call()),
   );
 
   @override

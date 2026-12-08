@@ -10,6 +10,7 @@ abstract final class DebugCopy {
   static const String sectionSession = 'Session';
   static const String sectionDevice = 'Device';
   static const String sectionPayments = 'Payments';
+  static const String sectionKyc = 'KYC';
   static const String sectionApp = 'App';
   static const String sectionScreen = 'Screen and permissions';
 
@@ -20,6 +21,8 @@ abstract final class DebugCopy {
   static const String deviceIntegrity = 'Device integrity';
   static const String isNewDevice = 'New device';
   static const String sendOutcome = 'Send outcome';
+  static const String kycReview = 'KYC review result';
+  static const String kycSubmitFails = 'KYC submit fails';
   static const String payeeName = 'Payee name';
   static const String disabledChannels = 'Disabled channels';
   static const String forceUpdate = 'Force update';
@@ -32,6 +35,12 @@ abstract final class DebugCopy {
   static const String usdAccountComingSoon = 'USD account coming soon';
   static const String simulateDeposit = 'Simulate NGN deposit';
   static const String configNotice = 'Server notice';
+  static const String sectionBusiness = 'Business';
+  static const String kybSubmitFails = 'Business verification submit fails';
+  static const String kybAutoVerify = 'Verify business after review delay';
+  static const String verifyBusinessNow = 'Verify business now';
+  static const String teamAddFails = 'Add team member fails';
+  static const String teamEmpty = 'Team is empty';
   static const String integrityResponse = 'Integrity response (set in code)';
   static const String deniedActions = 'Denied actions';
   static const String allowed = 'Allowed';
@@ -66,6 +75,7 @@ abstract final class DebugCopy {
     'compromised' => 'Compromised',
     'tampered' => 'Tampered',
     'approve' => 'Approve',
+    'reject' => 'Reject',
     'fail' => 'Fail',
     'timeoutAfterCommit' => 'Timeout after commit',
     'rateLimited' => 'Rate limited',

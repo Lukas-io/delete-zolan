@@ -34,7 +34,7 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
-import 'package:zolan/view/common/verify_sheet.dart';
+import 'package:zolan/view/home/widgets/kyc_sheet.dart';
 import 'package:zolan/view/home/widgets/home_banner.dart';
 import 'package:zolan/view/home/widgets/first_deposit_sheet.dart';
 import 'package:zolan/view/home/widgets/home_bar_actions.dart';
@@ -73,9 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _verify() async {
-    final wantsVerify = await showVerifySheet(context);
-    if (!wantsVerify || !mounted) return;
-    await context.push(HomeRoutes.kyc);
+    await showKycSheet(context);
     // TODO(suggest): ZlMoneyGuard should listen to SessionController.user instead of being invalidated here
     Get.find<ZlMoneyGuard>().invalidate();
   }
@@ -153,16 +151,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ).zlEnter(context),
           Obx(() {
             final status = _home.kyc;
-            if (status.canMoveMoney) return const SizedBox.shrink();
-            final isPending = status.isInReview;
+            if (status.isComplete) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.only(top: ZlSpace.group, left: ZlSpace.gutter, right: ZlSpace.gutter),
-              child: HomeKycCard(
-                title: isPending ? status.status.label : HomeCopy.kycCardTitle,
-                body: isPending ? HomeCopy.kycPendingBody : HomeCopy.kycCardBody,
-                action: isPending ? null : HomeCopy.verify,
-                onTap: isPending ? null : _verify,
-              ),
+              child: HomeKycCard(kyc: status, onVerify: _verify),
             ).zlEnter(context, index: 1);
           }),
           const SizedBox(height: ZlSpace.group),
