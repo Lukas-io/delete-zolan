@@ -6,7 +6,6 @@ abstract final class ConvertCopy {
   static const String fees = 'Fees';
   static const String amountWeSend = "Amount we'll send";
   static const String insufficientBalance = 'Insufficient balance';
-  static const String rateValidUntil = 'Rate valid until';
   static const String successTitle = 'Conversion successful';
 
   static const String successBodyPlain = 'Your money has been converted and is now in your wallet.';

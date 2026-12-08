@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/kyb_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -58,11 +59,11 @@ class KybAddressStep extends StatelessWidget {
         Text(KybCopy.uploadProof(typeLabel), style: context.type.bodyMedium),
         const SizedBox(height: ZlSpace.s1),
         ZlUploadBox(
-          title: KybCopy.uploadFile,
+          prompt: KybCopy.uploadFile,
           hint: KybCopy.uploadFormats,
-          file: proof == null
-              ? null
-              : ZlUploadedFile(name: proof.fileName, extension: proof.extension, sizeLabel: proof.sizeLabel),
+          fileName: proof?.fileName,
+          fileSize: proof?.sizeLabel,
+          removeLabel: Copy.remove,
           onPick: () => _pickProof(context),
           onRemove: kyb.address.removeProof,
         ),

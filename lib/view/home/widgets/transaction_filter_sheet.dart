@@ -16,21 +16,27 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/home/date_range_option.dart';
 import 'package:zolan/model/home/transaction_type_option.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
+import 'package:zolan/model/transaction/transaction_filter_options.dart';
 
-Future<TransactionFilter?> showTransactionFilterSheet(BuildContext context, TransactionFilter current) {
+Future<TransactionFilter?> showTransactionFilterSheet(
+  BuildContext context,
+  TransactionFilter current,
+  TransactionFilterOptions options,
+) {
   return showZlSheet<TransactionFilter>(
     context,
     title: TransactionsCopy.filters,
     padding: const EdgeInsets.fromLTRB(ZlSpace.s4, 0, ZlSpace.s4, ZlSpace.s6),
     builder: (sheetContext) =>
-        _FilterSheetBody(current: current, onApply: (filter) => Navigator.of(sheetContext).pop(filter)),
+        _FilterSheetBody(current: current, options: options, onApply: (filter) => Navigator.of(sheetContext).pop(filter)),
   );
 }
 
 class _FilterSheetBody extends StatefulWidget {
-  const _FilterSheetBody({required this.current, required this.onApply});
+  const _FilterSheetBody({required this.current, required this.options, required this.onApply});
 
   final TransactionFilter current;
+  final TransactionFilterOptions options;
   final ValueChanged<TransactionFilter> onApply;
 
   @override
@@ -39,14 +45,6 @@ class _FilterSheetBody extends StatefulWidget {
 
 class _FilterSheetBodyState extends State<_FilterSheetBody> {
   static final DateTime _earliest = DateTime(2020);
-  static const List<Currency> _currencies = [
-    Currency.ngn,
-    Currency.usd,
-    Currency.eur,
-    Currency.gbp,
-    Currency.usdc,
-    Currency.usdt,
-  ];
 
   late Currency? _currency = widget.current.currency;
   late TransactionTypeOption _type = TransactionTypeOption.of(widget.current.type);
@@ -74,6 +72,11 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
     }
     return DateRangeOption.custom;
   }
+
+  List<TransactionTypeOption> get _typeOptions => [
+    TransactionTypeOption.all,
+    for (final type in widget.options.types) TransactionTypeOption.of(type),
+  ];
 
   TransactionFilter get _draft => TransactionFilter(type: _type.type, currency: _currency, from: _from, to: _to);
 
@@ -128,7 +131,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
             style: _currency == null ? ZlChipStyle.selected : ZlChipStyle.outlined,
             onTap: () => setState(() => _currency = null),
           ),
-          for (final currency in _currencies)
+          for (final currency in widget.options.currencies)
             ZlChip(
               label: currency.code,
               leading: ZlFlag.currency(currency),
@@ -138,7 +141,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
         ]),
         const SizedBox(height: ZlSpace.s4),
         _section(TransactionsCopy.type, [
-          for (final option in TransactionTypeOption.values)
+          for (final option in _typeOptions)
             ZlChip(
               label: option.label,
               style: _type == option ? ZlChipStyle.selected : ZlChipStyle.outlined,

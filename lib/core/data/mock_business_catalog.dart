@@ -119,32 +119,56 @@ abstract final class MockBusinessCatalog {
     ],
   );
 
-  static const List<TeamPermission> _viewing = [
-    TeamPermission(id: 'view_balance', label: 'View account balance'),
-    TeamPermission(id: 'view_transactions', label: 'View transactions'),
-    TeamPermission(id: 'view_statements', label: 'View statements'),
-  ];
+  static const TeamPermission _viewBalance = TeamPermission(id: 'view_balance', label: 'View account balance');
+  static const TeamPermission _viewTransactions = TeamPermission(id: 'view_transactions', label: 'View transactions');
+  static const TeamPermission _initiateTransfers = TeamPermission(
+    id: 'initiate_transfers',
+    label: 'Initiate transfers',
+  );
+  static const TeamPermission _approveTransfers = TeamPermission(id: 'approve_transfers', label: 'Approve transfers');
+  static const TeamPermission _completePayments = TeamPermission(id: 'complete_payments', label: 'Complete payments');
+  static const TeamPermission _addRecipients = TeamPermission(id: 'add_recipients', label: 'Add recipients');
+  static const TeamPermission _manageTeam = TeamPermission(id: 'manage_team', label: 'Manage team members');
+  static const TeamPermission _inviteMembers = TeamPermission(id: 'invite_members', label: 'Invite members');
+  static const TeamPermission _assignRoles = TeamPermission(id: 'assign_roles', label: 'Assign roles');
+  static const TeamPermission _viewStatements = TeamPermission(id: 'view_statements', label: 'View statements');
+  static const TeamPermission _deleteTeam = TeamPermission(id: 'delete_team', label: 'Delete team');
 
-  static const List<TeamPermission> _paying = [
-    TeamPermission(id: 'send_money', label: 'Send money'),
-    TeamPermission(id: 'convert', label: 'Convert currencies'),
-    TeamPermission(id: 'withdraw', label: 'Withdraw to bank'),
-  ];
-
-  static const List<TeamPermission> _managing = [
-    TeamPermission(id: 'manage_team', label: 'Add and remove team members'),
-    TeamPermission(id: 'manage_business', label: 'Edit business details'),
+  static const List<TeamPermission> _adminPermissions = [
+    _viewBalance,
+    _viewTransactions,
+    _initiateTransfers,
+    _approveTransfers,
+    _completePayments,
+    _addRecipients,
+    _manageTeam,
+    _inviteMembers,
+    _assignRoles,
+    _viewStatements,
   ];
 
   static const List<TeamRole> roles = [
-    TeamRole(id: roleOwner, label: 'Owner', permissions: [..._viewing, ..._paying, ..._managing]),
-    TeamRole(id: roleAdmin, label: 'Admin', permissions: [..._viewing, ..._paying, ..._managing]),
-    TeamRole(id: roleManager, label: 'Manager', permissions: [..._viewing, ..._paying]),
+    TeamRole(id: roleOwner, label: 'Owner', permissions: [..._adminPermissions, _deleteTeam]),
+    TeamRole(id: roleAdmin, label: 'Admin', permissions: _adminPermissions),
+    TeamRole(
+      id: roleManager,
+      label: 'Manager',
+      permissions: [
+        _viewBalance,
+        _viewTransactions,
+        _initiateTransfers,
+        _approveTransfers,
+        _completePayments,
+        _addRecipients,
+        _inviteMembers,
+        _viewStatements,
+      ],
+    ),
     TeamRole(
       id: roleMember,
       label: 'Member',
-      permissions: [..._viewing, TeamPermission(id: 'send_money', label: 'Send money')],
+      permissions: [_viewBalance, _viewTransactions, _initiateTransfers, _addRecipients, _viewStatements],
     ),
-    TeamRole(id: roleViewer, label: 'Viewer', permissions: _viewing),
+    TeamRole(id: roleViewer, label: 'Viewer', permissions: [_viewBalance, _viewTransactions, _viewStatements]),
   ];
 }

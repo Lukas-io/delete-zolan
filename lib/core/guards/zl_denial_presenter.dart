@@ -1,16 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/guard_copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
-import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/security/zl_device_signals.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/view/common/guard_notice_sheet.dart';
-import 'package:zolan/view/common/verify_sheet.dart';
+import 'package:zolan/view/home/widgets/kyc_sheet.dart';
 
 abstract final class ZlDenialPresenter {
   static Future<bool> present(BuildContext context, ZlGuardDenial denial) async {
@@ -40,9 +38,7 @@ abstract final class ZlDenialPresenter {
   }
 
   static Future<void> _verify(BuildContext context) async {
-    final wantsVerify = await showVerifySheet(context);
-    if (!wantsVerify || !context.mounted) return;
-    await context.push(HomeRoutes.kyc);
+    await showKycSheet(context);
     Get.find<ZlMoneyGuard>().invalidate();
   }
 

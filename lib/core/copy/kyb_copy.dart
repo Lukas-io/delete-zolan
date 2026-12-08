@@ -90,8 +90,6 @@ abstract final class KybCopy {
   static const String idDocumentUpload = 'ID Document';
   static const String isDirector = 'Are you a director?';
   static const String isPoliticallyExposed = 'Are you a politically exposed person (PEP).';
-  static const String yes = 'Yes';
-  static const String no = 'No';
   static const String addedOwners = 'Owners and directors';
   static const String directorTag = 'Director';
   static const String ownerAdded = 'Owner saved';

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -10,7 +12,10 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money_permissions.dart';
+import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/view/payment/widgets/channel_row.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 
 class PaymentOption<T> {
@@ -189,6 +194,31 @@ Future<bool?> showRecipientMoreSheet(BuildContext context) {
         leading: ZlRowIcon(ZlIcons.removeCircle, color: c.dangerAction, background: c.dangerSoft),
         onTap: () => Navigator.of(sheetContext).pop(true),
       );
+    },
+  );
+}
+
+Future<PaymentChannel?> showPaymentTypeSheet(BuildContext context, {required List<PaymentChannel> channels}) {
+  return showZlSheet<PaymentChannel>(
+    context,
+    title: PaymentCopy.paymentTypeTitle,
+    builder: (sheetContext) {
+      final guard = Get.find<ZlMoneyGuard>();
+      return Obx(() {
+        final disabled = guard.disabledChannelsFor(GuardedAction.send);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final channel in channels)
+              ChannelRow(
+                channel: channel,
+                isDisabled: disabled.contains(channel),
+                onTap: () => Navigator.of(sheetContext).pop(channel),
+              ),
+          ],
+        );
+      });
     },
   );
 }

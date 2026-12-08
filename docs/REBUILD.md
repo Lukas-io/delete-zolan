@@ -59,9 +59,9 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N3 | KYC | Submitted, in review, approved and rejected screens after the questionnaire | The flow ends at the PEP page. |
 | N4 | Transactions | Transaction detail with status, fee, rate, reference and recipient; pending, failed and reversed variants | The drawn detail has one amount only. |
 | N5 | Convert | Review step (and PIN, if the policy turns it on) | Payout has both, Convert has neither. |
-| N6 | Withdraw | Review step, PIN and a complete success sentence ("You have withdrawn" stops short) | Same as N5. |
+| N6 | Withdraw | Review step, PIN and a complete success sentence ("You have withdrawn" stops short). Share receipt is drawn and built (2026-12-08) | Same as N5. |
 | N7 | Payout | Amount, review, PIN and result for US, Euro, Africa, India, Hong Kong and Stablecoin corridors | Those groups stop at the pickers. |
-| N8 | Notifications | List with real rows, empty state | Frame has a top bar and a placeholder list only. |
+| N8 | Notifications | List with real rows for For you and General. The tabs and the "No notification" empty state are drawn and built (resolved 2026-12-08); the rows are still not drawn | Frame has tabs and the empty state only. |
 | N9 | Support, Terms | Real screens or confirmation that both open Intercom or a web page | Only notes and a stub frame. |
 | N10 | Home | Loading and error states for balances and transactions | Not drawn. |
 | N11 | Rates | Waitlist input (the copy asks what the user would send, but there is no field) and a fix for the double bottom bar | Kenya frame. |
@@ -71,14 +71,14 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N15 | Login, passcode | Where the top right support chat icon opens when the user is signed out | Support is behind sign in. |
 | N16 | Onboarding | Whether Switch to Zolan Business opens a Business carousel before the picker, and what Apple and Google sign in do | Business carousel is not inventoried, social sign in has no endpoint. |
 | N17 | Sign up | Button label on the Account created sheet, and loading and error states for the PIN steps | Button text is hidden in the export. |
-| N18 | Home | Withdraw entry: the drawn Home shows Send, Add money and Convert only, so Withdraw has no entry yet (its route is Phase 3) | Withdraw is drawn as a flow but not reachable from Home. |
+| N18 | Home | Resolved 2026-12-08: Withdraw is drawn on the Cash wallet detail (Send, Withdraw, Add, Convert) and built there; Home keeps Send, Add and Convert | Withdraw is reachable from the wallet detail. |
 | N19 | Home | KYC card in review and failed states | Only the not started card is drawn. |
 | N20 | Home | Icon for the Rewards chip | A coins glyph stands in. |
 | N21 | Home | Promo banner autoplay and what a tap does | Banner variants are drawn, behaviour is not. |
-| N22 | Wallet | Select Network sheet: Base and Sui (the model has no such networks), network icons | Frame 3833:134532 shows networks we do not support. |
-| N23 | Wallet | Address screen deposit info values ($5, 0%, 1 USDT = $1.00, under 10 seconds) from the server, and what happens when the network changes | Values are fixed in copy. |
-| N24 | Add money | Bank Transfer sheet button: the frame draws "I have paid", which was removed; loading and error states for the bank account | Intended button is unknown. |
-| N25 | Wallet | Address creation loading state and whether a Wallets list screen exists (Home "See all" still opens it) | Not drawn. |
+| N22 | Wallet | Select Network sheet: Base and Sui added to the model and served by the mock (resolved 2026-12-08). Still needed: network icons as exported assets (the frame draws them) | The icons are only vector symbols in the file. |
+| N23 | Wallet | Resolved 2026-12-08: deposit info values and the address per network come from the mock (GAPS S35); changing the network loads that network address | Values were fixed in copy. |
+| N24 | Add money | Resolved 2026-12-08: "I have paid" is drawn again and built (closes the sheet and refreshes balances). Still needed: loading and error states for the bank account | The frame draws "I have paid". |
+| N25 | Wallet | Wallets list screen is drawn and built (resolved 2026-12-08). Still needed: address creation loading state | Not drawn. |
 | N26 | Transactions | List loading and error states, no results for a search or filter | Not drawn. |
 | N27 | Transactions | Detail loading and error states | Not drawn. |
 | N28 | Withdraw | Loading and error states of the saved bank account list | Not drawn. |
@@ -86,7 +86,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N30 | Withdraw | Fee row, and what tapping "To" on the amount screen does | Not drawn. |
 | N31 | Withdraw | Loading, error and no result states of Select bank | Not drawn. |
 | N32 | Withdraw | Add account validation errors (bad number, name mismatch, already saved) and delete | Not drawn. |
-| N33 | Wallet, Convert | Withdraw on Stablecoin wallets; copy for the server quote expiry that replaces the 60 second timer | Only fiat withdraw is drawn. |
+| N33 | Wallet, Convert | Resolved 2026-12-08: Withdraw is not drawn on Stablecoin wallets and the Convert timer is removed (quote expiry is handled silently by requoting) | Frames now show both. |
 | N34 | Payout | Edit action in the More sheet | Only Remove is drawn. |
 | N35 | Payout | Flags for India, Hong Kong and euro countries | A globe icon stands in. |
 | N36 | Payout | Amount, review, PIN and result for US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong, Stablecoin (see N7) | Those flows stop at the pickers. |
@@ -113,10 +113,32 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
 | N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
-| N60 | Business information | The frame labels the first income select "Expected monthly income" but the sheet is Annual Turnover, and the Industry sheet lists Jewellery twice and shows a stray "Middle Name" search field | Label and list mismatches. |
-| N61 | Business onboarding | What "Other (please specify)" opens in Company Type and Primary Source of Income; full option lists for Proof of Address and ID Document Type (the sheets are cut off at two rows) | Not drawn. |
-| N62 | Business onboarding | In review and error states after Submit (the drawn end is the Verification completed sheet) | Not drawn. |
-| N63 | Team | The permission lists of Owner, Admin, Manager and Member (only Viewer is drawn), the team list rows and the Block confirmation | Mock values stand in. |
+| N100 | Home | What triggers the "The first deposit is free" sheet (built: once per session on Home for a verified user with no deposit) and the button typo "Fund ny wallet" (built as "Fund my wallet") | Trigger not drawn. |
+| N101 | Wallets | Loading and error states of the Wallets list and what a failed account request shows | Not drawn. |
+| N102 | Wallet | Request account sheet for NGN, EUR and GBP (fees, type) and loading and error states of the terms | Only the USD request is drawn. |
+| N103 | Transactions | Type filter drawn with All type, Conversion, Withdrawal, Funding only, so Send transfers cannot be filtered | Send types are missing. |
+| N104 | Withdraw | Fee row and loading state of the arrival time | Only To and Arrives are drawn. |
+| N105 | Convert | Success copy: "suucessful" and "sent to the recipient's bank account" on both Convert and Convert crypto (app keeps its own wording) | Copy defect. |
+| N60 | Send | The Send tab draws a back arrow on its root screen (Who are you sending to?), which has nothing to go back to as a tab; the app hides it | Back on a tab root. |
+| N61 | Send | Where the Payment type sheet opens: Send to new recipient on the list is assumed (China draws it after the currency list, Alipay and WeChat straight after the list) | Overlay frames sit out of order. |
+| N62 | Send | Corridor, bank, network, country and state lists, fees and limits come from the mock catalog (GAPS S17), the drawn sheets show only a few rows | Full lists unknown. |
+| N63 | Business information | The frame labels the first income select "Expected monthly income" but the sheet is Annual Turnover, and the Industry sheet lists Jewellery twice and shows a stray "Middle Name" search field | Label and list mismatches. |
+| N64 | Business onboarding | What "Other (please specify)" opens in Company Type and Primary Source of Income; full option lists for Proof of Address and ID Document Type (the sheets are cut off at two rows) | Not drawn. |
+| N65 | Business onboarding | In review and error states after Submit (the drawn end is the Verification completed sheet) | Not drawn. |
+| N66 | Team | The Block and Remove confirmations (a confirm sheet stands in) | Not drawn. |
+| N67 | Team | Status value on the member sheet reads "Unblock" for an active member (Active and Blocked stand in), and the blocked look of a list row | Frame 3791:77136 and the list are drawn for one state only. |
+| N68 | Team | Where Remove team member lives (the row long press More sheet stands in), no result for a search, and loading and error states of the list | Remove is not drawn anywhere. |
+| N69 | Add team member | Four filled frames keep a leftover progress bar under the back arrow (not built), and the validation errors (email already used, invalid email) are not drawn | Frames 3932:244471 to 3932:244734. |
+| N110 | KYB | Leftover copy in the frames, not shown: the subtitle "Create your account to save your business profile and manage cross-border payments." under every step title, the BVN line "Dial *565*0# on your registered number..." on the upload source frames, and "₦23,000.00" and "Helper Text" in the owners frame. The owners upload box repeats the label "ID Document Type" (shown as "ID Document"). The Industry sheet shows a search field placeholder "Middle Name" (shown as Search) and lists Jewellery twice. | Copy defects in the Business information, address, document and owners frames. |
+| N111 | KYB | Account verification rows while the steps are still open (Not started, Done), and a rejected state with a reason and a way to fix it | Only Verified and Under review are drawn, so the hub shows once the business is submitted. |
+| N112 | KYB | Validation errors per field (email, ownership under 25% or over 100%, file too large or wrong type) and an upload failure state | Not drawn, a toast stands in. |
+| N113 | KYB | State and Country lists (the frames show Lagos and Nigeria only) and what the Choose from file source opens on iOS and Android | Option lists unknown. |
+
+| N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
+| N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
+| N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
+
+Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the recipient list (All, flag chips, More sheet with Remove), Send to new recipient opens the Payment type sheet (Bank Account, Alipay, WeChat), then the currency list for Bank Account. China, Alipay and WeChat run on to amount, review, PIN, success and failure as drawn. US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong and Stablecoin are drawn only down to the recipient form and its sheets, so N7 and N36 stay open (the app continues them through the same amount, review and PIN steps). N34, N37 and N38 are unchanged by the new frames. N39 is resolved for entry (the Payment type sheet plus the currency list picks the corridor); Mobile money and Ghana still have no own landing frame, they follow the picked currency.
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.
 
@@ -124,10 +146,18 @@ Add to this table whenever a build step finds a missing state. Do not invent the
 
 All Personal flows pass on the iOS simulator (mock data). Open items noticed but not changed:
 
-- [ ] Multi-select sheets in the KYC questionnaire close only by the X; no Done button is drawn (design or a small fix).
+- [x] Multi-select sheets in the KYC questionnaire close only by the X: the latest design draws the X only, kept.
 - [ ] "Account name" in Add bank account is typed by hand; it should come from a name lookup like Payout does.
-- [ ] The stablecoin address does not change when the network changes (mock gives one address for all networks).
+- [x] The stablecoin address now changes with the network (mock derives one address per network).
 - [ ] The mock persona's name differs between wallet account details and Account (two seeds in the mock layer).
-- [ ] After the KYC questionnaire, Home went straight to verified without showing the pending state in the mock.
+- [x] After the KYC questionnaire, Home went straight to verified: submitting now puts the level in review and the mock decides after a delay.
 - [ ] Account rows use icons in grey circles; the frame draws plain blue outline icons.
-- [ ] KYC progress bar sits under the top bar, not inline beside the back arrow.
+
+## Extra states (Mobbin backed)
+
+| Area | State | mobbin_url |
+|---|---|---|
+| Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
+| Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
+| Business KYB | Owners and directors added so far, listed above the owners form with edit and remove (collapses on remove) | https://mobbin.com/screens/b9e45b58-662b-486e-aed2-733bce82bb4e |
+- [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.

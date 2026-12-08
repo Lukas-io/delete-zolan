@@ -9,7 +9,7 @@ import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/kyb_status_poller.dart';
-import 'package:zolan/core/services/zl_file_picker.dart';
+import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/model/business/business_address.dart';
 import 'package:zolan/model/business/business_document.dart';
 import 'package:zolan/model/business/business_option.dart';
@@ -138,7 +138,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
 
   Future<bool> removeOwner(String id) => _guard(() => owners.remove(id));
 
-  Future<bool> uploadDocument(String slotId, ZlPickedFile file) => _guard(() => documents.upload(slotId, file));
+  Future<bool> uploadDocument(String slotId, KycUpload file) => _guard(() => documents.upload(slotId, file));
 
   Future<bool> removeDocument(String slotId) => _guard(() => documents.remove(slotId));
 

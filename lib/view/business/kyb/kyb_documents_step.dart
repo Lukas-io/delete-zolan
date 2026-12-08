@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/kyb_copy.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -30,16 +31,12 @@ class KybDocumentsStep extends StatelessWidget {
         Obx(() {
           final document = kyb.documents.documents[slot.id];
           return ZlUploadBox(
-            title: KybCopy.uploadFile,
+            prompt: KybCopy.uploadFile,
             hint: KybCopy.uploadFormats,
             isBusy: kyb.documents.busySlots.contains(slot.id),
-            file: document == null
-                ? null
-                : ZlUploadedFile(
-                    name: document.fileName,
-                    extension: document.extension,
-                    sizeLabel: document.sizeLabel,
-                  ),
+            fileName: document?.fileName,
+            fileSize: document?.sizeLabel,
+            removeLabel: Copy.remove,
             onPick: () => _pick(context, slot),
             onRemove: () => kyb.removeDocument(slot.id),
           );

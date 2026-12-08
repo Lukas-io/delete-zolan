@@ -3,7 +3,7 @@ import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/corridor.dart';
 
 abstract final class PaymentCopy {
-  static const String homeTitle = 'Payout';
+  static const String paymentTypeTitle = 'Payment type';
   static const String bankTitle = 'Bank Account';
   static const String bankBody = "Send money directly to your recipient's bank account.";
   static const String alipayTitle = 'Alipay';

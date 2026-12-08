@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_section.dart';
 import 'package:zolan/core/data/business_repository.dart';
-import 'package:zolan/core/services/zl_file_picker.dart';
+import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/model/business/business_address.dart';
 import 'package:zolan/model/business/business_document.dart';
 
@@ -30,7 +30,7 @@ class KybAddressSection implements KybSection {
     address.value = address.value.copyWith(proofType: proofType, clearProof: true);
   }
 
-  void attachProof(ZlPickedFile file) {
+  void attachProof(KycUpload file) {
     address.value = address.value.copyWith(
       proof: BusinessDocument(
         slotId: address.value.proofType,

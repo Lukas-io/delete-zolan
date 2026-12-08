@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_section.dart';
 import 'package:zolan/core/data/business_repository.dart';
-import 'package:zolan/core/services/zl_file_picker.dart';
+import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/model/business/business_document.dart';
 import 'package:zolan/model/business/business_option.dart';
 
@@ -22,7 +22,7 @@ class KybDocumentsSection implements KybSection {
   @override
   bool get canContinue => slots.where((slot) => slot.isRequired).every((slot) => documents.containsKey(slot.id));
 
-  Future<void> upload(String slotId, ZlPickedFile file) async {
+  Future<void> upload(String slotId, KycUpload file) async {
     busySlots.add(slotId);
     try {
       documents[slotId] = await _repository.uploadDocument(

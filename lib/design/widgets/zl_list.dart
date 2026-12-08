@@ -32,6 +32,7 @@ class ZlListRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.onLongPress,
     this.showsDivider = false,
     this.showsChevron = true,
     this.titleColor,
@@ -45,6 +46,7 @@ class ZlListRow extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool showsDivider;
   final bool showsChevron;
   final Color? titleColor;
@@ -57,6 +59,7 @@ class ZlListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final isInteractive = onTap != null || onLongPress != null;
     final trail =
         trailing ?? (onTap != null && showsChevron ? ZlIcon(ZlIcons.chevronRight, color: c.inkPlaceholder) : null);
     final text = Padding(
@@ -105,10 +108,10 @@ class ZlListRow extends StatelessWidget {
       child: Align(alignment: Alignment.centerLeft, child: row),
     );
     return Semantics(
-      button: onTap != null,
+      button: isInteractive,
       label: subtitle == null ? title : '$title, $subtitle',
-      excludeSemantics: onTap != null,
-      child: onTap == null ? body : ZlPressable.row(onTap: onTap, child: body),
+      excludeSemantics: isInteractive,
+      child: isInteractive ? ZlPressable.row(onTap: onTap, onLongPress: onLongPress, child: body) : body,
     );
   }
 }
@@ -136,6 +139,26 @@ class ZlSectionHeader extends StatelessWidget {
               child: Text(action!, style: context.type.bodyBold.copyWith(color: c.brand)),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class ZlDetailCard extends StatelessWidget {
+  const ZlDetailCard({super.key, required this.rows});
+
+  final List<ZlDetailRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: context.colors.line),
+        borderRadius: BorderRadius.circular(ZlRadius.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
+        child: Column(children: rows),
       ),
     );
   }

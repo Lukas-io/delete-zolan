@@ -8,7 +8,6 @@ import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_preview_check.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
-import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -45,7 +44,7 @@ class PaymentController extends GetxController with ZlNotices {
   Future<PaymentResult>? _submission;
   String? _previewFor;
 
-  PaymentChannel get channel => _form.channel;
+  PaymentChannel get channel => recipient.channel;
 
   PaymentRecipient get recipient {
     final saved = _recipients.selected.value;
@@ -78,18 +77,6 @@ class PaymentController extends GetxController with ZlNotices {
   void onReady() {
     super.onReady();
     if (_wallets.wallets.isEmpty) _wallets.load(isQuiet: true);
-  }
-
-  void pickRecipient(Beneficiary beneficiary) {
-    if (_recipients.selected.value?.id != beneficiary.id) _resetAmountEntry();
-    _recipients.select(beneficiary);
-    _form.payout.value = PayoutCurrency.fromCountry(beneficiary.country);
-  }
-
-  void startNewRecipient() {
-    _resetAmountEntry();
-    _recipients.select(null);
-    _form.clear();
   }
 
   void setAmountText(String value) {

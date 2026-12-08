@@ -1,26 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/home/kyc_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/home_copy.dart';
-import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/controller/account/kyc_flow_controller.dart';
+import 'package:zolan/core/copy/kyc_copy.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
-import 'package:zolan/design/widgets/zl_notice.dart';
+import 'package:zolan/design/widgets/zl_progress_bar.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
-import 'package:zolan/core/validation/zl_nin.dart';
-import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/model/account/kyc_state.dart';
-import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/view/home/widgets/home_assets.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/home/widgets/kyc_field_view.dart';
 
 class KycScreen extends StatefulWidget {
   const KycScreen({super.key});
@@ -29,103 +26,103 @@ class KycScreen extends StatefulWidget {
   State<KycScreen> createState() => _KycScreenState();
 }
 
-class _KycScreenState extends State<KycScreen> {
-  static const double _artWidth = 120;
-  static const double _artHeight = 110;
+class _KycScreenState extends State<KycScreen> with ZlNoticeListener<KycScreen> {
+  final KycFlowController _flow = Get.find<KycFlowController>();
 
-  final KycController _kyc = Get.find<KycController>();
-
-  void _close() {
-    if (context.canPop()) context.pop();
+  @override
+  void initState() {
+    super.initState();
+    listenForNotices(_flow.notice);
   }
 
-  // TODO(api): F7 the Dojah widget opens here, the questionnaire follows the identity check
-  Future<void> _submit() async {
-    if (!await _kyc.submit() || !mounted) return;
-    final isDone = await context.push<bool>(HomeRoutes.kycQuestions);
-    if (isDone == true && mounted) _close();
+  void _back() {
+    if (!_flow.back() && context.canPop()) context.pop();
+  }
+
+  Future<void> _continue() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final isDone = await _flow.next();
+    if (!isDone || !mounted) return;
+    // TODO(design): N3 submitted, in review, approved and rejected screens, a toast and Home stand in
+    ZlHaptics.success();
+    ZlToast.success(KycCopy.submitted);
+    context.pop(true);
+  }
+
+  Widget _content(BuildContext context) {
+    final page = _flow.page;
+    final fields = _flow.visibleFields;
+    final body = page.body;
+    return SingleChildScrollView(
+      key: ValueKey(_flow.step.value),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ZlLargeTitle(page.title, style: context.type.h4).zlEnter(context),
+          if (body != null) ...[
+            const SizedBox(height: ZlSpace.s1),
+            Text(body, style: context.type.body.copyWith(color: context.colors.inkSubtle)).zlEnter(context, index: 1),
+          ],
+          const SizedBox(height: ZlSpace.s6),
+          for (var i = 0; i < fields.length; i++) ...[
+            KycFieldView(flow: _flow, field: fields[i]).zlEnter(context, index: i + 2),
+            const SizedBox(height: ZlSpace.s4),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _action() {
+    return ZlButton(
+      label: _flow.page.actionLabel ?? KycCopy.continueLabel,
+      isLoading: _flow.isSaving.value,
+      onPressed: _flow.canContinue ? _continue : null,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final state = _kyc.state.value;
-      final status = _kyc.kyc.value;
-      final isReady = state == LoadState.loaded;
-      return ZlScaffold(
-        appBar: const ZlAppBar(),
-        bottom: isReady ? _action(status) : null,
-        body: ZlHandoff(
-          value: isReady ? (status.canMoveMoney, status.isInReview) : state,
-          child: switch (state) {
-            LoadState.loaded => _content(status),
-            LoadState.failed => ZlStateCard(onAction: _kyc.load),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Obx(() {
+        final state = _flow.state.value;
+        return ZlScaffold(
+          appBar: _KycAppBar(flow: _flow, onBack: _back),
+          bottom: state == LoadState.loaded ? _action() : null,
+          body: switch (state) {
+            LoadState.loaded => _content(context),
+            LoadState.failed => ZlStateCard(onAction: _flow.load),
             _ => const ZlContentSpinner(),
           },
-        ),
-      );
-    });
-  }
-
-  Widget _action(KycState status) {
-    if (status.canMoveMoney || status.isInReview) return ZlButton(label: Copy.done, onPressed: _close);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ZlTextField(
-          label: HomeCopy.ninLabel,
-          placeholder: HomeCopy.ninPlaceholder,
-          sensitivity: ZlFieldSensitivity.personal,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          maxLength: ZlNin.length,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: _kyc.setNin,
-        ),
-        const SizedBox(height: ZlSpace.s3),
-        Obx(() {
-          final message = _kyc.error.value;
-          if (message == null) return const SizedBox.shrink();
-          return Padding(
-            padding: const EdgeInsets.only(bottom: ZlSpace.s3),
-            child: ZlNotice(message: message, tone: ZlNoticeTone.danger),
-          );
-        }),
-        Obx(
-          () => ZlButton(
-            label: HomeCopy.verify,
-            isLoading: _kyc.isSubmitting.value,
-            onPressed: _kyc.canSubmit ? _submit : null,
-          ),
-        ),
-      ],
+        );
+      }),
     );
   }
+}
 
-  Widget _content(KycState status) {
-    final c = context.colors;
-    final (title, body) = status.canMoveMoney
-        ? (HomeCopy.kycVerifiedTitle, HomeCopy.kycVerifiedBody)
-        : status.isInReview
-        ? (status.status.label, HomeCopy.kycPendingBody)
-        : (HomeCopy.verifyTitle, HomeCopy.verifyBody);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(HomeAssets.verifyAccount, width: _artWidth, height: _artHeight, fit: BoxFit.cover),
-            const SizedBox(height: ZlSpace.s6),
-            Text(title, textAlign: TextAlign.center, style: context.type.h4),
-            const SizedBox(height: ZlSpace.s1),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: context.type.bodyMedium.copyWith(color: c.inkMuted),
-            ),
-          ],
-        ).zlEnter(context),
+class _KycAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _KycAppBar({required this.flow, required this.onBack});
+
+  final KycFlowController flow;
+  final VoidCallback onBack;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(ZlSize.topBar);
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(
+      () => ZlAppBar(
+        onBack: onBack,
+        bottom: flow.showsProgress && flow.state.value == LoadState.loaded
+            ? Center(child: ZlProgressBar(value: flow.progress, bleed: 0))
+            : null,
       ),
     );
   }

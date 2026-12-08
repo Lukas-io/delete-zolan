@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_section.dart';
 import 'package:zolan/core/data/business_repository.dart';
-import 'package:zolan/core/services/zl_file_picker.dart';
+import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/model/business/business_document.dart';
 import 'package:zolan/model/business/business_owner.dart';
 import 'package:zolan/model/business/owner_draft.dart';
@@ -21,7 +21,7 @@ class KybOwnersSection implements KybSection {
 
   void change(OwnerDraft value) => draft.value = value;
 
-  void attachIdDocument(ZlPickedFile file) {
+  void attachIdDocument(KycUpload file) {
     draft.value = draft.value.copyWith(
       idDocument: BusinessDocument(
         slotId: idDocumentSlot,

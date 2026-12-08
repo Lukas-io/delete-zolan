@@ -3,7 +3,6 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-import 'package:zolan/model/payment/payment_directory.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
 class ResolvedPayee {
@@ -28,6 +27,20 @@ class MockPayeeRepository implements PayeeRepository {
 
   static const int _saltLimit = 12;
 
+  static const List<String> _holderNames = [
+    'Alia Supplier',
+    'Chen Wei Trading',
+    'Amara Okafor',
+    'Kwame Mensah',
+    'Wanjiru Kamau',
+    'Thabo Nkosi',
+  ];
+
+  static String _holderFor(String accountNumber) {
+    final seed = accountNumber.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
+    return _holderNames[seed % _holderNames.length];
+  }
+
   static ResolvedPayee evaluate({
     required PaymentChannel channel,
     required PayoutCurrency payout,
@@ -38,9 +51,7 @@ class MockPayeeRepository implements PayeeRepository {
     if (outcome == MockPayeeName.unresolved) {
       throw const ZlApiException(MockCopy.payeeUnresolved, code: ZlErrorCode.payeeUnresolved);
     }
-    final registered = PaymentDirectory.holderFor(
-      channel == PaymentChannel.bank ? '${payout.code}$identifier' : identifier,
-    );
+    final registered = _holderFor(channel == PaymentChannel.bank ? '${payout.code}$identifier' : identifier);
     final claimed = claimedName?.trim() ?? '';
     if (claimed.isEmpty) return ResolvedPayee(name: registered, isMatch: true);
     if (outcome == MockPayeeName.mismatch) {
@@ -51,10 +62,10 @@ class MockPayeeRepository implements PayeeRepository {
 
   static String _otherThan(String claimed, String identifier) {
     for (var salt = 0; salt < _saltLimit; salt++) {
-      final candidate = PaymentDirectory.holderFor('$identifier$salt');
+      final candidate = _holderFor('$identifier$salt');
       if (candidate != claimed) return candidate;
     }
-    return PaymentDirectory.holderFor('$identifier$claimed');
+    return _holderFor('$identifier$claimed');
   }
 
   @override

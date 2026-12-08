@@ -17,10 +17,10 @@ import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
-import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/corridor.dart';
-import 'package:zolan/model/payment/payment_directory.dart';
+import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
+import 'package:zolan/view/payment/widgets/payment_catalog_gate.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
 import 'package:zolan/view/payment/widgets/payment_toggle_row.dart';
@@ -84,20 +84,8 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   }
 
   List<PaymentOption<String>> _optionsOf(RecipientField field) {
-    final kind = _form.corridor.kind;
-    final labels = switch (field) {
-      RecipientField.country => PaymentDirectory.euroCountries,
-      RecipientField.recipientType => PaymentDirectory.recipientTypes,
-      RecipientField.paymentType => PaymentDirectory.paymentTypes,
-      RecipientField.bankName => _form.banks,
-      RecipientField.accountType => PaymentDirectory.accountTypesOf(kind),
-      RecipientField.state => PaymentDirectory.usStates,
-      RecipientField.network =>
-        kind == CorridorKind.stablecoin ? PaymentDirectory.stablecoinNetworks : PaymentDirectory.mobileMoneyNetworks,
-      _ => const <String>[],
-    };
     return [
-      for (final label in labels)
+      for (final label in _form.optionsOf(field))
         PaymentOption(label: label, value: label, flagAsset: field == RecipientField.country ? _globe : null),
     ];
   }
@@ -107,14 +95,9 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
 
   bool _hasSearch(RecipientField field) => field == RecipientField.bankName || field == RecipientField.state;
 
-  Future<void> _pickCountry() async {
+  Future<void> _pickCountry(PaymentCatalog catalog) async {
     if (_form.corridor.kind == CorridorKind.euro) return _pick(RecipientField.country);
-    final options = _payment.channel == PaymentChannel.bank
-        ? [
-            for (final item in PayoutCurrency.values)
-              if (!item.isStablecoin) item,
-          ]
-        : const [PayoutCurrency.cny];
+    final options = catalog.countriesOf(_form.channel);
     final picked = await showPaymentOptionSheet<PayoutCurrency>(
       context,
       title: PaymentCopy.sheetTitle(RecipientField.country),
@@ -124,14 +107,14 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     if (picked != null) _form.choosePayout(picked);
   }
 
-  Future<void> _pickCurrency() async {
+  Future<void> _pickCurrency(PaymentCatalog catalog) async {
     final picked = await showPaymentOptionSheet<String>(
       context,
       title: PaymentCopy.sheetTitle(RecipientField.currency),
       selected: _form.payout.value.code,
       options: [
-        for (final item in PayoutCurrency.values)
-          if (item.isStablecoin) PaymentOption(label: item.code, value: item.code, flagAsset: item.flagAsset),
+        for (final item in catalog.stablecoins)
+          PaymentOption(label: item.code, value: item.code, flagAsset: item.flagAsset),
       ],
     );
     if (picked != null) _form.setValue(RecipientField.currency, picked);
@@ -161,22 +144,22 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     return null;
   }
 
-  VoidCallback _tapOf(RecipientField field) {
+  VoidCallback _tapOf(PaymentCatalog catalog, RecipientField field) {
     return switch (field) {
-      RecipientField.country => _pickCountry,
-      RecipientField.currency => _pickCurrency,
+      RecipientField.country => () => _pickCountry(catalog),
+      RecipientField.currency => () => _pickCurrency(catalog),
       _ => () => _pick(field),
     };
   }
 
-  Widget _selectField(RecipientField field) {
+  Widget _selectField(PaymentCatalog catalog, RecipientField field) {
     return Obx(
       () => ZlSelectField(
         label: PaymentCopy.fieldLabel(field),
         value: _form.valueOf(field),
         placeholder: PaymentCopy.fieldPlaceholder(field),
         leading: _leadingOf(field),
-        onTap: _tapOf(field),
+        onTap: _tapOf(catalog, field),
       ),
     );
   }
@@ -204,10 +187,16 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     };
   }
 
-  Widget _fieldOf(RecipientField field) => field.isSelect ? _selectField(field) : _textField(field);
+  Widget _fieldOf(PaymentCatalog catalog, RecipientField field) {
+    return field.isSelect ? _selectField(catalog, field) : _textField(field);
+  }
 
   @override
   Widget build(BuildContext context) {
+    return PaymentCatalogGate(form: _form, builder: _content);
+  }
+
+  Widget _content(PaymentCatalog catalog) {
     return PaymentPage(
       title: PaymentCopy.detailsTitle,
       bottom: Obx(
@@ -223,7 +212,10 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
           () => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final field in _form.corridor.fields) ...[_fieldOf(field), const SizedBox(height: ZlSpace.field)],
+              for (final field in _form.corridor.fields) ...[
+                _fieldOf(catalog, field),
+                const SizedBox(height: ZlSpace.field),
+              ],
             ],
           ),
         ),

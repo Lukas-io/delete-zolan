@@ -21,14 +21,9 @@ abstract final class ZlMoneyNav {
     ZlNav.go(context, PaymentRoutes.payment);
   }
 
-  static Future<void> startChannel(BuildContext context, PaymentChannel channel) async {
-    if (!await allows(context, GuardedAction.send, channel: channel) || !context.mounted) return;
-    await context.push(PaymentRoutes.recipientOf(channel.code));
-  }
-
   static Future<void> startAddBeneficiary(BuildContext context) async {
     if (!await allows(context, GuardedAction.addBeneficiary) || !context.mounted) return;
-    await context.push(PaymentRoutes.recipientOf(PaymentChannel.bank.code));
+    await context.push(PaymentRoutes.currencyOf(PaymentChannel.bank.code));
   }
 
   static Future<void> startConvert(BuildContext context, {Currency? currency}) async {

@@ -4,10 +4,11 @@ import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/controller/payment/payment_recipients_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -26,6 +27,7 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
@@ -39,22 +41,36 @@ class RecipientScreen extends StatefulWidget {
 }
 
 class _RecipientScreenState extends State<RecipientScreen> {
-  final PaymentController _payment = Get.find<PaymentController>();
   final PaymentRecipientsController _recipients = Get.find<PaymentRecipientsController>();
 
-  void _newRecipient() {
-    _payment.startNewRecipient();
-    final channel = _payment.channel;
-    context.push(
+  @override
+  void initState() {
+    super.initState();
+    Get.find<ZlMoneyGuard>().prefetch();
+  }
+
+  Future<void> _newRecipient() async {
+    final channels = await _recipients.paymentTypes();
+    if (!mounted) return;
+    final channel = await showPaymentTypeSheet(context, channels: channels);
+    if (channel == null || !mounted) return;
+    if (!await ZlMoneyNav.allows(context, GuardedAction.send, channel: channel) || !mounted) return;
+    await _open(
       channel == PaymentChannel.bank
           ? PaymentRoutes.currencyOf(channel.code)
           : PaymentRoutes.recipientDetailsOf(channel.code),
     );
   }
 
-  void _pick(Beneficiary beneficiary) {
-    _payment.pickRecipient(beneficiary);
-    context.push(PaymentRoutes.amountOf(_payment.channel.code));
+  Future<void> _pick(Beneficiary beneficiary) async {
+    _recipients.select(beneficiary);
+    await _open(PaymentRoutes.amountOf(beneficiary.channel.code));
+  }
+
+  Future<void> _open(String route) async {
+    await context.push(route);
+    _recipients.select(null);
+    await _recipients.load(isQuiet: true);
   }
 
   Future<void> _more(Beneficiary beneficiary) async {
@@ -65,7 +81,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(),
+      appBar: const ZlAppBar(showsBack: false),
       body: Obx(() {
         final state = _recipients.recipientsState.value;
         final visible = state == LoadState.loaded ? _recipients.filteredRecipients : const <Beneficiary>[];
@@ -93,15 +109,17 @@ class _RecipientScreenState extends State<RecipientScreen> {
       children: [
         _gutter(ZlLargeTitle(PaymentCopy.recipientTitle, style: context.type.h4).zlEnter(context)),
         const SizedBox(height: ZlSpace.group),
-        _gutter(
-          ZlButton(
-            label: PaymentCopy.sendToNewRecipient,
-            leading: ZlIcons.plus,
-            variant: ZlButtonVariant.outlined,
-            onPressed: _newRecipient,
+        if (_recipients.recipients.isNotEmpty) ...[
+          _gutter(
+            ZlButton(
+              label: PaymentCopy.sendToNewRecipient,
+              leading: ZlIcons.plus,
+              variant: ZlButtonVariant.outlined,
+              onPressed: _newRecipient,
+            ),
           ),
-        ),
-        const SizedBox(height: ZlSpace.s6),
+          const SizedBox(height: ZlSpace.s6),
+        ],
         _gutter(PaymentSearchField(onChanged: (value) => _recipients.query.value = value)),
         if (_recipients.hasRecipientCurrencyFilter) ...[const SizedBox(height: ZlSpace.s4), _currencyFilters()],
         const SizedBox(height: ZlSpace.s6),
@@ -146,10 +164,15 @@ class _RecipientScreenState extends State<RecipientScreen> {
   Widget _placeholder(LoadState state) {
     return switch (state) {
       LoadState.failed => ZlStateCard(onAction: _recipients.load),
-      LoadState.loaded => const Padding(
-        padding: EdgeInsets.only(bottom: ZlSpace.s6, left: ZlSpace.gutter, right: ZlSpace.gutter),
+      LoadState.loaded => Padding(
+        padding: const EdgeInsets.only(bottom: ZlSpace.s6, left: ZlSpace.gutter, right: ZlSpace.gutter),
         child: Center(
-          child: ZlEmptyState(title: PaymentCopy.noRecipientTitle, body: PaymentCopy.noRecipientBody),
+          child: ZlEmptyState(
+            title: PaymentCopy.noRecipientTitle,
+            body: PaymentCopy.noRecipientBody,
+            actionLabel: PaymentCopy.sendToNewRecipient,
+            onAction: _newRecipient,
+          ),
         ),
       ),
       _ => const ZlContentSpinner(),
