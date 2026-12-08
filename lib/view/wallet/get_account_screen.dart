@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/design/widgets/bar/zl_large_title.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/account_request_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
-import 'package:zolan/core/validation/zl_bvn.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
-import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
-import 'package:zolan/design/widgets/zl_app_bar.dart';
-import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/widgets/zl_radio_row.dart';
+import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
-import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/model/wallet/wallet_group.dart';
+import 'package:zolan/design/widgets/zl_state_card.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/wallet/account_terms.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art_sheet_body.dart';
@@ -28,7 +26,8 @@ class GetAccountScreen extends StatefulWidget {
 }
 
 class _GetAccountScreenState extends State<GetAccountScreen> with ZlNoticeListener<GetAccountScreen> {
-  final FocusNode _bvnFocus = FocusNode();
+  static const double _loadingHeight = 240;
+
   final AccountRequestController _request = Get.find<AccountRequestController>();
 
   @override
@@ -37,99 +36,102 @@ class _GetAccountScreenState extends State<GetAccountScreen> with ZlNoticeListen
     listenForNotices(_request.notice);
   }
 
-  @override
-  void dispose() {
-    _bvnFocus.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final created = await _request.createAccount();
-    if (created && mounted && _request.currency.needsBvn) context.pop(true);
+  Future<void> _pickType(AccountTerms terms) {
+    return showZlSheet<void>(
+      context,
+      title: WalletCopy.selectType,
+      builder: (sheetContext) => Obx(
+        () => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < terms.types.length; i++)
+              ZlRadioRow(
+                label: terms.types[i],
+                isSelected: terms.types[i] == _request.type.value,
+                showsDivider: i < terms.types.length - 1,
+                onTap: () {
+                  _request.selectType(terms.types[i]);
+                  sheetContext.pop();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return _request.currency.needsBvn ? _bvnForm() : _requestSheet();
-  }
-
-  String? get _bvnError {
-    final isEditing = _bvnFocus.hasFocus;
-    final validation = _request.bvnValidation;
-    if (isEditing || _request.bvn.value.isEmpty || validation.isValid) return null;
-    return validation.message;
-  }
-
-  Widget _bvnForm() {
-    final c = context.colors;
-    return ZlScaffold(
-      appBar: const ZlAppBar(),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-        children: [
-          ZlLargeTitle(WalletCopy.bvnTitle, style: context.type.h4),
-          const SizedBox(height: ZlSpace.s2),
-          Text(WalletCopy.bvnBody, style: context.type.body.copyWith(color: c.inkSubtle)),
-          const SizedBox(height: ZlSpace.s6),
-          ListenableBuilder(
-            listenable: _bvnFocus,
-            builder: (context, _) => Obx(
-              () => ZlTextField(
-                label: WalletCopy.bvnLabel,
-                placeholder: WalletCopy.bvnPlaceholder,
-                focusNode: _bvnFocus,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                maxLength: ZlBvn.length,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: _request.setBvn,
-                onSubmitted: (_) => _request.canSubmit ? _submit() : null,
-                autofocus: true,
-                error: _bvnError,
-              ),
-            ),
-          ),
-        ],
-      ).zlEnter(context),
-      bottom: Obx(
-        () => ZlButton(
-          label: WalletCopy.verify,
-          onPressed: _request.canSubmit ? _submit : null,
-          isLoading: _request.isSubmitting.value,
-        ),
-      ),
+    return ZlSheet(
+      onClose: context.pop,
+      child: Obx(() {
+        final terms = _request.terms.value;
+        final step = _request.isCreated.value
+            ? _RequestStep.created
+            : terms == null
+            ? (_request.state.value == LoadState.failed ? _RequestStep.failed : _RequestStep.loading)
+            : _RequestStep.form;
+        return ZlMorph(
+          child: ZlHandoff(value: step, sizesToActive: true, scales: true, child: _body(step, terms)),
+        );
+      }),
     );
   }
 
-  Widget _requestSheet() {
-    return ZlSheet(
-      onClose: context.pop,
-      child: Obx(
-        () => ZlMorph(
-          child: ZlHandoff(
-            value: _request.isCreated.value,
-            sizesToActive: true,
-            scales: true,
-            child: _request.isCreated.value
-                ? WalletArtSheetBody(
-                    art: WalletArtKind.success,
-                    title: WalletCopy.accountCreatedTitle,
-                    body: WalletCopy.accountCreatedBody(_request.currency),
-                    primaryLabel: Copy.done,
-                    onPrimary: context.pop,
-                  )
-                : WalletArtSheetBody(
-                    art: WalletArtKind.bank,
-                    title: WalletCopy.requestAccountTitle(_request.currency),
-                    body: WalletCopy.requestAccountBody(_request.currency),
-                    primaryLabel: WalletCopy.requestAccountButton,
-                    onPrimary: _submit,
-                    isPrimaryLoading: _request.isSubmitting.value,
-                    bodyMaxWidth: WalletArtSheetBody.narrowBodyWidth,
-                  ),
-          ),
+  Widget _body(_RequestStep step, AccountTerms? terms) {
+    final currency = _request.currency;
+    return switch (step) {
+      _RequestStep.loading => const SizedBox(height: _loadingHeight, child: ZlContentSpinner()),
+      _RequestStep.failed => ZlStateCard(onAction: _request.load),
+      _RequestStep.created => WalletArtSheetBody(
+        art: WalletArtKind.success,
+        title: WalletCopy.accountCreatedTitle,
+        body: WalletCopy.accountCreatedBody(currency),
+        primaryLabel: Copy.done,
+        onPrimary: context.pop,
+      ),
+      _RequestStep.form => Obx(
+        () => WalletArtSheetBody(
+          art: WalletArtKind.bank,
+          title: WalletCopy.requestAccountTitle(currency),
+          body: WalletCopy.requestAccountBody(currency),
+          primaryLabel: WalletCopy.requestAccountButton(currency),
+          onPrimary: _request.canSubmit ? _request.createAccount : null,
+          isPrimaryLoading: _request.isSubmitting.value,
+          bodyMaxWidth: WalletArtSheetBody.narrowBodyWidth,
+          content: _form(terms!),
         ),
       ),
+    };
+  }
+
+  Widget? _form(AccountTerms terms) {
+    if (!terms.hasTypes && !terms.hasFees) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (terms.hasTypes)
+          ZlSelectField(
+            value: _request.type.value,
+            placeholder: WalletCopy.selectType,
+            onTap: () => _pickType(terms),
+          ),
+        if (terms.hasTypes && terms.hasFees) const SizedBox(height: ZlSpace.s4),
+        if (terms.hasFees)
+          ZlDetailCard(
+            rows: [
+              ZlDetailRow(label: WalletCopy.maintenanceFee, value: WalletCopy.maintenanceFeeValue(terms.maintenanceFee!)),
+              ZlDetailRow(
+                label: WalletCopy.transactionFee,
+                value: WalletCopy.feeRangeValue(terms.minFeePercent!, terms.maxFeePercent!),
+                showsDivider: false,
+              ),
+            ],
+          ),
+      ],
     );
   }
 }
+
+enum _RequestStep { loading, failed, form, created }

@@ -49,6 +49,7 @@ abstract final class MockSwitches {
   static final RxBool permissionsUnavailable = false.obs;
   static final RxBool mismatchedDepositAddress = false.obs;
   static final RxBool convertDisabled = false.obs;
+  static final RxBool usdAccountComingSoon = false.obs;
   static final RxBool configNotice = false.obs;
   static final RxBool kybSubmitFails = false.obs;
   static final RxBool kybAutoVerify = true.obs;
@@ -95,6 +96,7 @@ abstract final class MockSwitches {
     permissionsUnavailable.value = false;
     mismatchedDepositAddress.value = false;
     convertDisabled.value = false;
+    usdAccountComingSoon.value = false;
     configNotice.value = false;
     kybSubmitFails.value = false;
     kybAutoVerify.value = true;

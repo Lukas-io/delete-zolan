@@ -40,6 +40,11 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     _add.showBank();
   }
 
+  void _confirmPaid() {
+    context.pop();
+    _add.confirmPaid();
+  }
+
   Future<void> _askToVerify() async {
     final wantsVerify = await showKycIncompleteSheet(context);
     if (!wantsVerify || !mounted) return;
@@ -86,7 +91,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         WalletSheetHeader(title: WalletCopy.bankTransfer, onClose: context.pop),
         BankDetailsBody(
           fields: AccountField.bankTransfer(wallet),
-          onShare: (origin) => shareText(shareTextOf(wallet, AccountField.bankTransfer(wallet)), origin: origin),
+          actionLabel: WalletCopy.iHavePaid,
+          onAction: (_) => _confirmPaid(),
         ),
       ],
     );

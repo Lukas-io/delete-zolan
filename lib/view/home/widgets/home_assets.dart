@@ -1,5 +1,6 @@
 abstract final class HomeAssets {
   static const String verifyAccount = 'assets/images/home/verify_account.png';
+  static const String firstDeposit = 'assets/images/home/first_deposit.png';
   static const String bannerAfrica = 'assets/images/home/banner_africa.png';
   static const String bannerIndia = 'assets/images/home/banner_india.png';
   static const String bannerUsdChina = 'assets/images/home/banner_usd_china.png';

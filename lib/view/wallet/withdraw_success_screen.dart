@@ -8,6 +8,7 @@ import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
+import 'package:zolan/view/home/widgets/receipt_share.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 
 class WithdrawSuccessScreen extends StatelessWidget {
@@ -16,7 +17,6 @@ class WithdrawSuccessScreen extends StatelessWidget {
   String _body(WithdrawController withdraw) {
     final record = withdraw.result.value;
     final account = withdraw.selected.value;
-    // TODO(design) N6: withdraw review step, the success sentence names the amount and the bank
     if (record == null || account == null) return WithdrawCopy.successBodyPlain;
     return WithdrawCopy.successBody(ZlFormat.money(record.amount), account.bankName, account.lastDigits);
   }
@@ -26,6 +26,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
     void finish() => ZlNav.go(context, HomeRoutes.home);
     final withdraw = Get.find<WithdrawController>();
     final isProcessing = withdraw.isProcessing.value;
+    final record = withdraw.result.value;
 
     return PopScope(
       canPop: false,
@@ -38,6 +39,8 @@ class WithdrawSuccessScreen extends StatelessWidget {
         body: isProcessing ? WithdrawCopy.processingBody : _body(withdraw),
         primaryLabel: Copy.done,
         onPrimary: finish,
+        secondaryLabel: record == null ? null : WithdrawCopy.shareReceipt,
+        onSecondary: record == null ? null : () => shareReceipt(context, record),
       ),
     ).shielded('withdraw_success');
   }

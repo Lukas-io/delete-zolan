@@ -17,7 +17,5 @@ enum WalletGroup {
 extension WalletCurrency on Currency {
   WalletGroup get group => WalletGroup.of(this);
 
-  bool get needsBvn => this == Currency.ngn;
-
   String get accountActionLabel => isStablecoin ? WalletCopy.getAddress : Copy.getAccount;
 }

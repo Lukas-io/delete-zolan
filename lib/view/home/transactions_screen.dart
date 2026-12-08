@@ -45,7 +45,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Future<void> _openFilters() async {
-    final picked = await showTransactionFilterSheet(context, _transactions.filter.value);
+    final options = _transactions.options.value;
+    if (options == null) return;
+    final picked = await showTransactionFilterSheet(context, _transactions.filter.value, options);
     if (picked != null) _transactions.apply(picked);
   }
 

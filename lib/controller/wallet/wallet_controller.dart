@@ -6,7 +6,6 @@ import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
-import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/money.dart';
@@ -107,8 +106,8 @@ class WalletController extends GetxController with ZlLoads {
     }
   }
 
-  Future<void> createAccount(Currency currency, {bool consent = false, CryptoNetwork? network}) async {
-    await _wallets.requestAccount(currency, consent: consent, network: network);
+  Future<void> createAccount(Currency currency, {bool consent = false, String? type}) async {
+    await _wallets.requestAccount(currency, consent: consent, type: type);
     await refreshWallet(currency);
   }
 }

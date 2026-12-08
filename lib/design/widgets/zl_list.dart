@@ -144,6 +144,26 @@ class ZlSectionHeader extends StatelessWidget {
   }
 }
 
+class ZlDetailCard extends StatelessWidget {
+  const ZlDetailCard({super.key, required this.rows});
+
+  final List<ZlDetailRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: context.colors.line),
+        borderRadius: BorderRadius.circular(ZlRadius.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
+        child: Column(children: rows),
+      ),
+    );
+  }
+}
+
 class ZlDetailRow extends StatelessWidget {
   const ZlDetailRow({
     super.key,

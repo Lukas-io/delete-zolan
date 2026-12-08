@@ -1,9 +1,10 @@
 enum CryptoNetwork {
-  tron('Tron', 'TRC20'),
-  ethereum('Ethereum', 'ERC20'),
-  bsc('BNB Smart Chain', 'BEP20'),
   solana('Solana', 'SPL'),
-  polygon('Polygon', 'ERC20');
+  polygon('Polygon', 'ERC20'),
+  ethereum('Ethereum', 'ERC20'),
+  base('Base', 'ERC20'),
+  sui('Sui', 'SUI'),
+  bsc('BNB Smart Chain', 'BEP20');
 
   const CryptoNetwork(this.name, this.standard);
 

@@ -1,4 +1,6 @@
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money.dart';
 
 abstract final class WalletCopy {
   static const String walletsTitle = 'Wallets';
@@ -22,19 +24,33 @@ abstract final class WalletCopy {
     Currency.usdc => 'USDC',
   };
 
-  static const String requestAccountButton = 'Get account details';
+  static const String selectType = 'Select Type';
+
+  static String walletTitle(Currency currency) => switch (currency) {
+    Currency.ngn => 'Naira account',
+    Currency.usdt || Currency.usdc => currency.code,
+    _ => '${currency.code} account',
+  };
+
+  static const String maintenanceFee = 'Maintenance Fee';
+  static const String comingSoon = 'Coming soon';
+
+  static String requestAccountButton(Currency currency) => 'Request ${currency.code} account';
+
+  static String requestWalletButton(Currency currency) => 'Get ${currency.code} Wallet';
+
+  static String maintenanceFeeValue(Money fee) => '${ZlFormat.symbolAmount(fee)} monthly';
+
+  static String feeRangeValue(double min, double max) => '${ZlFormat.wholeOrFraction(min)}%-${ZlFormat.wholeOrFraction(max)}%';
   static const String accountCreatedTitle = 'Success';
-  static const String bvnTitle = 'Enter your BVN';
-  static const String bvnBody =
-      'We need your BVN to create your account. Dial *565*0# on your registered number to get your BVN';
-  static const String bvnLabel = 'BVN';
-  static const String bvnPlaceholder = 'BVN';
   static const String verify = 'Verify';
 
   static String requestAccountTitle(Currency currency) => 'Request for ${currency.code} account';
 
   static String requestAccountBody(Currency currency) =>
-      'Get started with ${currency == Currency.eur ? 'an' : 'a'} ${currency.code} account for seamless transactions.';
+      'Get paid in ${currency.code} directly to a dedicated ${currency.code} bank account.';
+
+  static String requestWalletBody(Currency currency) => 'Open a ${currency.code} wallet to start receiving ${currency.code}';
 
   static String accountCreatedBody(Currency currency) =>
       'Your ${currency.code} bank account has been created. You can now view your account details to receive money';
@@ -69,6 +85,7 @@ abstract final class WalletCopy {
 
   static const String addMoneyTitle = 'Add Money';
   static const String bankTransfer = 'Bank Transfer';
+  static const String iHavePaid = 'I have paid';
   static const String kycIncompleteTitle = 'Your KYC is Incomplete';
   static const String kycIncompleteBody = 'In order to proceed, we need you to complete our kyc process';
   static const String selectNetwork = 'Select Network';
@@ -77,13 +94,14 @@ abstract final class WalletCopy {
   static const String transactionFee = 'Transaction fee';
   static const String rate = 'Rate';
   static const String duration = 'Duration';
-  static const String minimumDepositValue = r'$5';
-  static const String transactionFeeValue = '0%';
-  static const String durationValue = '<10 seconds';
+
+  static String feeValue(int percent) => '$percent%';
+
+  static String durationValue(int seconds) => '<$seconds seconds';
 
   static String addAddressTitle(Currency currency) => 'Add ${currency.code}';
 
-  static String rateValue(Currency currency) => '1 ${currency.code} = \$1.00';
+  static String rateValue(Currency currency, String value) => '1 ${currency.code} = $value';
 
   static const String conversionFailed = 'We could not complete this conversion';
   static const String quoteFailed = 'We could not get a rate right now';
