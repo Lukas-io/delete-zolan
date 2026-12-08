@@ -20,9 +20,6 @@ import 'package:zolan/core/l10n/zl_strings_context.dart';
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
-  static const double gradientEnd = 0.34729;
-  static const double gradientTopAlpha = 0.65;
-
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -110,82 +107,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       value: ZlTheme.systemUi(Brightness.dark),
       child: Scaffold(
         backgroundColor: c.surface0,
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                c.brand.withValues(alpha: OnboardingScreen.gradientTopAlpha),
-                c.surface0,
-              ],
-              stops: const [0, OnboardingScreen.gradientEnd],
-            ),
-          ),
-          child: Listener(
-            onPointerDown: (_) => _hold(),
-            onPointerUp: (_) => _controller.autoAdvance.release(),
-            onPointerCancel: (_) => _controller.autoAdvance.release(),
-            child: Padding(
-              padding: EdgeInsets.only(top: media.padding.top, bottom: media.viewPadding.bottom),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s3, ZlSpace.gutter, 0),
-                    child: Obx(
-                      () => ZlSegmented(
-                        labels: [context.strings.authOnboardingPersonalTab, context.strings.authOnboardingBusinessTab],
-                        index: _controller.side.value == AccountType.individual ? 0 : 1,
-                        onChanged: _selectSide,
-                      ),
+        body: Listener(
+          onPointerDown: (_) => _hold(),
+          onPointerUp: (_) => _controller.autoAdvance.release(),
+          onPointerCancel: (_) => _controller.autoAdvance.release(),
+          child: Padding(
+            padding: EdgeInsets.only(top: media.padding.top, bottom: media.viewPadding.bottom),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s3, ZlSpace.gutter, 0),
+                  child: Obx(
+                    () => ZlSegmented(
+                      labels: [context.strings.authOnboardingPersonalTab, context.strings.authOnboardingBusinessTab],
+                      index: _controller.side.value == AccountType.individual ? 0 : 1,
+                      onChanged: _selectSide,
                     ),
                   ),
-                  Expanded(
-                    child: Obx(() {
-                      final side = _controller.side.value;
-                      final slides = OnboardingSlides.of(context, side);
-                      return PageView.builder(
-                        controller: _pages,
-                        onPageChanged: _onPageChanged,
-                        itemBuilder: (context, index) => OnboardingPage(
-                          key: ValueKey('${side.name}-$index'),
-                          slide: slides[index % slides.length],
-                          index: index,
-                          pages: _pages,
-                          entersOnOpen: index == OnboardingSlides.firstPage && !_hasInteracted,
+                ),
+                Expanded(
+                  child: Obx(() {
+                    final side = _controller.side.value;
+                    final slides = OnboardingSlides.of(context, side);
+                    return PageView.builder(
+                      controller: _pages,
+                      onPageChanged: _onPageChanged,
+                      itemBuilder: (context, index) => OnboardingPage(
+                        key: ValueKey('${side.name}-$index'),
+                        slide: slides[index % slides.length],
+                        index: index,
+                        pages: _pages,
+                        entersOnOpen: index == OnboardingSlides.firstPage && !_hasInteracted,
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: ZlSpace.s5),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+                  child: Obx(() {
+                    final exit = _controller.exit.value;
+                    final isBusy = _controller.isBusy;
+                    return Column(
+                      children: [
+                        ZlButton(
+                          label: _controller.side.value == AccountType.business
+                              ? context.strings.authOnboardingOpenBusiness
+                              : context.strings.authOnboardingCreateAccount,
+                          isLoading: isBusy && exit == OnboardingExit.createAccount,
+                          onPressed: isBusy ? null : () => _finish(OnboardingExit.createAccount),
                         ),
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: ZlSpace.s5),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-                    child: Obx(() {
-                      final exit = _controller.exit.value;
-                      final isBusy = _controller.isBusy;
-                      return Column(
-                        children: [
-                          ZlButton(
-                            label: _controller.side.value == AccountType.business
-                                ? context.strings.authOnboardingOpenBusiness
-                                : context.strings.authOnboardingCreateAccount,
-                            isLoading: isBusy && exit == OnboardingExit.createAccount,
-                            onPressed: isBusy ? null : () => _finish(OnboardingExit.createAccount),
-                          ),
-                          const SizedBox(height: ZlSpace.s4),
-                          ZlButton(
-                            label: context.strings.authOnboardingLogIn,
-                            variant: ZlButtonVariant.gray,
-                            isLoading: isBusy && exit == OnboardingExit.logIn,
-                            onPressed: isBusy ? null : () => _finish(OnboardingExit.logIn),
-                          ),
-                        ],
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: ZlSpace.s4),
-                ],
-              ),
+                        const SizedBox(height: ZlSpace.s4),
+                        ZlButton(
+                          label: context.strings.authOnboardingLogIn,
+                          variant: ZlButtonVariant.gray,
+                          isLoading: isBusy && exit == OnboardingExit.logIn,
+                          onPressed: isBusy ? null : () => _finish(OnboardingExit.logIn),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
+                const SizedBox(height: ZlSpace.s4),
+              ],
             ),
           ),
         ),
