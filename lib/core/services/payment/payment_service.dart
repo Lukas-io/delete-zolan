@@ -1,4 +1,5 @@
 import 'package:zolan/core/data/payee_repository.dart';
+import 'package:zolan/core/data/payment_catalog_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
@@ -9,23 +10,33 @@ import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-// TODO(off-design): hidden until the new design includes it
-// import 'package:zolan/model/payment/payment_directory.dart';
+import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
 class PaymentService {
-  PaymentService(this._wallets, this._users, this._payees, this._intent, this._guard);
+  PaymentService(this._wallets, this._users, this._payees, this._catalog, this._intent, this._guard);
 
   final WalletRepository _wallets;
   final UserRepository _users;
   final PayeeRepository _payees;
+  final PaymentCatalogRepository _catalog;
   final ZlMoneyIntent _intent;
   final ZlMoneyGuard _guard;
 
-  Future<List<Beneficiary>> recipients(PaymentChannel channel) => _users.getBeneficiaries(channel: channel);
+  Future<PaymentCatalog>? _catalogLoad;
+
+  Future<PaymentCatalog> catalog() {
+    final load = _catalogLoad ??= _catalog.load();
+    return load.catchError((Object error) {
+      _catalogLoad = null;
+      throw error;
+    });
+  }
+
+  Future<List<Beneficiary>> recipients() => _users.getBeneficiaries();
 
   Future<void> removeRecipient(String id) => _users.deleteBeneficiary(id);
 
@@ -52,9 +63,9 @@ class PaymentService {
   //   final payee = await _payees.resolve(
   //     channel: PaymentChannel.alipay,
   //     payout: PayoutCurrency.cny,
-  //     identifier: PaymentDirectory.mockQrId,
+  //     identifier: '334848383',
   //   );
-  //   return (id: PaymentDirectory.mockQrId, name: payee.name);
+  //   return (id: '334848383', name: payee.name);
   // }
 
   Future<PaymentResult> submit({

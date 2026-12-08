@@ -16,6 +16,8 @@ import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/model/payment/corridor.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
+import 'package:zolan/model/payment/payment_catalog.dart';
+import 'package:zolan/view/payment/widgets/payment_catalog_gate.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 
 class PaymentCurrencyScreen extends StatefulWidget {
@@ -30,10 +32,10 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
   final RecipientFormController _form = Get.find<RecipientFormController>();
   String _query = '';
 
-  Map<CorridorGroup, List<PayoutCurrency>> get _visible {
+  Map<CorridorGroup, List<PayoutCurrency>> _visible(PaymentCatalog catalog) {
     final needle = _query.trim().toLowerCase();
     final groups = <CorridorGroup, List<PayoutCurrency>>{};
-    Corridors.pickerGroups.forEach((group, currencies) {
+    catalog.groups.forEach((group, currencies) {
       final matches = [
         for (final item in currencies)
           if (needle.isEmpty ||
@@ -70,7 +72,11 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _visible;
+    return PaymentCatalogGate(form: _form, builder: _content);
+  }
+
+  Widget _content(PaymentCatalog catalog) {
+    final visible = _visible(catalog);
     return ZlScaffold(
       appBar: const ZlAppBar(),
       body: CustomScrollView(

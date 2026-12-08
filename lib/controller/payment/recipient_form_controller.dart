@@ -1,14 +1,16 @@
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/corridor.dart';
-import 'package:zolan/model/payment/payment_directory.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
-class RecipientFormController extends GetxController {
+class RecipientFormController extends GetxController with ZlLoads {
   RecipientFormController(this._service, this.channel)
     : payout = (channel == PaymentChannel.bank ? PayoutCurrency.ngn : PayoutCurrency.cny).obs;
 
@@ -20,6 +22,8 @@ class RecipientFormController extends GetxController {
   final ZlStaleGuard _lookups = ZlStaleGuard();
   final Map<RecipientField, RxString> _texts = {};
 
+  final Rx<LoadState> catalogState = LoadState.idle.obs;
+  final Rxn<PaymentCatalog> catalog = Rxn<PaymentCatalog>();
   final Rx<PayoutCurrency> payout;
   final Rxn<String> bank = Rxn<String>();
   final Rxn<String> accountType = Rxn<String>();
@@ -35,7 +39,23 @@ class RecipientFormController extends GetxController {
 
   bool get isBank => channel == PaymentChannel.bank;
 
-  Corridor get corridor => Corridors.of(channel, payout.value, recipientType: extras[RecipientField.recipientType]);
+  Corridor get corridor {
+    final loaded = catalog.value;
+    if (loaded == null) {
+      return Corridor(kind: CorridorKind.bank, channel: channel, currency: payout.value, fields: const []);
+    }
+    return loaded.corridorOf(channel, payout.value, recipientType: extras[RecipientField.recipientType]);
+  }
+
+  List<String> optionsOf(RecipientField field) => catalog.value?.optionsOf(field, corridor) ?? const [];
+
+  @override
+  void onReady() {
+    super.onReady();
+    loadCatalog();
+  }
+
+  Future<void> loadCatalog() => trackLoad(catalogState, _service.catalog, apply: (value) => catalog.value = value);
 
   String? valueOf(RecipientField field) {
     return switch (field) {
@@ -78,8 +98,6 @@ class RecipientFormController extends GetxController {
       _ => _texts.putIfAbsent(field, () => RxString(extras[field] ?? '')),
     };
   }
-
-  List<String> get banks => PaymentDirectory.banksIn(payout.value);
 
   PaymentRecipient get recipient {
     return PaymentRecipient(
