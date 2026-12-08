@@ -32,17 +32,20 @@ class _MainShellState extends State<MainShell> {
 
   void _select(int index) {
     final shell = widget.shell;
+    _forgetFlowStart();
     if (index == shell.currentIndex && _scrollRegistry.scrollActiveRootToTop()) return;
     _goBranch(index);
   }
 
   void _goBranch(int index) {
     final shell = widget.shell;
-    if (index != shell.currentIndex) {
-      ZlSendSource.clear();
-      ZlFlowOrigin.clear();
-    }
+    _forgetFlowStart();
     shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  }
+
+  void _forgetFlowStart() {
+    ZlSendSource.clear();
+    ZlFlowOrigin.clear();
   }
 
   void _onPopInvoked(bool didPop, Object? result) {
