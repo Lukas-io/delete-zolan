@@ -20,7 +20,7 @@ class TwoFactorController extends GetxController {
   final RxnString codeError = RxnString();
   final RxInt codeFailures = 0.obs;
 
-  bool get isEnabled => _session.user.value?.isTwoFactorEnabled ?? false;
+  bool get isEnabled => _session.user.value?.isAuthenticatorEnabled ?? false;
 
   Future<void> startSetup() async {
     setupState.value = LoadState.loading;
