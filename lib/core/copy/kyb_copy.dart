@@ -93,7 +93,6 @@ abstract final class KybCopy {
   static const String addedOwners = 'Owners and directors';
   static const String directorTag = 'Director';
   static const String ownerAdded = 'Owner saved';
-  static const String ownerRemoved = 'Owner removed';
   static String ownerSummary(String percent, {required bool isDirector}) =>
       isDirector ? '$percent% · $directorTag' : '$percent%';
 }

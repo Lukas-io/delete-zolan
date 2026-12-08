@@ -17,7 +17,6 @@ abstract final class TwoFactorCopy {
   static const String scanBody = 'Open your authenticator app, copy the code or point your camera at the code below.';
   static const String orScan = 'Or scan this QR code';
   static const String copyKey = 'Copy setup key';
-  static const String keyCopied = 'Setup key copied';
   static const String copyFailed = 'Could not copy the setup key.';
   static const String continueLabel = 'Continue';
 

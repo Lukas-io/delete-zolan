@@ -53,8 +53,6 @@ class MockLedger {
     putWallet(current.copyWith(balance: next));
   }
 
-  bool hasTransaction(String id) => transactions.any((item) => item.id == id);
-
   bool hasPaid(String counterparty) {
     return transactions.any((item) => item.type == TransactionType.transfer && item.counterparty == counterparty);
   }
@@ -69,11 +67,6 @@ class MockLedger {
 
   void addTransaction(TransactionRecord record) {
     transactions.insert(0, record);
-  }
-
-  void replaceTransaction(TransactionRecord record) {
-    final index = transactions.indexWhere((item) => item.id == record.id);
-    if (index >= 0) transactions[index] = record;
   }
 
   void addNotification({required String title, required NotificationKind kind, String? transactionId}) {

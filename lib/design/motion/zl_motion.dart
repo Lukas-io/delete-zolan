@@ -9,12 +9,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 
 abstract final class ZlMotion {
   static const press = Duration(milliseconds: 100);
-  static const pressRelease = Duration(milliseconds: 150);
-  static const longPress = Duration(milliseconds: 250);
-  static const reactHold = Duration(milliseconds: 200);
-  static const reactFlightHold = Duration(milliseconds: 120);
   static const quick = Duration(milliseconds: 150);
-  static const choiceHold = Duration(milliseconds: 180);
   static const standard = Duration(milliseconds: 220);
   static const goFade = Duration(milliseconds: 180);
   static const handoff = Duration(milliseconds: 300);
@@ -25,9 +20,6 @@ abstract final class ZlMotion {
   static const stepChange = Duration(milliseconds: 520);
   static const pageTurn = Duration(milliseconds: 1000);
   static final Curve pageTurnCurve = Sprung(32);
-  static const enterStep = Duration(milliseconds: 40);
-  static const enterWindow = Duration(milliseconds: 700);
-  static const int enterMaxSteps = 6;
   static const appear = Duration(milliseconds: 220);
   static const sectionEnter = Duration(milliseconds: 240);
   static const sectionStep = Duration(milliseconds: 30);
@@ -37,16 +29,10 @@ abstract final class ZlMotion {
   static final springSmooth = ZlSpringCurve(bounce: 0);
   static final springSnappy = ZlSpringCurve(bounce: 0.15);
   static final springBouncy = ZlSpringCurve(bounce: 0.3);
-  static final springSoft = ZlSpringCurve(bounce: 0.35);
-  static const pulse = Duration(milliseconds: 700);
-  static const bump = Duration(milliseconds: 420);
   static const elastic = Duration(milliseconds: 520);
   static const sheetIn = Duration(milliseconds: 360);
   static const sheetOut = Duration(milliseconds: 240);
 
-  static const imageReveal = Duration(milliseconds: 360);
-  static const imageRevealCurve = Curves.easeOutCubic;
-  static const imageSpinnerGrace = Duration(milliseconds: 300);
   static const imageSpinnerFade = Duration(milliseconds: 200);
 
   static const fadeCurve = Curves.easeOut;
@@ -66,7 +52,7 @@ abstract final class ZlMotion {
 }
 
 class ZlSpringCurve extends Curve {
-  ZlSpringCurve({required this.bounce})
+  ZlSpringCurve({required double bounce})
     : _simulation = SpringSimulation(SpringDescription.withDurationAndBounce(bounce: bounce), 0, 1, 0) {
     _settle = _settleTime(_simulation);
   }
@@ -74,11 +60,8 @@ class ZlSpringCurve extends Curve {
   static const double _tolerance = 0.005;
   static const double _step = 0.001;
 
-  final double bounce;
   final SpringSimulation _simulation;
   late final double _settle;
-
-  SpringDescription get description => SpringDescription.withDurationAndBounce(bounce: bounce);
 
   static double _settleTime(SpringSimulation simulation) {
     var last = 0.0;

@@ -15,7 +15,6 @@ dependencies:
   go_router: ^17.0.1
   flutter_svg: ^2.0.17
   flutter_animate: ^4.5.2
-  lottie: ^3.8.2
   qr_flutter: ^4.1.0
   get_storage: ^2.1.1
   flutter_secure_storage: ^10.3.4
@@ -46,7 +45,6 @@ flutter:
     - assets/flags/
     - assets/networks/
     - assets/fonts/CabinetGrotesk-FFL.txt
-    - assets/images/brand/
     - assets/images/onboarding/
     - assets/images/auth/
     - assets/images/home/
@@ -54,7 +52,6 @@ flutter:
     - assets/images/payment/
     - assets/images/account/
     - assets/images/rates/
-    - assets/images/common/
     - assets/images/business/
 
   fonts:

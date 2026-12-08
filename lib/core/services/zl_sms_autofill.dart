@@ -17,8 +17,6 @@ class ZlSmsAutofill {
 
   bool _isListening = false;
 
-  bool get isListening => _isListening;
-
   static bool get isSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   String get _matcher => '(?<!\\d)\\d{$codeLength}(?!\\d)';

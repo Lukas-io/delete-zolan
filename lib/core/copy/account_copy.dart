@@ -68,7 +68,6 @@ abstract final class AccountCopy {
   static const String uploadFile = 'Upload file';
   static const String uploadFormats = 'PDF, JPEG, or PNG';
   static const String saveAddress = 'Save address';
-  static const String saved = 'Saved';
   static const String addressReverification = 'Address saved. Proof of address is back in review.';
   static const String emailLabel = 'Email address';
   static const String relationship = 'Relationship';
@@ -123,10 +122,6 @@ abstract final class AccountCopy {
   static const String pinChanged = 'PIN changed';
 
   static const String notificationsTitle = 'Notifications';
-  static const String transactionNotifications = 'Transaction notifications';
-  static const String promotionalNotifications = 'Promotional notifications';
-  static const String accountPaymentUpdates = 'Account and payment updates';
-  static const String securityNotifications = 'Security notifications';
 
   static const String activityTitle = 'Account activity';
   static const String statementOfAccount = 'Statement of Account';
@@ -135,7 +130,6 @@ abstract final class AccountCopy {
   static const String endDate = 'End date';
   static const String datePlaceholder = 'DD-MM-YYYY';
   static const String downloadStatement = 'Download statement';
-  static const String transactionsTitle = 'Transactions';
 
   static const String supportTitle = 'Support';
   static const String supportPhone = '+2348144237401';

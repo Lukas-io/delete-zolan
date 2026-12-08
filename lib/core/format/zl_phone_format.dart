@@ -42,11 +42,6 @@ abstract final class ZlPhoneFormat {
     return _libraryFormat(country, digits) ?? _groupFormat(country.phoneGroups, digits);
   }
 
-  static String e164(String dial, String input) {
-    final normalized = dial.startsWith('+') ? dial : '+$dial';
-    return '$normalized${nationalDigits(input, dial)}';
-  }
-
   static bool isComplete(String input, String dial) {
     return nationalDigits(input, dial).length == lengthOf(dial);
   }
@@ -59,7 +54,10 @@ abstract final class ZlPhoneFormat {
   static String? _libraryFormat(ZlCountry country, String digits) {
     if (digits.isEmpty) return null;
     try {
-      final formatted = PhoneNumber(isoCode: IsoCode.values.byName(country.code), nsn: digits).formatNsn().replaceFirst(RegExp(r'\D+$'), '');
+      final formatted = PhoneNumber(
+        isoCode: IsoCode.values.byName(country.code),
+        nsn: digits,
+      ).formatNsn().replaceFirst(RegExp(r'\D+$'), '');
       final sameDigits = digitsOf(formatted) == digits;
       return sameDigits ? formatted : null;
     } catch (_) {

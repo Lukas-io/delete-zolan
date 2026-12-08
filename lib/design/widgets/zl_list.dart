@@ -54,8 +54,6 @@ class ZlListRow extends StatelessWidget {
   final bool isTitleMedium;
   final int subtitleMaxLines;
 
-  static const double dividerIndent = ZlSize.leading + ZlSpace.s3;
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;

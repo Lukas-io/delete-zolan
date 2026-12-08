@@ -15,8 +15,6 @@ abstract final class WalletCopy {
 
   static String balanceOf(Currency currency) => '${currency.code} Balance';
 
-  static String walletName(Currency currency) => currency.walletName;
-
   static const String selectType = 'Select Type';
 
   static String walletTitle(Currency currency) => currency.accountTitle;
@@ -50,7 +48,6 @@ abstract final class WalletCopy {
       'Your address is ready. View your account details to receive ${currency.code}.';
 
   static const String withdraw = 'Withdraw';
-  static const String doThisLater = 'Do this later';
 
   static String accountDetailsTitle(Currency currency) => '${currency.code} Account details';
 
@@ -66,7 +63,6 @@ abstract final class WalletCopy {
   static const String ibanCode = 'IBAN Code';
   static const String walletAddress = 'Wallet address';
   static const String shareDetails = 'Share details';
-  static const String network = 'Network';
   static const String accountNumberCopied = 'Account number copied';
   static const String addressCopied = 'Address copied';
 

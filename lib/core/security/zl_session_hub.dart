@@ -3,18 +3,7 @@ import 'dart:async';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/log/zl_log.dart';
 
-enum ZlSessionEndReason {
-  loggedOut,
-  expired,
-  revoked,
-  otherDevice,
-  suspended,
-  deleted,
-  pinLocked,
-  deviceRevoked;
-
-  bool get isUserInitiated => this == loggedOut || this == deleted;
-}
+enum ZlSessionEndReason { loggedOut, expired, revoked, otherDevice, suspended, deleted, pinLocked, deviceRevoked }
 
 typedef ZlSessionTeardown = FutureOr<void> Function(ZlSessionEndReason reason);
 
@@ -23,8 +12,6 @@ class ZlSessionHub {
   final StreamController<ZlSessionEndReason> _ended = StreamController<ZlSessionEndReason>.broadcast();
   bool _isEnding = false;
   int _generation = 0;
-
-  bool get isEnding => _isEnding;
 
   int get generation => _generation;
 

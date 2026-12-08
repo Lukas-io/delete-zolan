@@ -4,14 +4,9 @@ import 'package:flutter/widgets.dart';
 
 abstract final class ZlTextScale {
   static const double max = 1.6;
-  static const double chrome = 1.2;
   static const double bodySize = 16;
   static const double displaySize = 32;
   static const double displayMax = 1.2;
-
-  static Widget chromeCapped(Widget child) => Builder(
-    builder: (context) => MediaQuery.withClampedTextScaling(maxScaleFactor: chrome, child: child),
-  );
 
   static Widget wrap(Widget child) => Builder(
     builder: (context) {

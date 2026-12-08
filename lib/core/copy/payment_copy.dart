@@ -38,6 +38,7 @@ abstract final class PaymentCopy {
   static const String bankPlaceholder = 'Select bank name';
   static const String noMatches = 'No matches found';
   static const String accountType = 'Account type';
+  static const String successBody = "Your money has been sent successfully to the recipient's bank account.";
   static const String savings = 'Savings';
   static const String checking = 'Checking';
   static const String current = 'Current';
@@ -47,9 +48,7 @@ abstract final class PaymentCopy {
   static const String wireTransfer = 'Wire transfer';
   static const String paste = 'Paste';
   static const String accountNumber = 'Account number';
-  static const String accountNumberPlaceholder = 'Account number';
   static const String accountName = 'Account name';
-  static const String accountNamePlaceholder = 'Account name';
   static const String alipayIdLabel = 'Alipay ID (Phone number or email linked to Alipay)';
   static const String alipayIdPlaceholder = 'Alipay ID';
   static const String wechatIdLabel = 'WeChat ID (@username)';
@@ -79,7 +78,6 @@ abstract final class PaymentCopy {
   static const String pinTitle = 'Enter your PIN to approve transaction';
 
   static const String successTitle = 'Transfer successful!';
-  static const String successBody = "Your money has been sent successfully to the recipient's bank account.";
   static const String submittedTitle = 'Transfer submitted';
   static const String shareReceipt = 'Share receipt';
   static const String failedTitle = 'Transaction failed';
@@ -193,5 +191,6 @@ abstract final class PaymentCopy {
 
   static String reviewIdLabel(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat ID' : 'Alipay ID';
 
-  static String reviewMethod(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat' : channelLabel(channel);
+  static String reviewMethod(PaymentChannel channel) =>
+      channel == PaymentChannel.wechat ? 'WeChat' : channelLabel(channel);
 }
