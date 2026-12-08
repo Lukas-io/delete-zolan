@@ -1,6 +1,7 @@
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
+import 'package:zolan/core/data/mock_business_catalog.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/mock_switches.dart';
@@ -12,6 +13,7 @@ import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/user_profile.dart';
+import 'package:zolan/model/auth/business_signup.dart';
 import 'package:zolan/model/auth/login_result.dart';
 import 'package:zolan/model/account/delete_reason.dart';
 import 'package:zolan/model/auth/password_policy.dart';
@@ -21,7 +23,9 @@ import 'package:zolan/model/business/business_profile.dart';
 abstract interface class SessionRepository {
   Future<List<DeleteReason>> getDeleteReasons();
 
-  Future<PasswordPolicy> getPasswordPolicy();
+  Future<PasswordPolicy> getPasswordPolicy({AccountType accountType = AccountType.individual});
+
+  Future<BusinessSignupOptions> getBusinessSignupOptions();
 
   bool get hasSession;
 
@@ -33,7 +37,7 @@ abstract interface class SessionRepository {
 
   Future<UserProfile> verifyLoginCode({required String email, required String challengeId, required String code});
 
-  Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual});
+  Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual, BusinessSignupDetails? business});
 
   Future<void> requestOtp(String destination);
 
@@ -69,7 +73,20 @@ class MockSessionRepository implements SessionRepository {
   static const String _mockRefreshToken = 'mock-refresh-token';
   static const String _mockChallengeId = 'mock-challenge';
 
-  static const PasswordPolicy _passwordPolicy = PasswordPolicy(minLength: 8, rules: PasswordRule.values);
+  static const PasswordPolicy _individualPolicy = PasswordPolicy(
+    minLength: 8,
+    rules: [
+      PasswordRule.minLength,
+      PasswordRule.uppercase,
+      PasswordRule.lowercase,
+      PasswordRule.number,
+      PasswordRule.symbol,
+    ],
+  );
+  static const PasswordPolicy _businessPolicy = PasswordPolicy(
+    minLength: 8,
+    rules: [PasswordRule.minLength, PasswordRule.number, PasswordRule.letter, PasswordRule.symbol],
+  );
   static const String _weakPasswordMessage = 'Password does not meet the requirements.';
 
   final MockAccountStore _store;
@@ -77,10 +94,17 @@ class MockSessionRepository implements SessionRepository {
   final ZlTokenStore _tokens;
 
   @override
-  Future<PasswordPolicy> getPasswordPolicy() async {
+  Future<PasswordPolicy> getPasswordPolicy({AccountType accountType = AccountType.individual}) async {
     // TODO(api): GAPS S21 password rules are not served by the backend
     await MockLatency.wait();
-    return _passwordPolicy;
+    return _policyFor(accountType);
+  }
+
+  @override
+  Future<BusinessSignupOptions> getBusinessSignupOptions() async {
+    // TODO(api): GAPS BZ30 no endpoint serves the Business sign up option lists
+    await MockLatency.wait(MockCall.list);
+    return MockBusinessCatalog.signupOptions;
   }
 
   @override
@@ -97,8 +121,11 @@ class MockSessionRepository implements SessionRepository {
     ];
   }
 
-  void _requireStrong(String password) {
-    if (!_passwordPolicy.isSatisfiedBy(password)) throw const ZlApiException(_weakPasswordMessage);
+  PasswordPolicy _policyFor(AccountType accountType) =>
+      accountType == AccountType.business ? _businessPolicy : _individualPolicy;
+
+  void _requireStrong(String password, {AccountType accountType = AccountType.individual}) {
+    if (!_policyFor(accountType).isSatisfiedBy(password)) throw const ZlApiException(_weakPasswordMessage);
   }
 
   @override
@@ -147,9 +174,14 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual}) async {
+  Future<void> signUp(
+    SignupDraft draft, {
+    AccountType accountType = AccountType.individual,
+    BusinessSignupDetails? business,
+  }) async {
     await MockLatency.wait(MockCall.action);
-    _requireStrong(draft.password);
+    _requireStrong(draft.password, accountType: accountType);
+    if (accountType == AccountType.business) _requireBusinessDetails(business);
     if (draft.email.trim().toLowerCase() == 'exists@zolan.app') {
       throw const ZlApiException(
         'An account with this email already exists.',
@@ -176,7 +208,7 @@ class MockSessionRepository implements SessionRepository {
       'kycStatus': KycStatus.notSubmitted.wire,
       'createdAt': DateTime.now().toIso8601String(),
     });
-    if (accountType == AccountType.business) _openBusiness(draft);
+    if (business != null) _openBusiness(draft, business);
     _store.password = draft.password;
     await _openSession();
   }
@@ -299,9 +331,27 @@ class MockSessionRepository implements SessionRepository {
     }
   }
 
-  void _openBusiness(SignupDraft draft) {
-    // TODO(rebuild): the Business sign up collects the business name, until then the owner name stands in
-    _store.business.reset(BusinessProfile(businessName: draft.fullName, email: draft.email.trim()));
+  void _requireBusinessDetails(BusinessSignupDetails? business) {
+    final options = MockBusinessCatalog.signupOptions;
+    final isComplete =
+        business != null &&
+        business.businessName.trim().isNotEmpty &&
+        options.interests.any((option) => option.id == business.primaryInterestId) &&
+        options.referralSources.any((option) => option.id == business.referralSourceId);
+    if (!isComplete) throw const ZlApiException(SessionCopy.businessDetailsIncomplete);
+  }
+
+  void _openBusiness(SignupDraft draft, BusinessSignupDetails business) {
+    _store.business.reset(
+      BusinessProfile(
+        businessName: business.businessName.trim(),
+        email: draft.email.trim(),
+        phoneDialCode: draft.countryDialCode,
+        phone: draft.phone,
+        primaryInterestId: business.primaryInterestId,
+        referralSourceId: business.referralSourceId,
+      ),
+    );
     _ledger.seedBusiness();
   }
 

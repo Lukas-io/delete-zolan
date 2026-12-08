@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/services/zl_push.dart';
@@ -37,13 +36,12 @@ class _SignupNotificationsScreenState extends State<SignupNotificationsScreen> {
     await _showAccountCreated();
   }
 
-  // TODO(design): N17 the Account created sheet button label is not in the design export, it reads Continue
   Future<void> _showAccountCreated() async {
     await showZlSheet<void>(
       context,
-      title: AuthSignupCopy.accountCreatedTitle,
       hasClose: false,
       isDismissible: false,
+      padding: const EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s6, ZlSpace.s4, ZlSpace.s4),
       builder: (sheetContext) => _AccountCreatedBody(onContinue: () => _enterHome(sheetContext)),
     );
   }
@@ -104,6 +102,8 @@ class _SignupNotificationsScreenState extends State<SignupNotificationsScreen> {
 class _AccountCreatedBody extends StatelessWidget {
   const _AccountCreatedBody({required this.onContinue});
 
+  static const String _artAsset = 'assets/images/auth/signup_account_created.png';
+
   final Future<void> Function() onContinue;
 
   @override
@@ -112,11 +112,19 @@ class _AccountCreatedBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(AuthSignupCopy.accountCreatedBody, style: context.type.body.copyWith(color: context.colors.inkMuted)),
+        Image.asset(_artAsset, width: ZlSize.promptArt, height: ZlSize.promptArt),
+        const SizedBox(height: ZlSpace.s6),
+        Text(AuthSignupCopy.accountCreatedTitle, textAlign: TextAlign.center, style: context.type.h5),
+        const SizedBox(height: ZlSpace.s1),
+        Text(
+          AuthSignupCopy.accountCreatedBody,
+          textAlign: TextAlign.center,
+          style: context.type.body.copyWith(color: context.colors.inkMuted),
+        ),
         const SizedBox(height: ZlSpace.s6),
         Obx(
           () => ZlButton(
-            label: Copy.continueLabel,
+            label: AuthSignupCopy.startExploring,
             isLoading: controller.finishState.value == LoadState.loading,
             onPressed: onContinue,
           ),

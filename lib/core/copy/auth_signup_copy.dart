@@ -20,6 +20,15 @@ abstract final class AuthSignupCopy {
   static const String invalidCode = 'Invalid code';
   static const String resendSent = 'A new code is on its way.';
 
+  static const String businessDetailsTitle = 'Business details';
+  static const String businessNameLabel = 'Business Name';
+  static const String businessNamePlaceholder = 'Business Name';
+  static const String middleNameLabel = 'Middle Name';
+  static const String middleNamePlaceholder = 'Middle Name';
+  static const String interestLabel = 'What do you want to do on Zolan?';
+  static const String referralLabel = 'How did you hear about Zolan?';
+  static const String selectPlaceholder = 'Select';
+
   static const String detailsTitle = 'Personal details';
   static const String firstNameLabel = 'First Name';
   static const String firstNamePlaceholder = 'First Name';
@@ -38,8 +47,14 @@ abstract final class AuthSignupCopy {
   static const String ruleMinLength = 'Minimum of 8 characters';
   static const String ruleUppercase = 'Uppercase';
   static const String ruleLowercase = 'Lowercase';
+  static const String ruleLetter = 'Letter';
   static const String ruleNumber = 'Number';
   static const String ruleSymbol = 'Special characters';
+  static const String sentenceUppercase = 'Must include an uppercase letter';
+  static const String sentenceLowercase = 'Must include a lowercase letter';
+  static const String sentenceLetter = 'Must include a letter';
+  static const String sentenceNumber = 'Must include a number';
+  static const String sentenceSymbol = 'Must include a symbol (\$?!,% etc)';
 
   static const String pinTitle = 'Create a new PIN';
   static const String pinSubtitle = 'Create a new 6-digit code';
@@ -57,6 +72,7 @@ abstract final class AuthSignupCopy {
   static const String notificationsSkip = 'Skip now';
 
   static const String accountCreatedTitle = 'Account created successfully';
+  static const String startExploring = 'Start exploring';
   static const String accountCreatedBody = 'You have successfully created your account';
 
   static String otpSubtitle(String email) => 'Enter the 6-digit code that was sent to your $email';

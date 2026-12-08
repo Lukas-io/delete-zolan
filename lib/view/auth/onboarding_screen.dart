@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/onboarding_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/model/account/account_type.dart';
-import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/core/copy/auth_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -13,6 +12,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_segmented.dart';
 import 'package:zolan/view/auth/widgets/onboarding_page.dart';
 import 'package:zolan/view/auth/widgets/onboarding_slide.dart';
 import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
@@ -67,6 +67,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _controller.onPageChanged(index);
   }
 
+  void _selectSide(int index) {
+    final side = index == 0 ? AccountType.individual : AccountType.business;
+    _controller.selectSide(side);
+    _pages.jumpToPage(OnboardingController.firstPage);
+    setState(() => _hasInteracted = false);
+  }
+
   void _hold() {
     _hasInteracted = true;
     _controller.hold();
@@ -80,9 +87,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         await _openEntrySheet(AccountEntryKind.createAccount);
       case OnboardingExit.logIn:
         await _openEntrySheet(AccountEntryKind.logIn);
-      case OnboardingExit.business:
-        _session.accountType.value = AccountType.business;
-        context.push(AuthRoutes.accountType);
     }
   }
 
@@ -126,17 +130,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: EdgeInsets.only(top: media.padding.top, bottom: media.viewPadding.bottom),
               child: Column(
                 children: [
-                  Expanded(
-                    child: PageView.builder(
-                      controller: _pages,
-                      onPageChanged: _onPageChanged,
-                      itemBuilder: (context, index) => OnboardingPage(
-                        slide: OnboardingSlides.all[index % OnboardingSlides.count],
-                        index: index,
-                        pages: _pages,
-                        entersOnOpen: index == OnboardingController.firstPage && !_hasInteracted,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s3, ZlSpace.gutter, 0),
+                    child: Obx(
+                      () => ZlSegmented(
+                        labels: const [AuthOnboardingCopy.personalTab, AuthOnboardingCopy.businessTab],
+                        index: _controller.side.value == AccountType.individual ? 0 : 1,
+                        onChanged: _selectSide,
                       ),
                     ),
+                  ),
+                  Expanded(
+                    child: Obx(() {
+                      final side = _controller.side.value;
+                      final slides = OnboardingSlides.of(side);
+                      return PageView.builder(
+                        controller: _pages,
+                        onPageChanged: _onPageChanged,
+                        itemBuilder: (context, index) => OnboardingPage(
+                          key: ValueKey('${side.name}-$index'),
+                          slide: slides[index % slides.length],
+                          count: slides.length,
+                          index: index,
+                          pages: _pages,
+                          entersOnOpen: index == OnboardingController.firstPage && !_hasInteracted,
+                        ),
+                      );
+                    }),
                   ),
                   const SizedBox(height: ZlSpace.s5),
                   Padding(
@@ -147,7 +167,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       return Column(
                         children: [
                           ZlButton(
-                            label: AuthOnboardingCopy.createAccount,
+                            label: _controller.side.value == AccountType.business
+                                ? AuthOnboardingCopy.openBusiness
+                                : AuthOnboardingCopy.createAccount,
                             isLoading: isBusy && exit == OnboardingExit.createAccount,
                             onPressed: isBusy ? null : () => _finish(OnboardingExit.createAccount),
                           ),
@@ -161,12 +183,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ],
                       );
                     }),
-                  ),
-                  ZlTextLink(
-                    label: AuthOnboardingCopy.switchToBusiness,
-                    onTap: () {
-                      if (!_controller.isBusy) _finish(OnboardingExit.business);
-                    },
                   ),
                   const SizedBox(height: ZlSpace.s4),
                 ],

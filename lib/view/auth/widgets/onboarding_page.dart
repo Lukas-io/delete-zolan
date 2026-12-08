@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_page_dots.dart';
 import 'package:zolan/view/auth/widgets/onboarding_choreo.dart';
 import 'package:zolan/view/auth/widgets/onboarding_slide.dart';
 
@@ -11,18 +12,20 @@ class OnboardingPage extends StatelessWidget {
   const OnboardingPage({
     super.key,
     required this.slide,
+    required this.count,
     required this.index,
     required this.pages,
     required this.entersOnOpen,
   });
 
   final OnboardingSlide slide;
+  final int count;
   final int index;
   final PageController pages;
   final bool entersOnOpen;
 
   static const double _artShare = 0.55;
-  static const double _artGap = 40;
+  static const double _artGap = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +54,20 @@ class OnboardingPage extends StatelessWidget {
                 OnboardingChoreo(
                   pages: pages,
                   index: index,
+                  beat: OnboardingBeat.dots,
+                  child: ZlPageDots(count: count, index: index % count),
+                ),
+                const SizedBox(height: ZlSpace.s3),
+                OnboardingChoreo(
+                  pages: pages,
+                  index: index,
                   beat: OnboardingBeat.title,
                   child: Semantics(
                     header: true,
-                    child: Text(slide.title, textAlign: TextAlign.center, style: context.type.h3),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: slide.titleWidth ?? double.infinity),
+                      child: Text(slide.title, textAlign: TextAlign.center, style: context.type.h3),
+                    ),
                   ).zlEnter(context, index: 2, isActive: entersOnOpen),
                 ),
                 const SizedBox(height: ZlSpace.s1),

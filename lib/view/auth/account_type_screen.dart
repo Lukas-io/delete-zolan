@@ -6,6 +6,7 @@ import 'package:zolan/core/copy/auth_onboarding_copy.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -13,12 +14,19 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
+import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/account/account_type.dart';
 
 class AccountTypeScreen extends StatelessWidget {
   const AccountTypeScreen({super.key});
+
+  void _select(SessionController session, AccountType type) {
+    if (session.accountType.value == type) return;
+    ZlHaptics.selectionChanged();
+    session.accountType.value = type;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,20 +52,32 @@ class AccountTypeScreen extends StatelessWidget {
                 icon: ZlIcons.user,
                 title: AuthOnboardingCopy.individualTitle,
                 body: AuthOnboardingCopy.individualBody,
-                note: AuthOnboardingCopy.individualNote,
+                notes: const [_CardNote(ZlIcons.shield, AuthOnboardingCopy.individualNote)],
                 isSelected: selected == AccountType.individual,
-                onTap: () => session.accountType.value = AccountType.individual,
+                onTap: () => _select(session, AccountType.individual),
               ),
               const SizedBox(height: ZlSpace.s4),
               _AccountTypeCard(
                 icon: ZlIcons.bank,
-                title: AuthOnboardingCopy.businessTitle,
-                body: AuthOnboardingCopy.businessBody,
+                title: selected == AccountType.business
+                    ? AuthOnboardingCopy.businessSelectedTitle
+                    : AuthOnboardingCopy.businessTitle,
+                body: selected == AccountType.business
+                    ? AuthOnboardingCopy.businessSelectedBody
+                    : AuthOnboardingCopy.businessBody,
+                notes: const [
+                  _CardNote(ZlIcons.shield, AuthOnboardingCopy.businessVerificationNote),
+                  _CardNote(ZlIcons.users, AuthOnboardingCopy.businessTeamNote),
+                ],
                 isSelected: selected == AccountType.business,
-                onTap: () => session.accountType.value = AccountType.business,
+                onTap: () => _select(session, AccountType.business),
               ),
               const SizedBox(height: ZlSpace.s6),
-              _Hint(),
+              ZlLinkText(
+                text: AuthOnboardingCopy.pickerHintLead,
+                link: AuthOnboardingCopy.businessTitle,
+                onTap: () => _select(session, AccountType.business),
+              ),
             ],
           ).zlEnter(context);
         }),
@@ -66,20 +86,27 @@ class AccountTypeScreen extends StatelessWidget {
   }
 }
 
+class _CardNote {
+  const _CardNote(this.icon, this.text);
+
+  final ZlIcons icon;
+  final String text;
+}
+
 class _AccountTypeCard extends StatelessWidget {
   const _AccountTypeCard({
     required this.icon,
     required this.title,
     required this.body,
+    required this.notes,
     required this.isSelected,
     required this.onTap,
-    this.note,
   });
 
   final ZlIcons icon;
   final String title;
   final String body;
-  final String? note;
+  final List<_CardNote> notes;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -123,20 +150,12 @@ class _AccountTypeCard extends StatelessWidget {
                   ExcludeSemantics(child: ZlCheckbox(isChecked: isSelected)),
                 ],
               ),
-              if (note != null) ...[
-                const SizedBox(height: ZlSpace.s3),
-                Divider(height: ZlSize.hairline, thickness: ZlSize.hairline, color: c.line),
-                const SizedBox(height: ZlSpace.s3),
-                Row(
-                  children: [
-                    ZlIcon(ZlIcons.shield, size: ZlSize.iconNote, color: c.inkSubtle),
-                    const SizedBox(width: ZlSpace.s2),
-                    Expanded(
-                      child: Text(note!, style: context.type.smallMedium.copyWith(color: c.inkSubtle)),
-                    ),
-                  ],
-                ),
-              ],
+              AnimatedSize(
+                duration: ZlMotion.of(context, ZlMotion.quick),
+                curve: ZlMotion.fadeCurve,
+                alignment: Alignment.topCenter,
+                child: isSelected ? _Notes(notes: notes) : const SizedBox(width: double.infinity),
+              ),
             ],
           ),
         ),
@@ -145,22 +164,30 @@ class _AccountTypeCard extends StatelessWidget {
   }
 }
 
-class _Hint extends StatelessWidget {
+class _Notes extends StatelessWidget {
+  const _Notes({required this.notes});
+
+  final List<_CardNote> notes;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Text.rich(
-      textAlign: TextAlign.center,
-      TextSpan(
-        style: context.type.bodyMedium.copyWith(color: c.inkSubtle),
-        children: [
-          const TextSpan(text: AuthOnboardingCopy.pickerHintLead),
-          TextSpan(
-            text: AuthOnboardingCopy.businessTitle,
-            style: context.type.bodyBold.copyWith(color: c.brandPressed),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: ZlSpace.s3),
+        Divider(height: ZlSize.hairline, thickness: ZlSize.hairline, color: c.line),
+        for (final note in notes) ...[
+          const SizedBox(height: ZlSpace.s3),
+          Row(
+            children: [
+              ZlIcon(note.icon, size: ZlSize.iconNote, color: c.inkSubtle),
+              const SizedBox(width: ZlSpace.s2),
+              Expanded(child: Text(note.text, style: context.type.smallMedium.copyWith(color: c.inkSubtle))),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
 }
