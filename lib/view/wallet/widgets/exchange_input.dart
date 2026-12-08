@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/widgets/zl_amount_fit.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -87,9 +88,8 @@ class _ExchangeInputState extends State<ExchangeInput> {
               hintStyle: valueStyle.copyWith(color: c.inkPlaceholder),
             ),
           )
-        : Text(
-            _hasValue ? widget.displayValue! : '0',
-            maxLines: 1,
+        : ZlRoll(
+            text: _hasValue ? widget.displayValue! : '0',
             style: valueStyle.copyWith(color: _hasValue ? c.ink : c.inkPlaceholder),
           );
     return TextFieldTapRegion(

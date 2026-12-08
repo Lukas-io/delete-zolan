@@ -5,7 +5,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 class ZlRoll extends StatelessWidget {
   const ZlRoll({super.key, required this.text, required this.style, this.maxLines = 1});
 
-  static final RegExp _countPattern = RegExp(r'^[^A-Za-z]*[0-9][^A-Za-z]*[KMB]?$');
+  static final RegExp _amountPattern = RegExp(r'^(|.*?[:\s])([^A-Za-z]*[0-9][^A-Za-z]*[KMB]?)$');
 
   final String text;
   final TextStyle style;
@@ -13,11 +13,13 @@ class ZlRoll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.reducesMotion || !_countPattern.hasMatch(text)) {
+    final match = _amountPattern.firstMatch(text);
+    if (context.reducesMotion || match == null) {
       final plain = Text(text, style: style, maxLines: maxLines);
       return maxLines == 1 ? _fit(plain) : plain;
     }
-    final glyphs = text.characters.toList();
+    final prefix = match.group(1)!;
+    final glyphs = match.group(2)!.characters.toList();
     return Semantics(
       label: text,
       excludeSemantics: true,
@@ -25,6 +27,7 @@ class ZlRoll extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (prefix.isNotEmpty) Text(prefix, style: style, maxLines: 1),
             for (var i = 0; i < glyphs.length; i++)
               _RollGlyph(key: ValueKey(glyphs.length - 1 - i), glyph: glyphs[i], style: style),
           ],

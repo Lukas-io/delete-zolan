@@ -191,7 +191,9 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
                 alignment: Alignment.topCenter,
                 child: SizedBox(
                   height: _stripHeight,
-                  child: Center(child: Text(widget.balance!, style: type.bodyMedium)),
+                  child: Center(
+                    child: ZlRoll(text: widget.balance!, style: type.bodyMedium),
+                  ),
                 ),
               ),
             ),

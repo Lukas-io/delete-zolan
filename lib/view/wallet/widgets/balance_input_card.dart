@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
@@ -22,7 +23,9 @@ class BalanceInputCard extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: ZlSpace.s1),
-                child: Text(balance, textAlign: TextAlign.center, style: context.type.bodyMedium),
+                child: Center(
+                  child: ZlRoll(text: balance, style: context.type.bodyMedium),
+                ),
               ),
               input,
             ],
