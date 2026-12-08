@@ -16,6 +16,7 @@ class PaymentRecipientsController extends GetxController with ZlLoads {
   final RxString query = ''.obs;
   final Rxn<Currency> recipientCurrency = Rxn<Currency>();
   final Rxn<Beneficiary> selected = Rxn<Beneficiary>();
+  final RxSet<String> removing = <String>{}.obs;
 
   bool get hasRecipientCurrencyFilter => recipientCurrencies.length > 1;
 
@@ -60,8 +61,11 @@ class PaymentRecipientsController extends GetxController with ZlLoads {
 
   void select(Beneficiary? beneficiary) => selected.value = beneficiary;
 
+  void beginRemoval(Beneficiary beneficiary) => removing.add(beneficiary.id);
+
   Future<void> remove(Beneficiary beneficiary) async {
     recipients.removeWhere((item) => item.id == beneficiary.id);
+    removing.remove(beneficiary.id);
     try {
       await _service.removeRecipient(beneficiary.id);
     } on Object catch (error) {

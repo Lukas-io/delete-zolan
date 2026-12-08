@@ -58,15 +58,7 @@ class PaymentService {
     return payee.name;
   }
 
-  // TODO(off-design): hidden until the new design includes it
-  // Future<({String id, String name})> readQrCode() async {
-  //   final payee = await _payees.resolve(
-  //     channel: PaymentChannel.alipay,
-  //     payout: PayoutCurrency.cny,
-  //     identifier: '334848383',
-  //   );
-  //   return (id: '334848383', name: payee.name);
-  // }
+  Future<ScannedQr> readQrCode(PaymentChannel channel) => _payees.scanQr(channel);
 
   Future<PaymentResult> submit({
     required PaymentPreview preview,

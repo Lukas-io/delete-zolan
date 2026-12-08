@@ -12,7 +12,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | Scope order | Shared and Personal first, Business later. |
 | Conflicting logic | Delete it. No old and new versions side by side. |
 | PIN on money actions | One small policy decides which actions need the PIN (Payout yes; Convert and Withdraw switchable in one place). |
-| Features the new design does not show | Comment them out (entry points and routes), keep the code: trusted devices, the biometrics toggle in Security, receipt sharing, QR upload for Alipay and WeChat. |
+| Features the new design does not show | Comment them out (entry points and routes), keep the code: trusted devices, the biometrics toggle in Security, receipt sharing, QR upload for Alipay and WeChat (the Send frames draw it again and Share receipt on the success screen, both are back). |
 | States the design does not draw | Do not build them. Record them in "Needed designs" below for the designer. |
 
 ## Phases
@@ -112,6 +112,8 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N56 | Account | Bank account list loading and error states, confirmation before removing | Not drawn. |
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
+| N90 | Send | Flags for Andorra and the euro countries, India, Hong Kong and Senegal: drawn in the Send frames, no flag assets exist yet, the globe stands in (extends N35) | Assets missing. |
+| N91 | Send | Placeholders and labels differ per corridor (Select recipient type, Recipient type, Select bank, Iban) and Euro Account name placeholder reads "Accont name"; the app follows the frames and fixes the typo | Copy inconsistencies. |
 | N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
 | N60 | Send | The Send tab draws a back arrow on its root screen (Who are you sending to?), which has nothing to go back to as a tab; the app hides it | Back on a tab root. |
 | N61 | Send | Where the Payment type sheet opens: Send to new recipient on the list is assumed (China draws it after the currency list, Alipay and WeChat straight after the list) | Overlay frames sit out of order. |

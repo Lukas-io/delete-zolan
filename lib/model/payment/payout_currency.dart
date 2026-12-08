@@ -2,7 +2,7 @@ import 'package:zolan/model/common/currency.dart';
 
 enum PayoutCurrency {
   ngn('NGN', 'Nigerian Naira', '₦', 'Nigeria'),
-  usd('USD', 'United States Dollar', r'$', 'United States'),
+  usd('USD', 'United States Dollar', r'$', 'United States of America'),
   eur('EUR', 'Euro', '€', 'Europe'),
   gbp('GBP', 'British Pound', '£', 'United Kingdom'),
   cny('CNY', 'Chinese Yuan', '¥', 'China'),

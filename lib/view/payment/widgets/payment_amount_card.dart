@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/widgets/zl_amount_fit.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -137,7 +138,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
               hintStyle: amountStyle.copyWith(color: c.control),
             ),
           )
-        : Text(widget.value ?? '0', maxLines: 1, style: amountStyle);
+        : ZlRoll(text: widget.value ?? '0', style: amountStyle);
     final frame = ZlFieldFrame(
       radius: ZlRadius.card,
       isFocused: _focus.hasFocus,
