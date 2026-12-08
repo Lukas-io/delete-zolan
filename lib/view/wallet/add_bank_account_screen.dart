@@ -6,6 +6,7 @@ import 'package:zolan/controller/wallet/bank_account_form_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/core/validation/zl_nuban.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -16,8 +17,10 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
+import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/bank_picker_sheet.dart';
 
 class AddBankAccountScreen extends StatefulWidget {
@@ -29,11 +32,23 @@ class AddBankAccountScreen extends StatefulWidget {
 
 class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoticeListener<AddBankAccountScreen> {
   final BankAccountFormController _form = Get.find<BankAccountFormController>();
+  late final ZlRxText _name = ZlRxText(_form.accountName);
+  late final Worker _landing;
 
   @override
   void initState() {
     super.initState();
     listenForNotices(_form.notice);
+    _landing = ever(_form.accountName, (name) {
+      if (name.isNotEmpty) ZlHaptics.landed();
+    });
+  }
+
+  @override
+  void dispose() {
+    _landing.dispose();
+    _name.dispose();
+    super.dispose();
   }
 
   Future<void> _pickBank() async {
@@ -88,13 +103,19 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoti
             ),
             const SizedBox(height: ZlSpace.s4),
             // TODO(design) N32: add account validation errors (bad number, name does not match the profile, already saved)
-            ZlTextField(
-              label: WithdrawCopy.accountName,
-              placeholder: WithdrawCopy.accountNamePlaceholder,
-              sensitivity: ZlFieldSensitivity.personal,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              onChanged: _form.setAccountName,
+            // TODO(design) N76: account name lookup loading and failure states
+            Obx(
+              () => ZlTextField(
+                label: WithdrawCopy.accountName,
+                placeholder: WithdrawCopy.accountNamePlaceholder,
+                sensitivity: ZlFieldSensitivity.personal,
+                readOnly: true,
+                controller: _name.controller,
+                error: _form.lookupError.value,
+                trailing: _form.isResolvingName.value
+                    ? ZlSpinner(color: context.colors.inkSubtle, size: ZlSize.iconField)
+                    : null,
+              ),
             ),
           ],
         ),

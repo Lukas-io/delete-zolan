@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -12,8 +11,6 @@ import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
-import 'package:zolan/design/motion/zl_step_pager.dart';
-import 'package:zolan/design/motion/zl_step_transition.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -26,10 +23,8 @@ import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-import 'package:zolan/design/widgets/zl_page_dots.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
-import 'package:zolan/design/widgets/zl_segmented.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -51,13 +46,6 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
 
   final WalletController _wallets = Get.find<WalletController>();
   final WalletDetailController _detail = Get.find<WalletDetailController>();
-  final ValueNotifier<PageController?> _activePager = ValueNotifier<PageController?>(null);
-
-  @override
-  void dispose() {
-    _activePager.dispose();
-    super.dispose();
-  }
 
   Future<void> _onAccountTap(Currency currency) async {
     if (_wallets.walletOf(currency).hasAccount) {
@@ -77,90 +65,51 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: const ZlAppBar(),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: Obx(
-              () => ZlSegmented(
-                labels: [for (final group in WalletGroup.values) group.label],
-                index: _detail.group.value.index,
-                onChanged: (index) => _detail.selectGroup(WalletGroup.values[index]),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Obx(() {
-              final state = _wallets.state.value;
-              if (state == LoadState.failed) {
-                return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load, onRefresh: _wallets.load);
-              }
-              final isLoading = _wallets.wallets.isEmpty;
-              return ZlHandoff(
-                value: isLoading,
-                child: isLoading
-                    ? const ZlContentSpinner()
-                    : ZlPullRefresh(onRefresh: _detail.reload, child: _content()),
-              );
-            }),
-          ),
-        ],
-      ),
+      body: Obx(() {
+        if (_wallets.state.value == LoadState.failed) {
+          return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load, onRefresh: _wallets.load);
+        }
+        final isLoading = _wallets.wallets.isEmpty;
+        return ZlHandoff(
+          value: isLoading,
+          child: isLoading ? const ZlContentSpinner() : ZlPullRefresh(onRefresh: _detail.reload, child: _content()),
+        );
+      }),
     ).shielded('wallet_detail');
   }
 
   Widget _content() {
-    return _SwipeAnywhere(pager: _activePager, child: _scrollingContent());
-  }
-
-  Widget _scrollingContent() {
+    final currency = _detail.currency;
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: ZlSpace.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _BalanceSwitcher(detail: _detail, builder: _balancePager).zlEnter(context),
-          const SizedBox(height: ZlSpace.s6),
-          Center(
-            child: Obx(() => ZlPageDots(count: _detail.group.value.currencies.length, index: _detail.page.value)),
-          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: Obx(
+              () => _BalancePage(
+                wallet: _wallets.walletOf(currency),
+                isHidden: _wallets.isBalanceHidden.value,
+                onToggleHidden: _wallets.toggleBalance,
+                onAccountTap: () => _onAccountTap(currency),
+              ),
+            ),
+          ).zlEnter(context),
           const SizedBox(height: ZlSpace.s6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
             child: Padding(
               padding: const EdgeInsets.only(bottom: ZlSpace.s8),
-              child: Obx(() => _actions(_detail.currency, isActive: _wallets.walletOf(_detail.currency).hasAccount)),
+              child: Obx(() => _actions(currency, isActive: _wallets.walletOf(currency).hasAccount)),
             ),
           ).zlEnter(context, index: 1),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-            child: Obx(
-              () => ZlHandoff(value: _detail.currency, sizesToActive: true, child: _transactions(_detail.currency)),
-            ),
+            child: Obx(() => _transactions(currency)),
           ).zlEnter(context, index: 2),
         ],
-      ),
-    );
-  }
-
-  Widget _balancePager(WalletGroup group) {
-    return _BalancePager(
-      key: ValueKey(group),
-      group: group,
-      initialPage: _detail.page.value,
-      onPageChanged: _detail.setPage,
-      activePager: _activePager,
-      pageBuilder: (currency) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-        child: Obx(
-          () => _BalancePage(
-            wallet: _wallets.walletOf(currency),
-            isHidden: _wallets.isBalanceHidden.value,
-            onToggleHidden: _wallets.toggleBalance,
-            onAccountTap: () => _onAccountTap(currency),
-          ),
-        ),
       ),
     );
   }
@@ -231,114 +180,6 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
   }
 }
 
-class _BalanceSwitcher extends StatelessWidget {
-  const _BalanceSwitcher({required this.detail, required this.builder});
-
-  final WalletDetailController detail;
-  final Widget Function(WalletGroup group) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: _BalancePager.height,
-      child: Obx(() {
-        final group = detail.group.value;
-        return ZlStepPager(
-          index: group.index,
-          turn: ZlPageTurn.gentle,
-          child: KeyedSubtree(key: ValueKey(group), child: builder(group)),
-        );
-      }),
-    );
-  }
-}
-
-class _BalancePager extends StatefulWidget {
-  const _BalancePager({
-    super.key,
-    required this.group,
-    required this.initialPage,
-    required this.onPageChanged,
-    required this.activePager,
-    required this.pageBuilder,
-  });
-
-  static const double height = 124;
-  static const double flagSize = 32;
-
-  final WalletGroup group;
-  final int initialPage;
-  final ValueChanged<int> onPageChanged;
-  final ValueNotifier<PageController?> activePager;
-  final Widget Function(Currency currency) pageBuilder;
-
-  @override
-  State<_BalancePager> createState() => _BalancePagerState();
-}
-
-class _BalancePagerState extends State<_BalancePager> {
-  late final PageController _controller = PageController(initialPage: widget.initialPage);
-
-  @override
-  void initState() {
-    super.initState();
-    widget.activePager.value = _controller;
-  }
-
-  @override
-  void dispose() {
-    if (widget.activePager.value == _controller) widget.activePager.value = null;
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final currencies = widget.group.currencies;
-    return SizedBox(
-      height: _BalancePager.height,
-      child: PageView.builder(
-        controller: _controller,
-        itemCount: currencies.length,
-        onPageChanged: widget.onPageChanged,
-        itemBuilder: (context, index) =>
-            ZlStepPage(controller: _controller, index: index, child: widget.pageBuilder(currencies[index])),
-      ),
-    );
-  }
-}
-
-class _SwipeAnywhere extends StatefulWidget {
-  const _SwipeAnywhere({required this.pager, required this.child});
-
-  final ValueNotifier<PageController?> pager;
-  final Widget child;
-
-  @override
-  State<_SwipeAnywhere> createState() => _SwipeAnywhereState();
-}
-
-class _SwipeAnywhereState extends State<_SwipeAnywhere> {
-  Drag? _drag;
-
-  void _start(DragStartDetails details) {
-    final pager = widget.pager.value;
-    if (pager == null || !pager.hasClients) return;
-    _drag = pager.position.drag(details, () => _drag = null);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onHorizontalDragStart: _start,
-      onHorizontalDragUpdate: (details) => _drag?.update(details),
-      onHorizontalDragEnd: (details) => _drag?.end(details),
-      onHorizontalDragCancel: () => _drag?.cancel(),
-      child: widget.child,
-    );
-  }
-}
-
 class _BalancePage extends StatelessWidget {
   const _BalancePage({
     required this.wallet,
@@ -346,6 +187,8 @@ class _BalancePage extends StatelessWidget {
     required this.onToggleHidden,
     required this.onAccountTap,
   });
+
+  static const double flagSize = 32;
 
   final Wallet wallet;
   final bool isHidden;
@@ -368,7 +211,7 @@ class _BalancePage extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ZlFlag.currency(wallet.currency, size: _BalancePager.flagSize),
+            ZlFlag.currency(wallet.currency, size: _BalancePage.flagSize),
             const SizedBox(width: ZlSpace.s2),
             Text(WalletCopy.balanceOf(wallet.currency), style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
             const SizedBox(width: ZlSpace.s2),

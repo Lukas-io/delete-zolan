@@ -51,6 +51,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> with ZlNo
                   value: profile.address?.line ?? AccountCopy.notSet,
                   onTap: () => context.push(AccountRoutes.editAddress),
                 ),
+                // TODO(design): N141 Country draws a chevron, destination unknown
                 ZlDetailRow(label: AccountCopy.country, value: profile.countryName, showsDivider: true),
               ],
             ),

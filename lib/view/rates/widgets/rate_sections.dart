@@ -4,7 +4,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
 
 class RateSections extends StatelessWidget {
   const RateSections({super.key, required this.sections, required this.onTap});

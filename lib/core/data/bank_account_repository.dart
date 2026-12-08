@@ -1,4 +1,7 @@
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/payee_repository.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
@@ -7,6 +10,8 @@ abstract interface class BankAccountRepository {
   Future<List<BankAccount>> list();
 
   Future<List<String>> banks();
+
+  Future<String> resolveName({required String accountNumber, required String bankName});
 
   Future<BankAccount> add({required String accountNumber, required String bankName, required String accountName});
 
@@ -41,6 +46,17 @@ class MockBankAccountRepository implements BankAccountRepository {
     // TODO(api): GET /transfer/institutions?country_iso_code=NG, GET /kora/banks answers 500 (BACKEND-MAP E2)
     await MockLatency.wait(MockCall.list);
     return _banks;
+  }
+
+  @override
+  Future<String> resolveName({required String accountNumber, required String bankName}) async {
+    // TODO(api): GAPS S23 account name lookup for a saved bank account, POST /kora/banks/resolve is the nearest
+    await MockLatency.wait();
+    return MockPayeeRepository.evaluate(
+      channel: PaymentChannel.bank,
+      payout: PayoutCurrency.ngn,
+      identifier: accountNumber,
+    ).name;
   }
 
   @override

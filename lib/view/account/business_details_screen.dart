@@ -67,6 +67,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> with ZlNo
                   value: _business.address.value?.line ?? AccountCopy.notSet,
                   onTap: () => context.push(AccountRoutes.editAddress),
                 ),
+                // TODO(design): N141 Country draws a chevron, destination unknown
                 ZlDetailRow(label: AccountCopy.country, value: user.countryName, showsDivider: true),
               ],
             ),

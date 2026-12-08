@@ -11,7 +11,11 @@ abstract final class PaymentRoutes {
   static const String failed = '/payment/:channel/failed';
 
   static String currencyOf(String channelCode) => _of(currency, channelCode);
-  static String recipientDetailsOf(String channelCode) => _of(recipientDetails, channelCode);
+  static const String payoutParam = 'payout';
+
+  static String recipientDetailsOf(String channelCode, {String? payoutCode}) {
+    return ZlPath.withQuery(_of(recipientDetails, channelCode), {payoutParam: payoutCode});
+  }
   static String amountOf(String channelCode) => _of(amount, channelCode);
   static String reviewOf(String channelCode) => _of(review, channelCode);
   static String pinOf(String channelCode) => _of(pin, channelCode);

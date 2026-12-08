@@ -11,8 +11,8 @@ import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
 class RecipientFormController extends GetxController with ZlLoads {
-  RecipientFormController(this._service, this.channel)
-    : payout = (channel == PaymentChannel.bank ? PayoutCurrency.ngn : PayoutCurrency.cny).obs;
+  RecipientFormController(this._service, this.channel, {PayoutCurrency? payout})
+    : payout = (payout ?? (channel == PaymentChannel.bank ? PayoutCurrency.ngn : PayoutCurrency.cny)).obs;
 
   static const Duration _typingPause = Duration(milliseconds: 350);
   static const int lookupDigits = 10;

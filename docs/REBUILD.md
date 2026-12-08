@@ -75,7 +75,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N19 | Home | KYC card in review and failed states | Only the not started card is drawn. |
 | N20 | Home | Icon for the Rewards chip | A coins glyph stands in. |
 | N21 | Home | Promo banner autoplay and what a tap does | Banner variants are drawn, behaviour is not. |
-| N22 | Wallet | Select Network sheet: Base and Sui added to the model and served by the mock (resolved 2026-12-08). Still needed: network icons as exported assets (the frame draws them) | The icons are only vector symbols in the file. |
+| N22 | Wallet | Select Network sheet: Base and Sui added to the model and served by the mock (resolved 2026-12-08). Network icons are exported SVG assets and built (2026-12-08) | Resolved. |
 | N23 | Wallet | Resolved 2026-12-08: deposit info values and the address per network come from the mock (GAPS S35); changing the network loads that network address | Values were fixed in copy. |
 | N24 | Add money | Resolved 2026-12-08: "I have paid" is drawn again and built (closes the sheet and refreshes balances). Still needed: loading and error states for the bank account | The frame draws "I have paid". |
 | N25 | Wallet | Wallets list screen is drawn and built (resolved 2026-12-08). Still needed: address creation loading state | Not drawn. |
@@ -121,6 +121,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N103 | Transactions | Type filter drawn with All type, Conversion, Withdrawal, Funding only, so Send transfers cannot be filtered | Send types are missing. |
 | N104 | Withdraw | Fee row and loading state of the arrival time | Only To and Arrives are drawn. |
 | N105 | Convert | Success copy: "suucessful" and "sent to the recipient's bank account" on both Convert and Convert crypto (app keeps its own wording) | Copy defect. |
+| N150 | Rates | List titles mix codes and countries (USD, United Kingdom, Canada with the UAE flag, NGN, Kenya); the app shows country names with the right flags | Inconsistent frame. |
 | N60 | Send | The Send tab draws a back arrow on its root screen (Who are you sending to?), which has nothing to go back to as a tab; the app hides it | Back on a tab root. |
 | N61 | Send | Where the Payment type sheet opens: Send to new recipient on the list is assumed (China draws it after the currency list, Alipay and WeChat straight after the list) | Overlay frames sit out of order. |
 | N62 | Send | Corridor, bank, network, country and state lists, fees and limits come from the mock catalog (GAPS S17), the drawn sheets show only a few rows | Full lists unknown. |
@@ -138,6 +139,9 @@ States and screens the app needs that the new design does not draw. Not built; l
 
 | N120 | Business gate | "Verify your account / complete our kyc process" (frames 3776:126106 and 3833:135055, greeting Hi, Ebube) is Personal copy. A Business user is sent to KYB; a notice sheet titled "Verify your business" stands in. Also the Business Home KYC leftover card in frame 3776:128207 ("Complete your KYC", no Rewards chip) | Personal leftovers inside the Business frames. |
 | N121 | Business Home | KYB card failed state, and the Verification completed moment on Home when KYB turns verified (the sheet is drawn at 3788:49894 in KYB) | Only the not started card is drawn. |
+| N160 | Wallet | Wallet detail is drawn without the Cash/Stablecoin tabs and pager dots in every foreground frame (Personal and Business), while the blurred backgrounds behind the account details sheets still show the tabbed version. Built without tabs, one wallet per screen, opened from Home or the Wallets list | Two versions in the file, confirm the untabbed one. |
+| N161 | Business Send | The bank transfer success mark is a flat blue badge on Business and a cyan gradient on Personal (built per side); the Business frames also keep the leftover subtitle "Create your account to save your business profile..." under every step title (not shown) | Art differs, copy leftover. |
+| N162 | Transactions | The filtered result frame shows a CNY chip although the Currency list has no CNY, and red amounts with a plus sign (Funding, pending) | Chips and signs do not follow the filter sheet. |
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
 | N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
@@ -147,7 +151,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N142 | Account | Account landing frames end at Log out: Delete account lives only on the details screens; Business Contact details show a Next of Kin row that the Business frames do not explain (Business owner or the business) | Next of Kin edits the signed in owner. |
 | N74 | Auth | Create password draws rule chips, while the brief says the list was removed | Chips built as drawn, rules served by the mock. |
 | N75 | Account | Notification channels: charge details and failure state | Toggle settles, failure shows a notice and reverts. |
-| N76 | Account | Add bank account with account name lookup (name is typed today) | Not changed, owned by Wallet (N32). |
+| N76 | Account | Add bank account: the account name now comes from a lookup through the mock (2026-12-08). Still needed: loading and failure states of the lookup | Lookup state not drawn. |
 | N80 | KYC | Account verification cards for Not verified, Rejected (with a reason) and Locked levels | Only Verified and Under review are drawn. |
 
 Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the recipient list (All, flag chips, More sheet with Remove), Send to new recipient opens the Payment type sheet (Bank Account, Alipay, WeChat), then the currency list for Bank Account. China, Alipay and WeChat run on to amount, review, PIN, success and failure as drawn. US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong and Stablecoin are drawn only down to the recipient form and its sheets, so N7 and N36 stay open (the app continues them through the same amount, review and PIN steps). N34, N37 and N38 are unchanged by the new frames. N39 is resolved for entry (the Payment type sheet plus the currency list picks the corridor); Mobile money and Ghana still have no own landing frame, they follow the picked currency.
@@ -159,7 +163,7 @@ Add to this table whenever a build step finds a missing state. Do not invent the
 All Personal flows pass on the iOS simulator (mock data). Open items noticed but not changed:
 
 - [x] Multi-select sheets in the KYC questionnaire close only by the X: the latest design draws the X only, kept.
-- [ ] "Account name" in Add bank account is typed by hand; it should come from a name lookup like Payout does.
+- [x] "Account name" in Add bank account now comes from a name lookup (2026-12-08).
 - [x] The stablecoin address now changes with the network (mock derives one address per network).
 - [ ] The mock persona's name differs between wallet account details and Account (two seeds in the mock layer).
 - [x] After the KYC questionnaire, Home went straight to verified: submitting now puts the level in review and the mock decides after a delay.

@@ -3,17 +3,20 @@ import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/data/rates_repository.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/exchange_rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
+import 'package:zolan/model/rates/rate_payout_option.dart';
 
 class RatesController extends GetxController with ZlLoads {
   RatesController(this._rates);
 
   static const String _defaultPayCode = 'NGN';
   static const String _fallbackPayCode = 'USD';
-  static const String _comingSoonCode = 'KES';
   static const int _recentLimit = 3;
 
   final RatesRepository _rates;
@@ -21,13 +24,14 @@ class RatesController extends GetxController with ZlLoads {
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<RateCurrency> currencies = <RateCurrency>[].obs;
   final Rxn<RateRegion> region = Rxn<RateRegion>();
-  final RxString query = ''.obs;
   // TODO(suggest): persist recent currencies, they are mock and in memory only
   final RxList<String> recentCodes = <String>['CNY', 'USD', 'GHS'].obs;
 
   final Rxn<RateCurrency> pay = Rxn<RateCurrency>();
   final Rxn<RateCurrency> receive = Rxn<RateCurrency>();
   final Rxn<ExchangeRate> rate = Rxn<ExchangeRate>();
+  final RxList<RatePayoutOption> payoutOptions = <RatePayoutOption>[].obs;
+  final Rxn<RatePayoutOption> payout = Rxn<RatePayoutOption>();
   final RxString payText = ''.obs;
   final RxString receiveText = ''.obs;
   final RxBool isJoining = false.obs;
@@ -52,13 +56,15 @@ class RatesController extends GetxController with ZlLoads {
         if (currency.code == code) currency,
   ];
 
-  bool get isComingSoon => receive.value?.code == _comingSoonCode;
+  bool get isComingSoon => !(receive.value?.isLive ?? true);
 
   double get payAmount => ZlAmountEntry.toDouble(payText.value);
 
-  double get fee => 0;
+  double get fee => rate.value?.feeFor(payAmount) ?? 0;
 
-  bool get canSend => rate.value != null && payAmount > 0 && !isComingSoon;
+  double get amountWeSend => (payAmount - fee).clamp(0, double.infinity);
+
+  bool get canSend => rate.value != null && payAmount > 0 && payout.value != null && !isComingSoon;
 
   Future<void> load({bool force = false}) async {
     if (state.value == LoadState.loading) return;
@@ -79,8 +85,6 @@ class RatesController extends GetxController with ZlLoads {
 
   void pickRegion(RateRegion? next) => region.value = next;
 
-  void setQuery(String text) => query.value = text;
-
   Future<void> openCalculator(String code) async {
     await load();
     final target = _byCode(code);
@@ -88,7 +92,6 @@ class RatesController extends GetxController with ZlLoads {
     pay.value ??= _byCode(_defaultPayCode);
     payText.value = '';
     receiveText.value = '';
-    hasJoined.value = false;
     await selectReceive(target);
   }
 
@@ -98,8 +101,10 @@ class RatesController extends GetxController with ZlLoads {
     if (next.code == current.code) pay.value = receive.value ?? _byCode(_fallbackPayCode);
     receive.value = next;
     _remember(next.code);
-    await _refreshRate();
+    await Future.wait([_refreshRate(), _refreshPayoutOptions(next), _refreshWaitlist(next)]);
   }
+
+  void selectPayout(RatePayoutOption option) => payout.value = option;
 
   void setPayText(String text) {
     payText.value = text;
@@ -118,13 +123,20 @@ class RatesController extends GetxController with ZlLoads {
   }
 
   Future<void> joinWaitlist() async {
-    if (isJoining.value || hasJoined.value) return;
+    final target = receive.value;
+    if (target == null || isJoining.value || hasJoined.value) return;
     isJoining.value = true;
-    // TODO(api): draft 45, there is no waitlist endpoint, this only mock-succeeds
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    isJoining.value = false;
-    hasJoined.value = true;
-    ZlToast.success(RatesCopy.waitlistJoined);
+    try {
+      await _rates.joinWaitlist(target);
+      hasJoined.value = true;
+      ZlHaptics.success();
+      ZlToast.success(RatesCopy.waitlistJoined);
+    } on ZlApiException catch (error) {
+      ZlHaptics.error();
+      ZlToast.error(error.message);
+    } finally {
+      isJoining.value = false;
+    }
   }
 
   Future<void> _refreshRate() async {
@@ -132,10 +144,37 @@ class RatesController extends GetxController with ZlLoads {
     final to = pay.value;
     if (from == null || to == null) return;
     rate.value = null;
-    final fetched = await _rates.getRate(from: from, to: to);
-    if (receive.value != from || pay.value != to) return;
-    rate.value = fetched;
-    setPayText(payText.value);
+    try {
+      final fetched = await _rates.getRate(from: from, to: to);
+      if (receive.value != from || pay.value != to) return;
+      rate.value = fetched;
+      setPayText(payText.value);
+    } on ZlApiException catch (error) {
+      ZlToast.error(error.message);
+    }
+  }
+
+  Future<void> _refreshPayoutOptions(RateCurrency target) async {
+    payout.value = null;
+    payoutOptions.clear();
+    try {
+      final options = await _rates.getPayoutOptions(target);
+      if (receive.value != target) return;
+      payoutOptions.assignAll(options);
+    } on ZlApiException catch (error) {
+      ZlToast.error(error.message);
+    }
+  }
+
+  Future<void> _refreshWaitlist(RateCurrency target) async {
+    hasJoined.value = false;
+    if (target.isLive) return;
+    try {
+      final joined = await _rates.isOnWaitlist(target);
+      if (receive.value == target) hasJoined.value = joined;
+    } on ZlApiException catch (error) {
+      ZlToast.error(error.message);
+    }
   }
 
   void _remember(String code) {

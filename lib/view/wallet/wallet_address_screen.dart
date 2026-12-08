@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -45,6 +46,7 @@ class WalletAddressScreen extends StatelessWidget {
             for (var i = 0; i < info.networks.length; i++)
               ZlRadioRow(
                 label: info.networks[i].name,
+                leading: SvgPicture.asset(info.networks[i].iconAsset, width: ZlSize.iconBar, height: ZlSize.iconBar),
                 isSelected: info.networks[i] == info.network,
                 showsDivider: i < info.networks.length - 1,
                 onTap: () {
@@ -127,7 +129,11 @@ class _Content extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ZlSpace.s6),
-        ZlSelectField(value: deposit.network.name, onTap: onPickNetwork),
+        ZlSelectField(
+          value: deposit.network.name,
+          leading: SvgPicture.asset(deposit.network.iconAsset, width: ZlSize.iconField, height: ZlSize.iconField),
+          onTap: onPickNetwork,
+        ),
         const SizedBox(height: ZlSpace.s4),
         ZlDetailCard(
           rows: [
