@@ -7,7 +7,7 @@ import 'package:zolan/design/widgets/zl_amount_fit.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
 
 class RateAmountCard extends StatefulWidget {
   const RateAmountCard({

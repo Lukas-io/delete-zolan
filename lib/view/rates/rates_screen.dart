@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/router/rates_routes.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -12,7 +13,7 @@ import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
 import 'package:zolan/view/rates/widgets/rate_sections.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +33,12 @@ class _RatesScreenState extends State<RatesScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _rates.load());
+  }
+
+  void _pickRegion(RateRegion? region) {
+    if (region == _rates.region.value) return;
+    ZlHaptics.selectionChanged();
+    _rates.pickRegion(region);
   }
 
   void _open(RateCurrency currency) => context.push(RatesRoutes.calculatorOf(currency.code));
@@ -71,14 +78,14 @@ class _RatesScreenState extends State<RatesScreen> {
             ZlChip(
               label: RatesCopy.all,
               style: selected == null ? ZlChipStyle.active : ZlChipStyle.outlined,
-              onTap: () => _rates.pickRegion(null),
+              onTap: () => _pickRegion(null),
             ),
             for (final region in RateRegion.values) ...[
               const SizedBox(width: ZlSpace.s2h),
               ZlChip(
                 label: RateSections.titleOf(region),
                 style: selected == region ? ZlChipStyle.active : ZlChipStyle.outlined,
-                onTap: () => _rates.pickRegion(region),
+                onTap: () => _pickRegion(region),
               ),
             ],
           ],

@@ -10,7 +10,7 @@ import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
 import 'package:zolan/view/rates/widgets/rate_sections.dart';
 
 Future<RateCurrency?> showRateCurrencySheet(BuildContext context) {
