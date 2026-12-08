@@ -114,10 +114,16 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
               const SizedBox(height: ZlSpace.s4),
               _RateRow(
                 label: context.strings.convertTodaysRate,
-                value: hasQuote ? ZlFormat.inverseRate(from, to, quote!.rate) : context.strings.convertNoRate,
+                value: hasQuote ? ZlFormat.inverseRateLine(from, to, quote!.rate) : context.strings.convertNoRate,
               ),
-              _RateRow(label: context.strings.convertFees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
-              _RateRow(label: context.strings.convertAmountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
+              _RateRow(
+                label: context.strings.convertFees,
+                value: ZlFormat.equalsValue('${from.symbol}${ZlFormat.amount(fee)}'),
+              ),
+              _RateRow(
+                label: context.strings.convertAmountWeSend,
+                value: ZlFormat.equalsValue('${from.symbol}${ZlFormat.amount(send)}'),
+              ),
               const SizedBox(height: ZlSpace.s4),
               ExchangeInput(
                 label: context.strings.convertAmountToReceive,

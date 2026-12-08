@@ -1906,7 +1906,7 @@ class ZlStringsEn extends ZlStrings {
   String get ratesAsia => 'Asia';
 
   @override
-  String get ratesRecipientsGet => 'Recipients gets';
+  String get ratesRecipientsGet => 'Recipient gets';
 
   @override
   String get ratesYouPay => 'You pay';
@@ -2759,11 +2759,6 @@ class ZlStringsEn extends ZlStrings {
   }
 
   @override
-  String paymentBalance(String amount) {
-    return 'Balance:$amount';
-  }
-
-  @override
   String paymentRecipientGets(String name) {
     return '$name gets';
   }
@@ -2891,11 +2886,6 @@ class ZlStringsEn extends ZlStrings {
   @override
   String ratesPair(String pay, String receive) {
     return '$pay/$receive';
-  }
-
-  @override
-  String ratesRateLine(String receiveSymbol, String paySymbol, String rate) {
-    return '${receiveSymbol}1 = $paySymbol$rate';
   }
 
   @override

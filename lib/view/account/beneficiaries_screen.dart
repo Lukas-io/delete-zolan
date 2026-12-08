@@ -22,6 +22,7 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/core/l10n/zl_recipient_labels.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
@@ -156,7 +157,7 @@ class _BeneficiaryRow extends StatelessWidget {
                       style: context.type.bodyMedium,
                     ),
                     Text(
-                      context.strings.beneficiaryListDetail(beneficiary),
+                      context.strings.recipientShortSubtitle(PaymentRecipient.fromBeneficiary(beneficiary)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.type.body.copyWith(color: c.inkMuted),

@@ -80,10 +80,15 @@ abstract final class ZlFormat {
 
   static String symbolAmount(Money value) => '${value.currency.symbol}${wholeOrFraction(value.amount)}';
 
-  static String inverseRate(Currency from, Currency to, double rate) {
-    final perUnit = rate == 0 ? 0.0 : 1 / rate;
-    return '${to.symbol}1 = ${from.symbol}${amount(perUnit)}';
+  static String rateLine(String unitSymbol, String quoteSymbol, double rate) {
+    return '${unitSymbol}1 = $quoteSymbol${ZlFormat.rate(rate)}';
   }
+
+  static String inverseRateLine(Currency from, Currency to, double rate) {
+    return rateLine(to.symbol, from.symbol, rate == 0 ? 0.0 : 1 / rate);
+  }
+
+  static String equalsValue(String value) => '= $value';
 
   static String maskedAccount(String number, {int visible = 4}) {
     final digits = number.replaceAll(RegExp(r'\s'), '');

@@ -5,6 +5,7 @@ import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/services/zl_flow_origin.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
@@ -21,7 +22,7 @@ class ConvertSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void finish() => ZlNav.go(context, HomeRoutes.home);
+    void finish() => ZlNav.go(context, ZlFlowOrigin.takeOr(HomeRoutes.home));
     final convert = Get.find<ConvertController>();
     final isProcessing = convert.isProcessing.value;
 

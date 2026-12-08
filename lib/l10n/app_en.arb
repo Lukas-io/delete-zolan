@@ -611,7 +611,7 @@
   "ratesGlobal": "Global",
   "ratesAfrica": "Africa",
   "ratesAsia": "Asia",
-  "ratesRecipientsGet": "Recipients gets",
+  "ratesRecipientsGet": "Recipient gets",
   "ratesYouPay": "You pay",
   "ratesPayout": "Payout",
   "ratesPayoutPlaceholder": "Select",
@@ -1024,14 +1024,6 @@
       }
     }
   },
-  "paymentBalance": "Balance:{amount}",
-  "@paymentBalance": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "paymentRecipientGets": "{name} gets",
   "@paymentRecipientGets": {
     "placeholders": {
@@ -1143,20 +1135,6 @@
         "type": "String"
       },
       "receive": {
-        "type": "String"
-      }
-    }
-  },
-  "ratesRateLine": "{receiveSymbol}1 = {paySymbol}{rate}",
-  "@ratesRateLine": {
-    "placeholders": {
-      "receiveSymbol": {
-        "type": "String"
-      },
-      "paySymbol": {
-        "type": "String"
-      },
-      "rate": {
         "type": "String"
       }
     }

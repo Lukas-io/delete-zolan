@@ -95,11 +95,9 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
 
   Widget _calculator(RateCurrency pay, RateCurrency receive) {
     final rate = _rates.rate.value;
-    final rateText = rate == null
-        ? null
-        : context.strings.ratesRateLine(receive.symbol, pay.symbol, ZlFormat.rate(rate.rate));
-    final fee = '=${pay.symbol}${ZlFormat.amount(_rates.fee)}';
-    final send = '=${pay.symbol}${ZlFormat.amount(_rates.amountWeSend)}';
+    final rateText = rate == null ? null : ZlFormat.rateLine(receive.symbol, pay.symbol, rate.rate);
+    final fee = ZlFormat.equalsValue('${pay.symbol}${ZlFormat.amount(_rates.fee)}');
+    final send = ZlFormat.equalsValue('${pay.symbol}${ZlFormat.amount(_rates.amountWeSend)}');
     // TODO(design) N50: rate loading and error state, and the pay currency picker (the chip is drawn with a chevron)
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),

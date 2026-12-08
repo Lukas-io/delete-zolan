@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/services/zl_deferred_press.dart';
@@ -81,7 +82,7 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
             controller: _amount.controller,
             autofocus: true,
             onChanged: _payment.setAmountText,
-            balance: context.strings.paymentBalance(
+            balance: context.strings.convertBalanceLine(
               PaymentFormat.withSymbol(send.symbol, _payment.balance.amount, trimmed: true),
             ),
             error: _payment.isInsufficient ? context.strings.paymentInsufficientBalance : _payment.amountError,
@@ -101,17 +102,17 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
                 label: context.strings.paymentTodaysRate,
                 value: units == null
                     ? context.strings.paymentNoRate
-                    : '${payout.symbol}1 = ${PaymentFormat.withSymbol(send.symbol, units, trimmed: true)}',
+                    : ZlFormat.rateLine(payout.symbol, send.symbol, units),
               ),
               PaymentInfoRow(
                 isInk: true,
                 label: context.strings.paymentFees,
-                value: '=${PaymentFormat.withSymbol(send.symbol, _payment.fee.value)}',
+                value: ZlFormat.equalsValue(PaymentFormat.withSymbol(send.symbol, _payment.fee.value)),
               ),
               PaymentInfoRow(
                 isInk: true,
                 label: context.strings.paymentAmountWeSend,
-                value: '=${PaymentFormat.withSymbol(send.symbol, amount)}',
+                value: ZlFormat.equalsValue(PaymentFormat.withSymbol(send.symbol, amount)),
               ),
             ],
           );

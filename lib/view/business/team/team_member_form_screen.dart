@@ -197,13 +197,11 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
             _spaced(
               ValueListenableBuilder<String?>(
                 valueListenable: _genderId,
-                builder: (context, genderId, _) => Obx(
-                  () => ZlSelectField(
-                    label: context.strings.teamGender,
-                    value: genderId == null ? null : _team.genderLabel(genderId),
-                    placeholder: context.strings.teamGender,
-                    onTap: _pickGender,
-                  ),
+                builder: (context, genderId, _) => ZlSelectField(
+                  label: context.strings.teamGender,
+                  value: genderId == null ? null : _team.genderLabel(genderId),
+                  placeholder: context.strings.teamGender,
+                  onTap: _pickGender,
                 ),
               ),
             ),

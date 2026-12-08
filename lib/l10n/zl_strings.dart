@@ -3762,7 +3762,7 @@ abstract class ZlStrings {
   /// No description provided for @ratesRecipientsGet.
   ///
   /// In en, this message translates to:
-  /// **'Recipients gets'**
+  /// **'Recipient gets'**
   String get ratesRecipientsGet;
 
   /// No description provided for @ratesYouPay.
@@ -5151,12 +5151,6 @@ abstract class ZlStrings {
   /// **'{group, select, popular{Popular Currency} stablecoin{Stablecoin} global{Global} asia{Asia} other{Africa}}'**
   String paymentGroupTitle(String group);
 
-  /// No description provided for @paymentBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance:{amount}'**
-  String paymentBalance(String amount);
-
   /// No description provided for @paymentRecipientGets.
   ///
   /// In en, this message translates to:
@@ -5240,12 +5234,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'{pay}/{receive}'**
   String ratesPair(String pay, String receive);
-
-  /// No description provided for @ratesRateLine.
-  ///
-  /// In en, this message translates to:
-  /// **'{receiveSymbol}1 = {paySymbol}{rate}'**
-  String ratesRateLine(String receiveSymbol, String paySymbol, String rate);
 
   /// No description provided for @referralHeroTitle.
   ///
