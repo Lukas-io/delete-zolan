@@ -34,10 +34,9 @@ import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
-import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
-import 'package:zolan/view/wallet/widgets/account_created_sheet.dart';
+import 'package:zolan/view/wallet/widgets/wallet_request.dart';
 import 'package:zolan/view/wallet/widgets/wallet_transaction_row.dart';
 
 class WalletDetailScreen extends StatefulWidget {
@@ -65,11 +64,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       context.push(_detailsRoute(currency));
       return;
     }
-    if (currency.isStablecoin) return _createStablecoinAddress(currency);
-    final created = await ZlMoneyNav.startGetAccount(context, currency);
-    if (created == true && mounted) {
-      await showWalletAccountCreatedSheet(context, body: WalletCopy.accountCreatedBody(currency));
-    }
+    await requestWallet(context, _wallets, currency);
   }
 
   String _detailsRoute(Currency currency) {
@@ -78,17 +73,10 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
         : WalletRoutes.accountDetailsOf(currency.code);
   }
 
-  Future<void> _createStablecoinAddress(Currency currency) async {
-    final isAllowed = await ZlMoneyNav.allows(context, GuardedAction.createAccount);
-    if (!isAllowed || !mounted) return;
-    await _wallets.createAccount(currency);
-    if (mounted) await showWalletAccountCreatedSheet(context, body: WalletCopy.addressCreatedBody(currency));
-  }
-
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: WalletCopy.walletsTitle),
+      appBar: const ZlAppBar(),
       body: Column(
         children: [
           Padding(
@@ -187,7 +175,6 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           isDimmed: !isActive,
           onTap: isActive ? () => ZlMoneyNav.startSend(context) : () => _onAccountTap(currency),
         ),
-        // TODO(design) N33: Withdraw on the Stablecoin wallets, the drawn action row is the Cash one
         if (currency.isFiat)
           ZlActionButton(
             icon: ZlIcons.minus,

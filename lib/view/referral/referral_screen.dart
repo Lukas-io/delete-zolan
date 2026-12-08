@@ -102,7 +102,7 @@ class _Hero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            ReferralCopy.heroTitle,
+            ReferralCopy.heroTitle(ZlFormat.symbolAmount(summary.maxReward)),
             textAlign: TextAlign.center,
             style: context.type.h4.copyWith(color: c.onBrand),
           ),

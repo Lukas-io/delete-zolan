@@ -27,10 +27,11 @@ Future<void> shareText(String text, {Rect? origin}) {
 }
 
 class BankDetailsBody extends StatelessWidget {
-  const BankDetailsBody({super.key, required this.fields, required this.onShare});
+  const BankDetailsBody({super.key, required this.fields, required this.actionLabel, required this.onAction});
 
   final List<AccountField> fields;
-  final ValueChanged<Rect?> onShare;
+  final String actionLabel;
+  final ValueChanged<Rect?> onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +54,8 @@ class BankDetailsBody extends StatelessWidget {
         const SizedBox(height: ZlSpace.s4),
         Builder(
           builder: (buttonContext) => ZlButton(
-            label: WalletCopy.shareDetails,
-            onPressed: () => onShare(zlShareOriginOf(buttonContext)),
+            label: actionLabel,
+            onPressed: () => onAction(zlShareOriginOf(buttonContext)),
             variant: ZlButtonVariant.secondary,
           ),
         ),

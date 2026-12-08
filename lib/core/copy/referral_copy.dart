@@ -1,5 +1,5 @@
 abstract final class ReferralCopy {
-  static const String heroTitle = 'Invite your friends & earn up to \$2';
+  static String heroTitle(String maxReward) => 'Invite your friends & earn up to $maxReward';
   static const String heroBody = "Send your referral to friends you'd like to invite to Zolan.";
   static const String codeLabel = 'Your referral code';
   static const String copy = 'Copy';

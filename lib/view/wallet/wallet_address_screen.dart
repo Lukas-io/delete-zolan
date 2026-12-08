@@ -4,19 +4,26 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/validation/zl_crypto_address.dart';
+import 'package:zolan/core/validation/zl_validation.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
+import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_radio_row.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
-import 'package:zolan/model/common/crypto_network.dart';
+import 'package:zolan/design/widgets/zl_state_card.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/wallet/deposit_info.dart';
 import 'package:zolan/view/wallet/widgets/account_details_body.dart';
 
 class WalletAddressScreen extends StatelessWidget {
@@ -29,169 +36,161 @@ class WalletAddressScreen extends StatelessWidget {
     return showZlSheet<void>(
       context,
       title: WalletCopy.selectNetwork,
-      builder: (sheetContext) => Obx(
-        () => Column(
+      builder: (sheetContext) => Obx(() {
+        final info = controller.info.value!;
+        return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < controller.networks.length; i++)
-              _NetworkRow(
-                network: controller.networks[i],
-                isSelected: controller.networks[i] == controller.network.value,
-                showsDivider: i < controller.networks.length - 1,
+            for (var i = 0; i < info.networks.length; i++)
+              ZlRadioRow(
+                label: info.networks[i].name,
+                isSelected: info.networks[i] == info.network,
+                showsDivider: i < info.networks.length - 1,
                 onTap: () {
-                  controller.selectNetwork(controller.networks[i]);
+                  controller.selectNetwork(info.networks[i]);
                   sheetContext.pop();
                 },
               ),
           ],
-        ),
-      ),
+        );
+      }),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<WalletAddressController>();
-    final c = context.colors;
-    final currency = controller.currency;
-    final check = ZlCryptoAddress.validate(address: controller.address, network: controller.network.value?.label);
+    final info = controller.info;
     return ZlScaffold(
-      appBar: ZlAppBar(title: WalletCopy.addAddressTitle(currency)),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-        children: [
-          const SizedBox(height: ZlSpace.s4),
-          if (!check.isValid)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: ZlSpace.s6),
-              child: Text(
-                check.message ?? '',
-                textAlign: TextAlign.center,
-                style: context.type.body.copyWith(color: c.danger),
-              ),
-            )
-          else ...[
-            Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  QrImageView(
-                    data: controller.address,
-                    size: _qrSize,
-                    padding: EdgeInsets.zero,
-                    eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: c.ink),
-                    dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: c.ink),
-                  ),
-                  ZlFlag.currency(currency, size: _qrBadge),
-                ],
-              ),
-            ),
-            const SizedBox(height: ZlSpace.s4),
-            Text(
-              controller.address,
-              textAlign: TextAlign.center,
-              style: context.type.body.copyWith(color: c.inkSubtle),
-            ),
-          ],
-          const SizedBox(height: ZlSpace.s6),
-          Obx(
-            () => ZlSelectField(value: controller.network.value?.name, onTap: () => _pickNetwork(context, controller)),
-          ),
-          const SizedBox(height: ZlSpace.s4),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(color: c.line),
-              borderRadius: BorderRadius.circular(ZlRadius.card),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s4),
-              child: Column(
-                children: [
-                  const ZlDetailRow(label: WalletCopy.minimumDeposit, value: WalletCopy.minimumDepositValue),
-                  const ZlDetailRow(label: WalletCopy.transactionFee, value: WalletCopy.transactionFeeValue),
-                  ZlDetailRow(label: WalletCopy.rate, value: WalletCopy.rateValue(currency)),
-                  const ZlDetailRow(label: WalletCopy.duration, value: WalletCopy.durationValue, showsDivider: false),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-      bottom: ZlButton(
-        label: WalletCopy.copyAddress,
-        variant: ZlButtonVariant.gray,
-        onPressed: check.isValid
-            ? () => copyToClipboard(WalletCopy.walletAddress, controller.address, toast: WalletCopy.addressCopied)
-            : null,
-      ),
+      appBar: ZlAppBar(title: WalletCopy.addAddressTitle(controller.currency)),
+      body: Obx(() {
+        final state = controller.state.value;
+        final deposit = info.value;
+        return ZlHandoff(
+          value: deposit == null ? state : LoadState.loaded,
+          child: deposit != null
+              ? _Content(
+                  controller: controller,
+                  deposit: deposit,
+                  onPickNetwork: () => _pickNetwork(context, controller),
+                )
+              : state == LoadState.failed
+              ? ZlStateCard(onAction: controller.retry)
+              : const ZlContentSpinner(),
+        );
+      }),
+      bottom: Obx(() {
+        final deposit = info.value;
+        final isReady = deposit != null && _check(deposit).isValid && !controller.isSwitching.value;
+        return ZlButton(
+          label: WalletCopy.copyAddress,
+          variant: ZlButtonVariant.gray,
+          onPressed: isReady
+              ? () => copyToClipboard(WalletCopy.walletAddress, deposit.address, toast: WalletCopy.addressCopied)
+              : null,
+        );
+      }),
     ).shielded('wallet_address');
   }
+
+  static ZlValidation _check(DepositInfo deposit) =>
+      ZlCryptoAddress.validate(address: deposit.address, network: deposit.network.label);
 }
 
-class _NetworkRow extends StatelessWidget {
-  const _NetworkRow({required this.network, required this.isSelected, required this.showsDivider, required this.onTap});
+class _Content extends StatelessWidget {
+  const _Content({required this.controller, required this.deposit, required this.onPickNetwork});
 
-  final CryptoNetwork network;
-  final bool isSelected;
-  final bool showsDivider;
-  final VoidCallback onTap;
+  final WalletAddressController controller;
+  final DepositInfo deposit;
+  final VoidCallback onPickNetwork;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: network.name,
-      excludeSemantics: true,
-      child: ZlPressable.row(
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
-            child: Row(
-              children: [
-                Expanded(child: Text(network.name, style: context.type.bodyMedium)),
-                _Radio(isSelected: isSelected),
-              ],
+    final currency = controller.currency;
+    final check = WalletAddressScreen._check(deposit);
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+      children: [
+        const SizedBox(height: ZlSpace.s4),
+        Obx(
+          () => AnimatedOpacity(
+            opacity: controller.isSwitching.value ? 0.4 : 1,
+            duration: ZlMotion.of(context, ZlMotion.quick),
+            child: ZlHandoff(
+              value: deposit.address,
+              sizesToActive: true,
+              child: check.isValid
+                  ? _Address(currency: currency, address: deposit.address)
+                  : _Invalid(message: check.message ?? ''),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: ZlSpace.s6),
+        ZlSelectField(value: deposit.network.name, onTap: onPickNetwork),
+        const SizedBox(height: ZlSpace.s4),
+        ZlDetailCard(
+          rows: [
+            ZlDetailRow(label: WalletCopy.minimumDeposit, value: ZlFormat.symbolAmount(deposit.minimumDeposit)),
+            ZlDetailRow(label: WalletCopy.transactionFee, value: WalletCopy.feeValue(deposit.feePercent)),
+            ZlDetailRow(label: WalletCopy.rate, value: WalletCopy.rateValue(currency, deposit.rate.formatted)),
+            ZlDetailRow(
+              label: WalletCopy.duration,
+              value: WalletCopy.durationValue(deposit.maxSeconds),
+              showsDivider: false,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _Radio extends StatelessWidget {
-  const _Radio({required this.isSelected});
+class _Address extends StatelessWidget {
+  const _Address({required this.currency, required this.address});
 
-  static const double _size = 20;
-  static const double _dot = 8;
-
-  final bool isSelected;
+  final Currency currency;
+  final String address;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Container(
-      width: _size,
-      height: _size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: isSelected ? c.brand : c.line),
+    return Column(
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            QrImageView(
+              data: address,
+              size: WalletAddressScreen._qrSize,
+              padding: EdgeInsets.zero,
+              eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: c.ink),
+              dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: c.ink),
+            ),
+            ZlFlag.currency(currency, size: WalletAddressScreen._qrBadge),
+          ],
+        ),
+        const SizedBox(height: ZlSpace.s4),
+        Text(address, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+      ],
+    );
+  }
+}
+
+class _Invalid extends StatelessWidget {
+  const _Invalid({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ZlSpace.s6),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: context.type.body.copyWith(color: context.colors.danger),
       ),
-      child: isSelected
-          ? Container(
-              width: _dot,
-              height: _dot,
-              decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
-            )
-          : null,
     );
   }
 }

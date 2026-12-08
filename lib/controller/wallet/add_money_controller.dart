@@ -32,4 +32,6 @@ class AddMoneyController extends GetxController {
   void showMethods() => step.value = AddMoneyStep.methods;
 
   void showBank() => step.value = AddMoneyStep.bank;
+
+  Future<void> confirmPaid() => _wallets.load(isQuiet: true);
 }

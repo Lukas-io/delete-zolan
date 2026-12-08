@@ -15,7 +15,7 @@ import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/common/load_state.dart';
 
 class HomeController extends GetxController with ZlLoads {
-  HomeController(this._walletChanges, this._wallets, this._transactions, this._users, this._session);
+  HomeController(this._walletRepository, this._wallets, this._transactions, this._users, this._session);
 
   static const Duration kycWatchInterval = Duration(seconds: 4);
 
@@ -23,7 +23,7 @@ class HomeController extends GetxController with ZlLoads {
 
   static const KycState _unverified = KycState(tier: KycTier.none, status: KycStatus.notSubmitted);
 
-  final WalletRepository _walletChanges;
+  final WalletRepository _walletRepository;
   final WalletController _wallets;
   final TransactionRepository _transactions;
   final UserRepository _users;
@@ -33,6 +33,8 @@ class HomeController extends GetxController with ZlLoads {
 
   final Rx<LoadState> unreadState = LoadState.idle.obs;
   final RxInt unreadCount = 0.obs;
+
+  bool _hasOfferedFirstDeposit = false;
 
   StreamSubscription<void>? _changes;
   Worker? _userWatch;
@@ -52,7 +54,7 @@ class HomeController extends GetxController with ZlLoads {
   @override
   void onInit() {
     super.onInit();
-    _changes = _walletChanges.changes.listen((_) => _loadUnread(isQuiet: true));
+    _changes = _walletRepository.changes.listen((_) => _loadUnread(isQuiet: true));
     _userWatch = ever(_session.user, (_) => _watchKyc());
     ZlUserScope.register(_scopeName, reset);
     _watchKyc();
@@ -66,7 +68,19 @@ class HomeController extends GetxController with ZlLoads {
     ]);
   }
 
+  Future<bool> takeFirstDepositOffer() async {
+    if (_hasOfferedFirstDeposit || !isVerified) return false;
+    try {
+      final isFree = await _walletRepository.isFirstDepositFree();
+      _hasOfferedFirstDeposit = isFree;
+      return isFree;
+    } on Object {
+      return false;
+    }
+  }
+
   void reset() {
+    _hasOfferedFirstDeposit = false;
     _unreadLoads.cancel();
     _kycWatch.cancel();
     unreadCount.value = 0;

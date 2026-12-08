@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-// TODO(off-design): hidden until the new design includes it
-// import 'package:share_plus/share_plus.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
 import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
@@ -15,12 +13,11 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-// TODO(off-design): hidden until the new design includes it
-// import 'package:zolan/design/widgets/zl_share_origin.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/view/home/widgets/home_format.dart';
+import 'package:zolan/view/home/widgets/receipt_share.dart';
 
 class TransactionDetailScreen extends StatefulWidget {
   const TransactionDetailScreen({super.key, required this.transactionId});
@@ -33,17 +30,6 @@ class TransactionDetailScreen extends StatefulWidget {
 
 class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
   final TransactionDetailController _detail = Get.find<TransactionDetailController>();
-
-  // TODO(off-design): hidden until the new design includes it
-  // Future<void> _share(BuildContext buttonContext, TransactionRecord record) async {
-  //   await SharePlus.instance.share(
-  //     ShareParams(
-  //       text: HomeFormat.receiptOf(record),
-  //       subject: TransactionsCopy.receiptTitle,
-  //       sharePositionOrigin: zlShareOriginOf(buttonContext),
-  //     ),
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -71,12 +57,11 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // TODO(off-design): hidden until the new design includes it
-        // Builder(
-        //   builder: (buttonContext) =>
-        //       ZlButton(label: TransactionsCopy.downloadReceipt, onPressed: () => _share(buttonContext, record)),
-        // ),
-        // const SizedBox(height: ZlSpace.s4),
+        Builder(
+          builder: (buttonContext) =>
+              ZlButton(label: TransactionsCopy.downloadReceipt, onPressed: () => shareReceipt(buttonContext, record)),
+        ),
+        const SizedBox(height: ZlSpace.s4),
         ZlButton(
           label: TransactionsCopy.reportTransaction,
           variant: ZlButtonVariant.destructive,

@@ -100,7 +100,6 @@ class ConvertController extends GetxController with ZlNotices {
       final fresh = await _repository.getQuote(amount: wanted, to: to.value);
       if (_quotes.isStale(ticket)) return;
       quote.value = fresh;
-      // TODO(design) M5: design shows a 60 second timer, the server quote lives 30 minutes (BACKEND-MAP M5), the screen shows the server expiry
       _expiry.debounce(fresh.remaining, _fetchQuote);
     } on Object {
       if (!_quotes.isStale(ticket)) notify(ZlNoticeKind.quoteFailed);

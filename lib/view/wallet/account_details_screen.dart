@@ -49,7 +49,8 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     final fields = AccountField.of(wallet);
     return BankDetailsBody(
       fields: fields,
-      onShare: (origin) => shareText(shareTextOf(wallet, fields), origin: origin),
+      actionLabel: WalletCopy.shareDetails,
+      onAction: (origin) => shareText(shareTextOf(wallet, fields), origin: origin),
     );
   }
 }
