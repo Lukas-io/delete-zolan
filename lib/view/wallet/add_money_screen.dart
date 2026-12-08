@@ -14,6 +14,7 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/wallet/account_field.dart';
 import 'package:zolan/core/router/home_routes.dart';
+import 'package:zolan/core/guards/zl_verify_entry.dart';
 import 'package:zolan/view/wallet/widgets/kyc_incomplete_sheet.dart';
 import 'package:zolan/view/wallet/widgets/account_details_body.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_header.dart';
@@ -46,6 +47,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   }
 
   Future<void> _askToVerify() async {
+    if (_add.isBusiness) return ZlVerifyEntry.gate(context);
     final wantsVerify = await showKycIncompleteSheet(context);
     if (!wantsVerify || !mounted) return;
     context.pushReplacement(HomeRoutes.kyc);

@@ -1,6 +1,10 @@
 import 'package:zolan/model/common/device_signals.dart';
 
 abstract final class GuardCopy {
+  static const String kybRequiredTitle = 'Verify your business';
+  static const String kybRequiredBody = 'In order to proceed, we need you to complete our KYB process';
+  static const String kybRequiredAction = 'Verify';
+
   static const String channelDisabledTitle = 'Not available right now';
   static const String channelDisabledBody = 'This option is switched off at the moment. Try again later.';
   static const String channelUnavailable = 'Unavailable';

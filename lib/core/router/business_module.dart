@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/business/team_controller.dart';
@@ -13,9 +12,6 @@ import 'package:zolan/view/business/team/team_screen.dart';
 
 class BusinessModule implements ZolanModule {
   const BusinessModule();
-
-  static const Widget Function()? homeScreen = null;
-  static const Widget Function()? accountScreen = null;
 
   @override
   List<RouteBase> get routes => [
