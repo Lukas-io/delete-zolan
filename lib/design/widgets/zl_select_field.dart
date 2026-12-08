@@ -62,10 +62,7 @@ class ZlSelectField extends StatelessWidget {
             ),
           ),
         ),
-        if (helper != null || error != null) ...[
-          const SizedBox(height: ZlSpace.s1),
-          ZlFieldHelper(helper: helper, error: error),
-        ],
+        ZlFieldHelper(helper: helper, error: error, gap: ZlSpace.s1),
       ],
     );
   }

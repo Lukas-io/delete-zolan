@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_shake.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -59,11 +60,7 @@ class ZlPinScaffold extends StatefulWidget {
   State<ZlPinScaffold> createState() => ZlPinScaffoldState();
 }
 
-class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  static const int _wobbleHalfTurns = 4;
-  static const double _wobbleReach = 10;
-
-  late final AnimationController _shake = AnimationController(vsync: this, duration: ZlMotion.morph);
+class ZlPinScaffoldState extends State<ZlPinScaffold> with WidgetsBindingObserver {
   String _pin = '';
   int _filled = 0;
   int get _length => widget.length ?? ZlPinRules.to.length;
@@ -104,19 +101,16 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pin = '';
-    _shake.dispose();
     super.dispose();
   }
 
   void _fail() {
-    ZlHaptics.error();
     _pin = '';
     if (widget.keepsPinOnError) {
       _isFailed = true;
     } else {
       _filled = 0;
     }
-    if (!context.reducesMotion) _shake.forward(from: 0);
   }
 
   void _digit(String digit) {
@@ -179,12 +173,8 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
 
   Widget _cells() {
     final hasError = widget.error != null;
-    return AnimatedBuilder(
-      animation: _shake,
-      builder: (context, child) {
-        final wobble = math.sin(_shake.value * _wobbleHalfTurns * math.pi) * (1 - _shake.value) * _wobbleReach;
-        return Transform.translate(offset: Offset(wobble, 0), child: child);
-      },
+    return ZlShake(
+      signal: widget.errorSignal,
       child: Semantics(
         container: true,
         value: '$_filled/$_length',
@@ -234,10 +224,12 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with SingleTickerProviderS
                 _header(context),
                 const SizedBox(height: ZlSpace.s6),
                 _cells(),
-                if (widget.error != null) ...[
-                  const SizedBox(height: ZlSpace.s3),
-                  _aligned(ZlFieldHelper(error: widget.error)),
-                ],
+                ZlFieldHelper(
+                  error: widget.error,
+                  gap: ZlSpace.s3,
+                  textAlign: widget.isCentered ? TextAlign.center : TextAlign.start,
+                  warns: false,
+                ),
                 if (widget.accessory != null) ...[const SizedBox(height: ZlSpace.s4), _aligned(widget.accessory!)],
               ],
             ),

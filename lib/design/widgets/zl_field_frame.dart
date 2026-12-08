@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 
 class ZlFieldFrame extends StatelessWidget {
@@ -52,20 +54,54 @@ class ZlFieldLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(text, style: context.type.bodyMedium);
 }
 
-class ZlFieldHelper extends StatelessWidget {
-  const ZlFieldHelper({super.key, this.helper, this.error});
+class ZlFieldHelper extends StatefulWidget {
+  const ZlFieldHelper({
+    super.key,
+    this.helper,
+    this.error,
+    this.gap = 0,
+    this.textAlign = TextAlign.start,
+    this.warns = true,
+  });
 
   final String? helper;
   final String? error;
+  final double gap;
+  final TextAlign textAlign;
+  final bool warns;
+
+  @override
+  State<ZlFieldHelper> createState() => _ZlFieldHelperState();
+}
+
+class _ZlFieldHelperState extends State<ZlFieldHelper> {
+  @override
+  void didUpdateWidget(ZlFieldHelper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.warns && oldWidget.error == null && widget.error != null) ZlHaptics.warning();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final text = error ?? helper;
-    if (text == null) return const SizedBox.shrink();
+    final text = widget.error ?? widget.helper;
     final c = context.colors;
-    return Semantics(
-      liveRegion: error != null,
-      child: Text(text, style: context.type.small.copyWith(color: error != null ? c.danger : c.inkSubtle)),
+    final isError = widget.error != null;
+    return ZlReveal(
+      isVisible: text != null,
+      child: SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: EdgeInsets.only(top: widget.gap),
+          child: Semantics(
+            liveRegion: isError,
+            child: Text(
+              text ?? '',
+              textAlign: widget.textAlign,
+              style: context.type.small.copyWith(color: isError ? c.danger : c.inkSubtle),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

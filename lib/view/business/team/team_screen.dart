@@ -79,7 +79,6 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
   Future<void> _setBlocked(TeamMember member, {required bool isBlocked}) async {
     final isDone = await _controller.setBlocked(member, isBlocked: isBlocked);
     if (!isDone) return;
-    ZlHaptics.success();
     ZlToast.success(isBlocked ? ZlL10n.strings.teamBlocked : ZlL10n.strings.teamUnblocked);
   }
 
@@ -112,7 +111,6 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
     final isRemoved = await _controller.remove(member);
     _collapsing.remove(member.id);
     if (!isRemoved) return;
-    ZlHaptics.success();
     ZlToast.success(ZlL10n.strings.teamRemoved);
   }
 

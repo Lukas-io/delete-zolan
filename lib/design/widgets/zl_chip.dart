@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -22,6 +24,11 @@ class ZlChip extends StatelessWidget {
   final ZlIcons? trailing;
   final Widget? leading;
 
+  void _tap() {
+    ZlHaptics.selectionChanged();
+    onTap!();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -31,8 +38,10 @@ class ZlChip extends StatelessWidget {
       ZlChipStyle.active => (c.brand, Colors.transparent, c.onBrand),
     };
     return ZlPressable(
-      onTap: onTap,
-      child: Container(
+      onTap: onTap == null ? null : _tap,
+      child: AnimatedContainer(
+        duration: ZlMotion.of(context, ZlMotion.quick),
+        curve: ZlMotion.fadeCurve,
         height: ZlSize.chip,
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
         decoration: ShapeDecoration(
@@ -45,7 +54,11 @@ class ZlChip extends StatelessWidget {
             if (leading != null) ...[leading!, const SizedBox(width: ZlSpace.s1)],
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s1),
-              child: Text(label, style: context.type.bodyMedium.copyWith(color: foreground)),
+              child: AnimatedDefaultTextStyle(
+                duration: ZlMotion.of(context, ZlMotion.quick),
+                style: context.type.bodyMedium.copyWith(color: foreground),
+                child: Text(label),
+              ),
             ),
             if (trailing != null) ZlIcon(trailing!, size: ZlSize.iconField, color: c.inkSubtle),
           ],

@@ -5,7 +5,6 @@ import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
-import 'package:zolan/view/auth/widgets/signup_shake.dart';
 
 class AuthenticatorCodeView extends StatefulWidget {
   const AuthenticatorCodeView({super.key, required this.entry, required this.onVerified});
@@ -62,14 +61,11 @@ class _AuthenticatorCodeViewState extends State<AuthenticatorCodeView> {
       ),
       children: [
         Obx(
-          () => SignupShake(
-            signal: _entry.codeFailures.value,
-            child: ZlOtpInput(
-              controller: _code,
-              error: _entry.codeError.value,
-              onChanged: (_) => _entry.clearCodeError(),
-              onCompleted: (_) => _verify(),
-            ),
+          () => ZlOtpInput(
+            controller: _code,
+            error: _entry.codeError.value,
+            onChanged: (_) => _entry.clearCodeError(),
+            onCompleted: (_) => _verify(),
           ),
         ),
       ],

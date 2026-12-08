@@ -207,7 +207,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         stacked,
-        if (widget.error != null) ...[const SizedBox(height: ZlSpace.s1h), ZlFieldHelper(error: widget.error)],
+        ZlFieldHelper(error: widget.error, gap: ZlSpace.s1h),
       ],
     );
   }

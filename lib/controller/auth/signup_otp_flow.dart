@@ -15,7 +15,6 @@ class SignupOtpFlow {
   final Rx<LoadState> requestState = LoadState.idle.obs;
   final Rx<LoadState> verifyState = LoadState.idle.obs;
   final Rxn<ZlFieldFailure> error = Rxn<ZlFieldFailure>();
-  final RxInt failures = 0.obs;
   final ZlResendCountdown resend = ZlResendCountdown();
 
   ZlApiException? failure;
@@ -51,7 +50,6 @@ class SignupOtpFlow {
       final isValid = await _repository.verifyOtp(destination: _destination(), code: code);
       if (!isValid) {
         error.value = const ZlFieldFailure(ZlFieldIssue.otpInvalid);
-        failures.value++;
         verifyState.value = LoadState.failed;
         return false;
       }

@@ -4,7 +4,6 @@ import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/core/data/rates_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
-import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/rates/exchange_rate.dart';
@@ -140,10 +139,8 @@ class RatesController extends GetxController with ZlLoads {
     try {
       await _rates.joinWaitlist(target);
       hasJoined.value = true;
-      ZlHaptics.success();
       ZlToast.success(ZlL10n.strings.ratesWaitlistJoined);
     } on ZlApiException catch (error) {
-      ZlHaptics.error();
       ZlToast.error(error.message);
     } finally {
       isJoining.value = false;

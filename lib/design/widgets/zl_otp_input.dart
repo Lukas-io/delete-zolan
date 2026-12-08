@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:zolan/core/services/zl_sms_autofill.dart';
+import 'package:zolan/design/motion/zl_shake.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
@@ -39,6 +40,13 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
   late final TextEditingController _controller = widget.controller ?? TextEditingController();
   final FocusNode _focus = FocusNode();
   late final ZlSmsAutofill _sms = ZlSmsAutofill(codeLength: widget.length, onCode: _onSmsCode);
+  int _errorSignal = 0;
+
+  @override
+  void didUpdateWidget(ZlOtpInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.error != null && widget.error != oldWidget.error) _errorSignal++;
+  }
 
   @override
   void initState() {
@@ -90,53 +98,53 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Stack(
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _focus.requestFocus,
-              child: Row(
-                children: [
-                  for (var i = 0; i < widget.length; i++) ...[
-                    if (i > 0) const SizedBox(width: ZlSpace.s2),
-                    ZlOtpBox(
-                      digit: i < code.length ? code[i] : null,
-                      isMasked: widget.isMasked,
-                      isFocused: _focus.hasFocus && i == active,
-                      hasError: hasError,
-                    ),
+        ZlShake(
+          signal: _errorSignal,
+          child: Stack(
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _focus.requestFocus,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < widget.length; i++) ...[
+                      if (i > 0) const SizedBox(width: ZlSpace.s2),
+                      ZlOtpBox(
+                        digit: i < code.length ? code[i] : null,
+                        isMasked: widget.isMasked,
+                        isFocused: _focus.hasFocus && i == active,
+                        hasError: hasError,
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            Positioned.fill(
-              child: Opacity(
-                opacity: 0,
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  keyboardType: TextInputType.number,
-                  autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.oneTimeCode]),
-                  autocorrect: widget.sensitivity.allowsSuggestions,
-                  enableSuggestions: widget.sensitivity.allowsSuggestions,
-                  enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(widget.length),
-                  ],
-                  showCursor: false,
-                  enableInteractiveSelection: false,
-                  onChanged: _onChanged,
-                  decoration: const InputDecoration.collapsed(hintText: ''),
                 ),
               ),
-            ),
-          ],
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0,
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    keyboardType: TextInputType.number,
+                    autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.oneTimeCode]),
+                    autocorrect: widget.sensitivity.allowsSuggestions,
+                    enableSuggestions: widget.sensitivity.allowsSuggestions,
+                    enableIMEPersonalizedLearning: widget.sensitivity.learnsFromInput,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(widget.length),
+                    ],
+                    showCursor: false,
+                    enableInteractiveSelection: false,
+                    onChanged: _onChanged,
+                    decoration: const InputDecoration.collapsed(hintText: ''),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        if (hasError && widget.showsErrorText) ...[
-          const SizedBox(height: ZlSpace.s2),
-          ZlFieldHelper(error: widget.error),
-        ],
+        if (widget.showsErrorText) ZlFieldHelper(error: widget.error, gap: ZlSpace.s2, warns: false),
       ],
     );
   }

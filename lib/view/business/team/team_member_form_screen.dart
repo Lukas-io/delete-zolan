@@ -113,7 +113,6 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
       ZlHaptics.error();
       return;
     }
-    ZlHaptics.success();
     ZlToast.success(_isEditing ? ZlL10n.strings.teamUpdated : ZlL10n.strings.teamAdded);
     if (mounted) context.pop();
   }

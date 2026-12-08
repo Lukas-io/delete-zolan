@@ -60,7 +60,6 @@ class KybOwnersStep extends StatelessWidget {
 
   Future<void> _addNew() async {
     if (await kyb.addOwner()) {
-      ZlHaptics.success();
       ZlToast.success(ZlL10n.strings.kybOwnerAdded);
     } else if (kyb.hasFieldErrors) {
       ZlHaptics.error();

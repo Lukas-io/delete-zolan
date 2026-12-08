@@ -71,7 +71,6 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
       if (_kyb.hasFieldErrors) ZlHaptics.error();
       return;
     }
-    ZlHaptics.success();
     ZlToast.success(ZlL10n.strings.kybSubmitted);
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_field_frame.dart';
 
 class BalanceInputCard extends StatelessWidget {
   const BalanceInputCard({super.key, required this.balance, required this.input, this.error});
@@ -27,10 +28,7 @@ class BalanceInputCard extends StatelessWidget {
             ],
           ),
         ),
-        if (error != null) ...[
-          const SizedBox(height: ZlSpace.s1),
-          Text(error!, style: context.type.small.copyWith(color: c.danger)),
-        ],
+        ZlFieldHelper(error: error, gap: ZlSpace.s1),
       ],
     );
   }
