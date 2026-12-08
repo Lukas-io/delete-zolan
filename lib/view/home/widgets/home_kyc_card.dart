@@ -17,7 +17,7 @@ class HomeKycCard extends StatelessWidget {
   final VoidCallback onVerify;
 
   (String, String, String?) get _copy {
-    if (kyc.isInReview) return (KycCopy.cardPendingTitle, KycCopy.cardPendingBody, null);
+    if (kyc.isInReview) return (KycCopy.cardPendingTitle, KycCopy.reviewBody, null);
     // TODO(design): N19 the in review and failed cards are not drawn
     if (kyc.hasFailed) return (KycCopy.cardFailedTitle, KycCopy.cardFailedBody, KycCopy.tryAgain);
     return (KycCopy.cardTitle, KycCopy.cardBody, KycCopy.cardAction);

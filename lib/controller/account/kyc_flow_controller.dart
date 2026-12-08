@@ -24,6 +24,7 @@ class KycFlowController extends GetxController with ZlLoads, ZlNotices {
   final RxInt step = 0.obs;
   final RxMap<String, Object> answers = <String, Object>{}.obs;
   final RxBool isSaving = false.obs;
+  final RxBool isSubmitted = false.obs;
 
   bool get showsProgress => spec.value?.showsProgress ?? false;
 
@@ -114,19 +115,18 @@ class KycFlowController extends GetxController with ZlLoads, ZlNotices {
     return true;
   }
 
-  Future<bool> next() async {
-    if (!canContinue) return false;
+  Future<void> next() async {
+    if (!canContinue) return;
     if (!isLast) {
       step.value++;
-      return false;
+      return;
     }
     isSaving.value = true;
     try {
       _session.updateKyc(await _users.submitKyc(kind, Map.of(answers)));
-      return true;
+      isSubmitted.value = true;
     } on ZlApiException catch (error) {
       notifyFailure(error);
-      return false;
     } finally {
       isSaving.value = false;
     }

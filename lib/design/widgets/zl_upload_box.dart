@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -32,12 +33,17 @@ class ZlUploadBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return ZlSwap(
-      value: _hasFile,
-      scaleFrom: 0.96,
-      child: CustomPaint(
-        foregroundPainter: _DashedBorder(color: c.control, radius: ZlRadius.md),
-        child: _hasFile ? _file(context) : _empty(context),
+    return AnimatedSize(
+      duration: ZlMotion.of(context, ZlMotion.standard),
+      curve: ZlMotion.glideCurve,
+      alignment: Alignment.topCenter,
+      child: ZlSwap(
+        value: _hasFile,
+        scaleFrom: 0.96,
+        child: CustomPaint(
+          foregroundPainter: _DashedBorder(color: c.control, radius: ZlRadius.md),
+          child: _hasFile ? _file(context) : _empty(context),
+        ),
       ),
     );
   }
