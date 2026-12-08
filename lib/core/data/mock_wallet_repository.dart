@@ -35,6 +35,7 @@ import 'package:zolan/model/wallet/quote.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/withdraw_terms.dart';
 import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_recipient_labels.dart';
 import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 
 class MockWalletRepository implements WalletRepository {
@@ -395,7 +396,7 @@ class MockWalletRepository implements WalletRepository {
       fees: preview.fee,
       createdAt: DateTime.now(),
       channel: preview.channel,
-      note: trimmed.isNotEmpty ? trimmed : stored.recipient.fullSubtitle,
+      note: trimmed.isNotEmpty ? trimmed : ZlL10n.strings.recipientFullSubtitle(stored.recipient),
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(

@@ -1,7 +1,5 @@
-import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-import 'package:zolan/model/payment/payment_format.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
 class PaymentRecipient {
@@ -35,10 +33,4 @@ class PaymentRecipient {
   final Beneficiary? beneficiary;
 
   bool get isBank => channel == PaymentChannel.bank;
-
-  String get holderLabel => isBank ? (bankName ?? '') : ZlL10n.strings.paymentReviewMethod(channel.name);
-
-  String get fullSubtitle => PaymentFormat.pair(holderLabel, identifier);
-
-  String get shortSubtitle => PaymentFormat.pair(holderLabel, isBank ? PaymentFormat.lastFour(identifier) : identifier);
 }

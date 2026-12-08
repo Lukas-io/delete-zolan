@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_recipient_labels.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -67,7 +69,7 @@ class PaymentRecipientHeader extends StatelessWidget {
             children: [
               Text(recipient.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
               Text(
-                recipient.fullSubtitle,
+                context.strings.recipientFullSubtitle(recipient),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: context.type.bodyMedium.copyWith(color: c.inkSubtle),

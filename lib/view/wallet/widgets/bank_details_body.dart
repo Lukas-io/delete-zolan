@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/l10n/zl_account_field_labels.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -21,15 +22,15 @@ class BankDetailsBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < fields.length; i++)
+        for (final field in fields)
           WalletInfoRow(
-            label: fields[i].label,
-            value: fields[i].value,
-            onCopy: fields[i].isCopyable
+            label: context.strings.accountFieldLabel(field),
+            value: context.strings.accountFieldValue(field),
+            onCopy: field.isCopyable
                 ? () => ZlClipboard.copyWithFeedback(
-                    fields[i].label,
-                    fields[i].value,
-                    toast: fields[i].label == context.strings.walletAccountNumber
+                    context.strings.accountFieldLabel(field),
+                    context.strings.accountFieldValue(field),
+                    toast: field.kind == AccountFieldKind.accountNumber
                         ? context.strings.walletAccountNumberCopied
                         : null,
                   )
@@ -49,6 +50,8 @@ class BankDetailsBody extends StatelessWidget {
 }
 
 String shareTextOf(BuildContext context, Wallet wallet, List<AccountField> fields) {
-  final details = [for (final field in fields) '${field.label}: ${field.value}'].join('\n');
+  final details = [
+    for (final field in fields) '${context.strings.accountFieldLabel(field)}: ${context.strings.accountFieldValue(field)}',
+  ].join('\n');
   return context.strings.walletShareMessage(wallet.currency.code, details);
 }

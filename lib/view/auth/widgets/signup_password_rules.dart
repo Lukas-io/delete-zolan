@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/l10n/zl_option_labels.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -21,7 +23,7 @@ class SignupPasswordRules extends StatelessWidget {
           for (final rule in rules)
             Padding(
               padding: const EdgeInsets.only(bottom: ZlSpace.s2h),
-              child: ZlCheckRow(label: rule.sentence, isMet: metRules.contains(rule)),
+              child: ZlCheckRow(label: context.strings.passwordRuleSentence(rule), isMet: metRules.contains(rule)),
             ),
         ],
       );
@@ -29,7 +31,7 @@ class SignupPasswordRules extends StatelessWidget {
     return Wrap(
       spacing: ZlSpace.s2,
       runSpacing: ZlSpace.s2,
-      children: [for (final rule in rules) _RuleChip(label: rule.label, isMet: metRules.contains(rule))],
+      children: [for (final rule in rules) _RuleChip(label: context.strings.passwordRuleLabel(rule), isMet: metRules.contains(rule))],
     );
   }
 }

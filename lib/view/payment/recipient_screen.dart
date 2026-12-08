@@ -34,6 +34,7 @@ import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
+import 'package:zolan/core/l10n/zl_recipient_labels.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class RecipientScreen extends StatefulWidget {
@@ -230,7 +231,7 @@ class _RecipientTile extends StatelessWidget {
     final recipient = PaymentRecipient.fromBeneficiary(beneficiary);
     return ZlListRow(
       title: beneficiary.name,
-      subtitle: recipient.shortSubtitle,
+      subtitle: context.strings.recipientShortSubtitle(recipient),
       isTitleMedium: true,
       leading: ZlAvatar(initials: ZlFormat.initials(recipient.name), badgeAsset: recipient.payout.flagAsset),
       trailing: Semantics(

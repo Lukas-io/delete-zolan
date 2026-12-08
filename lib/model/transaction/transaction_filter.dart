@@ -1,5 +1,3 @@
-import 'package:zolan/core/l10n/zl_l10n.dart';
-import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -44,7 +42,7 @@ class TransactionFilter {
       to == null &&
       (query == null || query!.trim().isEmpty);
 
-  bool matches(TransactionRecord record) {
+  bool matches(TransactionRecord record, {required String Function(TransactionRecord) titleOf}) {
     if (type != null && record.type != type) return false;
     if (status != null && record.status != status) return false;
     if (currency != null && record.currency != currency) return false;
@@ -62,7 +60,7 @@ class TransactionFilter {
     final text = query?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
       final haystack =
-          '${record.counterparty} ${record.reference} ${ZlL10n.strings.transactionTitle(record)} ${record.note ?? ''}'
+          '${record.counterparty} ${record.reference} ${titleOf(record)} ${record.note ?? ''}'
               .toLowerCase();
       if (!haystack.contains(text)) return false;
     }

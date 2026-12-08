@@ -1,11 +1,12 @@
-import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
-class AccountField {
-  const AccountField({required this.label, required this.value, this.isCopyable = true});
+enum AccountFieldKind { accountNumber, accountType, achRouting, bankName, bankAddress, accountName, swiftCode, ibanCode }
 
-  final String label;
-  final String value;
+class AccountField {
+  const AccountField({required this.kind, this.value, this.isCopyable = true});
+
+  final AccountFieldKind kind;
+  final String? value;
   final bool isCopyable;
 
   static List<AccountField> of(Wallet wallet) {
@@ -13,36 +14,32 @@ class AccountField {
     if (details == null) return const [];
     final number = details.accountNumber ?? '';
     final bank = details.bankName ?? '';
+    final name = AccountField(kind: AccountFieldKind.accountName, value: details.accountName, isCopyable: false);
+    const type = AccountField(kind: AccountFieldKind.accountType);
+    const address = AccountField(kind: AccountFieldKind.bankAddress);
+    final accountNumber = AccountField(kind: AccountFieldKind.accountNumber, value: number);
+    final bankName = AccountField(kind: AccountFieldKind.bankName, value: bank);
+    final swift = AccountField(kind: AccountFieldKind.swiftCode, value: details.swiftCode ?? '');
     return switch (wallet.currency.code) {
       'USD' => [
-        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
-        AccountField(label: ZlL10n.strings.walletAccountType, value: ZlL10n.strings.walletAccountTypeChecking),
-        AccountField(label: ZlL10n.strings.walletAchRouting, value: details.routingNumber ?? ''),
-        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
-        AccountField(label: ZlL10n.strings.walletBankAddress, value: ZlL10n.strings.walletBankAddressValue),
-        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
+        accountNumber,
+        type,
+        AccountField(kind: AccountFieldKind.achRouting, value: details.routingNumber ?? ''),
+        bankName,
+        address,
+        name,
       ],
-      'GBP' => [
-        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
-        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
-        AccountField(label: ZlL10n.strings.walletSwiftCode, value: details.swiftCode ?? ''),
-        AccountField(label: ZlL10n.strings.walletBankAddress, value: ZlL10n.strings.walletBankAddressValue),
-        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
-      ],
+      'GBP' => [accountNumber, bankName, swift, address, name],
       'EUR' => [
-        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
-        AccountField(label: ZlL10n.strings.walletAccountType, value: ZlL10n.strings.walletAccountTypeChecking),
-        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
-        AccountField(label: ZlL10n.strings.walletIbanCode, value: number),
-        AccountField(label: ZlL10n.strings.walletSwiftCode, value: details.swiftCode ?? ''),
-        AccountField(label: ZlL10n.strings.walletBankAddress, value: ZlL10n.strings.walletBankAddressValue),
-        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
+        accountNumber,
+        type,
+        bankName,
+        AccountField(kind: AccountFieldKind.ibanCode, value: number),
+        swift,
+        address,
+        name,
       ],
-      _ => [
-        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
-        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
-        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
-      ],
+      _ => [accountNumber, bankName, name],
     };
   }
 
@@ -50,9 +47,9 @@ class AccountField {
     final details = wallet.accountDetails;
     if (details == null) return const [];
     return [
-      AccountField(label: ZlL10n.strings.walletAccountNumber, value: details.accountNumber ?? ''),
-      AccountField(label: ZlL10n.strings.walletBankName, value: details.bankName ?? ''),
-      AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
+      AccountField(kind: AccountFieldKind.accountNumber, value: details.accountNumber ?? ''),
+      AccountField(kind: AccountFieldKind.bankName, value: details.bankName ?? ''),
+      AccountField(kind: AccountFieldKind.accountName, value: details.accountName, isCopyable: false),
     ];
   }
 }
