@@ -182,18 +182,17 @@ class RecipientFormController extends GetxController with ZlLoads {
 
   void setSavesRecipient(bool value) => savesRecipient.value = value;
 
-  // TODO(off-design): hidden until the new design includes it
-  // Future<void> readQrCode() async {
-  //   if (isReadingQr.value) return;
-  //   isReadingQr.value = true;
-  //   try {
-  //     final code = await _service.readQrCode();
-  //     accountId.value = code.id;
-  //     accountName.value = code.name;
-  //   } finally {
-  //     isReadingQr.value = false;
-  //   }
-  // }
+  Future<void> readQrCode() async {
+    if (isReadingQr.value) return;
+    isReadingQr.value = true;
+    try {
+      final code = await _service.readQrCode(channel);
+      accountId.value = code.id;
+      accountName.value = code.name;
+    } finally {
+      isReadingQr.value = false;
+    }
+  }
 
   void _scheduleLookup() {
     _lookups.cancel();

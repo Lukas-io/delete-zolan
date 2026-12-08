@@ -12,7 +12,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | Scope order | Shared and Personal first, Business later. |
 | Conflicting logic | Delete it. No old and new versions side by side. |
 | PIN on money actions | One small policy decides which actions need the PIN (Payout yes; Convert and Withdraw switchable in one place). |
-| Features the new design does not show | Comment them out (entry points and routes), keep the code: trusted devices, the biometrics toggle in Security, receipt sharing, QR upload for Alipay and WeChat. |
+| Features the new design does not show | Comment them out (entry points and routes), keep the code: trusted devices, the biometrics toggle in Security, receipt sharing, QR upload for Alipay and WeChat (the Send frames draw it again and Share receipt on the success screen, both are back). |
 | States the design does not draw | Do not build them. Record them in "Needed designs" below for the designer. |
 
 ## Phases
@@ -112,6 +112,8 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N56 | Account | Bank account list loading and error states, confirmation before removing | Not drawn. |
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
+| N90 | Send | Flags for Andorra and the euro countries, India, Hong Kong and Senegal: drawn in the Send frames, no flag assets exist yet, the globe stands in (extends N35) | Assets missing. |
+| N91 | Send | Placeholders and labels differ per corridor (Select recipient type, Recipient type, Select bank, Iban) and Euro Account name placeholder reads "Accont name"; the app follows the frames and fixes the typo | Copy inconsistencies. |
 | N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
 | N100 | Home | What triggers the "The first deposit is free" sheet (built: once per session on Home for a verified user with no deposit) and the button typo "Fund ny wallet" (built as "Fund my wallet") | Trigger not drawn. |
 | N101 | Wallets | Loading and error states of the Wallets list and what a failed account request shows | Not drawn. |
@@ -137,6 +139,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
 | N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
+| N80 | KYC | Account verification cards for Not verified, Rejected (with a reason) and Locked levels | Only Verified and Under review are drawn. |
 
 Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the recipient list (All, flag chips, More sheet with Remove), Send to new recipient opens the Payment type sheet (Bank Account, Alipay, WeChat), then the currency list for Bank Account. China, Alipay and WeChat run on to amount, review, PIN, success and failure as drawn. US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong and Stablecoin are drawn only down to the recipient form and its sheets, so N7 and N36 stay open (the app continues them through the same amount, review and PIN steps). N34, N37 and N38 are unchanged by the new frames. N39 is resolved for entry (the Payment type sheet plus the currency list picks the corridor); Mobile money and Ghana still have no own landing frame, they follow the picked currency.
 
@@ -160,4 +163,5 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 | Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
 | Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
 | Business KYB | Owners and directors added so far, listed above the owners form with edit and remove (collapses on remove) | https://mobbin.com/screens/b9e45b58-662b-486e-aed2-733bce82bb4e |
+| KYC | "Details submitted" result after the last level page (in review until the mock decides) | https://mobbin.com/screens/46b7902e-44cb-46c6-91bf-5e436443ff3d (Rover), https://mobbin.com/screens/6d191470-8151-446c-a0ef-00c1a0cac89b (X) |
 - [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.

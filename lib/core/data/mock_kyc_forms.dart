@@ -11,17 +11,13 @@ abstract final class MockKycForms {
   static const String declarationsId = 'declarations';
   static const String nigeria = 'Nigeria';
 
-  // TODO(design): N52 the Nationality sheet draws business types instead of countries, this list is a stand in
   static const List<KycOption> countries = [
     KycOption(nigeria, flagAsset: 'assets/flags/ngn.svg'),
     KycOption('Ghana', flagAsset: 'assets/flags/ghs.svg'),
-    KycOption('Kenya', flagAsset: 'assets/flags/kes.svg'),
     KycOption('South Africa', flagAsset: 'assets/flags/zar.svg'),
-    KycOption('United States', flagAsset: 'assets/flags/usd.svg'),
-    KycOption('United Kingdom', flagAsset: 'assets/flags/gbp.svg'),
+    KycOption('Kenya', flagAsset: 'assets/flags/kes.svg'),
+    KycOption('United States of America', flagAsset: 'assets/flags/usd.svg'),
     KycOption('China', flagAsset: 'assets/flags/cny.svg'),
-    KycOption('India', flagAsset: 'assets/flags/globe.svg'),
-    KycOption('Hong Kong', flagAsset: 'assets/flags/globe.svg'),
   ];
 
   static KycFormSpec of(KycLevelKind kind) => switch (kind) {
@@ -31,6 +27,17 @@ abstract final class MockKycForms {
   };
 
   static List<KycOption> _options(List<String> labels) => [for (final label in labels) KycOption(label)];
+
+  static KycField _country() {
+    return const KycField(
+      id: 'country',
+      label: KycCopy.country,
+      kind: KycFieldKind.single,
+      sheetTitle: KycCopy.countrySheet,
+      options: countries,
+      initial: nigeria,
+    );
+  }
 
   static KycField _text(String id, String label, {String placeholder = KycCopy.enter}) {
     return KycField(id: id, label: label, kind: KycFieldKind.text, placeholder: placeholder);
@@ -75,14 +82,7 @@ abstract final class MockKycForms {
       KycPage(
         title: KycCopy.identityTitle,
         fields: [
-          KycField(
-            id: 'country',
-            label: KycCopy.country,
-            kind: KycFieldKind.single,
-            sheetTitle: KycCopy.nationalitySheet,
-            options: countries,
-            initial: nigeria,
-          ),
+          _country(),
           // TODO(design): N72 the frame labels this field Country
           _single(
             documentTypeId,
@@ -111,14 +111,7 @@ abstract final class MockKycForms {
       KycPage(
         title: KycCopy.addressTitle,
         fields: [
-          KycField(
-            id: 'country',
-            label: KycCopy.country,
-            kind: KycFieldKind.single,
-            sheetTitle: KycCopy.nationalitySheet,
-            options: countries,
-            initial: nigeria,
-          ),
+          _country(),
           _text('houseNumber', KycCopy.houseNumber, placeholder: KycCopy.houseNumber),
           _text('street', KycCopy.streetName, placeholder: KycCopy.streetName),
           _text('city', KycCopy.city, placeholder: KycCopy.city),
@@ -191,8 +184,8 @@ abstract final class MockKycForms {
       KycPage(
         title: KycCopy.useTitle,
         fields: [
-          _single('usePurpose', KycCopy.usePurpose, KycCopy.usePurposeSheet, _options(KycCopy.usePurposes)),
-          _single('useCountries', KycCopy.useCountries, KycCopy.nationalitySheet, countries),
+          _multi('usePurpose', KycCopy.usePurpose, KycCopy.usePurposeSheet, KycCopy.usePurposes),
+          _single('useCountries', KycCopy.useCountries, KycCopy.countrySheet, countries),
           _single('useVolume', KycCopy.useVolume, KycCopy.useVolumeSheet, _options(KycCopy.useVolumes)),
           _single(
             'useFrequency',
@@ -200,6 +193,14 @@ abstract final class MockKycForms {
             KycCopy.useFrequencySheet,
             _options(KycCopy.useFrequencies),
           ),
+        ],
+      ),
+      KycPage(
+        title: KycCopy.recipientTitle,
+        fields: [
+          _multi('recipientWho', KycCopy.recipientWho, KycCopy.recipientWhoSheet, KycCopy.recipientWhoOptions),
+          _yesNo('recipientForOthers', KycCopy.recipientForOthers),
+          _yesNo('recipientFromOthers', KycCopy.recipientFromOthers),
         ],
       ),
       KycPage(

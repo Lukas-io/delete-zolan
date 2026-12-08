@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
@@ -40,7 +41,10 @@ Future<T?> showPaymentOptionSheet<T>(
       options: options,
       selected: selected,
       hasSearch: hasSearch,
-      onPick: (value) => Navigator.of(sheetContext).pop(value),
+      onPick: (value) {
+        ZlHaptics.selectionChanged();
+        Navigator.of(sheetContext).pop(value);
+      },
     ),
   );
 }
@@ -214,7 +218,10 @@ Future<PaymentChannel?> showPaymentTypeSheet(BuildContext context, {required Lis
               ChannelRow(
                 channel: channel,
                 isDisabled: disabled.contains(channel),
-                onTap: () => Navigator.of(sheetContext).pop(channel),
+                onTap: () {
+                  ZlHaptics.selectionChanged();
+                  Navigator.of(sheetContext).pop(channel);
+                },
               ),
           ],
         );
