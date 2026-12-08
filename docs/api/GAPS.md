@@ -107,3 +107,15 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | D4 | Unknown routes return HTML instead of the JSON error shape | #0004 |
 | D5 | Swagger says errors carry `code` and `details`; real validation errors carry `errors: [{ field, message }]` and no code | #0005 |
 | D6 | Swagger's request examples are generic placeholders and contradict real bodies. The example for `POST /kyc/tier-1/sessions` shows `firstName`, `lastName`, `dateOfBirth` and `address`, but the server wants `nin` and `consentGranted`. The example for `POST /kyc/phone/otp` shows `email` and `code`, but the server wants `phone`. | #0170, #0173, spec.json (draft 38) |
+
+## Business
+
+| # | Gap | Where |
+|---|---|---|
+| BZ1 | No endpoints for the business profile, business address, owners and directors, or the KYB status and submit. The mock serves them from `BusinessRepository`. | Business onboarding, Business information |
+| BZ2 | No endpoint serves the option lists (company type, industry, annual turnover, primary source of income, monthly transaction volume, payouts per month, proof of address type, ID document type, gender, document slots). The mock serves them from `BusinessRepository.getOptions`. | Business onboarding sheets |
+| BZ3 | No upload endpoint for business documents (CAC, Memorandum and Articles, Operating License, Board Resolution, proof of address, owner ID). | Upload business document |
+| BZ4 | No team endpoints: list, add, edit, block, unblock, remove, and the role list with what each role may do. The mock serves them from `TeamRepository`. | Account (Business) Team |
+| BZ5 | Nothing tells the app when KYB is verified and the NGN bank account is created (push or status). The mock flips the state after a delay. | Verification completed |
+| BZ6 | The Business sign up collects no business name yet and the profile has no account type field (see B5). | Create Account (Business) |
+| BZ7 | Role permissions are not enforced or exposed on the signed in user, so the app cannot hide actions a role may not do. | Team roles |

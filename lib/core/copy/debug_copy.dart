@@ -31,6 +31,12 @@ abstract final class DebugCopy {
   static const String convertDisabled = 'Convert switched off';
   static const String simulateDeposit = 'Simulate NGN deposit';
   static const String configNotice = 'Server notice';
+  static const String sectionBusiness = 'Business';
+  static const String kybSubmitFails = 'Business verification submit fails';
+  static const String kybAutoVerify = 'Verify business after review delay';
+  static const String verifyBusinessNow = 'Verify business now';
+  static const String teamAddFails = 'Add team member fails';
+  static const String teamEmpty = 'Team is empty';
   static const String integrityResponse = 'Integrity response (set in code)';
   static const String deniedActions = 'Denied actions';
   static const String allowed = 'Allowed';

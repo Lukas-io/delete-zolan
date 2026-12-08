@@ -113,6 +113,10 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
 | N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
+| N60 | Business information | The frame labels the first income select "Expected monthly income" but the sheet is Annual Turnover, and the Industry sheet lists Jewellery twice and shows a stray "Middle Name" search field | Label and list mismatches. |
+| N61 | Business onboarding | What "Other (please specify)" opens in Company Type and Primary Source of Income; full option lists for Proof of Address and ID Document Type (the sheets are cut off at two rows) | Not drawn. |
+| N62 | Business onboarding | In review and error states after Submit (the drawn end is the Verification completed sheet) | Not drawn. |
+| N63 | Team | The permission lists of Owner, Admin, Manager and Member (only Viewer is drawn), the team list rows and the Block confirmation | Mock values stand in. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.
 

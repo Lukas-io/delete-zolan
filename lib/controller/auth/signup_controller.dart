@@ -213,7 +213,7 @@ class SignupController extends GetxController {
     failure = null;
     signUpState.value = LoadState.loading;
     try {
-      await _repository.signUp(draft);
+      await _repository.signUp(draft, accountType: _session.accountType.value ?? AccountType.individual);
       clearPasswords();
       signUpState.value = LoadState.loaded;
       return true;
@@ -257,8 +257,7 @@ class SignupController extends GetxController {
     finishState.value = LoadState.loading;
     try {
       final profile = await _users.getProfile();
-      // TODO(rebuild): the business sign up steps come in the Business phase, Business stores its type here for now
-      _session.signedIn(profile.copyWith(accountType: _session.accountType.value ?? AccountType.individual));
+      _session.signedIn(profile);
       finishState.value = LoadState.loaded;
       return true;
     } on ZlApiException catch (error) {

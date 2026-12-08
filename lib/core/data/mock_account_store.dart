@@ -1,5 +1,10 @@
 import 'package:zolan/model/account/beneficiary.dart';
+import 'package:zolan/core/data/mock_business_catalog.dart';
+import 'package:zolan/core/data/mock_business_store.dart';
 import 'package:zolan/core/data/zl_wire.dart';
+import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/model/business/business_profile.dart';
+import 'package:zolan/model/business/team_member.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/notification_prefs.dart';
@@ -10,6 +15,14 @@ import 'package:zolan/model/common/payment_channel.dart';
 
 class MockAccountStore {
   MockAccountStore() {
+    usePersonalPersona();
+  }
+
+  static const String businessPersonaEmail = 'finance@zolan.com';
+
+  static bool isBusinessPersona(String email) => email.trim().toLowerCase() == businessPersonaEmail;
+
+  void usePersonalPersona() {
     final now = DateTime.now();
     user = ZlWire.user({
       'id': 'usr_1001',
@@ -37,8 +50,44 @@ class MockAccountStore {
       ),
     );
     beneficiaries = _seedBeneficiaries(now);
+    business.reset(const BusinessProfile(businessName: '', email: ''));
   }
 
+  void useBusinessPersona() {
+    user = ZlWire.user({
+      'id': 'usr_2001',
+      'email': businessPersonaEmail,
+      'firstName': 'Ebube',
+      'lastName': 'Ojima',
+      'username': 'zolan_inc',
+      'emailAlias': 'finance@zolan.app',
+      'phoneNumber': '+2348031234567',
+      'country': 'NG',
+      'hasOnboarded': true,
+      'emailTwoFactorEnabled': false,
+      'accountType': AccountType.business.wire,
+      'kycTier': KycTier.none.wire,
+      'kycStatus': KycStatus.notSubmitted.wire,
+      'createdAt': DateTime.now().subtract(const Duration(days: 10)).toIso8601String(),
+    });
+    beneficiaries = [];
+    business.reset(const BusinessProfile(businessName: 'Zolan.inc', email: businessPersonaEmail));
+    business.team.add(
+      const TeamMember(
+        id: 'tm_1',
+        firstName: 'Ebube',
+        lastName: 'Ojima',
+        email: 'mebubue@gmail.com',
+        phoneDialCode: '+234',
+        phone: '8031234567',
+        genderId: 'male',
+        roleId: MockBusinessCatalog.roleOwner,
+        status: TeamMemberStatus.active,
+      ),
+    );
+  }
+
+  final MockBusinessStore business = MockBusinessStore();
   late UserProfile user;
   late List<Beneficiary> beneficiaries;
   NotificationPrefs prefs = const NotificationPrefs();

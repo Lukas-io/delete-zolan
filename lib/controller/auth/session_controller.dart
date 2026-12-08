@@ -27,6 +27,10 @@ class SessionController extends GetxController {
   final Rxn<AccountType> accountType = Rxn<AccountType>();
   final Rxn<ZlSessionEndReason> endReason = Rxn<ZlSessionEndReason>();
 
+  bool get isBusiness => user.value?.isBusiness ?? false;
+
+  AccountType get side => isBusiness ? AccountType.business : AccountType.individual;
+
   bool get isSignedIn => status.value == AuthStatus.signedIn;
 
   bool get isLocked => status.value == AuthStatus.locked;

@@ -1,17 +1,20 @@
 import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/validation/zl_password.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
+import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/auth/login_result.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
+import 'package:zolan/model/business/business_profile.dart';
 
 abstract interface class SessionRepository {
   bool get hasSession;
@@ -24,7 +27,7 @@ abstract interface class SessionRepository {
 
   Future<UserProfile> verifyLoginCode({required String email, required String challengeId, required String code});
 
-  Future<void> signUp(SignupDraft draft);
+  Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual});
 
   Future<void> requestOtp(String destination);
 
@@ -54,13 +57,14 @@ abstract interface class SessionRepository {
 }
 
 class MockSessionRepository implements SessionRepository {
-  MockSessionRepository(this._store, {ZlTokenStore? tokens}) : _tokens = tokens ?? ZlSecureStore.instance;
+  MockSessionRepository(this._store, this._ledger, {ZlTokenStore? tokens}) : _tokens = tokens ?? ZlSecureStore.instance;
 
   static const String _mockAccessToken = 'mock-access-token';
   static const String _mockRefreshToken = 'mock-refresh-token';
   static const String _mockChallengeId = 'mock-challenge';
 
   final MockAccountStore _store;
+  final MockLedger _ledger;
   final ZlTokenStore _tokens;
 
   @override
@@ -88,6 +92,7 @@ class MockSessionRepository implements SessionRepository {
       throw const ZlApiException('Incorrect email or password. Please try again.', statusCode: 401);
     }
     // TODO(design): N1 emailed sign in code screen, the mock persona has the sign in code switched off
+    _switchPersona(email);
     if (_store.user.emailTwoFactorEnabled) return const LoginResult.challenge(challengeId: _mockChallengeId);
     await _openSession();
     return LoginResult.signedIn(_store.user);
@@ -108,7 +113,7 @@ class MockSessionRepository implements SessionRepository {
   }
 
   @override
-  Future<void> signUp(SignupDraft draft) async {
+  Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual}) async {
     await MockLatency.wait(MockCall.action);
     if (draft.email.trim().toLowerCase() == 'exists@zolan.app') {
       throw const ZlApiException(
@@ -132,9 +137,11 @@ class MockSessionRepository implements SessionRepository {
       'hasOnboarded': true,
       'emailTwoFactorEnabled': false,
       'kycTier': KycTier.none.wire,
+      'accountType': accountType.wire,
       'kycStatus': KycStatus.notSubmitted.wire,
       'createdAt': DateTime.now().toIso8601String(),
     });
+    if (accountType == AccountType.business) _openBusiness(draft);
     _store.password = draft.password;
     await _openSession();
   }
@@ -246,6 +253,25 @@ class MockSessionRepository implements SessionRepository {
   Future<UserProfile?> restoreSession() async {
     await MockLatency.wait();
     return _store.hasSession || _tokens.hasSession ? _store.user : null;
+  }
+
+  void _switchPersona(String email) {
+    if (email.trim().toLowerCase() == _store.user.email.toLowerCase()) return;
+    final wantsBusiness = MockAccountStore.isBusinessPersona(email);
+    if (wantsBusiness == _store.user.isBusiness) return;
+    if (wantsBusiness) {
+      _store.useBusinessPersona();
+      _ledger.seedBusiness();
+    } else {
+      _store.usePersonalPersona();
+      _ledger.seedPersonal();
+    }
+  }
+
+  void _openBusiness(SignupDraft draft) {
+    // TODO(rebuild): the Business sign up collects the business name, until then the owner name stands in
+    _store.business.reset(BusinessProfile(businessName: draft.fullName, email: draft.email.trim()));
+    _ledger.seedBusiness();
   }
 
   bool _isAcceptedCode(String code) {

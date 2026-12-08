@@ -4,6 +4,7 @@ import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/security/zl_integrity_policy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -185,6 +186,41 @@ class SecuritySwitchesScreen extends StatelessWidget {
                 onSelect: (reason) => MockSwitches.setDenial(action, reason),
               ),
             ),
+          const _SectionHeader(DebugCopy.sectionBusiness),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.kybSubmitFails,
+              isOn: MockSwitches.kybSubmitFails.value,
+              onChanged: (value) => MockSwitches.kybSubmitFails.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.kybAutoVerify,
+              isOn: MockSwitches.kybAutoVerify.value,
+              onChanged: (value) => MockSwitches.kybAutoVerify.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.teamAddFails,
+              isOn: MockSwitches.teamAddFails.value,
+              onChanged: (value) => MockSwitches.teamAddFails.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.teamEmpty,
+              isOn: MockSwitches.teamEmpty.value,
+              onChanged: (value) => MockSwitches.teamEmpty.value = value,
+            ),
+          ),
+          const SizedBox(height: ZlSpace.s2),
+          ZlButton(
+            label: DebugCopy.verifyBusinessNow,
+            variant: ZlButtonVariant.outlined,
+            onPressed: Get.find<MockKybVerifier>().approveNow,
+          ),
           const SizedBox(height: ZlSpace.s4),
           Text(DebugCopy.resetNote, style: context.type.small.copyWith(color: context.colors.inkSubtle)),
           const SizedBox(height: ZlSpace.s4),
