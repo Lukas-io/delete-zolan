@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/account/kyc_flow_controller.dart';
 import 'package:zolan/controller/home/home_controller.dart';
-import 'package:zolan/controller/home/kyc_controller.dart';
 import 'package:zolan/controller/home/notifications_controller.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
@@ -16,10 +15,12 @@ import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/business_module.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
+import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/home/home_screen.dart';
 import 'package:zolan/view/shell/account_side_view.dart';
-import 'package:zolan/view/home/kyc_questionnaire_screen.dart';
+import 'package:zolan/model/kyc/kyc_level.dart';
+import 'package:zolan/view/account/account_verification_screen.dart';
 import 'package:zolan/view/home/kyc_screen.dart';
 import 'package:zolan/view/home/notifications_screen.dart';
 import 'package:zolan/view/referral/referral_screen.dart';
@@ -47,15 +48,15 @@ class HomeModule implements ZolanModule {
       create: (state) => ReferralController(Get.find<ReferralRepository>()),
       builder: (context, state) => const ReferralScreen(),
     ),
-    ZlFlowRoute<KycController>(
-      path: HomeRoutes.kyc,
-      create: (state) => KycController(Get.find<UserRepository>(), Get.find<SessionController>()),
-      builder: (context, state) => const KycScreen(),
-    ),
+    ZlRoute(path: HomeRoutes.kyc, builder: (context, state) => const AccountVerificationScreen()),
     ZlFlowRoute<KycFlowController>(
-      path: HomeRoutes.kycQuestions,
-      create: (state) => KycFlowController(Get.find<UserRepository>()),
-      builder: (context, state) => const KycQuestionnaireScreen(),
+      path: HomeRoutes.kycLevel,
+      create: (state) => KycFlowController(
+        KycLevelKind.fromSlug(state.pathParameters['level'])!,
+        Get.find<UserRepository>(),
+        Get.find<SessionController>(),
+      ),
+      builder: (context, state) => const KycScreen(),
     ),
     ZlFlowRoute<TransactionsController>(
       path: HomeRoutes.transactions,

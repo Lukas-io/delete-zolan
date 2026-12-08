@@ -49,7 +49,7 @@ class _TeamMemberSheetBody extends StatelessWidget {
         ),
         const SizedBox(height: ZlSpace.s6),
         _DetailLine(label: TeamCopy.email, value: member.email),
-        // TODO(design): N64 the frame shows Unblock as the status value
+        // TODO(design): N67 the frame shows Unblock as the status value
         _DetailLine(label: TeamCopy.status, value: member.isBlocked ? TeamCopy.statusBlocked : TeamCopy.statusActive),
         const SizedBox(height: ZlSpace.s6),
         Row(

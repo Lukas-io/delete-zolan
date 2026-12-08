@@ -76,12 +76,6 @@ abstract final class AccountCopy {
   static const String removeRecipientBody = 'Permanently remove this receipt';
 
   static const String verificationTitle = 'Account Verification';
-  static const String idVerification = 'ID Verification';
-  static const String bvnVerification = 'BVN Verification';
-  static const String addressVerification = 'Address Verification';
-  static const String statusDone = 'Done';
-  static const String statusInReview = 'In review';
-  static const String statusNotVerified = 'Not verified';
 
   static const String securityTitle = 'Security';
   static const String changePassword = 'Change Password';

@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 enum AccountAsset {
-  bvn('assets/icons/account_bvn.svg'),
   whatsapp('assets/icons/account_whatsapp.svg'),
   facebook('assets/icons/account_facebook.svg'),
   instagram('assets/icons/account_instagram.svg'),

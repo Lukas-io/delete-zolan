@@ -10,6 +10,7 @@ abstract final class DebugCopy {
   static const String sectionSession = 'Session';
   static const String sectionDevice = 'Device';
   static const String sectionPayments = 'Payments';
+  static const String sectionKyc = 'KYC';
   static const String sectionApp = 'App';
   static const String sectionScreen = 'Screen and permissions';
 
@@ -20,6 +21,8 @@ abstract final class DebugCopy {
   static const String deviceIntegrity = 'Device integrity';
   static const String isNewDevice = 'New device';
   static const String sendOutcome = 'Send outcome';
+  static const String kycReview = 'KYC review result';
+  static const String kycSubmitFails = 'KYC submit fails';
   static const String payeeName = 'Payee name';
   static const String disabledChannels = 'Disabled channels';
   static const String forceUpdate = 'Force update';
@@ -71,6 +74,7 @@ abstract final class DebugCopy {
     'compromised' => 'Compromised',
     'tampered' => 'Tampered',
     'approve' => 'Approve',
+    'reject' => 'Reject',
     'fail' => 'Fail',
     'timeoutAfterCommit' => 'Timeout after commit',
     'rateLimited' => 'Rate limited',

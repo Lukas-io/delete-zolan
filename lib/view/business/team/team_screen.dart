@@ -80,7 +80,7 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
     ZlToast.success(isBlocked ? TeamCopy.blocked : TeamCopy.unblocked);
   }
 
-  // TODO(design): N65 Remove is not drawn, the row long press stands in
+  // TODO(design): N68 Remove is not drawn, the row long press stands in
   Future<void> _openMore(TeamMember member) async {
     ZlHaptics.holdRecognized();
     final shouldRemove = await showZlSheet<bool>(
@@ -178,7 +178,7 @@ class _TeamList extends StatelessWidget {
           ),
         ),
         Obx(() {
-          // TODO(design): N65 no result state for a search
+          // TODO(design): N68 no result state for a search
           final members = controller.visibleMembers;
           return Column(
             children: [

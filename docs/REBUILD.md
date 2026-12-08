@@ -112,17 +112,21 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N56 | Account | Bank account list loading and error states, confirmation before removing | Not drawn. |
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
+| N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
 | N60 | Send | The Send tab draws a back arrow on its root screen (Who are you sending to?), which has nothing to go back to as a tab; the app hides it | Back on a tab root. |
 | N61 | Send | Where the Payment type sheet opens: Send to new recipient on the list is assumed (China draws it after the currency list, Alipay and WeChat straight after the list) | Overlay frames sit out of order. |
 | N62 | Send | Corridor, bank, network, country and state lists, fees and limits come from the mock catalog (GAPS S17), the drawn sheets show only a few rows | Full lists unknown. |
-| N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
-| N60 | Business information | The frame labels the first income select "Expected monthly income" but the sheet is Annual Turnover, and the Industry sheet lists Jewellery twice and shows a stray "Middle Name" search field | Label and list mismatches. |
-| N61 | Business onboarding | What "Other (please specify)" opens in Company Type and Primary Source of Income; full option lists for Proof of Address and ID Document Type (the sheets are cut off at two rows) | Not drawn. |
-| N62 | Business onboarding | In review and error states after Submit (the drawn end is the Verification completed sheet) | Not drawn. |
-| N63 | Team | The Block and Remove confirmations (a confirm sheet stands in) | Not drawn. |
-| N64 | Team | Status value on the member sheet reads "Unblock" for an active member (Active and Blocked stand in), and the blocked look of a list row | Frame 3791:77136 and the list are drawn for one state only. |
-| N65 | Team | Where Remove team member lives (the row long press More sheet stands in), no result for a search, and loading and error states of the list | Remove is not drawn anywhere. |
-| N66 | Add team member | Four filled frames keep a leftover progress bar under the back arrow (not built), and the validation errors (email already used, invalid email) are not drawn | Frames 3932:244471 to 3932:244734. |
+| N63 | Business information | The frame labels the first income select "Expected monthly income" but the sheet is Annual Turnover, and the Industry sheet lists Jewellery twice and shows a stray "Middle Name" search field | Label and list mismatches. |
+| N64 | Business onboarding | What "Other (please specify)" opens in Company Type and Primary Source of Income; full option lists for Proof of Address and ID Document Type (the sheets are cut off at two rows) | Not drawn. |
+| N65 | Business onboarding | In review and error states after Submit (the drawn end is the Verification completed sheet) | Not drawn. |
+| N66 | Team | The Block and Remove confirmations (a confirm sheet stands in) | Not drawn. |
+| N67 | Team | Status value on the member sheet reads "Unblock" for an active member (Active and Blocked stand in), and the blocked look of a list row | Frame 3791:77136 and the list are drawn for one state only. |
+| N68 | Team | Where Remove team member lives (the row long press More sheet stands in), no result for a search, and loading and error states of the list | Remove is not drawn anywhere. |
+| N69 | Add team member | Four filled frames keep a leftover progress bar under the back arrow (not built), and the validation errors (email already used, invalid email) are not drawn | Frames 3932:244471 to 3932:244734. |
+
+| N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
+| N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
+| N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
 
 Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the recipient list (All, flag chips, More sheet with Remove), Send to new recipient opens the Payment type sheet (Bank Account, Alipay, WeChat), then the currency list for Bank Account. China, Alipay and WeChat run on to amount, review, PIN, success and failure as drawn. US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong and Stablecoin are drawn only down to the recipient form and its sheets, so N7 and N36 stay open (the app continues them through the same amount, review and PIN steps). N34, N37 and N38 are unchanged by the new frames. N39 is resolved for entry (the Payment type sheet plus the currency list picks the corridor); Mobile money and Ghana still have no own landing frame, they follow the picked currency.
 
@@ -132,13 +136,12 @@ Add to this table whenever a build step finds a missing state. Do not invent the
 
 All Personal flows pass on the iOS simulator (mock data). Open items noticed but not changed:
 
-- [ ] Multi-select sheets in the KYC questionnaire close only by the X; no Done button is drawn (design or a small fix).
+- [x] Multi-select sheets in the KYC questionnaire close only by the X: the latest design draws the X only, kept.
 - [ ] "Account name" in Add bank account is typed by hand; it should come from a name lookup like Payout does.
 - [ ] The stablecoin address does not change when the network changes (mock gives one address for all networks).
 - [ ] The mock persona's name differs between wallet account details and Account (two seeds in the mock layer).
-- [ ] After the KYC questionnaire, Home went straight to verified without showing the pending state in the mock.
+- [x] After the KYC questionnaire, Home went straight to verified: submitting now puts the level in review and the mock decides after a delay.
 - [ ] Account rows use icons in grey circles; the frame draws plain blue outline icons.
-- [ ] KYC progress bar sits under the top bar, not inline beside the back arrow.
 
 ## Extra states (Mobbin backed)
 
@@ -146,3 +149,4 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 |---|---|---|
 | Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
 | Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
+- [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.
