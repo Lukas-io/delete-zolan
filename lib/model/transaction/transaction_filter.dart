@@ -43,17 +43,6 @@ class TransactionFilter {
       to == null &&
       (query == null || query!.trim().isEmpty);
 
-  int get activeCount {
-    var count = 0;
-    if (type != null) count++;
-    if (status != null) count++;
-    if (currency != null) count++;
-    if (channel != null) count++;
-    if (from != null || to != null) count++;
-    if (query != null && query!.trim().isNotEmpty) count++;
-    return count;
-  }
-
   bool matches(TransactionRecord record) {
     if (type != null && record.type != type) return false;
     if (status != null && record.status != status) return false;

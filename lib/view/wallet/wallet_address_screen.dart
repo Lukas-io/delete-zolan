@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';

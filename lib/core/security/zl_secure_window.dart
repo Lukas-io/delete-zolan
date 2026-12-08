@@ -35,8 +35,6 @@ abstract final class ZlSecureWindow {
     if (_secureHolders == 0) unawaited(setSecure(false));
   }
 
-  static bool get isShielded => _secureHolders > 0;
-
   static Future<void> setCoverEnabled(bool enabled) => _invoke('setCoverEnabled', {'enabled': enabled});
 
   static bool get debugForceCaptured => kDebugMode && MockSwitches.forceCaptured.value;

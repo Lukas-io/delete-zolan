@@ -1,21 +1,34 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/config/zl_env.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
+import 'package:zolan/core/data/mock_bank_account_repository.dart';
 import 'package:zolan/core/data/business_repository.dart';
+import 'package:zolan/core/data/mock_business_repository.dart';
 import 'package:zolan/core/data/config_repository.dart';
+import 'package:zolan/core/data/mock_config_repository.dart';
 import 'package:zolan/core/data/device_repository.dart';
+import 'package:zolan/core/data/mock_device_repository.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/payee_repository.dart';
+import 'package:zolan/core/data/mock_payee_repository.dart';
 import 'package:zolan/core/data/payment_catalog_repository.dart';
+import 'package:zolan/core/data/mock_payment_catalog_repository.dart';
 import 'package:zolan/core/data/permissions_repository.dart';
+import 'package:zolan/core/data/mock_permissions_repository.dart';
 import 'package:zolan/core/data/referral_repository.dart';
+import 'package:zolan/core/data/mock_referral_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
+import 'package:zolan/core/data/mock_session_repository.dart';
 import 'package:zolan/core/data/team_repository.dart';
+import 'package:zolan/core/data/mock_team_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
+import 'package:zolan/core/data/mock_transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
+import 'package:zolan/core/data/mock_user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
+import 'package:zolan/core/data/mock_wallet_repository.dart';
 
 abstract final class ZlData {
   static void register() {

@@ -15,7 +15,6 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/model/common/money_permissions.dart';
-import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
@@ -95,7 +94,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
           final quote = _convert.quote.value;
           final hasQuote = _convert.hasQuote;
           final isInsufficient = _convert.isInsufficient;
-          final amountError = isInsufficient ? ConvertCopy.insufficientBalance : moneyFieldText(_convert.amountError.value);
+          final amountError = isInsufficient ? ConvertCopy.insufficientBalance : _convert.amountError;
           final fee = hasQuote ? quote!.feeAmount.amount : 0.0;
           final send = hasQuote ? quote!.netFromAmount.amount : 0.0;
           return Column(

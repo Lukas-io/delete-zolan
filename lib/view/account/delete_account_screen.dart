@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/session_copy.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';

@@ -81,8 +81,6 @@ class SignupController extends GetxController with ZlEmailEntry, ZlPasswordConfi
 
   String get phoneDigits => ZlPhoneFormat.nationalDigits(phone.value, countryDialCode.value);
 
-  String get phoneE164 => ZlPhoneFormat.e164(countryDialCode.value, phone.value);
-
   bool get canContinueNationality => country.value != null;
 
   bool get canContinueEmail => isEmailAccepted;

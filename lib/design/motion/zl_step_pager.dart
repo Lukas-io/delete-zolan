@@ -28,9 +28,6 @@ class ZlPageTurn {
     exit: const Interval(0.05, 0.5, curve: ZlMotion.fadeExitCurve),
   );
 
-  static ZlPageTurn get gentle =>
-      ZlPageTurn(duration: const Duration(milliseconds: 700), curve: Sprung(30), shift: 24, scaleDrop: 0.04);
-
   final Duration duration;
   final Curve curve;
   final double shift;

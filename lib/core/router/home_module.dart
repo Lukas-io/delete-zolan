@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/controller/account/kyc_flow_controller.dart';
+import 'package:zolan/controller/kyc/kyc_flow_controller.dart';
 import 'package:zolan/controller/home/home_controller.dart';
 import 'package:zolan/controller/home/notifications_controller.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
@@ -19,20 +19,17 @@ import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/home/home_screen.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/view/account/account_verification_screen.dart';
-import 'package:zolan/view/home/kyc_screen.dart';
+import 'package:zolan/view/kyc/kyc_screen.dart';
 import 'package:zolan/view/home/notifications_screen.dart';
 import 'package:zolan/view/referral/referral_screen.dart';
 import 'package:zolan/view/home/transaction_detail_screen.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
-import 'package:zolan/controller/home/kyc_controller.dart';
+import 'package:zolan/controller/kyc/kyc_controller.dart';
 
 class HomeModule implements ZolanModule {
   const HomeModule();
 
-  static final GoRoute tabRoute = GoRoute(
-    path: HomeRoutes.home,
-    builder: (context, state) => const HomeScreen(),
-  );
+  static final GoRoute tabRoute = GoRoute(path: HomeRoutes.home, builder: (context, state) => const HomeScreen());
 
   static KycController createKycController() {
     return KycController(Get.find<UserRepository>(), Get.find<SessionController>());

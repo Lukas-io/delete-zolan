@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/controller/common/zl_field_errors.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/services/zl_countries.dart';
@@ -27,7 +27,7 @@ class KybTextField extends StatefulWidget {
   final String label;
   final String initial;
   final ValueChanged<String> onChanged;
-  final ZlFieldErrors errors;
+  final ZlFormErrors errors;
   final String field;
   final String? placeholder;
   final String? helper;
@@ -55,13 +55,13 @@ class _KybTextFieldState extends State<KybTextField> {
         label: widget.label,
         placeholder: widget.placeholder ?? widget.label,
         helper: widget.helper,
-        error: widget.errors.of(widget.field),
+        error: widget.errors.fieldErrorOf(widget.field),
         controller: _controller,
         keyboardType: widget.keyboardType,
         textCapitalization: widget.capitalization,
         sensitivity: widget.sensitivity,
         onChanged: (value) {
-          widget.errors.clear(widget.field);
+          widget.errors.clearFieldError(widget.field);
           widget.onChanged(value);
         },
       ),
@@ -88,7 +88,7 @@ class KybPhoneField extends StatefulWidget {
   final String initial;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onDialChanged;
-  final ZlFieldErrors errors;
+  final ZlFormErrors errors;
   final String field;
 
   @override
@@ -122,13 +122,13 @@ class _KybPhoneFieldState extends State<KybPhoneField> {
       () => ZlPhoneField(
         label: widget.label,
         placeholder: widget.placeholder,
-        error: widget.errors.of(widget.field),
+        error: widget.errors.fieldErrorOf(widget.field),
         controller: _controller,
         country: _country,
         onDialTap: _pickDial,
         sensitivity: ZlFieldSensitivity.personal,
         onChanged: (value) {
-          widget.errors.clear(widget.field);
+          widget.errors.clearFieldError(widget.field);
           widget.onChanged(value);
         },
       ),

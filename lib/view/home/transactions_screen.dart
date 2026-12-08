@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
+import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/motion/zl_sliver_fade_in.dart';
 import 'package:get/get.dart';
@@ -8,7 +10,6 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';

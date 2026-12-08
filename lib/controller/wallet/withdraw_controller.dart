@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
-import 'package:zolan/controller/common/zl_amount_errors.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
@@ -20,7 +20,7 @@ import 'package:zolan/model/wallet/withdraw_terms.dart';
 
 enum WithdrawStep { methods, accounts }
 
-class WithdrawController extends GetxController with ZlNotices, ZlLoads, ZlAmountErrors {
+class WithdrawController extends GetxController with ZlNotices, ZlLoads, ZlFormErrors {
   WithdrawController(this._accounts, this._repository, this._wallets, this._intent, this.currency, {String? accountId})
     : _initialAccountId = accountId;
 

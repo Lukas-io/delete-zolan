@@ -62,13 +62,6 @@ class PaymentCatalog {
     return null;
   }
 
-  PayoutCurrency? payoutOfCountry(String? country) {
-    for (final currency in payoutCurrencies) {
-      if (currency.country == country) return currency;
-    }
-    return null;
-  }
-
   PayoutCurrency? defaultPayoutOf(PaymentChannel channel) => payoutOfCode(defaultPayoutCodes[channel]);
 
   CryptoNetwork? cryptoNetworkOfLabel(String? label) {

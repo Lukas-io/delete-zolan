@@ -1,3 +1,4 @@
+import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/mock_switches.dart';
@@ -28,7 +29,7 @@ class MockKybVerifier {
     business.submittedStatus = KybStatus.verified;
     _store.user = _store.user.copyWith(kycTier: KycTier.tier1, kycStatus: KycStatus.verified);
     _ledger.provisionNgnAccount(holder: business.profile.businessName, reference: 'ZLN-${_store.user.id}');
-    _ledger.addNotification(title: 'Business verified', kind: NotificationKind.verified);
+    _ledger.addNotification(title: MockCopy.businessVerified, kind: NotificationKind.verified);
     _ledger.notifyChanged();
   }
 }

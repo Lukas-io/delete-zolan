@@ -6,6 +6,4 @@ class AddressUpdate {
 
   final UserProfile profile;
   final KycState? kyc;
-
-  bool get reopensAddressReview => kyc != null;
 }

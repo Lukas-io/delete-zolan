@@ -10,7 +10,7 @@ import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_preview_check.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
-import 'package:zolan/controller/common/zl_amount_errors.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/core/services/payment/zl_send_source.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
@@ -22,7 +22,7 @@ import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
-class PaymentController extends GetxController with ZlNotices, ZlAmountErrors {
+class PaymentController extends GetxController with ZlNotices, ZlFormErrors {
   PaymentController(this._service, this._recipients, this._form, this._wallets);
 
   static const Duration _typingPause = Duration(milliseconds: 350);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/account/devices_controller.dart';
 import 'package:zolan/core/copy/device_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';

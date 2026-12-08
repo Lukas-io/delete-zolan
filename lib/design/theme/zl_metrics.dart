@@ -11,7 +11,6 @@ abstract final class ZlSpace {
   static const double s5 = 20;
   static const double s6 = 24;
   static const double s8 = 32;
-  static const double s12 = 48;
 
   static const double gutter = s4;
   static const double group = s6;

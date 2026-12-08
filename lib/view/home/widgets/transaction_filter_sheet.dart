@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -27,8 +27,11 @@ Future<TransactionFilter?> showTransactionFilterSheet(
     context,
     title: TransactionsCopy.filters,
     padding: const EdgeInsets.fromLTRB(ZlSpace.s4, 0, ZlSpace.s4, ZlSpace.s6),
-    builder: (sheetContext) =>
-        _FilterSheetBody(current: current, options: options, onApply: (filter) => Navigator.of(sheetContext).pop(filter)),
+    builder: (sheetContext) => _FilterSheetBody(
+      current: current,
+      options: options,
+      onApply: (filter) => Navigator.of(sheetContext).pop(filter),
+    ),
   );
 }
 

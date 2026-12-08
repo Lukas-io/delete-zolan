@@ -22,7 +22,7 @@ import 'package:zolan/view/business/kyb/widgets/kyb_fields.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_owner_row.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_pickers.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_step_page.dart';
-import 'package:zolan/view/home/widgets/kyc_yes_no.dart';
+import 'package:zolan/view/kyc/widgets/kyc_yes_no.dart';
 
 class KybOwnersStep extends StatelessWidget {
   const KybOwnersStep({super.key, required this.kyb});
@@ -62,7 +62,7 @@ class KybOwnersStep extends StatelessWidget {
     if (await kyb.addOwner()) {
       ZlHaptics.success();
       ZlToast.success(KybCopy.ownerAdded);
-    } else if (kyb.fieldErrors.hasAny) {
+    } else if (kyb.hasFieldErrors) {
       ZlHaptics.error();
     }
   }
@@ -90,139 +90,156 @@ class KybOwnersStep extends StatelessWidget {
 
   Widget _form(BuildContext context) {
     return Obx(() {
-      final revision = kyb.owners.formRevision.value;
       final initial = _draft;
       return KeyedSubtree(
-        key: ValueKey(revision),
+        key: ValueKey(kyb.owners.formRevision.value),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            KybTextField(
-              label: KybCopy.fullName,
-              errors: kyb.fieldErrors,
-              field: 'fullName',
-              initial: initial.fullName,
-              capitalization: TextCapitalization.words,
-              onChanged: (value) => _change(_draft.copyWith(fullName: value)),
-            ),
+            ..._personalFields(context, initial),
             const SizedBox(height: ZlSpace.s4),
-            KybTextField(
-              label: KybCopy.emailAddress,
-              errors: kyb.fieldErrors,
-              field: 'email',
-              initial: initial.email,
-              keyboardType: TextInputType.emailAddress,
-              capitalization: TextCapitalization.none,
-              onChanged: (value) => _change(_draft.copyWith(email: value)),
-            ),
+            ..._identityFields(context, initial),
             const SizedBox(height: ZlSpace.s4),
-            Obx(
-              () => KybPhoneField(
-                label: KybCopy.phoneNumber,
-                errors: kyb.fieldErrors,
-                field: 'phone',
-                placeholder: KybCopy.phonePlaceholder,
-                dial: _draft.phoneDialCode,
-                initial: initial.phone,
-                onChanged: (value) => _change(_draft.copyWith(phone: value)),
-                onDialChanged: (dial) => _change(_draft.copyWith(phoneDialCode: dial)),
-              ),
-            ),
-            const SizedBox(height: ZlSpace.s4),
-            Obx(() {
-              final date = _draft.dateOfBirth;
-              return ZlSelectField(
-                label: KybCopy.dateOfBirth,
-                value: date == null ? null : DateFormat('dd/MM/yyyy').format(date),
-                placeholder: KybCopy.dateOfBirthPlaceholder,
-                onTap: () => _pickBirthday(context),
-              );
-            }),
-            const SizedBox(height: ZlSpace.s4),
-            Obx(() {
-              final label = BusinessOptions.labelOf(_options.genders, _draft.genderId);
-              return ZlSelectField(
-                label: KybCopy.gender,
-                value: label.isEmpty ? null : label,
-                placeholder: KybCopy.gender,
-                onTap: () => pickKybOption(
-                  context,
-                  title: KybCopy.genderSheet,
-                  options: _options.genders,
-                  selectedId: _draft.genderId,
-                  onPicked: (id) => _change(_draft.copyWith(genderId: id)),
-                ),
-              );
-            }),
-            const SizedBox(height: ZlSpace.s4),
-            KybTextField(
-              label: KybCopy.residentialAddress,
-              errors: kyb.fieldErrors,
-              field: 'residentialAddress',
-              initial: initial.residentialAddress,
-              capitalization: TextCapitalization.words,
-              onChanged: (value) => _change(_draft.copyWith(residentialAddress: value)),
-            ),
-            const SizedBox(height: ZlSpace.s4),
-            KybTextField(
-              label: KybCopy.ownership,
-              errors: kyb.fieldErrors,
-              field: 'ownership',
-              initial: initial.ownership,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (value) => _change(_draft.copyWith(ownership: value)),
-            ),
-            const SizedBox(height: ZlSpace.s4),
-            Obx(() {
-              final label = BusinessOptions.labelOf(_options.idDocumentTypes, _draft.idDocumentTypeId);
-              return ZlSelectField(
-                label: KybCopy.idDocumentType,
-                value: label.isEmpty ? null : label,
-                placeholder: KybCopy.idDocumentTypePlaceholder,
-                onTap: () => pickKybOption(
-                  context,
-                  title: KybCopy.idDocumentType,
-                  options: _options.idDocumentTypes,
-                  selectedId: _draft.idDocumentTypeId,
-                  onPicked: (id) => _change(_draft.copyWith(idDocumentTypeId: id)),
-                ),
-              );
-            }),
-            const SizedBox(height: ZlSpace.s4),
-            Text(KybCopy.idDocumentUpload, style: context.type.bodyMedium),
-            const SizedBox(height: ZlSpace.s1),
-            Obx(() {
-              final document = _draft.idDocument;
-              return ZlUploadBox(
-                prompt: KybCopy.uploadFile,
-                hint: KybCopy.uploadFormats,
-                fileName: document?.fileName,
-                fileSize: document?.sizeLabel,
-                removeLabel: Copy.remove,
-                onPick: () => _pickId(context),
-                onRemove: kyb.owners.removeIdDocument,
-              );
-            }),
-            const SizedBox(height: ZlSpace.s4),
-            Obx(
-              () => KycYesNo(
-                label: KybCopy.isDirector,
-                value: _answer(_draft.isDirector),
-                onChanged: (isYes) => _change(_draft.copyWith(isDirector: isYes)),
-              ),
-            ),
-            const SizedBox(height: ZlSpace.s4),
-            Obx(
-              () => KycYesNo(
-                label: KybCopy.isPoliticallyExposed,
-                value: _answer(_draft.isPoliticallyExposed),
-                onChanged: (isYes) => _change(_draft.copyWith(isPoliticallyExposed: isYes)),
-              ),
-            ),
+            ..._roleFields(),
           ],
         ),
       );
     });
+  }
+
+  List<Widget> _personalFields(BuildContext context, OwnerDraft initial) {
+    return [
+      KybTextField(
+        label: KybCopy.fullName,
+        errors: kyb,
+        field: 'fullName',
+        initial: initial.fullName,
+        capitalization: TextCapitalization.words,
+        onChanged: (value) => _change(_draft.copyWith(fullName: value)),
+      ),
+      const SizedBox(height: ZlSpace.s4),
+      KybTextField(
+        label: KybCopy.emailAddress,
+        errors: kyb,
+        field: 'email',
+        initial: initial.email,
+        keyboardType: TextInputType.emailAddress,
+        capitalization: TextCapitalization.none,
+        onChanged: (value) => _change(_draft.copyWith(email: value)),
+      ),
+      const SizedBox(height: ZlSpace.s4),
+      Obx(
+        () => KybPhoneField(
+          label: KybCopy.phoneNumber,
+          errors: kyb,
+          field: 'phone',
+          placeholder: KybCopy.phonePlaceholder,
+          dial: _draft.phoneDialCode,
+          initial: initial.phone,
+          onChanged: (value) => _change(_draft.copyWith(phone: value)),
+          onDialChanged: (dial) => _change(_draft.copyWith(phoneDialCode: dial)),
+        ),
+      ),
+      const SizedBox(height: ZlSpace.s4),
+      Obx(() {
+        final date = _draft.dateOfBirth;
+        return ZlSelectField(
+          label: KybCopy.dateOfBirth,
+          value: date == null ? null : DateFormat('dd/MM/yyyy').format(date),
+          placeholder: KybCopy.dateOfBirthPlaceholder,
+          onTap: () => _pickBirthday(context),
+        );
+      }),
+      const SizedBox(height: ZlSpace.s4),
+      Obx(() {
+        final label = BusinessOptions.labelOf(_options.genders, _draft.genderId);
+        return ZlSelectField(
+          label: KybCopy.gender,
+          value: label.isEmpty ? null : label,
+          placeholder: KybCopy.gender,
+          onTap: () => pickKybOption(
+            context,
+            title: KybCopy.genderSheet,
+            options: _options.genders,
+            selectedId: _draft.genderId,
+            onPicked: (id) => _change(_draft.copyWith(genderId: id)),
+          ),
+        );
+      }),
+      const SizedBox(height: ZlSpace.s4),
+      KybTextField(
+        label: KybCopy.residentialAddress,
+        errors: kyb,
+        field: 'residentialAddress',
+        initial: initial.residentialAddress,
+        capitalization: TextCapitalization.words,
+        onChanged: (value) => _change(_draft.copyWith(residentialAddress: value)),
+      ),
+    ];
+  }
+
+  List<Widget> _identityFields(BuildContext context, OwnerDraft initial) {
+    return [
+      KybTextField(
+        label: KybCopy.ownership,
+        errors: kyb,
+        field: 'ownership',
+        initial: initial.ownership,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (value) => _change(_draft.copyWith(ownership: value)),
+      ),
+      const SizedBox(height: ZlSpace.s4),
+      Obx(() {
+        final label = BusinessOptions.labelOf(_options.idDocumentTypes, _draft.idDocumentTypeId);
+        return ZlSelectField(
+          label: KybCopy.idDocumentType,
+          value: label.isEmpty ? null : label,
+          placeholder: KybCopy.idDocumentTypePlaceholder,
+          onTap: () => pickKybOption(
+            context,
+            title: KybCopy.idDocumentType,
+            options: _options.idDocumentTypes,
+            selectedId: _draft.idDocumentTypeId,
+            onPicked: (id) => _change(_draft.copyWith(idDocumentTypeId: id)),
+          ),
+        );
+      }),
+      const SizedBox(height: ZlSpace.s4),
+      Text(KybCopy.idDocumentUpload, style: context.type.bodyMedium),
+      const SizedBox(height: ZlSpace.s1),
+      Obx(() {
+        final document = _draft.idDocument;
+        return ZlUploadBox(
+          prompt: KybCopy.uploadFile,
+          hint: KybCopy.uploadFormats,
+          fileName: document?.fileName,
+          fileSize: document?.sizeLabel,
+          removeLabel: Copy.remove,
+          onPick: () => _pickId(context),
+          onRemove: kyb.owners.removeIdDocument,
+        );
+      }),
+    ];
+  }
+
+  List<Widget> _roleFields() {
+    return [
+      Obx(
+        () => KycYesNo(
+          label: KybCopy.isDirector,
+          value: _answer(_draft.isDirector),
+          onChanged: (isYes) => _change(_draft.copyWith(isDirector: isYes)),
+        ),
+      ),
+      const SizedBox(height: ZlSpace.s4),
+      Obx(
+        () => KycYesNo(
+          label: KybCopy.isPoliticallyExposed,
+          value: _answer(_draft.isPoliticallyExposed),
+          onChanged: (isYes) => _change(_draft.copyWith(isPoliticallyExposed: isYes)),
+        ),
+      ),
+    ];
   }
 
   @override

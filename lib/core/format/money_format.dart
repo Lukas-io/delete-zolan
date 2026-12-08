@@ -58,10 +58,6 @@ abstract final class ZlFormat {
     return _dateFormat('h:mm a', DateFormat.jm).format(value);
   }
 
-  static String dateTime(DateTime value) {
-    return _dateFormat('d MMM yyyy, h:mm a', (tag) => DateFormat.yMMMd(tag).add_jm()).format(value);
-  }
-
   static String monthYearShort(DateTime value) {
     return _dateFormat('MMM yyyy', DateFormat.yMMM).format(value);
   }
@@ -87,16 +83,6 @@ abstract final class ZlFormat {
   static String inverseRate(Currency from, Currency to, double rate) {
     final perUnit = rate == 0 ? 0.0 : 1 / rate;
     return '${to.symbol}1 = ${from.symbol}${amount(perUnit)}';
-  }
-
-  static String relativeDay(DateTime value, {DateTime? now}) {
-    final reference = now ?? DateTime.now();
-    final today = DateTime(reference.year, reference.month, reference.day);
-    final day = DateTime(value.year, value.month, value.day);
-    final difference = today.difference(day).inDays;
-    if (difference == 0) return 'Today';
-    if (difference == 1) return 'Yesterday';
-    return date(value);
   }
 
   static String maskedAccount(String number, {int visible = 4}) {

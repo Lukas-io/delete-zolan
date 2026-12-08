@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/services/payment/zl_send_source.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/bar/zl_bar_scope.dart';
@@ -28,11 +29,17 @@ class _MainShellState extends State<MainShell> {
   void _select(int index) {
     final shell = widget.shell;
     if (index == shell.currentIndex && _scrollRegistry.scrollActiveRootToTop()) return;
+    _goBranch(index);
+  }
+
+  void _goBranch(int index) {
+    final shell = widget.shell;
+    if (index != shell.currentIndex) ZlSendSource.clear();
     shell.goBranch(index, initialLocation: index == shell.currentIndex);
   }
 
   void _onPopInvoked(bool didPop, Object? result) {
-    if (!didPop) widget.shell.goBranch(0);
+    if (!didPop) _goBranch(0);
   }
 
   @override

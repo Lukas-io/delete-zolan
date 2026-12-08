@@ -33,8 +33,6 @@ enum ZlErrorCode {
 
   final String? _serverWire;
 
-  bool get isServerCode => _serverWire != null;
-
   String get wire => _serverWire ?? name.replaceAllMapped(RegExp('[A-Z]'), (match) => '_${match[0]!.toLowerCase()}');
 
   bool get endsSession =>

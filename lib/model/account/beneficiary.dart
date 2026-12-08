@@ -66,23 +66,6 @@ class Beneficiary {
     }
   }
 
-  String get displayDetail {
-    switch (channel) {
-      case PaymentChannel.bank:
-        final masked = ZlFormat.maskedAccount(accountNumber ?? '');
-        final bank = bankName;
-        return bank == null || bank.isEmpty ? masked : '$bank · $masked';
-      case PaymentChannel.alipay:
-        return 'Alipay · ${alipayId ?? ''}';
-      case PaymentChannel.wechat:
-        return 'WeChat · ${wechatId ?? ''}';
-      case PaymentChannel.crypto:
-        final short = ZlFormat.shortAddress(walletAddress ?? '');
-        final net = network;
-        return net == null || net.isEmpty ? short : '$net · $short';
-    }
-  }
-
   Beneficiary copyWith({
     String? id,
     String? name,

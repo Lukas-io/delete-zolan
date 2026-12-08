@@ -26,8 +26,6 @@ abstract final class WithdrawCopy {
   static const String accountExists = 'This bank account is already saved.';
   static const String accountsFailed = 'We could not load your bank accounts';
   static const String banksFailed = 'We could not load the list of banks';
-  static const String addFailed = 'We could not save this bank account';
-  static const String withdrawFailed = 'We could not complete this withdrawal';
 
   static const String successBodyPlain = 'You have withdrawn your money to your bank account.';
 

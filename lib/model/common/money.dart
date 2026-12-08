@@ -49,8 +49,6 @@ class Money {
     return '$sign${absolute ~/ factor}.$fraction';
   }
 
-  bool get isZero => minor == 0;
-
   bool get isNegative => minor < 0;
 
   bool get isPositive => minor > 0;

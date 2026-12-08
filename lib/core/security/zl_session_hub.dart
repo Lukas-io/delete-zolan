@@ -12,9 +12,7 @@ enum ZlSessionEndReason {
   deleted,
   pinLocked,
   deviceRevoked,
-  passwordRequired;
-
-  bool get isUserInitiated => this == loggedOut || this == deleted || this == passwordRequired;
+  passwordRequired,
 }
 
 typedef ZlSessionTeardown = FutureOr<void> Function(ZlSessionEndReason reason);
@@ -24,8 +22,6 @@ class ZlSessionHub {
   final StreamController<ZlSessionEndReason> _ended = StreamController<ZlSessionEndReason>.broadcast();
   bool _isEnding = false;
   int _generation = 0;
-
-  bool get isEnding => _isEnding;
 
   int get generation => _generation;
 

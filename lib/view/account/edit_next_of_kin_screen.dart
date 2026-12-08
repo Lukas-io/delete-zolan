@@ -117,7 +117,7 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
           sensitivity: sensitivity,
           keyboardType: type,
           textCapitalization: capitalization,
-          error: errorField == null ? null : _account.fieldErrors[errorField],
+          error: errorField == null ? null : _account.fieldErrorOf(errorField),
           onChanged: errorField == null ? null : (_) => _account.clearFieldError(errorField),
         ),
       ),

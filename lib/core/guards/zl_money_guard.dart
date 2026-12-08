@@ -18,8 +18,6 @@ class ZlGuardDenial {
   final PaymentChannel? channel;
   final String? message;
   final Map<String, Object?> details;
-
-  bool get isUnavailable => code == ZlErrorCode.offline;
 }
 
 class ZlMoneyGuard extends GetxService {

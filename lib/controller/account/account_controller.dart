@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/address_fields.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
@@ -9,13 +10,11 @@ import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 
-class AccountController extends GetxController with ZlNotices {
+class AccountController extends GetxController with ZlNotices, ZlFormErrors {
   AccountController(this._users, this._session);
 
   final UserRepository _users;
   final SessionController _session;
-
-  final RxMap<String, String> fieldErrors = <String, String>{}.obs;
 
   AddressFields? get addressFields {
     final address = _session.user.value?.address;
@@ -30,7 +29,7 @@ class AccountController extends GetxController with ZlNotices {
   }
 
   Future<bool> saveAddress(AddressFields fields) async {
-    fieldErrors.clear();
+    resetFieldErrors();
     try {
       final update = await _users.updateAddress(
         UserAddress(
@@ -59,7 +58,7 @@ class AccountController extends GetxController with ZlNotices {
   Future<bool> savePhoto(String path) => _save(() => _users.updatePhoto(path));
 
   Future<bool> _save(Future<UserProfile> Function() action) async {
-    fieldErrors.clear();
+    resetFieldErrors();
     try {
       _session.updateUser(await action());
       return true;
@@ -70,14 +69,8 @@ class AccountController extends GetxController with ZlNotices {
   }
 
   void _reject(ZlApiException error) {
-    if (error.fieldErrors.isEmpty) {
-      notifyFailure(error);
-      return;
-    }
-    fieldErrors.assignAll({for (final item in error.fieldErrors) item.field: item.message});
+    if (!applyFieldErrors(error)) notifyFailure(error);
   }
-
-  void clearFieldError(String field) => fieldErrors.remove(field);
 
   Future<void> refreshProfile() async {
     try {

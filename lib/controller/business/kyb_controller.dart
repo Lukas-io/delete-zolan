@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
-import 'package:zolan/controller/business/kyb_address_section.dart';
-import 'package:zolan/controller/business/kyb_documents_section.dart';
-import 'package:zolan/controller/business/kyb_owners_section.dart';
-import 'package:zolan/controller/business/kyb_profile_section.dart';
-import 'package:zolan/controller/business/kyb_section.dart';
-import 'package:zolan/controller/common/zl_field_errors.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_address_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_documents_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_owners_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_profile_section.dart';
+import 'package:zolan/controller/business/kyb_sections/kyb_section.dart';
+import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/business_repository.dart';
@@ -19,7 +19,7 @@ import 'package:zolan/model/business/business_profile.dart';
 import 'package:zolan/model/business/kyb_state.dart';
 import 'package:zolan/model/common/load_state.dart';
 
-class KybController extends GetxController with ZlNotices, ZlLoads {
+class KybController extends GetxController with ZlNotices, ZlLoads, ZlFormErrors {
   KybController(this._repository) : _watcher = ZlVerificationWatcher.kyb(_repository) {
     profile = KybProfileSection(_repository);
     address = KybAddressSection(_repository);
@@ -40,7 +40,6 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   final Rxn<BusinessOptions> options = Rxn<BusinessOptions>();
   final RxInt stepIndex = 0.obs;
   final RxBool isSaving = false.obs;
-  final ZlFieldErrors fieldErrors = ZlFieldErrors();
 
   KybState get state => kyb.value!;
 
@@ -108,7 +107,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
 
   bool back() {
     if (isFirstStep) return false;
-    fieldErrors.reset();
+    resetFieldErrors();
     stepIndex.value--;
     return true;
   }
@@ -116,7 +115,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   Future<bool> next() async {
     if (!canContinue) return false;
     isSaving.value = true;
-    fieldErrors.reset();
+    resetFieldErrors();
     try {
       await section.save();
       if (isLastStep) {
@@ -137,7 +136,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
 
   Future<bool> addOwner() async {
     if (isSaving.value || !owners.canAddNew) return false;
-    fieldErrors.reset();
+    resetFieldErrors();
     return _guard(owners.saveDraft);
   }
 
@@ -158,7 +157,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   }
 
   void _report(ZlApiException error) {
-    if (!fieldErrors.apply(error)) notifyFailure(error);
+    if (!applyFieldErrors(error)) notifyFailure(error);
   }
 
   void _watchReview() {

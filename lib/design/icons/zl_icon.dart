@@ -22,7 +22,6 @@ enum ZlIcons {
   chevronDown('assets/icons/chevron_down.svg'),
   chevronLeft('assets/icons/chevron_left.svg'),
   chevronRight('assets/icons/chevron_right.svg'),
-  chevronUp('assets/icons/chevron_up.svg'),
   close('assets/icons/close.svg'),
   convert('assets/icons/convert.svg'),
   copy('assets/icons/copy.svg'),
@@ -36,7 +35,6 @@ enum ZlIcons {
   folder('assets/icons/folder.svg'),
   faceId('assets/icons/face_id.svg'),
   fingerprint('assets/icons/fingerprint.svg'),
-  globe('assets/icons/globe.svg'),
   headset('assets/icons/headset.svg'),
   history('assets/icons/history.svg'),
   home('assets/icons/home.svg'),
@@ -56,7 +54,6 @@ enum ZlIcons {
   phone('assets/icons/phone.svg'),
   minus('assets/icons/minus.svg'),
   plus('assets/icons/plus.svg'),
-  qr('assets/icons/qr.svg'),
   rates('assets/icons/rates.svg'),
   ratesFilled('assets/icons/rates_filled.svg'),
   removeCircle('assets/icons/remove_circle.svg'),
@@ -65,7 +62,6 @@ enum ZlIcons {
   send('assets/icons/send.svg'),
   settings('assets/icons/settings.svg'),
   share('assets/icons/share.svg'),
-  shareAndroid('assets/icons/share_android.svg'),
   shield('assets/icons/shield.svg'),
   support('assets/icons/support.svg'),
   trash('assets/icons/trash.svg'),
@@ -74,8 +70,7 @@ enum ZlIcons {
   users('assets/icons/users.svg'),
   wallet('assets/icons/wallet.svg'),
   coins('assets/icons/coins.svg'),
-  warning('assets/icons/warning.svg'),
-  webValidation('assets/icons/web_validation.svg');
+  warning('assets/icons/warning.svg');
 
   const ZlIcons(this.asset);
 
@@ -87,8 +82,6 @@ enum ZlIcons {
   static ZlIcons get platformBack => _isCupertino ? chevronLeft : back;
 
   static ZlIcons get platformMore => _isCupertino ? moreHorizontal : moreVertical;
-
-  static ZlIcons get platformShare => _isCupertino ? share : shareAndroid;
 }
 
 class ZlIcon extends StatelessWidget {

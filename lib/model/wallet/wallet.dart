@@ -37,8 +37,6 @@ class AccountDetails {
   final String? walletAddress;
   final CryptoNetwork? network;
 
-  bool get isCrypto => walletAddress != null;
-
   AccountDetails copyWith({
     String? accountName,
     String? bankName,

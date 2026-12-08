@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
+import 'package:zolan/design/motion/zl_morph.dart';
 import 'package:zolan/controller/wallet/account_request_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
@@ -112,16 +113,15 @@ class _GetAccountScreenState extends State<GetAccountScreen> with ZlNoticeListen
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (terms.hasTypes)
-          ZlSelectField(
-            value: _request.type.value,
-            placeholder: WalletCopy.selectType,
-            onTap: () => _pickType(terms),
-          ),
+          ZlSelectField(value: _request.type.value, placeholder: WalletCopy.selectType, onTap: () => _pickType(terms)),
         if (terms.hasTypes && terms.hasFees) const SizedBox(height: ZlSpace.s4),
         if (terms.hasFees)
           ZlDetailCard(
             rows: [
-              ZlDetailRow(label: WalletCopy.maintenanceFee, value: WalletCopy.maintenanceFeeValue(terms.maintenanceFee!)),
+              ZlDetailRow(
+                label: WalletCopy.maintenanceFee,
+                value: WalletCopy.maintenanceFeeValue(terms.maintenanceFee!),
+              ),
               ZlDetailRow(
                 label: WalletCopy.transactionFee,
                 value: WalletCopy.feeRangeValue(terms.minFeePercent!, terms.maxFeePercent!),

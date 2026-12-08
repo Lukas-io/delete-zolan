@@ -81,8 +81,6 @@ class ZlMoneyIntent {
   _PendingMoney? _pending;
   bool _isRestored = false;
 
-  bool get hasPending => _pending != null;
-
   Future<ZlMoneyOutcome> run({
     required ZlMoneyKind kind,
     required String fingerprint,

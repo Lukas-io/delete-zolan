@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
 import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
@@ -16,7 +17,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
-import 'package:zolan/view/home/widgets/home_format.dart';
+import 'package:zolan/core/format/home_format.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
 
 class TransactionDetailScreen extends StatefulWidget {

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/data/rates_repository.dart';
+import 'package:zolan/core/data/mock_rates_repository.dart';
 import 'package:zolan/core/router/rates_routes.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/router/zl_nav.dart';

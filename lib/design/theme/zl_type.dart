@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 abstract final class ZlFonts {
   static const String sans = 'Cabinet Grotesk';
-
-  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 }
 
 @immutable
