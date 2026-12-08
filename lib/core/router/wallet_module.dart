@@ -8,6 +8,7 @@ import 'package:zolan/controller/wallet/convert_controller.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
+import 'package:zolan/controller/wallet/wallets_list_controller.dart';
 import 'package:zolan/controller/wallet/withdraw_controller.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
@@ -17,7 +18,6 @@ import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/model/common/currency.dart';
-import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/account_details_screen.dart';
 import 'package:zolan/view/wallet/add_bank_account_screen.dart';
 import 'package:zolan/view/wallet/add_money_screen.dart';
@@ -31,7 +31,6 @@ import 'package:zolan/view/wallet/withdraw_amount_screen.dart';
 import 'package:zolan/view/wallet/withdraw_screen.dart';
 import 'package:zolan/view/wallet/withdraw_success_screen.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_page.dart';
-import 'package:zolan/core/router/zl_nav.dart';
 
 class WalletModule implements ZolanModule {
   const WalletModule();
@@ -66,9 +65,10 @@ class WalletModule implements ZolanModule {
 
   @override
   List<RouteBase> get routes => [
-    GoRoute(
+    ZlFlowRoute<WalletsListController>(
       path: WalletRoutes.wallets,
-      pageBuilder: (context, state) => WalletSheetPage<void>(key: state.pageKey, child: const WalletsScreen()),
+      create: (state) => WalletsListController(Get.find<WalletController>(), Get.find<WalletRepository>()),
+      builder: (context, state) => const WalletsScreen(),
     ),
     ZlFlowRoute<WalletDetailController>(
       path: WalletRoutes.walletDetail,
@@ -80,10 +80,10 @@ class WalletModule implements ZolanModule {
       pageBuilder: (context, state) {
         final currency = _currencyOf(state);
         final screen = ZlFlowScope<AccountRequestController>(
-          create: () => AccountRequestController(currency, Get.find<WalletController>()),
+          create: () =>
+              AccountRequestController(currency, Get.find<WalletController>(), Get.find<WalletRepository>()),
           child: const GetAccountScreen(),
         );
-        if (currency.needsBvn) return ZlPage<bool>(key: state.pageKey, child: screen);
         return WalletSheetPage<bool>(key: state.pageKey, child: screen);
       },
     ),
@@ -96,7 +96,7 @@ class WalletModule implements ZolanModule {
     ),
     ZlFlowRoute<WalletAddressController>(
       path: WalletRoutes.walletAddress,
-      create: (state) => WalletAddressController(Get.find<WalletController>(), _currencyOf(state)),
+      create: (state) => WalletAddressController(Get.find<WalletRepository>(), _currencyOf(state)),
       builder: (context, state) => const WalletAddressScreen(),
     ),
     GoRoute(

@@ -27,6 +27,11 @@ abstract final class HomeCopy {
   static const String kycVerifiedTitle = 'Verified';
   static const String kycVerifiedBody = 'You now have full access to your account';
   static const String notificationsTitle = 'Notifications';
-  static const String noNotifications = 'No notifications';
-  static const String noNotificationsBody = 'Your notifications will appear here';
+  static const String noNotifications = 'No notification';
+  static const String noNotificationsBody = 'Your notification will appear here';
+  static const String forYou = 'For you';
+  static const String general = 'General';
+  static const String firstDepositTitle = 'The first deposit is free';
+  static const String firstDepositBody = 'Add funds by bank transfer with zero charges';
+  static const String fundWallet = 'Fund my wallet';
 }

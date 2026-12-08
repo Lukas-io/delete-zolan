@@ -17,10 +17,10 @@ abstract final class WithdrawCopy {
   static const String amount = 'Amount';
   static const String to = 'To';
   static const String arrives = 'Arrives';
-  static const String arrivesValue = 'In 1-2 business days';
   static const String withdraw = 'Withdraw';
   static const String pinSubtitle = 'Confirm this withdrawal with your PIN.';
   static const String successTitle = 'Transfer successful!';
+  static const String shareReceipt = 'Share receipt';
   static const String processingTitle = 'Processing your withdrawal';
   static const String processingBody = 'We are confirming your withdrawal with the bank. This can take a moment.';
   static const String accountExists = 'This bank account is already saved.';
@@ -30,6 +30,8 @@ abstract final class WithdrawCopy {
   static const String withdrawFailed = 'We could not complete this withdrawal';
 
   static const String successBodyPlain = 'You have withdrawn your money to your bank account.';
+
+  static String arrivesValue(int minDays, int maxDays) => 'In $minDays-$maxDays business days';
 
   static String nameNote(String fullName) =>
       'Only add account with the full name $fullName any other account will be flagged.';

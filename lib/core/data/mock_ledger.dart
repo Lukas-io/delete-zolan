@@ -134,8 +134,8 @@ class MockLedger {
         balance: ZlWire.money('500.00000000', Currency.usdt),
         accountDetails: const AccountDetails(
           accountName: 'Zolan USDT Wallet',
-          walletAddress: 'TQn9Y2khDD95hRpJ8vZ3w1ZkP6Hq7sM4bX',
-          network: CryptoNetwork.tron,
+          walletAddress: '7QiZKBMTixnrtgdup6xEz621dWYa9vNzaJ1tT13sDfRw',
+          network: CryptoNetwork.solana,
         ),
       ),
     );

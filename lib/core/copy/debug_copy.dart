@@ -29,6 +29,7 @@ abstract final class DebugCopy {
   static const String permissionsUnavailable = 'Permissions unavailable';
   static const String mismatchedAddress = 'Mismatched deposit address';
   static const String convertDisabled = 'Convert switched off';
+  static const String usdAccountComingSoon = 'USD account coming soon';
   static const String simulateDeposit = 'Simulate NGN deposit';
   static const String configNotice = 'Server notice';
   static const String integrityResponse = 'Integrity response (set in code)';

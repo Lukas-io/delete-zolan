@@ -17,5 +17,6 @@ abstract final class MockCopy {
   static const String sameCurrency = 'Choose two different currencies.';
   static const String virtualAccountTierRequired = 'Complete Tier 1 verification before requesting a virtual account.';
   static const String provisionTierRequired = 'KYC verification required to provision accounts';
+  static const String accountTypeRequired = 'Choose an account type to request this account.';
   static const String consentRequired = 'Invalid input: expected true';
 }

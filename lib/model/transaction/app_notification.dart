@@ -7,6 +7,8 @@ enum NotificationKind {
   signIn,
   rate;
 
+  bool get isGeneral => this == NotificationKind.rate;
+
   static NotificationKind fromCode(String? code) {
     return NotificationKind.values.firstWhere((kind) => kind.name == code, orElse: () => NotificationKind.accountReady);
   }
@@ -41,6 +43,8 @@ class AppNotification {
   final String? transactionId;
   final TransactionRecord? transaction;
   final bool read;
+
+  bool get isGeneral => kind.isGeneral;
 
   AppNotification copyWith({TransactionRecord? transaction, bool? read}) {
     return AppNotification(

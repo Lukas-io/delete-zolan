@@ -13,6 +13,7 @@ import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
+import 'package:zolan/model/wallet/withdraw_terms.dart';
 
 enum WithdrawStep { methods, accounts }
 
@@ -33,6 +34,7 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<BankAccount> accounts = <BankAccount>[].obs;
   final Rxn<BankAccount> selected = Rxn<BankAccount>();
+  final Rxn<WithdrawTerms> terms = Rxn<WithdrawTerms>();
   final RxString amountText = ''.obs;
   final RxBool isWithdrawing = false.obs;
   final RxBool isProcessing = false.obs;
@@ -50,6 +52,7 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
   void onReady() {
     super.onReady();
     loadAccounts();
+    _loadTerms();
     if (_wallets.wallets.isEmpty) _wallets.load(isQuiet: true);
   }
 
@@ -65,6 +68,14 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
       showsLoading: !isQuiet && accounts.isEmpty,
       keepsStateOnFailure: accounts.isNotEmpty,
     );
+  }
+
+  Future<void> _loadTerms() async {
+    try {
+      terms.value = await _repository.getWithdrawTerms(currency);
+    } on Object {
+      terms.value = null;
+    }
   }
 
   void showMethods() => step.value = WithdrawStep.methods;

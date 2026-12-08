@@ -47,6 +47,7 @@ abstract final class MockSwitches {
   static final RxBool permissionsUnavailable = false.obs;
   static final RxBool mismatchedDepositAddress = false.obs;
   static final RxBool convertDisabled = false.obs;
+  static final RxBool usdAccountComingSoon = false.obs;
   static final RxBool configNotice = false.obs;
 
   static const String mismatchedAddressSample = 'not-a-valid-address';
@@ -87,6 +88,7 @@ abstract final class MockSwitches {
     permissionsUnavailable.value = false;
     mismatchedDepositAddress.value = false;
     convertDisabled.value = false;
+    usdAccountComingSoon.value = false;
     configNotice.value = false;
   }
 }

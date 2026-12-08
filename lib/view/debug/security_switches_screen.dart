@@ -148,6 +148,13 @@ class SecuritySwitchesScreen extends StatelessWidget {
           ),
           Obx(
             () => _ToggleRow(
+              title: DebugCopy.usdAccountComingSoon,
+              isOn: MockSwitches.usdAccountComingSoon.value,
+              onChanged: (value) => MockSwitches.usdAccountComingSoon.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
               title: DebugCopy.configNotice,
               isOn: MockSwitches.configNotice.value,
               onChanged: (value) => MockSwitches.configNotice.value = value,
