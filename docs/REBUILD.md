@@ -137,6 +137,8 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N112 | KYB | Validation errors per field (email, ownership under 25% or over 100%, file too large or wrong type) and an upload failure state | Not drawn, a toast stands in. |
 | N113 | KYB | State and Country lists (the frames show Lagos and Nigeria only) and what the Choose from file source opens on iOS and Android | Option lists unknown. |
 
+| N120 | Business gate | "Verify your account / complete our kyc process" (frames 3776:126106 and 3833:135055, greeting Hi, Ebube) is Personal copy. A Business user is sent to KYB; a notice sheet titled "Verify your business" stands in. Also the Business Home KYC leftover card in frame 3776:128207 ("Complete your KYC", no Rewards chip) | Personal leftovers inside the Business frames. |
+| N121 | Business Home | KYB card failed state, and the Verification completed moment on Home when KYB turns verified (the sheet is drawn at 3788:49894 in KYB) | Only the not started card is drawn. |
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
 | N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |

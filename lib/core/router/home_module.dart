@@ -8,17 +8,16 @@ import 'package:zolan/controller/home/transaction_detail_controller.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
 import 'package:zolan/controller/referral/referral_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/referral_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/core/router/business_module.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/home/home_screen.dart';
-import 'package:zolan/view/shell/account_side_view.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/view/account/account_verification_screen.dart';
 import 'package:zolan/view/home/kyc_screen.dart';
@@ -32,8 +31,7 @@ class HomeModule implements ZolanModule {
 
   static final GoRoute tabRoute = GoRoute(
     path: HomeRoutes.home,
-    builder: (context, state) =>
-        AccountSideView(personal: const HomeScreen(), business: BusinessModule.homeScreen?.call()),
+    builder: (context, state) => const HomeScreen(),
   );
 
   @override
@@ -78,6 +76,7 @@ class HomeModule implements ZolanModule {
         Get.find<WalletController>(),
         Get.find<TransactionRepository>(),
         Get.find<UserRepository>(),
+        Get.find<BusinessRepository>(),
         Get.find<SessionController>(),
       ),
       fenix: true,

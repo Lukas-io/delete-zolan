@@ -19,6 +19,8 @@ class AddMoneyController extends GetxController {
 
   Wallet get bankWallet => _wallets.walletOf(currency.value.isStablecoin ? Currency.ngn : currency.value);
 
+  bool get isBusiness => _session.isBusiness;
+
   bool get isKycComplete => _session.user.value?.canMoveMoney ?? false;
 
   @override

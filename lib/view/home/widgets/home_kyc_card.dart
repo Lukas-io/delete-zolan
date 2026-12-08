@@ -7,20 +7,21 @@ import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/view/home/widgets/home_assets.dart';
 
 class HomeKycCard extends StatelessWidget {
-  const HomeKycCard({super.key, required this.kyc, required this.onVerify});
+  const HomeKycCard({super.key, required this.kyc, required this.isBusiness, required this.onVerify});
 
   static const double height = 120;
   static const double textWidth = 165;
   static const double artSize = 120;
 
   final KycState kyc;
+  final bool isBusiness;
   final VoidCallback onVerify;
 
   (String, String, String?) get _copy {
     if (kyc.isInReview) return (KycCopy.cardPendingTitle, KycCopy.reviewBody, null);
     // TODO(design): N19 the in review and failed cards are not drawn
     if (kyc.hasFailed) return (KycCopy.cardFailedTitle, KycCopy.cardFailedBody, KycCopy.tryAgain);
-    return (KycCopy.cardTitle, KycCopy.cardBody, KycCopy.cardAction);
+    return (isBusiness ? KycCopy.cardTitleBusiness : KycCopy.cardTitle, KycCopy.cardBody, KycCopy.cardAction);
   }
 
   @override
