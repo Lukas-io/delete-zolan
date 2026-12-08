@@ -130,8 +130,5 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | BZ5 | Nothing tells the app when KYB is verified and the NGN bank account is created (push or status). The mock flips the state after a delay. | Verification completed |
 | BZ6 | The Business sign up collects no business name yet and the profile has no account type field (see B5). | Create Account (Business) |
 | BZ7 | Role permissions are not enforced or exposed on the signed in user, so the app cannot hide actions a role may not do. | Team roles |
-<<<<<<< HEAD
 | BZ20 | The Home greeting needs the business name and the verify card needs the KYB status on the signed in user; today Home reads the name from the business profile and the status from the KYC tier the mock sets on approval. | Business Home |
-=======
 | BZ10 | KYB review: no endpoint returns the review outcome (rejection reason, which step to fix) or the estimated time. The mock only goes from in review to verified. | Account verification |
->>>>>>> main
