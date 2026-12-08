@@ -7,8 +7,6 @@ import 'package:zolan/controller/account/business_account_controller.dart';
 import 'package:zolan/controller/account/change_password_controller.dart';
 import 'package:zolan/controller/account/change_pin_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
-// TODO(off-design): hidden until the new design includes it
-// import 'package:zolan/controller/account/devices_controller.dart';
 import 'package:zolan/controller/account/notification_settings_controller.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/controller/account/statement_controller.dart';
@@ -16,8 +14,6 @@ import 'package:zolan/controller/account/two_factor_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
 import 'package:zolan/core/config/zl_links.dart';
-// TODO(off-design): hidden until the new design includes it
-// import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
@@ -45,8 +41,6 @@ import 'package:zolan/view/account/edit_next_of_kin_screen.dart';
 import 'package:zolan/view/account/change_password_screen.dart';
 import 'package:zolan/view/account/change_pin_screen.dart';
 import 'package:zolan/view/account/delete_account_screen.dart';
-// TODO(off-design): hidden until the new design includes it
-// import 'package:zolan/view/account/devices_screen.dart';
 import 'package:zolan/view/account/notification_settings_screen.dart';
 import 'package:zolan/view/account/personal_details_screen.dart';
 import 'package:zolan/view/account/security_screen.dart';
@@ -132,8 +126,6 @@ class AccountModule implements ZolanModule {
       create: (state) => TwoFactorController(Get.find<UserRepository>(), Get.find<SessionController>()),
       builder: (context, state) => const TwoFactorDoneScreen(),
     ),
-    // TODO(off-design): hidden until the new design includes it
-    // ZlRoute(path: AccountRoutes.devices, builder: (context, state) => const DevicesScreen()),
     ZlFlowRoute<NotificationSettingsController>(
       path: AccountRoutes.notificationSettings,
       create: (state) => NotificationSettingsController(Get.find<UserRepository>()),
@@ -176,7 +168,5 @@ class AccountModule implements ZolanModule {
       () => AccountController(Get.find<UserRepository>(), Get.find<SessionController>()),
       fenix: true,
     );
-    // TODO(off-design): hidden until the new design includes it
-    // Get.lazyPut<DevicesController>(() => DevicesController(Get.find<DeviceRepository>()), fenix: true);
   }
 }

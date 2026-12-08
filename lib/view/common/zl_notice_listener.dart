@@ -21,10 +21,6 @@ void showZlNotice(ZlNotice notice) {
       ZlToast.error(ZlL10n.strings.walletQuoteFailed);
     case ZlNoticeKind.stepUpMethodUnavailable:
       ZlToast.error(ZlL10n.strings.stepUpMethodUnavailable);
-    case ZlNoticeKind.deviceRevoked:
-      ZlToast.success(ZlL10n.strings.deviceRevoked);
-    case ZlNoticeKind.otherDevicesRevoked:
-      ZlToast.success(ZlL10n.strings.deviceRevokedOthers);
     case ZlNoticeKind.addressReverification:
       ZlToast.success(ZlL10n.strings.accountAddressReverification);
   }

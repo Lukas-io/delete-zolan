@@ -6,8 +6,6 @@ enum ZlNoticeKind {
   biometricEnableFailed,
   quoteFailed,
   stepUpMethodUnavailable,
-  deviceRevoked,
-  otherDevicesRevoked,
   addressReverification,
 }
 

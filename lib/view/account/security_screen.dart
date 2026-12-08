@@ -109,13 +109,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
               onTap: () => context.push(AccountRoutes.twoFactor),
             );
           }).zlEnter(context, index: 4),
-          // TODO(off-design): hidden until the new design includes it
-          // AccountSimpleRow(
-          //   title: context.strings.lockDevicesRowTitle,
-          //   leading: ZlIcon(ZlIcons.phone, color: brand),
-          //   showsChevron: true,
-          //   onTap: () => context.push(AccountRoutes.devices),
-          // ).zlEnter(context, index: 3),
         ],
       ),
     );

@@ -377,24 +377,6 @@
   "debugSeconds60": "60 s",
   "debugAttempts2": "2",
   "debugAttempts5": "5",
-  "deviceTitle": "Devices",
-  "deviceThisDevice": "This device",
-  "devicePlatformIos": "iPhone",
-  "devicePlatformAndroid": "Android",
-  "deviceRevoke": "Remove",
-  "deviceRevokeOthers": "Remove all other devices",
-  "deviceEmptyTitle": "No other devices",
-  "deviceEmptyBody": "You are only signed in on this device.",
-  "deviceRevokeSheetTitle": "Remove this device?",
-  "deviceRevokeSheetBody": "It will be signed out and will need to sign in again.",
-  "deviceRevokeOthersSheetTitle": "Remove all other devices?",
-  "deviceRevokeOthersSheetBody": "Every device except this one will be signed out.",
-  "deviceRevokeConfirm": "Continue",
-  "devicePinTitle": "Enter your PIN",
-  "devicePinBody": "Confirm your PIN to remove devices.",
-  "devicePinIncorrect": "Your PIN is incorrect.",
-  "deviceRevoked": "Device removed",
-  "deviceRevokedOthers": "Other devices removed",
   "guardKybRequiredTitle": "Verify your business",
   "guardKybRequiredBody": "In order to proceed, we need you to complete our KYB process",
   "guardKybRequiredAction": "Verify",
@@ -547,7 +529,6 @@
   "kycUploadFormats": "PDF, JPEG, or PNG",
   "kycUploadFailed": "We could not read that file. Try another.",
   "kycRemoveFile": "Remove file",
-  "lockDevicesRowTitle": "Devices",
   "lockFaceId": "Face ID",
   "lockTouchId": "Touch ID",
   "lockFingerprint": "fingerprint",
@@ -913,17 +894,6 @@
       },
       "dial": {
         "type": "String"
-      }
-    }
-  },
-  "deviceLastSeen": "{unit, select, minutes{Last seen {count} min ago} hours{Last seen {count} h ago} days{Last seen {count} d ago} other{Active now}}",
-  "@deviceLastSeen": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },

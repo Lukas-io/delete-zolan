@@ -2355,114 +2355,6 @@ abstract class ZlStrings {
   /// **'5'**
   String get debugAttempts5;
 
-  /// No description provided for @deviceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Devices'**
-  String get deviceTitle;
-
-  /// No description provided for @deviceThisDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'This device'**
-  String get deviceThisDevice;
-
-  /// No description provided for @devicePlatformIos.
-  ///
-  /// In en, this message translates to:
-  /// **'iPhone'**
-  String get devicePlatformIos;
-
-  /// No description provided for @devicePlatformAndroid.
-  ///
-  /// In en, this message translates to:
-  /// **'Android'**
-  String get devicePlatformAndroid;
-
-  /// No description provided for @deviceRevoke.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get deviceRevoke;
-
-  /// No description provided for @deviceRevokeOthers.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove all other devices'**
-  String get deviceRevokeOthers;
-
-  /// No description provided for @deviceEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No other devices'**
-  String get deviceEmptyTitle;
-
-  /// No description provided for @deviceEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You are only signed in on this device.'**
-  String get deviceEmptyBody;
-
-  /// No description provided for @deviceRevokeSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove this device?'**
-  String get deviceRevokeSheetTitle;
-
-  /// No description provided for @deviceRevokeSheetBody.
-  ///
-  /// In en, this message translates to:
-  /// **'It will be signed out and will need to sign in again.'**
-  String get deviceRevokeSheetBody;
-
-  /// No description provided for @deviceRevokeOthersSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove all other devices?'**
-  String get deviceRevokeOthersSheetTitle;
-
-  /// No description provided for @deviceRevokeOthersSheetBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Every device except this one will be signed out.'**
-  String get deviceRevokeOthersSheetBody;
-
-  /// No description provided for @deviceRevokeConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get deviceRevokeConfirm;
-
-  /// No description provided for @devicePinTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your PIN'**
-  String get devicePinTitle;
-
-  /// No description provided for @devicePinBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your PIN to remove devices.'**
-  String get devicePinBody;
-
-  /// No description provided for @devicePinIncorrect.
-  ///
-  /// In en, this message translates to:
-  /// **'Your PIN is incorrect.'**
-  String get devicePinIncorrect;
-
-  /// No description provided for @deviceRevoked.
-  ///
-  /// In en, this message translates to:
-  /// **'Device removed'**
-  String get deviceRevoked;
-
-  /// No description provided for @deviceRevokedOthers.
-  ///
-  /// In en, this message translates to:
-  /// **'Other devices removed'**
-  String get deviceRevokedOthers;
-
   /// No description provided for @guardKybRequiredTitle.
   ///
   /// In en, this message translates to:
@@ -3374,12 +3266,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'Remove file'**
   String get kycRemoveFile;
-
-  /// No description provided for @lockDevicesRowTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Devices'**
-  String get lockDevicesRowTitle;
 
   /// No description provided for @lockFaceId.
   ///
@@ -5096,12 +4982,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'{country} ({dial})'**
   String commonCountryWithDial(String country, String dial);
-
-  /// No description provided for @deviceLastSeen.
-  ///
-  /// In en, this message translates to:
-  /// **'{unit, select, minutes{Last seen {count} min ago} hours{Last seen {count} h ago} days{Last seen {count} d ago} other{Active now}}'**
-  String deviceLastSeen(String unit, int count);
 
   /// No description provided for @guardIntegrityBanner.
   ///

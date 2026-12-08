@@ -1179,62 +1179,6 @@ class ZlStringsEn extends ZlStrings {
   String get debugAttempts5 => '5';
 
   @override
-  String get deviceTitle => 'Devices';
-
-  @override
-  String get deviceThisDevice => 'This device';
-
-  @override
-  String get devicePlatformIos => 'iPhone';
-
-  @override
-  String get devicePlatformAndroid => 'Android';
-
-  @override
-  String get deviceRevoke => 'Remove';
-
-  @override
-  String get deviceRevokeOthers => 'Remove all other devices';
-
-  @override
-  String get deviceEmptyTitle => 'No other devices';
-
-  @override
-  String get deviceEmptyBody => 'You are only signed in on this device.';
-
-  @override
-  String get deviceRevokeSheetTitle => 'Remove this device?';
-
-  @override
-  String get deviceRevokeSheetBody =>
-      'It will be signed out and will need to sign in again.';
-
-  @override
-  String get deviceRevokeOthersSheetTitle => 'Remove all other devices?';
-
-  @override
-  String get deviceRevokeOthersSheetBody =>
-      'Every device except this one will be signed out.';
-
-  @override
-  String get deviceRevokeConfirm => 'Continue';
-
-  @override
-  String get devicePinTitle => 'Enter your PIN';
-
-  @override
-  String get devicePinBody => 'Confirm your PIN to remove devices.';
-
-  @override
-  String get devicePinIncorrect => 'Your PIN is incorrect.';
-
-  @override
-  String get deviceRevoked => 'Device removed';
-
-  @override
-  String get deviceRevokedOthers => 'Other devices removed';
-
-  @override
   String get guardKybRequiredTitle => 'Verify your business';
 
   @override
@@ -1708,9 +1652,6 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String get kycRemoveFile => 'Remove file';
-
-  @override
-  String get lockDevicesRowTitle => 'Devices';
 
   @override
   String get lockFaceId => 'Face ID';
@@ -2629,17 +2570,6 @@ class ZlStringsEn extends ZlStrings {
   @override
   String commonCountryWithDial(String country, String dial) {
     return '$country ($dial)';
-  }
-
-  @override
-  String deviceLastSeen(String unit, int count) {
-    String _temp0 = intl.Intl.selectLogic(unit, {
-      'minutes': 'Last seen $count min ago',
-      'hours': 'Last seen $count h ago',
-      'days': 'Last seen $count d ago',
-      'other': 'Active now',
-    });
-    return '$_temp0';
   }
 
   @override

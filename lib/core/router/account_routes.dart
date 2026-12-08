@@ -15,7 +15,6 @@ abstract final class AccountRoutes {
   static const String twoFactorScan = '/account/security/two-factor/scan';
   static const String twoFactorCode = '/account/security/two-factor/code';
   static const String twoFactorDone = '/account/security/two-factor/done';
-  static const String devices = '/account/security/devices';
   static const String notificationSettings = '/account/notification-settings';
   static const String activity = '/account/activity';
   static const String statement = '/account/activity/statement';

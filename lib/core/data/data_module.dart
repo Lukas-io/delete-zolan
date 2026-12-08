@@ -6,8 +6,6 @@ import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/mock_business_repository.dart';
 import 'package:zolan/core/data/config_repository.dart';
 import 'package:zolan/core/data/mock_config_repository.dart';
-import 'package:zolan/core/data/device_repository.dart';
-import 'package:zolan/core/data/mock_device_repository.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
@@ -41,7 +39,6 @@ abstract final class ZlData {
     Get.put<MockAccountStore>(store, permanent: true);
     final session = MockSessionRepository(store, ledger);
     Get.put<SessionRepository>(session, permanent: true);
-    Get.put<DeviceRepository>(MockDeviceRepository(session), permanent: true);
     Get.put<UserRepository>(MockUserRepository(store, ledger), permanent: true);
     Get.put<WalletRepository>(MockWalletRepository(ledger, store, session.verifyPin), permanent: true);
     Get.put<BankAccountRepository>(

@@ -12,7 +12,7 @@ Data stays on mocks. The backend is not wired in until the product owner says so
 | Scope order | Shared and Personal first, Business later. |
 | Conflicting logic | Delete it. No old and new versions side by side. |
 | PIN on money actions | One small policy decides which actions need the PIN (Payout yes; Convert and Withdraw switchable in one place). |
-| Features the new design does not show | Comment them out (entry points and routes), keep the code: trusted devices, the biometrics toggle in Security, receipt sharing, QR upload for Alipay and WeChat (the Send frames draw it again and Share receipt on the success screen, both are back). |
+| Features the new design does not show | Keep the code on a branch named off-design/<feature>, then delete it from main. Trusted devices lives on off-design/trusted-devices. The biometrics toggle, receipt sharing and QR upload are drawn again and built. |
 | States the design does not draw | Do not build them. Record them in [design/NEEDED.md](design/NEEDED.md) for the designer. |
 
 ## Phases

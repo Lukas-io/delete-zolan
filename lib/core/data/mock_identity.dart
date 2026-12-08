@@ -1,6 +1,5 @@
 import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/model/account/delete_reason.dart';
-import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/model/auth/password_policy.dart';
 import 'package:zolan/model/auth/pin_policy.dart';
 
@@ -52,21 +51,5 @@ abstract final class MockIdentity {
 
   static const Map<String, String> channelTitles = {'email': 'Email', 'both': 'Both SMS and Email', 'sms': 'SMS'};
 
-  static const String currentDeviceName = 'This phone';
-  static const String newDeviceNotice = 'This is a new device. Your account may apply extra checks on it for now.';
 
-  static List<TrustedDevice> otherDevices(DateTime now) => [
-    TrustedDevice(
-      id: 'mock-device-1',
-      name: 'iPhone 14',
-      platform: DevicePlatform.ios,
-      lastSeen: now.subtract(const Duration(hours: 3)),
-    ),
-    TrustedDevice(
-      id: 'mock-device-2',
-      name: 'Pixel 7',
-      platform: DevicePlatform.android,
-      lastSeen: now.subtract(const Duration(days: 6)),
-    ),
-  ];
 }
