@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +37,7 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/view/business/kyb/kyb_verified_sheet.dart';
 import 'package:zolan/view/home/widgets/home_banner.dart';
 import 'package:zolan/view/home/widgets/first_deposit_sheet.dart';
 import 'package:zolan/view/home/widgets/home_bar_actions.dart';
@@ -56,13 +59,26 @@ class _HomeScreenState extends State<HomeScreen> {
   final WalletController _wallets = Get.find<WalletController>();
   final SessionController _session = Get.find<SessionController>();
 
+  StreamSubscription<void>? _kybVerified;
+
   @override
   void initState() {
     super.initState();
+    _kybVerified = _home.kybVerified.listen((_) => _showKybVerified());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Get.find<ZlMoneyGuard>().prefetch();
       _loadAndOffer();
     });
+  }
+
+  @override
+  void dispose() {
+    _kybVerified?.cancel();
+    super.dispose();
+  }
+
+  void _showKybVerified() {
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) showKybVerifiedSheet(context);
   }
 
   Future<void> _loadAndOffer() async {

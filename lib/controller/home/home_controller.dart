@@ -10,6 +10,8 @@ import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
+import 'package:zolan/core/services/kyb_status_poller.dart';
+import 'package:zolan/model/business/kyb_state.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
@@ -40,6 +42,8 @@ class HomeController extends GetxController with ZlLoads {
   final SessionController _session;
   final ZlStaleGuard _unreadLoads = ZlStaleGuard();
   final ZlStaleGuard _kycWatch = ZlStaleGuard();
+  final StreamController<void> _kybVerified = StreamController<void>.broadcast();
+  late final KybStatusPoller _kybPoller = KybStatusPoller(_business);
 
   final Rx<LoadState> unreadState = LoadState.idle.obs;
   final RxInt unreadCount = 0.obs;
@@ -49,9 +53,11 @@ class HomeController extends GetxController with ZlLoads {
 
   StreamSubscription<void>? _changes;
   Worker? _userWatch;
-  bool _wasVerified = false;
+  bool _wasInReview = false;
 
   KycState get kyc => _session.user.value?.kyc ?? _unverified;
+
+  Stream<void> get kybVerified => _kybVerified.stream;
 
   bool get isVerified => kyc.canMoveMoney;
 
@@ -104,7 +110,8 @@ class HomeController extends GetxController with ZlLoads {
     _hasOfferedFirstDeposit = false;
     _unreadLoads.cancel();
     _kycWatch.cancel();
-    _wasVerified = false;
+    _kybPoller.stop();
+    _wasInReview = false;
     businessName.value = '';
     unreadCount.value = 0;
     unreadState.value = LoadState.idle;
@@ -147,18 +154,27 @@ class HomeController extends GetxController with ZlLoads {
   }
 
   void _reloadWalletsWhenBusinessVerified(UserProfile? user) {
+    final wasInReview = _wasInReview;
+    _wasInReview = user?.kyc.isInReview ?? false;
     final isVerified = user?.canMoveMoney ?? false;
-    final justVerified = isVerified && !_wasVerified;
-    _wasVerified = isVerified;
-    if (!justVerified || user?.isBusiness != true) return;
-    // TODO(rebuild): present the KYB flow's Verification completed sheet here once it is on main
+    if (!wasInReview || !isVerified || user?.isBusiness != true) return;
     _wallets.load(isQuiet: true);
+    _kybVerified.add(null);
   }
 
   void _watchKyc() {
     _kycWatch.cancel();
-    if (!kyc.isInReview) return;
+    if (!kyc.isInReview) return _kybPoller.stop();
+    if (_session.isBusiness) return _watchKyb();
     _kycWatch.debounce(kycWatchInterval, _refreshKyc);
+  }
+
+  void _watchKyb() {
+    if (!_kybPoller.isRunning) _kybPoller.start(_onKybState);
+  }
+
+  void _onKybState(KybState state) {
+    if (state.status == KybStatus.verified) _refreshProfile();
   }
 
   Future<void> _refreshKyc() async {
@@ -177,6 +193,8 @@ class HomeController extends GetxController with ZlLoads {
     ZlUserScope.unregister(_scopeName);
     _unreadLoads.cancel();
     _kycWatch.cancel();
+    _kybPoller.stop();
+    unawaited(_kybVerified.close());
     _userWatch?.dispose();
     _changes?.cancel();
     super.onClose();
