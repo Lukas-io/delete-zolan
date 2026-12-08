@@ -56,6 +56,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   void initState() {
     super.initState();
     listenForNotices(_team.notice);
+    _team.fieldErrors.reset();
   }
 
   @override
@@ -117,6 +118,28 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
     if (mounted) context.pop();
   }
 
+  Widget _textField(
+    String label,
+    TextEditingController controller,
+    String field, {
+    TextCapitalization capitalization = TextCapitalization.none,
+    TextInputType? keyboardType,
+  }) {
+    return Obx(
+      () => ZlTextField(
+        label: label,
+        placeholder: label,
+        error: _team.fieldErrors.of(field),
+        controller: controller,
+        sensitivity: ZlFieldSensitivity.personal,
+        textCapitalization: capitalization,
+        keyboardType: keyboardType,
+        textInputAction: TextInputAction.next,
+        onChanged: (_) => _team.fieldErrors.clear(field),
+      ),
+    );
+  }
+
   Widget _spaced(Widget child) => Padding(
     padding: const EdgeInsets.only(bottom: ZlSpace.s4),
     child: child,
@@ -125,6 +148,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
+      // TODO(design): N240 Add team member draws a progress bar, Edit does not
       appBar: ZlAppBar(title: _isEditing ? TeamCopy.editTitle : TeamCopy.addTitle, leadingTitle: true),
       bottom: ListenableBuilder(
         listenable: _fields,
@@ -142,46 +166,23 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _spaced(
-              ZlTextField(
-                label: TeamCopy.firstName,
-                placeholder: TeamCopy.firstName,
-                controller: _first,
-                sensitivity: ZlFieldSensitivity.personal,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
-            _spaced(
-              ZlTextField(
-                label: TeamCopy.lastName,
-                placeholder: TeamCopy.lastName,
-                controller: _last,
-                sensitivity: ZlFieldSensitivity.personal,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
-            _spaced(
-              ZlTextField(
-                label: TeamCopy.emailAddress,
-                placeholder: TeamCopy.emailAddress,
-                controller: _email,
-                sensitivity: ZlFieldSensitivity.personal,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-              ),
-            ),
+            _spaced(_textField(TeamCopy.firstName, _first, 'firstName', capitalization: TextCapitalization.words)),
+            _spaced(_textField(TeamCopy.lastName, _last, 'lastName', capitalization: TextCapitalization.words)),
+            _spaced(_textField(TeamCopy.emailAddress, _email, 'email', keyboardType: TextInputType.emailAddress)),
             _spaced(
               ValueListenableBuilder<ZlCountry>(
                 valueListenable: _country,
-                builder: (context, country, _) => ZlPhoneField(
-                  label: TeamCopy.phoneNumber,
-                  placeholder: TeamCopy.phonePlaceholder,
-                  controller: _phone,
-                  country: country,
-                  onDialTap: _pickDialCode,
-                  sensitivity: ZlFieldSensitivity.personal,
+                builder: (context, country, _) => Obx(
+                  () => ZlPhoneField(
+                    label: TeamCopy.phoneNumber,
+                    placeholder: TeamCopy.phonePlaceholder,
+                    error: _team.fieldErrors.of('phone'),
+                    controller: _phone,
+                    country: country,
+                    onDialTap: _pickDialCode,
+                    sensitivity: ZlFieldSensitivity.personal,
+                    onChanged: (_) => _team.fieldErrors.clear('phone'),
+                  ),
                 ),
               ),
             ),

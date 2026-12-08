@@ -4,6 +4,7 @@ import 'package:zolan/controller/business/kyb_documents_section.dart';
 import 'package:zolan/controller/business/kyb_owners_section.dart';
 import 'package:zolan/controller/business/kyb_profile_section.dart';
 import 'package:zolan/controller/business/kyb_section.dart';
+import 'package:zolan/controller/common/zl_field_errors.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/business_repository.dart';
@@ -39,6 +40,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   final Rxn<BusinessOptions> options = Rxn<BusinessOptions>();
   final RxInt stepIndex = 0.obs;
   final RxBool isSaving = false.obs;
+  final ZlFieldErrors fieldErrors = ZlFieldErrors();
 
   KybState get state => kyb.value!;
 
@@ -106,6 +108,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
 
   bool back() {
     if (isFirstStep) return false;
+    fieldErrors.reset();
     stepIndex.value--;
     return true;
   }
@@ -113,6 +116,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
   Future<bool> next() async {
     if (!canContinue) return false;
     isSaving.value = true;
+    fieldErrors.reset();
     try {
       await section.save();
       if (isLastStep) {
@@ -124,7 +128,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
       stepIndex.value++;
       return false;
     } on ZlApiException catch (error) {
-      notifyFailure(error);
+      _report(error);
       return false;
     } finally {
       isSaving.value = false;
@@ -133,6 +137,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
 
   Future<bool> addOwner() async {
     if (isSaving.value || !owners.canAddNew) return false;
+    fieldErrors.reset();
     return _guard(owners.saveDraft);
   }
 
@@ -147,9 +152,13 @@ class KybController extends GetxController with ZlNotices, ZlLoads {
       await action();
       return true;
     } on ZlApiException catch (error) {
-      notifyFailure(error);
+      _report(error);
       return false;
     }
+  }
+
+  void _report(ZlApiException error) {
+    if (!fieldErrors.apply(error)) notifyFailure(error);
   }
 
   void _watchReview() {

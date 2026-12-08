@@ -32,6 +32,14 @@ abstract final class MockCopy {
   static const String teamMemberInvalid = 'Enter a name, a valid email address and choose a role.';
   static const String teamEmailExists = 'A team member with this email already exists.';
   static const String teamMemberNotFound = 'Team member not found.';
+  static const String checkHighlightedFields = 'Check the highlighted fields and try again.';
+  static const String registrationNumberInvalid = 'Enter a valid registration number, at least 6 letters or digits.';
+  static const String phoneInvalid = 'Enter a valid phone number.';
+  static const String websiteInvalid = 'Enter a valid website address.';
+  static const String postalCodeInvalid = 'Enter a valid postal code.';
+  static const String fullNameInvalid = 'Enter the first and last name.';
+  static const String firstNameRequired = 'Enter a first name.';
+  static const String lastNameRequired = 'Enter a last name.';
   static const String teamOwnerLocked = 'The business owner can not be removed or blocked.';
   static const String kycSubmitFailed = 'We could not submit your details. Try again.';
   static const String kycLevelUnavailable = 'This verification level is not available right now.';
@@ -53,6 +61,8 @@ abstract final class MockCopy {
   static const String recipientNameRequired = 'Recipient name is required.';
   static const String recipientDuplicate = 'This recipient is already saved.';
   static const String recipientNotFound = 'Recipient not found.';
+
+  static String ownershipRange(num min, num max) => 'Ownership must be between $min and $max percent.';
 
   static String pinLength(int length) => 'Your PIN must be $length digits.';
 }

@@ -155,6 +155,8 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N140 | Account | What Switch to Zolan Business and Switch to Zolan Individual do (Personal and Business landing rows), and whether they ask for confirmation | The Log out sheet stands in, the other side is a separate account. |
 | N141 | Account | Personal and Business details draw a chevron on Country, but not where it leads (country list or fixed) | Built as a plain row. |
 | N142 | Account | Account landing frames end at Log out: Delete account lives only on the details screens; Business Contact details show a Next of Kin row that the Business frames do not explain (Business owner or the business) | Next of Kin edits the signed in owner. |
+| N240 | Account (Business) | Add team member draws a progress bar under the top bar (Edit team member does not) and the Team member sheet shows Unblock as the Status value | Built with no progress bar and Active or Blocked as the status. |
+| N241 | Business onboarding | Account verification frame shows Verified on Business information and Under review on the other three cards at once, with no state for a step that is not yet done | Built as one status for all cards once submitted. |
 | N74 | Auth | Create password draws rule chips, while the brief says the list was removed | Chips built as drawn, rules served by the mock. |
 | N75 | Account | Notification channels: charge details and failure state | Toggle settles, failure shows a notice and reverts. |
 | N76 | Account | Add bank account: the account name now comes from a lookup through the mock (2026-12-08). Still needed: loading and failure states of the lookup | Lookup state not drawn. |
