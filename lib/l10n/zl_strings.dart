@@ -780,7 +780,7 @@ abstract class ZlStrings {
   /// No description provided for @accountConfirmPinBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter the same pin you just created'**
+  /// **'Enter the same PIN you just created'**
   String get accountConfirmPinBody;
 
   /// No description provided for @accountPinIncorrect.
@@ -1110,7 +1110,7 @@ abstract class ZlStrings {
   /// No description provided for @authLoginPinForgotPassword.
   ///
   /// In en, this message translates to:
-  /// **'Forgot Password ?'**
+  /// **'Forgot Password?'**
   String get authLoginPinForgotPassword;
 
   /// No description provided for @authLoginNotYourAccount.
@@ -1422,7 +1422,7 @@ abstract class ZlStrings {
   /// No description provided for @authSignupSupporting.
   ///
   /// In en, this message translates to:
-  /// **'Create your account to send, receive and hold money across borders.'**
+  /// **'Create your account to save your business profile and manage cross-border payments.'**
   String get authSignupSupporting;
 
   /// No description provided for @authSignupGenericError.
@@ -1734,7 +1734,7 @@ abstract class ZlStrings {
   /// No description provided for @authSignupPinConfirmSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter the same pin you just created'**
+  /// **'Enter the same PIN you just created'**
   String get authSignupPinConfirmSubtitle;
 
   /// No description provided for @authSignupPinMismatch.

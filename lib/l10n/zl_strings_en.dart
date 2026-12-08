@@ -361,7 +361,7 @@ class ZlStringsEn extends ZlStrings {
   String get accountConfirmPinTitle => 'Confirm your PIN';
 
   @override
-  String get accountConfirmPinBody => 'Enter the same pin you just created';
+  String get accountConfirmPinBody => 'Enter the same PIN you just created';
 
   @override
   String get accountPinIncorrect => 'Your current PIN is incorrect.';
@@ -530,7 +530,7 @@ class ZlStringsEn extends ZlStrings {
   String get authLoginPinSubtitle => 'Enter your passcode to log in';
 
   @override
-  String get authLoginPinForgotPassword => 'Forgot Password ?';
+  String get authLoginPinForgotPassword => 'Forgot Password?';
 
   @override
   String get authLoginNotYourAccount => 'Not your account?';
@@ -704,7 +704,7 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String get authSignupSupporting =>
-      'Create your account to send, receive and hold money across borders.';
+      'Create your account to save your business profile and manage cross-border payments.';
 
   @override
   String get authSignupGenericError =>
@@ -863,7 +863,7 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String get authSignupPinConfirmSubtitle =>
-      'Enter the same pin you just created';
+      'Enter the same PIN you just created';
 
   @override
   String get authSignupPinMismatch => 'PINs do not match. Try again.';
