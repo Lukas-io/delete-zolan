@@ -11,6 +11,8 @@ enum MockSendOutcome { approve, fail, timeoutAfterCommit, rateLimited, limitExce
 
 enum MockPayeeName { match, mismatch, unresolved }
 
+enum MockKycReview { approve, reject }
+
 enum MockBiometrics { available, unavailable, changed }
 
 enum MockDenialReason {
@@ -48,6 +50,8 @@ abstract final class MockSwitches {
   static final RxBool mismatchedDepositAddress = false.obs;
   static final RxBool convertDisabled = false.obs;
   static final RxBool configNotice = false.obs;
+  static final Rx<MockKycReview> kycReview = MockKycReview.approve.obs;
+  static final RxBool kycSubmitFails = false.obs;
 
   static const String mismatchedAddressSample = 'not-a-valid-address';
 
@@ -88,5 +92,7 @@ abstract final class MockSwitches {
     mismatchedDepositAddress.value = false;
     convertDisabled.value = false;
     configNotice.value = false;
+    kycReview.value = MockKycReview.approve;
+    kycSubmitFails.value = false;
   }
 }

@@ -6,18 +6,12 @@ import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/account/user_address.dart';
-import 'package:zolan/model/account/verification_item.dart';
 
 class AccountController extends GetxController with ZlNotices {
   AccountController(this._users, this._session);
 
   final UserRepository _users;
   final SessionController _session;
-
-  List<VerificationItem> get verification {
-    final user = _session.user.value;
-    return user == null ? const [] : VerificationItem.fromKyc(user.kyc);
-  }
 
   Future<bool> saveAddress(UserAddress address) => _save(() => _users.updateAddress(address));
 

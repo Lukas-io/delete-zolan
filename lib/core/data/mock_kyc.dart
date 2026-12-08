@@ -1,0 +1,98 @@
+import 'package:zolan/core/copy/kyc_copy.dart';
+import 'package:zolan/core/data/mock_account_store.dart';
+import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_kyc_forms.dart';
+import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_ledger.dart';
+import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/model/account/kyc_state.dart';
+import 'package:zolan/model/account/kyc_status.dart';
+import 'package:zolan/model/account/kyc_tier.dart';
+import 'package:zolan/model/kyc/kyc_form.dart';
+import 'package:zolan/model/kyc/kyc_level.dart';
+import 'package:zolan/model/transaction/app_notification.dart';
+
+// TODO(api): GAPS S17 and S18 levels 2 and 3 and the review result have no endpoints, level 1 follows GAPS F7
+class MockKyc {
+  MockKyc(this._store, this._ledger);
+
+  static const Duration reviewDelay = Duration(seconds: 8);
+  static const int ninLength = 11;
+
+  final MockAccountStore _store;
+  final MockLedger _ledger;
+
+  KycState state() {
+    final levels = <KycLevel>[];
+    var isPreviousApproved = true;
+    for (final kind in KycLevelKind.values) {
+      final stored = _store.kycLevels[kind]!;
+      final isLocked = !isPreviousApproved && stored.status == KycLevelStatus.notStarted;
+      levels.add(isLocked ? KycLevel(kind: kind, status: KycLevelStatus.locked) : stored);
+      isPreviousApproved = stored.status == KycLevelStatus.approved;
+    }
+    return KycState(tier: _store.user.kycTier, status: _store.user.kycStatus, levels: levels);
+  }
+
+  KycFormSpec form(KycLevelKind kind) => MockKycForms.of(kind);
+
+  Future<KycState> submit(KycLevelKind kind, KycAnswers answers) async {
+    await MockLatency.wait(MockCall.action);
+    if (MockSwitches.kycSubmitFails.value) {
+      throw const ZlApiException(MockCopy.kycSubmitFailed, statusCode: 500);
+    }
+    final level = state().levels.firstWhere((candidate) => candidate.kind == kind);
+    if (!level.canStart) {
+      throw const ZlApiException(MockCopy.kycLevelUnavailable, code: ZlErrorCode.validation, statusCode: 409);
+    }
+    _validate(kind, answers);
+    _store.kycLevels[kind] = KycLevel(kind: kind, status: KycLevelStatus.inReview);
+    _syncUser();
+    Future<void>.delayed(reviewDelay, () => _decide(kind));
+    return state();
+  }
+
+  void _validate(KycLevelKind kind, KycAnswers answers) {
+    for (final page in form(kind).pages.where((page) => answers.isMet(page.shownWhen))) {
+      for (final field in page.fields.where((field) => answers.isMet(field.shownWhen))) {
+        if (!field.isAnswered(answers)) {
+          throw const ZlApiException(MockCopy.kycIncomplete, code: ZlErrorCode.validation, statusCode: 400);
+        }
+      }
+    }
+    final isNin = answers.textOf(MockKycForms.documentTypeId) == KycCopy.documentNin;
+    final number = answers.textOf(MockKycForms.documentNumberId) ?? '';
+    if (isNin && !RegExp('^\\d{$ninLength}\$').hasMatch(number)) {
+      throw const ZlApiException(MockCopy.kycNinInvalid, code: ZlErrorCode.validation, statusCode: 400);
+    }
+  }
+
+  void _decide(KycLevelKind kind) {
+    if (_store.kycLevels[kind]!.status != KycLevelStatus.inReview) return;
+    final isRejected = MockSwitches.kycReview.value == MockKycReview.reject;
+    _store.kycLevels[kind] = KycLevel(
+      kind: kind,
+      status: isRejected ? KycLevelStatus.rejected : KycLevelStatus.approved,
+      rejectionReason: isRejected ? MockCopy.kycRejectionReason : null,
+    );
+    _syncUser();
+    if (!isRejected) {
+      _ledger.addNotification(title: KycCopy.levelApprovedNotification, kind: NotificationKind.verified);
+    }
+  }
+
+  void _syncUser() {
+    final levels = KycLevelKind.values.map((kind) => _store.kycLevels[kind]!).toList();
+    final approvedCount = levels.takeWhile((level) => level.status == KycLevelStatus.approved).length;
+    final tier = KycTier.values[approvedCount];
+    final status = levels.any((level) => level.status == KycLevelStatus.inReview)
+        ? KycStatus.processing
+        : levels.any((level) => level.status == KycLevelStatus.rejected)
+        ? KycStatus.failed
+        : tier.canMoveMoney
+        ? KycStatus.verified
+        : KycStatus.notSubmitted;
+    _store.user = _store.user.copyWith(kycTier: tier, kycStatus: status);
+  }
+}

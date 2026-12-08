@@ -124,6 +124,23 @@ class SecuritySwitchesScreen extends StatelessWidget {
               onToggle: MockSwitches.toggleChannel,
             ),
           ),
+          const _SectionHeader(DebugCopy.sectionKyc),
+          Obx(
+            () => _ChoiceRow<MockKycReview>(
+              title: DebugCopy.kycReview,
+              values: MockKycReview.values,
+              selected: MockSwitches.kycReview.value,
+              labelOf: DebugCopy.label,
+              onSelect: (value) => MockSwitches.kycReview.value = value,
+            ),
+          ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.kycSubmitFails,
+              isOn: MockSwitches.kycSubmitFails.value,
+              onChanged: (value) => MockSwitches.kycSubmitFails.value = value,
+            ),
+          ),
           const _SectionHeader(DebugCopy.sectionApp),
           Obx(
             () => _ToggleRow(

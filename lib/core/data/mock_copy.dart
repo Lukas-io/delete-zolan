@@ -18,4 +18,9 @@ abstract final class MockCopy {
   static const String virtualAccountTierRequired = 'Complete Tier 1 verification before requesting a virtual account.';
   static const String provisionTierRequired = 'KYC verification required to provision accounts';
   static const String consentRequired = 'Invalid input: expected true';
+  static const String kycSubmitFailed = 'We could not submit your details. Try again.';
+  static const String kycLevelUnavailable = 'This verification level is not available right now.';
+  static const String kycIncomplete = 'Some required details are missing.';
+  static const String kycNinInvalid = 'A NIN is exactly 11 digits.';
+  static const String kycRejectionReason = 'The details did not match our records.';
 }

@@ -37,6 +37,9 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S14 | Profile photo ("Choose Photo") and residential address on the profile. `/user/me` has neither, and `PATCH /user/profile` only edits names, username and phone. | question (#0183, #0184 to #0188), Figma: Account (draft 34) |
 | S15 | GBP and EUR account requests (Request for GBP account, Request for EUR account, account details). Every currency list in the API names NGN, USD and CNY only. | question (#0042, #0063), Figma: Home 3600, 3597 (draft 32) |
 | S16 | Push notifications (added 2026-12-08). The app registers with Firebase Cloud Messaging after sign in and unregisters on sign out. The server needs: an endpoint to save and remove the Firebase installation id (FID) per user and device, sending by FID with the FCM HTTP v1 API, and a payload field that says which screen a tap opens (a transaction id, KYC, and so on). Until then a tap opens the notifications list. | question |
+| S17 | Level 2 Proof of Address (country, house number, street, city, state, postal code, proof type and a PDF, JPEG or PNG upload). No endpoint takes the address or the file. | question, Figma: Home KYC Level 2 |
+| S18 | KYC levels 2 and 3 and the review result. Only tier 1 has sessions. Nothing says how a level moves to in review, approved or rejected, whether a rejection carries a reason, or how a rejected level is retried. | question, Figma: Home KYC Level 1 to 3 |
+| S19 | KYC forms are served by the app today (page order, fields, option lists, which pages depend on the document type). They should come from the server so levels and options can change without an app release. | question |
 
 ## Backend features with no screen
 

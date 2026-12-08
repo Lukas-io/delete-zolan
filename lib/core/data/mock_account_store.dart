@@ -6,6 +6,7 @@ import 'package:zolan/model/account/notification_prefs.dart';
 import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
 class MockAccountStore {
@@ -47,8 +48,9 @@ class MockAccountStore {
   int failedPinAttempts = 0;
   bool onboarded = false;
   bool hasSession = false;
-  String? tier1ReferenceId;
-  Map<String, Object> kycAnswers = {};
+  final Map<KycLevelKind, KycLevel> kycLevels = {
+    for (final kind in KycLevelKind.values) kind: KycLevel(kind: kind, status: KycLevelStatus.notStarted),
+  };
   int _beneficiarySequence = 100;
 
   String nextBeneficiaryId() => 'ben_${_beneficiarySequence++}';

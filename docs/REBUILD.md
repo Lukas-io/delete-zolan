@@ -113,6 +113,9 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
 | N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
+| N60 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
+| N61 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
+| N62 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.
 
@@ -120,10 +123,10 @@ Add to this table whenever a build step finds a missing state. Do not invent the
 
 All Personal flows pass on the iOS simulator (mock data). Open items noticed but not changed:
 
-- [ ] Multi-select sheets in the KYC questionnaire close only by the X; no Done button is drawn (design or a small fix).
+- [x] Multi-select sheets in the KYC questionnaire close only by the X: the latest design draws the X only, kept.
 - [ ] "Account name" in Add bank account is typed by hand; it should come from a name lookup like Payout does.
 - [ ] The stablecoin address does not change when the network changes (mock gives one address for all networks).
 - [ ] The mock persona's name differs between wallet account details and Account (two seeds in the mock layer).
-- [ ] After the KYC questionnaire, Home went straight to verified without showing the pending state in the mock.
+- [x] After the KYC questionnaire, Home went straight to verified: submitting now puts the level in review and the mock decides after a delay.
 - [ ] Account rows use icons in grey circles; the frame draws plain blue outline icons.
-- [ ] KYC progress bar sits under the top bar, not inline beside the back arrow.
+- [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.
