@@ -51,6 +51,7 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S21 | Authenticator app two-factor. The app asks to start setup (secret and otpauth URI), verify a six digit code, and turn it off. No endpoint exists; the mock `UserRepository` stands in. The password and PIN policy (minimum length and rules) is served by the mock `SessionRepository` and should come from the server. | open, Figma: Account 2FA |
 | S22 | Notification channels (Email, Both SMS and Email with monthly charge, SMS) with masked contact details and an on/off toggle each. No endpoint lists or changes them. | open, Figma: Account Notification |
 | S23 | Account name lookup for a bank account (number and bank to holder name) before saving, and the delete account reason list. No endpoint serves either; the mock serves the reasons. | question, Figma: Account Bank account |
+| S55 | Turning authenticator two-factor off (Deactivate 2FA on the Two-factor screen). Only setup and confirm are known; the app asks the mock to disable it. | Account, 2FA |
 
 ## Backend features with no screen
 
@@ -134,4 +135,5 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | BZ6 | The Business sign up collects no business name yet and the profile has no account type field (see B5). | Create Account (Business) |
 | BZ7 | Role permissions are not enforced or exposed on the signed in user, so the app cannot hide actions a role may not do. | Team roles |
 | BZ20 | The Home greeting needs the business name and the verify card needs the KYB status on the signed in user; today Home reads the name from the business profile and the status from the KYC tier the mock sets on approval. | Business Home |
+| BZ35 | Changing a single business field from Account (Industry on Business details) without resubmitting the whole profile, and editing the business address after KYB is verified. The mock only allows it while KYB is open. | Account, Business details |
 | BZ10 | KYB review: no endpoint returns the review outcome (rejection reason, which step to fix) or the estimated time. The mock only goes from in review to verified. | Account verification |

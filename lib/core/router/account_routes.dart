@@ -1,6 +1,8 @@
 abstract final class AccountRoutes {
   static const String account = '/account';
   static const String personalDetails = '/account/personal';
+  static const String businessDetails = '/account/business';
+  static const String editIndustry = '/account/business/industry';
   static const String editAddress = '/account/personal/address';
   static const String editNextOfKin = '/account/personal/next-of-kin';
   static const String bankAccounts = '/account/bank-accounts';

@@ -1,9 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:zolan/controller/account/account_controller.dart';
-import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -13,33 +13,38 @@ import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/design/widgets/zl_upload_box.dart';
-import 'package:zolan/model/account/user_address.dart';
+import 'package:zolan/model/account/address_fields.dart';
+import 'package:zolan/model/common/zl_notice.dart';
+import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/view/account/widgets/photo_sheet.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class EditAddressScreen extends StatefulWidget {
-  const EditAddressScreen({super.key});
+  const EditAddressScreen({super.key, required this.initial, required this.onSave, required this.notice});
+
+  final AddressFields? initial;
+  final Future<bool> Function(AddressFields fields) onSave;
+  final Rxn<ZlNotice> notice;
 
   @override
   State<EditAddressScreen> createState() => _EditAddressScreenState();
 }
 
 class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeListener<EditAddressScreen> {
-  final AccountController _account = Get.find<AccountController>();
-  final UserAddress? _current = Get.find<SessionController>().user.value?.address;
+  late final AddressFields? _current = widget.initial;
   late final TextEditingController _house = TextEditingController(text: _current?.houseNumber);
   late final TextEditingController _street = TextEditingController(text: _current?.street);
   late final TextEditingController _city = TextEditingController(text: _current?.city);
   late final TextEditingController _state = TextEditingController(text: _current?.state);
   late final TextEditingController _postal = TextEditingController(text: _current?.postalCode);
   final RxBool _isSaving = false.obs;
-  final RxnString _billName = RxnString();
+  late final Rxn<KycUpload> _bill = Rxn<KycUpload>(_current?.bill);
   late final Listenable _fields = Listenable.merge([_house, _street, _city, _state, _postal]);
 
   @override
   void initState() {
     super.initState();
-    listenForNotices(_account.notice);
+    listenForNotices(widget.notice);
   }
 
   @override
@@ -55,19 +60,21 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
   Future<void> _pickBill() async {
     // TODO(design): N51 utility bill accepts PDF, JPEG or PNG, only images can be picked for now
     final path = await pickImagePath(ImageSource.gallery);
-    if (path != null) _billName.value = path.split('/').last;
+    if (path == null) return;
+    _bill.value = KycUpload(name: path.split('/').last, sizeBytes: await File(path).length(), path: path);
   }
 
   Future<void> _save() async {
     FocusManager.instance.primaryFocus?.unfocus();
     _isSaving.value = true;
-    final isSaved = await _account.saveAddress(
-      UserAddress(
+    final isSaved = await widget.onSave(
+      AddressFields(
         houseNumber: _house.text.trim(),
         street: _street.text.trim(),
         city: _city.text.trim(),
         state: _state.text.trim(),
         postalCode: _postal.text.trim(),
+        bill: _bill.value,
       ),
     );
     _isSaving.value = false;
@@ -117,8 +124,9 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
                 prompt: AccountCopy.uploadFile,
                 hint: AccountCopy.uploadFormats,
                 onPick: _pickBill,
-                fileName: _billName.value,
-                onRemove: () => _billName.value = null,
+                fileName: _bill.value?.name,
+                fileSize: _bill.value?.sizeLabel,
+                onRemove: () => _bill.value = null,
               ),
             ),
           ],

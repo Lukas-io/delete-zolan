@@ -7,6 +7,8 @@ abstract final class TwoFactorCopy {
   static const String enterTitle = 'Enter Verification code';
   static const String enterBody = 'Once entered correctly, two-factor authentication will be turned on for your account.';
   static const String activate = 'Activate 2FA';
+  static const String deactivate = 'Deactivate 2FA';
+  static const String deactivated = 'Two-factor authentication turned off';
 
   static const String scanTitle = 'Scan this QR code';
   static const String scanBody = 'Open your authenticator app, copy the code or point your camera at the code below.';

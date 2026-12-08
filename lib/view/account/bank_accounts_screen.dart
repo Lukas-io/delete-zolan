@@ -58,12 +58,7 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
       appBar: const ZlAppBar(title: AccountCopy.bankAccountsTitle),
       bottom: Obx(() {
         if (_controller.state.value != LoadState.loaded) return const SizedBox.shrink();
-        return ZlButton(
-          label: WithdrawCopy.addAccount,
-          leading: ZlIcons.plus,
-          variant: _controller.items.isEmpty ? ZlButtonVariant.primary : ZlButtonVariant.gray,
-          onPressed: _add,
-        );
+        return ZlButton(label: WithdrawCopy.addAccount, leading: ZlIcons.plus, onPressed: _add);
       }),
       body: Obx(() {
         final state = _controller.state.value;

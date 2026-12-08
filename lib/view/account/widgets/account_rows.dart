@@ -15,6 +15,7 @@ class AccountMenuRow extends StatelessWidget {
     this.isDestructive = false,
     this.hasDestructiveTitle = false,
     this.showsChevron = true,
+    this.badge,
   });
 
   final ZlIcons icon;
@@ -25,6 +26,7 @@ class AccountMenuRow extends StatelessWidget {
   final bool isDestructive;
   final bool hasDestructiveTitle;
   final bool showsChevron;
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,7 @@ class AccountMenuRow extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (badge != null) ...[const SizedBox(width: ZlSpace.s3), badge!],
                   if (showsChevron) ...[
                     const SizedBox(width: ZlSpace.s3),
                     ZlIcon(ZlIcons.chevronRight, color: c.inkPlaceholder),

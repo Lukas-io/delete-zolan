@@ -141,7 +141,10 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
 | N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
-| N73 | Account | Two-factor authentication once enabled: manage, turn off, and the wrong-code state (frame 3974:164336 lists three rows and does not fit the flow) | Row shows On and is not tappable; wrong code shakes the boxes. |
+| N73 | Account | Two-factor authentication once enabled: the Deactivate 2FA screen is drawn (frame 3992:170478, built on the intro screen), the confirmation before turning it off and the wrong-code state are not drawn | Deactivate runs at once and shows a toast. |
+| N140 | Account | What Switch to Zolan Business and Switch to Zolan Individual do (Personal and Business landing rows), and whether they ask for confirmation | The Log out sheet stands in, the other side is a separate account. |
+| N141 | Account | Personal and Business details draw a chevron on Country, but not where it leads (country list or fixed) | Built as a plain row. |
+| N142 | Account | Account landing frames end at Log out: Delete account lives only on the details screens; Business Contact details show a Next of Kin row that the Business frames do not explain (Business owner or the business) | Next of Kin edits the signed in owner. |
 | N74 | Auth | Create password draws rule chips, while the brief says the list was removed | Chips built as drawn, rules served by the mock. |
 | N75 | Account | Notification channels: charge details and failure state | Toggle settles, failure shows a notice and reverts. |
 | N76 | Account | Add bank account with account name lookup (name is typed today) | Not changed, owned by Wallet (N32). |

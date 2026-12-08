@@ -20,6 +20,8 @@ abstract interface class BusinessRepository {
 
   Future<BusinessProfile> saveProfile(BusinessProfile profile);
 
+  Future<BusinessProfile> updateIndustry(String industryId);
+
   Future<BusinessAddress?> getAddress();
 
   Future<BusinessAddress> saveAddress(BusinessAddress address);
@@ -85,6 +87,18 @@ class MockBusinessRepository implements BusinessRepository {
     _store.business.profile = profile;
     _store.business.touched = true;
     return profile;
+  }
+
+  @override
+  Future<BusinessProfile> updateIndustry(String industryId) async {
+    // TODO(api): GAPS BZ35 no endpoint edits a single business profile field
+    await MockLatency.wait(MockCall.action);
+    _requireEditable();
+    final isKnown = MockBusinessCatalog.options.industries.any((industry) => industry.id == industryId);
+    if (!isKnown) throw _invalid(MockCopy.businessFieldsRequired);
+    _store.business.profile = _store.business.profile.copyWith(industryId: industryId);
+    _store.business.touched = true;
+    return _store.business.profile;
   }
 
   @override

@@ -19,6 +19,7 @@ class TwoFactorController extends GetxController {
   final RxBool isVerifying = false.obs;
   final RxnString codeError = RxnString();
   final RxInt codeFailures = 0.obs;
+  final RxBool isDeactivating = false.obs;
 
   bool get isEnabled => _session.user.value?.isAuthenticatorEnabled ?? false;
 
@@ -30,6 +31,20 @@ class TwoFactorController extends GetxController {
     } on ZlApiException catch (error) {
       ZlToast.error(error.message);
       setupState.value = LoadState.failed;
+    }
+  }
+
+  Future<bool> deactivate() async {
+    if (isDeactivating.value) return false;
+    isDeactivating.value = true;
+    try {
+      _session.updateUser(await _users.disableTwoFactor());
+      return true;
+    } on ZlApiException catch (error) {
+      ZlToast.error(error.message);
+      return false;
+    } finally {
+      isDeactivating.value = false;
     }
   }
 

@@ -12,13 +12,11 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
-import 'package:zolan/design/widgets/zl_check.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_radio_row.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
-import 'package:zolan/model/account/delete_reason.dart';
 import 'package:zolan/design/widgets/zl_text_area.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
@@ -63,7 +61,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     return showZlSheet<bool>(
       context,
       title: AccountCopy.deleteConfirmTitle,
-      builder: (sheetContext) => _ConfirmDeleteBody(onConfirm: () => Navigator.of(sheetContext).pop(true)),
+      builder: (sheetContext) => _ConfirmDeleteBody(
+        onConfirm: () => Navigator.of(sheetContext).pop(true),
+        onCancel: () => Navigator.of(sheetContext).pop(),
+      ),
     );
   }
 
@@ -93,9 +94,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 ),
                 const SizedBox(height: ZlSpace.s4),
                 for (final reason in _controller.reasons)
-                  _ReasonRow(
-                    reason: reason,
+                  ZlRadioRow(
+                    label: reason.label,
                     isSelected: _controller.reason.value == reason,
+                    showsDivider: false,
                     onTap: () => _controller.reason.value = reason,
                   ),
                 ZlReveal(
@@ -119,43 +121,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 }
 
-class _ReasonRow extends StatelessWidget {
-  const _ReasonRow({required this.reason, required this.isSelected, required this.onTap});
-
-  final DeleteReason reason;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  static const double height = 52;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: reason.label,
-      excludeSemantics: true,
-      child: ZlPressable.row(
-        onTap: onTap,
-        child: SizedBox(
-          height: height,
-          child: Row(
-            children: [
-              Expanded(child: Text(reason.label, style: context.type.bodyMedium)),
-              const SizedBox(width: ZlSpace.s3),
-              IgnorePointer(child: ZlCheckbox(isChecked: isSelected)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ConfirmDeleteBody extends StatefulWidget {
-  const _ConfirmDeleteBody({required this.onConfirm});
+  const _ConfirmDeleteBody({required this.onConfirm, required this.onCancel});
 
   final VoidCallback onConfirm;
+  final VoidCallback onCancel;
 
   @override
   State<_ConfirmDeleteBody> createState() => _ConfirmDeleteBodyState();
@@ -193,6 +163,8 @@ class _ConfirmDeleteBodyState extends State<_ConfirmDeleteBody> {
             onPressed: _text.text.trim().toLowerCase() == AccountCopy.deleteConfirmWord ? widget.onConfirm : null,
           ),
         ),
+        const SizedBox(height: ZlSpace.s3),
+        ZlButton(label: Copy.cancel, variant: ZlButtonVariant.outlined, onPressed: widget.onCancel),
       ],
     );
   }

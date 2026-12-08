@@ -40,6 +40,8 @@ abstract interface class UserRepository {
 
   Future<UserProfile> confirmTwoFactor(String code);
 
+  Future<UserProfile> disableTwoFactor();
+
   Future<List<Beneficiary>> getBeneficiaries({PaymentChannel? channel});
 
   Future<Beneficiary> addBeneficiary(Beneficiary beneficiary);
@@ -163,6 +165,14 @@ class MockUserRepository implements UserRepository {
       throw const ZlApiException('That code is incorrect. Check your authenticator app and try again.');
     }
     _store.user = _store.user.copyWith(isAuthenticatorEnabled: true);
+    return _store.user;
+  }
+
+  @override
+  Future<UserProfile> disableTwoFactor() async {
+    // TODO(api): GAPS S55 turning authenticator two-factor off has no endpoint
+    await MockLatency.wait(MockCall.action);
+    _store.user = _store.user.copyWith(isAuthenticatorEnabled: false);
     return _store.user;
   }
 

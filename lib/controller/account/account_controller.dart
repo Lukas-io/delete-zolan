@@ -3,6 +3,7 @@ import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
+import 'package:zolan/model/account/address_fields.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/account/user_address.dart';
@@ -13,7 +14,29 @@ class AccountController extends GetxController with ZlNotices {
   final UserRepository _users;
   final SessionController _session;
 
-  Future<bool> saveAddress(UserAddress address) => _save(() => _users.updateAddress(address));
+  AddressFields? get addressFields {
+    final address = _session.user.value?.address;
+    if (address == null) return null;
+    return AddressFields(
+      houseNumber: address.houseNumber,
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      postalCode: address.postalCode,
+    );
+  }
+
+  Future<bool> saveAddress(AddressFields fields) => _save(
+    () => _users.updateAddress(
+      UserAddress(
+        houseNumber: fields.houseNumber,
+        street: fields.street,
+        city: fields.city,
+        state: fields.state,
+        postalCode: fields.postalCode,
+      ),
+    ),
+  );
 
   Future<bool> saveNextOfKin(NextOfKin nextOfKin) => _save(() => _users.updateNextOfKin(nextOfKin));
 

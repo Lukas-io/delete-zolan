@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/account/bank_accounts_controller.dart';
 import 'package:zolan/controller/account/beneficiaries_controller.dart';
+import 'package:zolan/controller/account/business_account_controller.dart';
 import 'package:zolan/controller/account/change_password_controller.dart';
 import 'package:zolan/controller/account/change_pin_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
@@ -19,12 +20,14 @@ import 'package:zolan/core/copy/account_copy.dart';
 // TODO(off-design): hidden until the new design includes it
 // import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
+import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zolan_module.dart';
+import 'package:flutter/widgets.dart';
 import 'package:zolan/view/account/account_activity_screen.dart';
 import 'package:zolan/view/account/two_factor/two_factor_code_screen.dart';
 import 'package:zolan/view/account/two_factor/two_factor_done_screen.dart';
@@ -35,6 +38,8 @@ import 'package:zolan/view/shell/account_side_view.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
 import 'package:zolan/view/account/account_verification_screen.dart';
 import 'package:zolan/view/account/bank_accounts_screen.dart';
+import 'package:zolan/view/account/business_details_screen.dart';
+import 'package:zolan/view/account/edit_industry_screen.dart';
 import 'package:zolan/view/account/beneficiaries_screen.dart';
 import 'package:zolan/view/account/edit_address_screen.dart';
 import 'package:zolan/view/account/edit_next_of_kin_screen.dart';
@@ -56,13 +61,25 @@ class AccountModule implements ZolanModule {
 
   static final GoRoute tabRoute = GoRoute(
     path: AccountRoutes.account,
-    builder: (context, state) => const AccountSideView(personal: AccountHomeScreen()),
+    builder: (context, state) =>
+        const AccountSideView(personal: AccountHomeScreen(), business: AccountHomeScreen(isBusiness: true)),
   );
+
+  static Widget _editAddress() {
+    if (Get.find<SessionController>().isBusiness) {
+      final business = Get.find<BusinessAccountController>();
+      return EditAddressScreen(initial: business.addressFields, onSave: business.saveAddress, notice: business.notice);
+    }
+    final account = Get.find<AccountController>();
+    return EditAddressScreen(initial: account.addressFields, onSave: account.saveAddress, notice: account.notice);
+  }
 
   @override
   List<RouteBase> get routes => [
     ZlRoute(path: AccountRoutes.personalDetails, builder: (context, state) => const PersonalDetailsScreen()),
-    ZlRoute(path: AccountRoutes.editAddress, builder: (context, state) => const EditAddressScreen()),
+    ZlRoute(path: AccountRoutes.businessDetails, builder: (context, state) => const BusinessDetailsScreen()),
+    ZlRoute(path: AccountRoutes.editIndustry, builder: (context, state) => const EditIndustryScreen()),
+    ZlRoute(path: AccountRoutes.editAddress, builder: (context, state) => _editAddress()),
     ZlRoute(path: AccountRoutes.editNextOfKin, builder: (context, state) => const EditNextOfKinScreen()),
     ZlFlowRoute<BankAccountsController>(
       path: AccountRoutes.bankAccounts,
@@ -146,6 +163,10 @@ class AccountModule implements ZolanModule {
 
   @override
   void bind() {
+    Get.lazyPut<BusinessAccountController>(
+      () => BusinessAccountController(Get.find<BusinessRepository>(), Get.find<SessionController>()),
+      fenix: true,
+    );
     Get.lazyPut<AccountController>(
       () => AccountController(Get.find<UserRepository>(), Get.find<SessionController>()),
       fenix: true,

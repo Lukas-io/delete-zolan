@@ -18,7 +18,25 @@ abstract final class AccountCopy {
   static const String logoutRow = 'Log out';
   static const String logoutRowBody = 'Log out of your account';
   static const String deleteRow = 'Delete Account';
-  static const String deleteRowBody = 'Permanently delete your account';
+  static const String businessDetailsRow = 'Business details';
+  static const String businessDetailsRowBody = 'Manage your business details';
+  static const String teamRow = 'Team';
+  static const String teamRowBody = 'Manage your team members';
+  static const String statementRow = 'Account statement';
+  static const String statementRowBody = 'Generate account statement.';
+  static const String switchToBusinessRow = 'Switch to Zolan Business';
+  static const String switchToBusinessRowBody = 'Access business payments';
+  static const String switchToIndividualRow = 'Switch to Zolan Individual';
+  static const String switchToIndividualRowBody = 'Manage your personal payments';
+
+  static const String businessDetailsTitle = 'Business Details';
+  static const String businessSection = 'BUSINESS DETAILS';
+  static const String businessName = 'Business name';
+  static const String registrationNumber = 'Business registration number (CAC number)';
+  static const String industry = 'Industry';
+  static const String changeIndustryTitle = 'Change industry';
+  static const String selectPlaceholder = 'Select';
+  static const String save = 'Save';
 
   static const String logoutTitle = 'Log out?';
   static const String logoutBody = 'Are you sure you want to log out?';

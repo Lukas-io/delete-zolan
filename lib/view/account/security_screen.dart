@@ -77,8 +77,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
               leading: ZlIcon(ZlIcons.shield, color: brand),
               trailing: isOn ? Text(TwoFactorCopy.rowOn, style: context.type.bodyMedium.copyWith(color: brand)) : null,
               showsChevron: !isOn,
-              // TODO(design): N73 manage or turn off 2FA once enabled
-              onTap: isOn ? null : () => context.push(AccountRoutes.twoFactor),
+              onTap: () => context.push(AccountRoutes.twoFactor),
             );
           }).zlEnter(context, index: 3),
           // TODO(off-design): hidden until the new design includes it
