@@ -10,7 +10,6 @@ abstract final class LockCopy {
   static const String enableReason = 'Confirm it is you to turn on biometric unlock.';
   static const String unlockReason = 'Unlock Zolan';
   static const String enableFailed = 'Biometric unlock was not turned on.';
-  static const String unavailable = 'Biometrics are not available on this device.';
 
   static const String offerConfirm = 'Turn on';
   static const String offerLater = 'Maybe later';
