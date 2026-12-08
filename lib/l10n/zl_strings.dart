@@ -333,6 +333,24 @@ abstract class ZlStrings {
   /// **'Log out'**
   String get accountLogoutConfirm;
 
+  /// No description provided for @accountSwitchToBusinessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching logs you out of this account so you can log in to your Zolan Business account.'**
+  String get accountSwitchToBusinessBody;
+
+  /// No description provided for @accountSwitchToIndividualBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching logs you out of this account so you can log in to your Zolan Individual account.'**
+  String get accountSwitchToIndividualBody;
+
+  /// No description provided for @accountSwitchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out and switch'**
+  String get accountSwitchConfirm;
+
   /// No description provided for @accountPersonalDetailsTitle.
   ///
   /// In en, this message translates to:

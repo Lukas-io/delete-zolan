@@ -6,6 +6,7 @@ import 'package:zolan/model/auth/pin_policy.dart';
 
 abstract final class MockIdentity {
   static const String accessToken = 'mock-access-token';
+  static const String businessAccessToken = 'mock-business-access-token';
   static const String refreshToken = 'mock-refresh-token';
   static const String challengeId = 'mock-challenge';
   static const String authenticatorChallengeId = 'mock-authenticator-challenge';
@@ -16,6 +17,9 @@ abstract final class MockIdentity {
   static const Set<int> codeLengths = {4, 6};
 
   static const int otpLength = 6;
+  static const String twoFactorCode = '123456';
+  static const String flaggedAccountNumber = '0000000001';
+  static const String flaggedAccountHolder = 'Chinedu Eze';
 
   static const PinPolicy pinPolicy = PinPolicy(length: 6, rejectedPatterns: [r'^0+$']);
 

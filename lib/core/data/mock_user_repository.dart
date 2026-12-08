@@ -146,7 +146,7 @@ class MockUserRepository implements UserRepository {
   Future<UserProfile> confirmTwoFactor(String code) async {
     // TODO(api): GAPS S21 authenticator two-factor verification has no endpoint
     await MockLatency.wait(MockCall.action);
-    final isValid = RegExp(r'^\d{6}$').hasMatch(code) && !MockSwitches.twoFactorInvalidCode.value;
+    final isValid = code == MockIdentity.twoFactorCode && !MockSwitches.twoFactorInvalidCode.value;
     if (!isValid || !_store.hasPendingTwoFactor) {
       throw const ZlApiException(MockMessages.twoFactorCodeIncorrect);
     }

@@ -4,7 +4,6 @@ import 'package:zolan/controller/wallet/withdraw_controller.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/home_routes.dart';
-import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/services/zl_flow_origin.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
@@ -23,7 +22,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void finish() => ZlNav.go(context, ZlFlowOrigin.takeOr(HomeRoutes.home));
+    void finish() => ZlFlowOrigin.finish(context, HomeRoutes.home);
     final withdraw = Get.find<WithdrawController>();
     final isProcessing = withdraw.isProcessing.value;
     final record = withdraw.result.value;

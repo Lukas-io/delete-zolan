@@ -111,7 +111,7 @@ class MockSessionRepository implements SessionRepository {
   }) async {
     await MockLatency.wait(MockCall.action);
     if (challengeId == MockIdentity.authenticatorChallengeId) {
-      final isValid = RegExp(r'^\d{6}$').hasMatch(code) && !MockSwitches.twoFactorInvalidCode.value;
+      final isValid = code == MockIdentity.twoFactorCode && !MockSwitches.twoFactorInvalidCode.value;
       if (!isValid) throw const ZlApiException(MockMessages.twoFactorCodeIncorrect, statusCode: 400);
     } else if (challengeId != MockIdentity.challengeId || !_isAcceptedCode(code)) {
       throw const ZlApiException(MockMessages.loginCodeInvalid, statusCode: 400);
@@ -255,14 +255,19 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<UserProfile?> restoreSession() async {
     await MockLatency.wait();
-    return _store.hasSession || _tokens.hasSession ? _store.user : null;
+    if (!_store.hasSession && !_tokens.hasSession) return null;
+    if (!_store.hasSession) _usePersona(business: _tokens.accessToken == MockIdentity.businessAccessToken);
+    return _store.user;
   }
 
   void _switchPersona(String email) {
     if (email.trim().toLowerCase() == _store.user.email.toLowerCase()) return;
-    final wantsBusiness = MockAccountStore.isBusinessPersona(email);
-    if (wantsBusiness == _store.user.isBusiness) return;
-    if (wantsBusiness) {
+    _usePersona(business: MockAccountStore.isBusinessPersona(email));
+  }
+
+  void _usePersona({required bool business}) {
+    if (business == _store.user.isBusiness) return;
+    if (business) {
       _store.useBusinessPersona();
       _ledger.seedBusiness();
     } else {
@@ -310,8 +315,10 @@ class MockSessionRepository implements SessionRepository {
   Future<void> _openSession() async {
     _store.hasSession = true;
     if (!MockSwitches.persistSession.value) return;
-    await _tokens.save(accessToken: MockIdentity.accessToken, refreshToken: MockIdentity.refreshToken);
+    await _tokens.save(accessToken: _accessToken, refreshToken: MockIdentity.refreshToken);
   }
+
+  String get _accessToken => _store.user.isBusiness ? MockIdentity.businessAccessToken : MockIdentity.accessToken;
 
   bool _checkPin(String pin) {
     final limit = MockSwitches.pinLockAfter.value;

@@ -133,6 +133,17 @@ class ZlStringsEn extends ZlStrings {
   String get accountLogoutConfirm => 'Log out';
 
   @override
+  String get accountSwitchToBusinessBody =>
+      'Switching logs you out of this account so you can log in to your Zolan Business account.';
+
+  @override
+  String get accountSwitchToIndividualBody =>
+      'Switching logs you out of this account so you can log in to your Zolan Individual account.';
+
+  @override
+  String get accountSwitchConfirm => 'Log out and switch';
+
+  @override
   String get accountPersonalDetailsTitle => 'Personal Details';
 
   @override

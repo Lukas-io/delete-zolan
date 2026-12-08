@@ -63,3 +63,16 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 - [x] After the KYC questionnaire, Home went straight to verified: submitting now puts the level in review and the mock decides after a delay.
 - [ ] Account rows use icons in grey circles; the frame draws plain blue outline icons.
 - [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.
+
+## Mock data
+
+Fixed values the mock layer accepts or answers, so every drawn state stays reachable.
+
+| Where | Value | Result |
+|---|---|---|
+| Two-factor setup and authenticator login | `123456` | Accepted. Any other code is refused with the wrong code error. |
+| Sign up, login and reset codes | any 4 or 6 digits except `0000` and `000000` | Accepted. |
+| Add bank account, name lookup | any account number | Returns the signed-in user's name. |
+| Add bank account, name lookup | `0000000001` | Returns another holder (Chinedu Eze), so the name warning is shown. |
+| Personal persona | any email except `finance@zolan.com` | Adaeze Okafor. |
+| Business persona | `finance@zolan.com` | Ebube Ojima, Zolan.inc. |

@@ -1,4 +1,5 @@
 import 'package:zolan/core/data/bank_account_repository.dart';
+import 'package:zolan/core/data/mock_identity.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
@@ -11,9 +12,10 @@ import 'package:zolan/model/wallet/bank_directory.dart';
 import 'package:zolan/core/data/mock_messages.dart';
 
 class MockBankAccountRepository implements BankAccountRepository {
-  MockBankAccountRepository(this._verifyPin);
+  MockBankAccountRepository(this._verifyPin, this._holderName);
 
   final Future<bool> Function(String pin) _verifyPin;
+  final String Function() _holderName;
   final List<BankAccount> _accounts = [];
   int _sequence = 100;
 
@@ -35,11 +37,12 @@ class MockBankAccountRepository implements BankAccountRepository {
   Future<String> resolveName({required String accountNumber, required String bankName}) async {
     // TODO(api): GAPS S23 account name lookup for a saved bank account, POST /kora/banks/resolve is the nearest
     await MockLatency.wait();
-    return MockPayeeRepository.evaluate(
+    MockPayeeRepository.evaluate(
       channel: PaymentChannel.bank,
       payout: MockPaymentCatalog.ngn,
       identifier: accountNumber,
-    ).name;
+    );
+    return accountNumber == MockIdentity.flaggedAccountNumber ? MockIdentity.flaggedAccountHolder : _holderName();
   }
 
   @override

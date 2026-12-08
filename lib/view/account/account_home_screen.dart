@@ -104,6 +104,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
       ZlIcons.briefcase,
       context.strings.accountSwitchToBusinessRow,
       context.strings.accountSwitchToBusinessRowBody,
+      context.strings.accountSwitchToBusinessBody,
     ),
     _logout(),
   ];
@@ -139,6 +140,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
       ZlIcons.user,
       context.strings.accountSwitchToIndividualRow,
       context.strings.accountSwitchToIndividualRowBody,
+      context.strings.accountSwitchToIndividualBody,
     ),
     _logout(),
   ];
@@ -196,9 +198,9 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
     showLegalSheet,
   );
 
-  // TODO(design): N140 what Switch to Zolan Business and Switch to Zolan Individual do (the log out sheet stands in, the other side is a separate account)
-  _MenuItem _switchSide(ZlIcons icon, String title, String subtitle) =>
-      _MenuItem(icon, title, subtitle, showLogoutSheet);
+  // TODO(design): N140 what Switch to Zolan Business and Switch to Zolan Individual do (a log out sheet that says what switching does stands in, the other side is a separate account)
+  _MenuItem _switchSide(ZlIcons icon, String title, String subtitle, String sheetBody) =>
+      _MenuItem(icon, title, subtitle, (context) => showSwitchAccountSheet(context, title: title, body: sheetBody));
 
   _MenuItem _logout() => _MenuItem(
     ZlIcons.logout,
