@@ -1,0 +1,1414 @@
+{
+  "@@locale": "en",
+  "accountHomeTitle": "Account",
+  "accountPersonalDetailsRow": "Personal details",
+  "accountPersonalDetailsRowBody": "Manage your personal details",
+  "accountBeneficiariesRow": "Beneficiaries",
+  "accountBeneficiariesRowBody": "Saved international beneficiaries",
+  "accountVerificationRow": "Account verification",
+  "accountVerificationRowBody": "Verify your identity",
+  "accountSecurityRow": "Security",
+  "accountSecurityRowBody": "Manage your security settings",
+  "accountNotificationRow": "Notification",
+  "accountNotificationRowBody": "Transfers, payments and account activities",
+  "accountActivityRow": "Account",
+  "accountActivityRowBody": "Keep track of your account.",
+  "accountSupportRow": "Support",
+  "accountSupportRowBody": "Get support or send feedback",
+  "accountTermsRowBody": "Know your rights. Stay informed.",
+  "accountLogoutRow": "Log out",
+  "accountLogoutRowBody": "Log out of your account",
+  "accountDeleteRow": "Delete Account",
+  "accountBusinessDetailsRow": "Business details",
+  "accountBusinessDetailsRowBody": "Manage your business details",
+  "accountTeamRow": "Team",
+  "accountTeamRowBody": "Manage your team members",
+  "accountStatementRow": "Account statement",
+  "accountStatementRowBody": "Generate account statement.",
+  "accountSwitchToBusinessRow": "Switch to Zolan Business",
+  "accountSwitchToBusinessRowBody": "Access business payments",
+  "accountSwitchToIndividualRow": "Switch to Zolan Individual",
+  "accountSwitchToIndividualRowBody": "Manage your personal payments",
+  "accountBusinessDetailsTitle": "Business Details",
+  "accountBusinessSection": "BUSINESS DETAILS",
+  "accountBusinessName": "Business name",
+  "accountRegistrationNumber": "Business registration number (CAC number)",
+  "accountIndustry": "Industry",
+  "accountChangeIndustryTitle": "Change industry",
+  "accountSelectPlaceholder": "Select",
+  "accountSave": "Save",
+  "accountLogoutTitle": "Log out?",
+  "accountLogoutBody": "Are you sure you want to log out?",
+  "accountLogoutConfirm": "Log out",
+  "accountPersonalDetailsTitle": "Personal Details",
+  "accountFirstName": "First name",
+  "accountLastName": "Last name",
+  "accountEmailAddress": "Email Address",
+  "accountPhoneNumber": "Phone number",
+  "accountCountry": "Country",
+  "accountAddress": "Address",
+  "accountPersonalSection": "PERSONAL DETAILS",
+  "accountAddressSection": "RESIDENTIAL ADDRESS",
+  "accountContactSection": "CONTACT DETAILS",
+  "accountNextOfKin": "Next of Kin",
+  "accountNotSet": "N/A",
+  "accountChoosePhoto": "Choose Photo",
+  "accountTakePhoto": "Take Photo",
+  "accountChooseFromLibrary": "Choose from library",
+  "accountChangePhotoLabel": "Change photo",
+  "accountChangeAddressTitle": "Change house address",
+  "accountHouseNumber": "House Number",
+  "accountStreetName": "Street Name",
+  "accountCity": "City",
+  "accountState": "State",
+  "accountPostalCode": "Postal Code",
+  "accountUtilityBill": "Utility bill",
+  "accountUploadFile": "Upload file",
+  "accountUploadFormats": "PDF, JPEG, or PNG",
+  "accountSaveAddress": "Save address",
+  "accountAddressReverification": "Address saved. Proof of address is back in review.",
+  "accountEmailLabel": "Email address",
+  "accountRelationship": "Relationship",
+  "accountRelationshipPlaceholder": "Select relationship",
+  "accountPhotoFailed": "We could not open your photos",
+  "accountBankAccountRow": "Bank account",
+  "accountBankAccountRowBody": "Manage your linked accounts",
+  "accountBankAccountsTitle": "Bank account",
+  "accountRemoveBankAccount": "Remove bank account",
+  "accountTermsAndPrivacyRow": "Terms & Privacy Policy",
+  "accountDeleteConfirmTitle": "Delete account?",
+  "accountDeleteConfirmBody": "Type 'delete' below to confirm that you really want to delete your account",
+  "accountDeleteConfirmWord": "delete",
+  "accountDeleteConfirmPlaceholder": "delete",
+  "accountBeneficiariesTitle": "Beneficiaries",
+  "accountBeneficiariesEmptyTitle": "No Beneficiary",
+  "accountBeneficiariesEmptyBody": "Your recipient will appear here",
+  "accountAddBeneficiary": "Add to beneficiary",
+  "accountBeneficiaryMoreTitle": "More",
+  "accountRemoveRecipient": "Remove recipient",
+  "accountRemoveRecipientBody": "Permanently remove this recipient",
+  "accountVerificationTitle": "Account verification",
+  "accountSecurityTitle": "Security",
+  "accountChangePassword": "Change Password",
+  "accountChangePin": "Change Zolan PIN",
+  "accountPinLoginOffTitle": "Enter your PIN",
+  "accountPinLoginOffBody": "Confirm your PIN to log in with your password instead.",
+  "accountChangePasswordTitle": "Change Password",
+  "accountChangePasswordHint": "Minimum of 8 characters",
+  "accountCurrentPasswordLabel": "Current password",
+  "accountCurrentPasswordPlaceholder": "Current password",
+  "accountNewPasswordLabel": "New password",
+  "accountNewPasswordPlaceholder": "New password",
+  "accountConfirmPasswordLabel": "Confirm Password",
+  "accountConfirmPasswordPlaceholder": "Confirm Password",
+  "accountPasswordMismatch": "Passwords do not match",
+  "accountPasswordTooShort": "Password does not meet the requirements.",
+  "accountPasswordChanged": "Password changed",
+  "accountCurrentPinTitle": "Enter your current PIN",
+  "accountCurrentPinBody": "Enter your current 6 digit PIN",
+  "accountNewPinTitle": "Create a new PIN",
+  "accountNewPinBody": "Enter a new 6 digit PIN",
+  "accountConfirmPinTitle": "Confirm your PIN",
+  "accountConfirmPinBody": "Enter the same pin you just created",
+  "accountPinIncorrect": "Your current PIN is incorrect.",
+  "accountPinMismatch": "PINs do not match",
+  "accountPinChanged": "PIN changed",
+  "accountNotificationsTitle": "Notifications",
+  "accountActivityTitle": "Account activity",
+  "accountStatementOfAccount": "Statement of Account",
+  "accountTransactionHistory": "Transaction History",
+  "accountStartDate": "Start date",
+  "accountEndDate": "End date",
+  "accountDatePlaceholder": "DD-MM-YYYY",
+  "accountDownloadStatement": "Download statement",
+  "accountSupportTitle": "Support",
+  "accountSupportPhone": "+2348144237401",
+  "accountSupportEmail": "support@zolan.com",
+  "accountSupportWhatsapp": "Whatsapp",
+  "accountSupportFacebook": "Facebook",
+  "accountSupportInstagram": "Instagram",
+  "accountSupportTwitter": "Twitter",
+  "accountSupportPhoneUrl": "tel:+2348144237401",
+  "accountSupportEmailUrl": "mailto:support@zolan.com",
+  "accountSupportWhatsappUrl": "https://wa.me/2348144237401",
+  "accountSupportFacebookUrl": "https://facebook.com/zolan",
+  "accountSupportInstagramUrl": "https://instagram.com/zolan",
+  "accountSupportTwitterUrl": "https://x.com/zolan",
+  "accountTermsTitle": "Terms and Conditions",
+  "accountPrivacyTitle": "Privacy Policy",
+  "accountDeleteTitle": "Delete account",
+  "accountDeleteIntroBefore": "We're sorry to see you go, ",
+  "accountDeleteIntroAfter": ". To continue, please let us know why you'd like to delete your account:",
+  "authForgotEmailTitle": "Forgot Password",
+  "authForgotEmailSubtitle": "We'll send a 6-digit verification code to this email",
+  "authForgotEmailLabel": "Email Address",
+  "authForgotEmailPlaceholder": "Email Address",
+  "authForgotEmailInvalid": "This email is invalid",
+  "authForgotRequestOtp": "Request OTP",
+  "authForgotOtpTitle": "Verify your email",
+  "authForgotResendPrompt": "Didn't receive a code?",
+  "authForgotResendAction": "Resend",
+  "authForgotOtpIncorrect": "That code is incorrect. Try again.",
+  "authForgotResendSent": "A new code is on its way.",
+  "authForgotNewPasswordTitle": "Enter new password",
+  "authForgotNewPasswordSubtitle": "Minimum of 8 characters",
+  "authForgotNewPasswordLabel": "New password",
+  "authForgotNewPasswordPlaceholder": "New password",
+  "authForgotConfirmPasswordLabel": "Confirm Password",
+  "authForgotConfirmPasswordPlaceholder": "Confirm Password",
+  "authForgotPasswordTooShort": "Password does not meet the requirements.",
+  "authForgotPasswordMismatch": "Passwords do not match",
+  "authForgotSuccessTitle": "New password created successfully",
+  "authForgotSuccessBody": "You can now log in with your new password.",
+  "authLoginTitle": "Welcome to Zolan",
+  "authLoginSubtitle": "Enter your log in details to continue",
+  "authLoginIdentifierLabel": "Email Address",
+  "authLoginIdentifierPlaceholder": "Email Address",
+  "authLoginForgotPassword": "Forgot Password?",
+  "authLoginNewUserPrompt": "Are you a new user?",
+  "authLoginCreateAccount": "Create account",
+  "authLoginLogIn": "Log in",
+  "authLoginFallbackName": "Zolan",
+  "authLoginPinSubtitle": "Enter your passcode to log in",
+  "authLoginPinForgotPassword": "Forgot Password ?",
+  "authLoginNotYourAccount": "Not your account?",
+  "authLoginLogOut": "Log out",
+  "authLoginPinIncorrect": "Incorrect passcode. Please try again.",
+  "authOnboardingAsiaTitle": "Send money to Asia",
+  "authOnboardingAsiaBody": "Send money to China, India, Indonesia, the Philippines and other Asian countries with ease.",
+  "authOnboardingGloballyTitle": "Send money globally",
+  "authOnboardingGloballyBody": "Make international payments and send USD and EUR across borders.",
+  "authOnboardingAfricaTitle": "Send money across Africa",
+  "authOnboardingAfricaBody": "Send money from one African country to another quickly and seamlessly.",
+  "authOnboardingStablecoinsTitle": "Send and receive Stablecoins",
+  "authOnboardingStablecoinsBody": "Hold, convert, send and receive USDT and USDC with ease.",
+  "authOnboardingCreateAccount": "Create account",
+  "authOnboardingOpenBusiness": "Open business",
+  "authOnboardingLogIn": "Log in",
+  "authOnboardingPersonalTab": "Personal",
+  "authOnboardingBusinessTab": "Business",
+  "authOnboardingSuppliersTitle": "Pay suppliers anywhere",
+  "authOnboardingSuppliersBody": "Send money across Africa, to Asia, the UK, the US, and Europe, all from one business account.",
+  "authOnboardingRatesTitle": "See your rate before you pay",
+  "authOnboardingRatesBody": "Fund your wallet in local currency or stablecoins. Enjoy upfront rates, clear fees, and locked-in payouts.",
+  "authOnboardingAccountsTitle": "Get paid in USD, GBP, and EUR",
+  "authOnboardingAccountsBody": "Receive payments from customers and partners abroad into dedicated foreign currency accounts.",
+  "authOnboardingGbpCode": "GBP",
+  "authOnboardingGbpAmount": "u00a31,274.00",
+  "authOnboardingEurCode": "EUR",
+  "authOnboardingEurAmount": "u20ac890.12",
+  "authOnboardingUsdCode": "USD",
+  "authOnboardingUsdAmount": "$2,344.00",
+  "authOnboardingUsdAccountMask": "u2022u2022u2022u2022 9074",
+  "authOnboardingTeamTitle": "Your team, your approvals",
+  "authOnboardingTeamBody": "Invite your team, set who can do what, and approve payments right from your phone.",
+  "authOnboardingCreateAccountSheetTitle": "Create account",
+  "authOnboardingLogInSheetTitle": "Welcome back",
+  "authOnboardingContinueWithApple": "Continue with Apple",
+  "authOnboardingContinueWithGoogle": "Continue with Google",
+  "authOnboardingContinueWithEmail": "Continue with Email",
+  "authOnboardingLogInWithApple": "Login with Apple",
+  "authOnboardingLogInWithGoogle": "Login with Google",
+  "authOnboardingLogInWithEmail": "Login with Email",
+  "authOnboardingSocialUnavailable": "This sign in option is not available yet.",
+  "authOnboardingPickerTitle": "What kind of account would you like to open today?",
+  "authOnboardingIndividualTitle": "Individual",
+  "authOnboardingIndividualBody": "Send and receive money in your own name.",
+  "authOnboardingIndividualNote": "Personal verification (KYC) with your ID",
+  "authOnboardingBusinessTitle": "Registered business",
+  "authOnboardingBusinessBody": "Pay and get paid in your company's name.",
+  "authOnboardingBusinessSelectedTitle": "Business Account",
+  "authOnboardingBusinessSelectedBody": "Send money directly to your recipient's bank account.",
+  "authOnboardingBusinessVerificationNote": "Business verification (KYB) with company registration documents",
+  "authOnboardingBusinessTeamNote": "Invite your team and set payment approvals",
+  "authOnboardingPickerHintLead": "Not sure? If your company is officially registered with the government, choose ",
+  "authSignupSupporting": "Create your account to send, receive and hold money across borders.",
+  "authSignupGenericError": "Something went wrong. Please try again.",
+  "authSignupNationalityTitle": "Nationality",
+  "authSignupCountryLabel": "Country",
+  "authSignupCountryPlaceholder": "Select country",
+  "authSignupCountrySheetTitle": "Select Country",
+  "authSignupEmailTitle": "Enter your email address",
+  "authSignupEmailLabel": "Email Address",
+  "authSignupEmailPlaceholder": "Email Address",
+  "authSignupEmailInvalid": "Enter a valid email address",
+  "authSignupEmailTaken": "The email address you entered has been used",
+  "authSignupOtpTitle": "Verify your email",
+  "authSignupResendPrompt": "Didn't receive a code?",
+  "authSignupResendAction": "Resend",
+  "authSignupInvalidCode": "Invalid code",
+  "authSignupResendSent": "A new code is on its way.",
+  "authSignupBusinessDetailsTitle": "Business details",
+  "authSignupBusinessNameLabel": "Business Name",
+  "authSignupBusinessNamePlaceholder": "Business Name",
+  "authSignupMiddleNameLabel": "Middle Name",
+  "authSignupMiddleNamePlaceholder": "Middle Name",
+  "authSignupInterestLabel": "What do you want to do on Zolan?",
+  "authSignupReferralLabel": "How did you hear about Zolan?",
+  "authSignupSelectPlaceholder": "Select",
+  "authSignupDetailsTitle": "Personal details",
+  "authSignupFirstNameLabel": "First Name",
+  "authSignupFirstNamePlaceholder": "First Name",
+  "authSignupLastNameLabel": "Last Name",
+  "authSignupLastNamePlaceholder": "Last Name",
+  "authSignupPhoneLabel": "Phone Number",
+  "authSignupPhonePlaceholder": "Phone Number",
+  "authSignupPhoneInvalid": "Enter a valid phone number",
+  "authSignupDialSheetTitle": "Select country code",
+  "authSignupPasswordTitle": "Create password",
+  "authSignupPasswordLabel": "Password",
+  "authSignupConfirmPasswordLabel": "Confirm Password",
+  "authSignupConfirmPasswordPlaceholder": "Confirm Password",
+  "authSignupPasswordMismatch": "Passwords do not match",
+  "authSignupRuleMinLength": "Minimum of 8 characters",
+  "authSignupRuleUppercase": "Uppercase",
+  "authSignupRuleLowercase": "Lowercase",
+  "authSignupRuleLetter": "Letter",
+  "authSignupRuleNumber": "Number",
+  "authSignupRuleSymbol": "Special characters",
+  "authSignupSentenceUppercase": "Must include an uppercase letter",
+  "authSignupSentenceLowercase": "Must include a lowercase letter",
+  "authSignupSentenceLetter": "Must include a letter",
+  "authSignupSentenceNumber": "Must include a number",
+  "authSignupSentenceSymbol": "Must include a symbol ($?!,% etc)",
+  "authSignupPinTitle": "Create a new PIN",
+  "authSignupPinSubtitle": "Create a new 6-digit code",
+  "authSignupPinConfirmTitle": "Confirm your PIN",
+  "authSignupPinConfirmSubtitle": "Enter the same pin you just created",
+  "authSignupPinMismatch": "PINs do not match. Try again.",
+  "authSignupSuccessTitle": "PIN created successfully",
+  "authSignupSuccessBody": "Your transaction PIN is ready.",
+  "authSignupNotificationsTitle": "Enable notifications",
+  "authSignupNotificationsBody": "You'll receive personalised notifications about transactions and account changes",
+  "authSignupNotificationsEnable": "Enable notifications",
+  "authSignupNotificationsSkip": "Skip now",
+  "authSignupAccountCreatedTitle": "Account created successfully",
+  "authSignupStartExploring": "Start exploring",
+  "authSignupAccountCreatedBody": "You have successfully created your account",
+  "convertAmountToConvert": "Amount we'll convert",
+  "convertAmountToReceive": "Amount you will receive",
+  "convertTodaysRate": "Today's rate",
+  "convertNoRate": "-",
+  "convertFees": "Fees",
+  "convertAmountWeSend": "Amount we'll send",
+  "convertInsufficientBalance": "Insufficient balance",
+  "convertSuccessTitle": "Conversion successful",
+  "convertSuccessBodyPlain": "Your money has been converted and is now in your wallet.",
+  "commonAppName": "Zolan",
+  "commonLoading": "Loading",
+  "commonBack": "Back",
+  "commonClose": "Close",
+  "commonClear": "Clear",
+  "commonCancel": "Cancel",
+  "commonDone": "Done",
+  "commonContinueLabel": "Continue",
+  "commonSave": "Save",
+  "commonSeeAll": "See all",
+  "commonTryAgain": "Try again",
+  "commonSearch": "Search",
+  "commonRemove": "Remove",
+  "commonClearAll": "Clear all",
+  "commonShowPassword": "Show password",
+  "commonHidePassword": "Hide password",
+  "commonShowBalance": "Show balance",
+  "commonHideBalance": "Hide balance",
+  "commonBackspace": "Delete",
+  "commonSomethingWentWrong": "Something went wrong",
+  "commonPageLoadFailedBody": "We could not load this page. Check your connection and try again.",
+  "commonLinkUnavailable": "Could not open this link",
+  "commonFileUnavailable": "Could not open this file",
+  "commonSelectCountry": "Select country",
+  "commonSelectCurrency": "Select currency",
+  "commonGetAccount": "Get account",
+  "commonEmptyTransactionsTitle": "No transactions",
+  "commonEmptyTransactionsBody": "Your transaction will appear here",
+  "commonStatusSuccess": "Successful",
+  "commonStatusPending": "Pending",
+  "commonStatusFailed": "Failed",
+  "commonTabHome": "Home",
+  "commonTabRates": "Rates",
+  "commonTabPayment": "Send",
+  "commonTabAccount": "Account",
+  "commonPhoneLabel": "Phone number",
+  "commonPhonePlaceholder": "Enter phone number",
+  "commonPasswordLabel": "Password",
+  "commonPasswordPlaceholder": "Password",
+  "debugTitle": "Security switches",
+  "debugEntryLabel": "Open security switches",
+  "debugReset": "Reset all",
+  "debugResetNote": "Switches also reset on every launch.",
+  "debugSectionSession": "Session",
+  "debugSectionDevice": "Device",
+  "debugSectionPayments": "Payments",
+  "debugSectionKyc": "KYC",
+  "debugSectionApp": "App",
+  "debugSectionScreen": "Screen and permissions",
+  "debugSessionOutcome": "Session outcome",
+  "debugPersistSession": "Persist session",
+  "debugLockTimeout": "Lock timeout",
+  "debugPinLockAfter": "PIN lock after wrong attempts",
+  "debugDeviceIntegrity": "Device integrity",
+  "debugIsNewDevice": "New device",
+  "debugSendOutcome": "Send outcome",
+  "debugKycReview": "KYC review result",
+  "debugKycSubmitFails": "KYC submit fails",
+  "debugPayeeName": "Payee name",
+  "debugDisabledChannels": "Disabled channels",
+  "debugForceUpdate": "Force update",
+  "debugMaintenance": "Maintenance",
+  "debugBiometrics": "Biometrics",
+  "debugForceCaptured": "Force screen capture",
+  "debugPermissionsUnavailable": "Permissions unavailable",
+  "debugMismatchedAddress": "Mismatched deposit address",
+  "debugConvertDisabled": "Convert switched off",
+  "debugUsdAccountComingSoon": "USD account coming soon",
+  "debugSimulateDeposit": "Simulate NGN deposit",
+  "debugConfigNotice": "Server notice",
+  "debugTwoFactorInvalidCode": "Two-factor code invalid",
+  "debugSectionBusiness": "Business",
+  "debugKybSubmitFails": "Business verification submit fails",
+  "debugKybAutoVerify": "Verify business after review delay",
+  "debugVerifyBusinessNow": "Verify business now",
+  "debugTeamAddFails": "Add team member fails",
+  "debugTeamEmpty": "Team is empty",
+  "debugIntegrityResponse": "Integrity response (set in code)",
+  "debugDeniedActions": "Denied actions",
+  "debugAllowed": "Allowed",
+  "debugSeconds5": "5 s",
+  "debugSeconds60": "60 s",
+  "debugAttempts2": "2",
+  "debugAttempts5": "5",
+  "deviceTitle": "Devices",
+  "deviceThisDevice": "This device",
+  "devicePlatformIos": "iPhone",
+  "devicePlatformAndroid": "Android",
+  "deviceRevoke": "Remove",
+  "deviceRevokeOthers": "Remove all other devices",
+  "deviceEmptyTitle": "No other devices",
+  "deviceEmptyBody": "You are only signed in on this device.",
+  "deviceRevokeSheetTitle": "Remove this device?",
+  "deviceRevokeSheetBody": "It will be signed out and will need to sign in again.",
+  "deviceRevokeOthersSheetTitle": "Remove all other devices?",
+  "deviceRevokeOthersSheetBody": "Every device except this one will be signed out.",
+  "deviceRevokeConfirm": "Continue",
+  "devicePinTitle": "Enter your PIN",
+  "devicePinBody": "Confirm your PIN to remove devices.",
+  "devicePinIncorrect": "Your PIN is incorrect.",
+  "deviceRevoked": "Device removed",
+  "deviceRevokedOthers": "Other devices removed",
+  "guardKybRequiredTitle": "Verify your business",
+  "guardKybRequiredBody": "In order to proceed, we need you to complete our KYB process",
+  "guardKybRequiredAction": "Verify",
+  "guardChannelDisabledTitle": "Not available right now",
+  "guardChannelDisabledBody": "This option is switched off at the moment. Try again later.",
+  "guardChannelUnavailable": "Unavailable",
+  "guardDeviceRestrictedTitle": "This device is restricted",
+  "guardDeviceRestrictedBody": "Money actions are not available on this device. Contact support if you think this is a mistake.",
+  "guardUnavailableTitle": "Could not check your access",
+  "guardUnavailableBody": "We could not confirm what you can do right now. Check your connection and try again.",
+  "guardMaintenanceTitle": "Zolan is down for maintenance",
+  "guardMaintenanceBody": "We are making improvements. Please try again shortly.",
+  "guardUpdateTitle": "Update Zolan to continue",
+  "guardUpdateBody": "This version is no longer supported. Install the latest version from the official store.",
+  "guardUpdateAction": "Update",
+  "guardRestrictedBanner": "This device is restricted. Money actions are not available.",
+  "homeGreeting": "Hi,",
+  "homeTotalBalance": "Total Balance",
+  "homeHiddenBalance": "$******",
+  "homeSend": "Send",
+  "homeAdd": "Add",
+  "homeConvert": "Convert",
+  "homeWallet": "Wallet",
+  "homeRecentTransactions": "Recent Transactions",
+  "homeRewards": "Rewards",
+  "homeSupport": "Support",
+  "homeBannerAfrica": "Send money to South Africa, Ghana and Kenya",
+  "homeBannerUsdChina": "Send USD to China and other corridors OR send USD",
+  "homeBannerIndia": "Send money to India",
+  "homeBannerStablecoin": "You can now hold, send & receive USDT and USDC on Zolan",
+  "homeNotificationsTitle": "Notifications",
+  "homeNoNotifications": "No notification",
+  "homeNoNotificationsBody": "Your notification will appear here",
+  "homeForYou": "For you",
+  "homeGeneral": "General",
+  "homeFirstDepositTitle": "The first deposit is free",
+  "homeFirstDepositBody": "Add funds by bank transfer with zero charges",
+  "homeFundWallet": "Fund my wallet",
+  "kybVerificationTitle": "Account verification",
+  "kybStatusVerified": "Verified",
+  "kybStatusUnderReview": "Under review",
+  "kybBusinessInfoRowTitle": "Business information",
+  "kybBusinessInfoRowBody": "Provide your business details",
+  "kybAddressRowTitle": "Business Address",
+  "kybAddressRowBody": "Enter your registered business address.",
+  "kybDocumentsRowTitle": "Business Document",
+  "kybDocumentsRowBody": "Upload your business documents.",
+  "kybOwnersRowTitle": "Team",
+  "kybOwnersRowBody": "Add team members to manage payment",
+  "kybVerifiedTitle": "Verification completed",
+  "kybVerifiedBody": "Your NGN bank account has been created. You can now view your account details to receive money",
+  "kybDone": "Done",
+  "kybSubmitted": "Your business is under review",
+  "kybContinueLabel": "Continue",
+  "kybSubmit": "Submit",
+  "kybAddNew": "Add new",
+  "kybLoadFailed": "We could not load your business verification.",
+  "kybInfoTitle": "Enter your business information",
+  "kybCompanyType": "Company Type",
+  "kybCompanyTypePlaceholder": "Select type",
+  "kybRegistrationNumber": "RN Number",
+  "kybTradingName": "Trading Name",
+  "kybTradingNameHelper": "The name your customers know by",
+  "kybDescription": "Business Description",
+  "kybEmail": "Business Email",
+  "kybTaxId": "Tax ID",
+  "kybIndustry": "Industry",
+  "kybIndustryPlaceholder": "Select Industry",
+  "kybPhone": "Business Phone Number",
+  "kybPhonePlaceholder": "812345678",
+  "kybAnnualTurnover": "Expected monthly income",
+  "kybIncomeSource": "Primary source of funds",
+  "kybMonthlyVolume": "Monthly transaction volume",
+  "kybPayoutCount": "Expected number of payouts per month",
+  "kybWebsite": "Business Website (Optional)",
+  "kybWebsitePlaceholder": "Business Website",
+  "kybSelect": "Select",
+  "kybCompanyTypeSheet": "Company Type",
+  "kybIndustrySheet": "Industry",
+  "kybAnnualTurnoverSheet": "Annual Turnover",
+  "kybIncomeSourceSheet": "Primary Source of Income",
+  "kybMonthlyVolumeSheet": "Monthly transaction volume",
+  "kybPayoutCountSheet": "Expected number of payouts per month",
+  "kybAddressTitle": "Enter your business address",
+  "kybStreet": "Street Address",
+  "kybCity": "City",
+  "kybState": "State",
+  "kybStateSheet": "State",
+  "kybCountry": "Country",
+  "kybCountryPlaceholder": "Select Country",
+  "kybPostalCode": "Postal Code",
+  "kybProofType": "Proof of Address type",
+  "kybProofTypePlaceholder": "Select proof of address type",
+  "kybProofSheet": "Proof of Address",
+  "kybProofHelper": "Proof of Address must show your business address.",
+  "kybDocumentsTitle": "Upload business document",
+  "kybUploadFile": "Upload file",
+  "kybUploadFormats": "PDF, JPEG, or PNG",
+  "kybChooseFile": "Choose File",
+  "kybTakePhoto": "Take Photo",
+  "kybChooseFromLibrary": "Choose from library",
+  "kybChooseFromFile": "Choose from file",
+  "kybOwnersTitle": "Who owns or controls this business?",
+  "kybOwnersNotice": "Regulatory requirements mandate that all individuals owning 25% or more of this business must be declared.",
+  "kybFullName": "Full Name",
+  "kybEmailAddress": "Email Address",
+  "kybPhoneNumber": "Phone Number",
+  "kybDateOfBirth": "Date of Birth",
+  "kybDateOfBirthPlaceholder": "dd/mm/yyyy",
+  "kybGender": "Gender",
+  "kybGenderSheet": "Gender",
+  "kybResidentialAddress": "Residential Address",
+  "kybOwnership": "Ownership %",
+  "kybIdDocumentType": "ID Document Type",
+  "kybIdDocumentTypePlaceholder": "Select ID Document Type",
+  "kybIdDocumentUpload": "ID Document",
+  "kybIsDirector": "Are you a director?",
+  "kybIsPoliticallyExposed": "Are you a politically exposed person (PEP).",
+  "kybAddedOwners": "Owners and directors",
+  "kybOwnerAdded": "Owner saved",
+  "kycYes": "Yes",
+  "kycNo": "No",
+  "kycContinueLabel": "Continue",
+  "kycTryAgain": "Try again",
+  "kycSheetTitle": "Complete your KYC Verification",
+  "kycSheetBody": "Verify your details to unlock more features and higher transaction limits.",
+  "kycIdentityTitle": "ID Verification",
+  "kycIdentityBody": "Verify your identity with a valid ID.",
+  "kycAddressTitle": "Proof of Address",
+  "kycAddressBody": "Confirm your residential address with a supporting document.",
+  "kycDueDiligenceTitle": "Enhanced Due Diligence",
+  "kycDueDiligenceBody": "Provide additional information for enhanced verification.",
+  "kycStatusApproved": "Verified",
+  "kycStatusInReview": "Under review",
+  "kycStatusNotVerified": "Not verified",
+  "kycStatusRejected": "Rejected",
+  "kycStatusLocked": "Locked",
+  "kycRejectedBody": "We could not verify these details.",
+  "kycLockedBody": "Complete the previous level first.",
+  "kycCardTitle": "Complete your KYC",
+  "kycCardTitleBusiness": "Complete your KYB",
+  "kycCardBody": "Verify your identity to unlock secure payments.",
+  "kycCardAction": "Verify",
+  "kycCardPendingTitle": "Pending review",
+  "kycReviewBody": "We will let you know once your details are reviewed",
+  "kycCardFailedTitle": "Verification failed",
+  "kycCardFailedBody": "We could not verify your details. Try again.",
+  "kycSubmittedTitle": "Details submitted",
+  "kycUploadFile": "Upload file",
+  "kycUploadFormats": "PDF, JPEG, or PNG",
+  "kycUploadFailed": "We could not read that file. Try another.",
+  "kycRemoveFile": "Remove file",
+  "lockDevicesRowTitle": "Devices",
+  "lockFaceId": "Face ID",
+  "lockTouchId": "Touch ID",
+  "lockFingerprint": "fingerprint",
+  "lockFaceUnlock": "face unlock",
+  "lockBiometrics": "biometrics",
+  "lockEnableReason": "Confirm it is you to turn on biometric unlock.",
+  "lockUnlockReason": "Unlock Zolan",
+  "lockEnableFailed": "Biometric unlock was not turned on.",
+  "lockOfferConfirm": "Turn on",
+  "lockOfferLater": "Maybe later",
+  "lockLogInWithPin": "Log in with PIN",
+  "paymentPaymentTypeTitle": "Payment type",
+  "paymentRecipientTitle": "Who are you sending to?",
+  "paymentSearchPlaceholder": "Search",
+  "paymentNoRecipientTitle": "No recipient",
+  "paymentNoRecipientBody": "Your recipient will appear here",
+  "paymentSendToNewRecipient": "Send to new recipient",
+  "paymentAllCurrencies": "All",
+  "paymentAllRecipients": "All recipients",
+  "paymentMoreTitle": "More",
+  "paymentRemoveRecipientTitle": "Remove recipient",
+  "paymentRemoveRecipientBody": "Permanently remove this recipient",
+  "paymentCurrencyTitle": "Select their currency",
+  "paymentCurrencySearchPlaceholder": "Search by country or currency",
+  "paymentStablecoinGroup": "Stablecoin",
+  "paymentNoCurrencyTitle": "No result",
+  "paymentNoCurrencyBody": "Try a different name or code",
+  "paymentDetailsTitle": "Enter the recipient account details",
+  "paymentBankName": "Bank name",
+  "paymentNoMatches": "No matches found",
+  "paymentPaste": "Paste",
+  "paymentAccountNumber": "Account number",
+  "paymentAccountName": "Account name",
+  "paymentOr": "or",
+  "paymentUploadQr": "Upload QR Code",
+  "paymentUploadQrHint": "PDF, JPEG, or PNG less than 5MB",
+  "paymentSaveBeneficiary": "Save beneficiary",
+  "paymentRecipientNotSaved": "Your payment went through, but we could not save this recipient",
+  "paymentAmountTitle": "Amount to Send",
+  "paymentTodaysRate": "Today's rate",
+  "paymentNoRate": "-",
+  "paymentFees": "Fees",
+  "paymentAmountWeSend": "Amount we'll send",
+  "paymentInsufficientBalance": "Insufficient balance",
+  "paymentSelectBalanceTitle": "Select balance",
+  "paymentCashGroup": "Cash",
+  "paymentReviewTitle": "Review Transaction",
+  "paymentAmountToSend": "Amount to send",
+  "paymentPaymentMethod": "Payment method",
+  "paymentDescriptionLabel": "Description",
+  "paymentDescriptionPlaceholder": "Enter description",
+  "paymentSend": "Send",
+  "paymentPinTitle": "Enter your PIN to approve transaction",
+  "paymentSuccessTitle": "Transfer successful!",
+  "paymentSubmittedTitle": "Transfer submitted",
+  "paymentShareReceipt": "Share receipt",
+  "paymentFailedTitle": "Transaction failed",
+  "paymentFailedBody": "We couldn't complete your transfer. Please try again.",
+  "paymentSafetyPayeeMismatchTitle": "Name does not match",
+  "paymentSafetyPayeeMismatchBody": "The name on this account is different from the name you entered. Go back and check the details.",
+  "paymentSafetyBlockedHint": "You cannot continue until this is resolved.",
+  "ratesTitle": "Rates",
+  "ratesAll": "All",
+  "ratesGlobal": "Global",
+  "ratesAfrica": "Africa",
+  "ratesAsia": "Asia",
+  "ratesRecipientsGet": "Recipients gets",
+  "ratesYouPay": "You pay",
+  "ratesPayout": "Payout",
+  "ratesPayoutPlaceholder": "Select",
+  "ratesTodaysRate": "Today's rate",
+  "ratesFees": "Fees",
+  "ratesAmountWeSend": "Amount we'll send",
+  "ratesSendMoney": "Send Money",
+  "ratesSendToWhichCurrency": "Send to which currency?",
+  "ratesSearchPlaceholder": "Search by country or currency",
+  "ratesRecent": "Recent",
+  "ratesWaitlistButton": "Notify me when it's live",
+  "ratesWaitlistJoined": "You're on the waitlist",
+  "referralHeroBody": "Send your referral to friends you'd like to invite to Zolan.",
+  "referralCodeLabel": "Your referral code",
+  "referralCopyLabel": "Copy",
+  "referralCodeCopied": "Code copied",
+  "referralSignups": "REFERRED SIGNUPS",
+  "referralEarnings": "Total Earnings",
+  "referralHistory": "Referrals History",
+  "referralEmptyTitle": "No referrals",
+  "referralEmptyBody": "Invite your friends",
+  "referralShareLink": "Share link",
+  "referralLoadFailed": "We could not load your referrals",
+  "securityCaptureTitle": "Hidden while your screen is shared",
+  "securityCaptureBody": "Sensitive details come back when screen recording or mirroring stops.",
+  "securityScreenshotNotice": "Screenshot taken. It shows sensitive details, so keep it private.",
+  "securityCopyFailed": "Could not copy. Try again.",
+  "securityAddressNetworkUnknown": "This address has an unknown network, so it is hidden. Contact support.",
+  "sessionPinIncorrect": "Your PIN is incorrect.",
+  "sessionDeletePinTitle": "Enter your PIN",
+  "sessionDeletePinBody": "Confirm your PIN to permanently delete your account. This cannot be undone.",
+  "startupAppTitle": "Zolan",
+  "startupTitle": "Zolan is not set up",
+  "startupBody": "This build is missing its secure server settings. Install the latest version from the official store.",
+  "stepUpPinIncorrect": "Your PIN is incorrect. Try again.",
+  "stepUpPinLocked": "Too many incorrect PIN attempts. You were signed out to protect your account.",
+  "stepUpStepUpAgain": "Enter your PIN again to confirm this transfer.",
+  "stepUpMethodUnavailable": "This action needs a confirmation method this app does not support yet.",
+  "stepUpProcessingTitle": "Processing your transfer",
+  "stepUpProcessingBody": "We are confirming your transfer with the bank. This can take a moment.",
+  "stepUpProcessingSubtitle": "Processing, please wait",
+  "stepUpPreviousStillProcessing": "A previous transfer is still processing. Wait for it to finish.",
+  "stepUpPreviewChanged": "The amounts changed. Review the transfer again.",
+  "stepUpPayeeNotVerified": "The recipient name could not be confirmed. Check the details.",
+  "stepUpNoticeBlocking": "This transfer cannot continue right now.",
+  "stepUpTransferNotExecuted": "The transfer did not go through. You were not charged.",
+  "stepUpResumedApproved": "Your earlier transfer went through.",
+  "stepUpConvertPinTitle": "Enter your PIN to confirm",
+  "stepUpConvertPinSubtitle": "Confirm this conversion with your PIN.",
+  "stepUpAddBankAccountPinSubtitle": "Confirm this bank account with your PIN.",
+  "stepUpConvertProcessingTitle": "Processing your conversion",
+  "stepUpConvertProcessingBody": "We are confirming your conversion. This can take a moment.",
+  "teamTitle": "Team",
+  "teamSearchPlaceholder": "Search",
+  "teamAddMember": "Add team member",
+  "teamEmptyTitle": "No teams",
+  "teamEmptyBody": "You haven't added a team member",
+  "teamDetailTitle": "Team member",
+  "teamEmail": "Email",
+  "teamStatus": "Status",
+  "teamStatusActive": "Active",
+  "teamStatusBlocked": "Blocked",
+  "teamBlock": "Block",
+  "teamUnblock": "Unblock",
+  "teamEdit": "Edit",
+  "teamRemoveMember": "Remove team member",
+  "teamRemoveMemberBody": "They will lose access to this business",
+  "teamBlockTitle": "Block this team member?",
+  "teamBlockBody": "They will not be able to use the business account until you unblock them.",
+  "teamRemoveTitle": "Remove this team member?",
+  "teamRemoveBody": "They will lose access to the business account. This cannot be undone.",
+  "teamRemove": "Remove",
+  "teamAddTitle": "Add team member",
+  "teamEditTitle": "Edit team member",
+  "teamFirstName": "First Name",
+  "teamLastName": "Last Name",
+  "teamEmailAddress": "Email Address",
+  "teamPhoneNumber": "Phone Number",
+  "teamPhonePlaceholder": "812345678",
+  "teamGender": "Gender",
+  "teamRole": "Role",
+  "teamSubmit": "Submit",
+  "teamConfirm": "Confirm",
+  "teamAdded": "Team member added",
+  "teamUpdated": "Team member updated",
+  "teamBlocked": "Team member blocked",
+  "teamUnblocked": "Team member unblocked",
+  "teamRemoved": "Team member removed",
+  "transactionsTitle": "Transactions",
+  "transactionsTitleOf": "{type, select, deposit{Deposit from {counterparty}} withdrawal{Withdrawal to {counterparty}} transfer{Sent to {counterparty}} payment{Payment to {counterparty}} other{{counterparty}}}",
+  "@transactionsTitleOf": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "counterparty": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsFilters": "Filters",
+  "transactionsCurrency": "Currency",
+  "transactionsType": "Type",
+  "transactionsDate": "Date",
+  "transactionsAll": "All",
+  "transactionsAllType": "All type",
+  "transactionsConversion": "Conversion",
+  "transactionsWithdrawal": "Withdrawal",
+  "transactionsFunding": "Funding",
+  "transactionsTransfer": "Transfer",
+  "transactionsPayment": "Payment",
+  "transactionsAllTime": "All time",
+  "transactionsLastWeek": "Last week",
+  "transactionsLastMonth": "Last month",
+  "transactionsCustom": "Custom",
+  "transactionsFrom": "From",
+  "transactionsTo": "To",
+  "transactionsDatePlaceholder": "DD-MM-YYYY",
+  "transactionsApplyFilter": "Apply Filter",
+  "transactionsSummary": "Transactions summary",
+  "transactionsRecipient": "Recipient",
+  "transactionsExchangeRate": "Exchange rate",
+  "transactionsTransactionType": "Transaction type",
+  "transactionsStatus": "Status",
+  "transactionsDateAndTime": "Date & Time",
+  "transactionsReference": "Reference",
+  "transactionsDescription": "Description",
+  "transactionsDownloadReceipt": "Download receipt",
+  "transactionsReportTransaction": "Report Transactions",
+  "transactionsReceiptTitle": "Zolan receipt",
+  "twoFactorRow": "Two-factor Authentication",
+  "twoFactorRowOn": "On",
+  "twoFactorTitle": "Two-factor Authentication",
+  "twoFactorDownloadTitle": "Download and Open authenticator",
+  "twoFactorDownloadBody": "E.g Google Authenticator, Microsoft Authenticator",
+  "twoFactorEnterTitle": "Enter Verification code",
+  "twoFactorEnterBody": "Once entered correctly, two-factor authentication will be turned on for your account.",
+  "twoFactorActivate": "Activate 2FA",
+  "twoFactorDeactivate": "Deactivate 2FA",
+  "twoFactorDeactivateTitle": "Deactivate 2FA?",
+  "twoFactorDeactivateBody": "Your account will be less secure without the extra layer of protection.",
+  "twoFactorDeactivated": "Two-factor authentication turned off",
+  "twoFactorScanTitle": "Scan this QR code",
+  "twoFactorScanBody": "Open your authenticator app, copy the code or point your camera at the code below.",
+  "twoFactorOrScan": "Or scan this QR code",
+  "twoFactorCopyKey": "Copy setup key",
+  "twoFactorCopyFailed": "Could not copy the setup key.",
+  "twoFactorContinueLabel": "Continue",
+  "twoFactorCodeTitle": "Enter your authenticator code",
+  "twoFactorCodeBody": "Enter the 6 digit code generated from the authenticator app",
+  "twoFactorEnabledTitle": "Two-factor authentication enabled!",
+  "twoFactorEnabledBody": "Your account is now more secure with an extra layer of protection.",
+  "twoFactorDone": "Done",
+  "walletWalletsTitle": "Wallets",
+  "walletCash": "Cash",
+  "walletStablecoin": "Stablecoin",
+  "walletSend": "Send",
+  "walletAdd": "Add",
+  "walletConvert": "Convert",
+  "walletTransactions": "Transactions",
+  "walletGetAddress": "Get address",
+  "walletLoadFailed": "We could not load your wallets",
+  "walletSelectType": "Select Type",
+  "walletMaintenanceFee": "Maintenance Fee",
+  "walletComingSoon": "Coming soon",
+  "walletAccountCreatedTitle": "Success",
+  "walletVerify": "Verify",
+  "walletWithdraw": "Withdraw",
+  "walletAccountNumber": "Account number",
+  "walletAccountType": "Account type",
+  "walletAccountTypeChecking": "Checking",
+  "walletBankName": "Bank name",
+  "walletBankAddress": "Bank address",
+  "walletBankAddressValue": "383 Havery Road, AO 3421",
+  "walletAccountName": "Account name",
+  "walletAchRouting": "ACH Routing",
+  "walletSwiftCode": "SWIFT Code",
+  "walletIbanCode": "IBAN Code",
+  "walletWalletAddress": "Wallet address",
+  "walletShareDetails": "Share details",
+  "walletAccountNumberCopied": "Account number copied",
+  "walletAddressCopied": "Address copied",
+  "walletAddMoneyTitle": "Add Money",
+  "walletBankTransfer": "Bank Transfer",
+  "walletIHavePaid": "I have paid",
+  "walletKycIncompleteTitle": "Your KYC is Incomplete",
+  "walletKycIncompleteBody": "In order to proceed, we need you to complete our kyc process",
+  "walletSelectNetwork": "Select Network",
+  "walletCopyAddress": "Copy address",
+  "walletMinimumDeposit": "Minimum deposit",
+  "walletTransactionFee": "Transaction fee",
+  "walletRate": "Rate",
+  "walletDuration": "Duration",
+  "walletQuoteFailed": "We could not get a rate right now",
+  "withdrawTitle": "Withdraw",
+  "withdrawBankTransfer": "Bank Transfer",
+  "withdrawSelectAccountTitle": "Select bank account",
+  "withdrawNoAccountTitle": "No bank account",
+  "withdrawNoAccountBody": "You haven't added a bank account",
+  "withdrawAddAccount": "Add bank account",
+  "withdrawAddAccountTitle": "Add your bank account",
+  "withdrawAccountNumber": "Account Number",
+  "withdrawAccountNumberPlaceholder": "Account Number",
+  "withdrawBankName": "Bank name",
+  "withdrawBankPlaceholder": "Select bank name",
+  "withdrawAccountName": "Account Name",
+  "withdrawAccountNamePlaceholder": "Account Name",
+  "withdrawSelectBankTitle": "Select bank",
+  "withdrawSearchBank": "Search bank",
+  "withdrawAmount": "Amount",
+  "withdrawTo": "To",
+  "withdrawArrives": "Arrives",
+  "withdrawWithdraw": "Withdraw",
+  "withdrawPinSubtitle": "Confirm this withdrawal with your PIN.",
+  "withdrawSuccessTitle": "Transfer successful!",
+  "withdrawShareReceipt": "Share receipt",
+  "withdrawProcessingTitle": "Processing your withdrawal",
+  "withdrawProcessingBody": "We are confirming your withdrawal with the bank. This can take a moment.",
+  "withdrawAccountsFailed": "We could not load your bank accounts",
+  "withdrawBanksFailed": "We could not load the list of banks",
+  "withdrawSuccessBodyPlain": "You have withdrawn your money to your bank account.",
+  "transactionsConversionPair": "{from} to {to}",
+  "@transactionsConversionPair": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsConversionFallback": "Currency conversion",
+  "authForgotOtpSubtitle": "Enter the 6-digit code that was sent to your {email}",
+  "@authForgotOtpSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authForgotResendCountdown": "Resend code in {seconds}s",
+  "@authForgotResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authSignupOtpSubtitle": "Enter the 6-digit code that was sent to your {email}",
+  "@authSignupOtpSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authSignupResendCountdown": "Resend code in {seconds}s",
+  "@authSignupResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authLoginWelcomeBack": "Welcome Back, {name}",
+  "@authLoginWelcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertBalanceLine": "Balance: {amount}",
+  "@convertBalanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "convertSuccessBody": "You converted {from} to {to}. The money is now in your wallet.",
+  "@convertSuccessBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "commonCountryWithDial": "{country} ({dial})",
+  "@commonCountryWithDial": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "dial": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceLastSeen": "{unit, select, minutes{Last seen {count} min ago} hours{Last seen {count} h ago} days{Last seen {count} d ago} other{Active now}}",
+  "@deviceLastSeen": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guardIntegrityBanner": "{level, select, suspicious{This device looks unusual. Some features may be limited.} compromised{This device is rooted or jailbroken, which puts your money at risk.} tampered{This copy of Zolan has been modified. Install it again from the official store.} other{}}",
+  "@guardIntegrityBanner": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "kybUploadProof": "Upload {type}",
+  "@kybUploadProof": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "kybOwnerSummary": "{role, select, director{{percent}% · Director} other{{percent}%}}",
+  "@kybOwnerSummary": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "lockOfferTitle": "Log in faster with {method}?",
+  "@lockOfferTitle": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "lockOfferBody": "Use {method} instead of typing your passcode next time you log in.",
+  "@lockOfferBody": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "lockLogInWith": "Log in with {method}",
+  "@lockLogInWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "lockUnlockWith": "Unlock with {method}",
+  "@lockUnlockWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentFieldLabel": "{field, select, country{Recipient country} currency{Currency} recipientType{Recipient type} paymentType{Payment type} routingNumber{Routing number} ifsc{IFSC} bankCode{Bank code} iban{Iban} bankName{Bank name} accountType{Account type} accountNumber{Account number} accountName{Account name} firstName{First name} lastName{Last name} recipientName{Recipient name} address{Recipient address} city{Recipient city} state{Recipient state} zip{Recipient zip code} phone{Phone number} network{Network} walletId{Alipay ID (Phone number or email linked to Alipay)} other{Wallet address}}",
+  "@paymentFieldLabel": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentFieldPlaceholder": "{field, select, country{Select recipient country} currency{Select currency} paymentType{Select payment type} recipientType{{kind, select, euro{Select recipient type} ghana{Select recipient type} other{Recipient type}}} bankName{{kind, select, ghana{Select bank} other{Select bank name}}} accountType{{kind, select, unitedStates{Account type} other{Select account type}}} network{Select network} other{{label}}}",
+  "@paymentFieldPlaceholder": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSheetTitle": "{field, select, country{Recipient country} accountType{Account Type} state{Recipient state} other{{label}}}",
+  "@paymentSheetTitle": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentGroupTitle": "{group, select, popular{Popular Currency} stablecoin{Stablecoin} global{Global} asia{Asia} other{Africa}}",
+  "@paymentGroupTitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentBalance": "Balance:{amount}",
+  "@paymentBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentRecipientGets": "{name} gets",
+  "@paymentRecipientGets": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSuccessBody": "{channel, select, bank{Your money has been sent successfully to the recipient's bank account.} alipay{Your funds are on their way to the recipient's Alipay account.} wechat{Your funds are on their way to the recipient's WeChat account.} other{Your funds are on their way to the recipient's Crypto wallet account.}}",
+  "@paymentSuccessBody": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSubmittedBody": "{channel, select, alipay{Your funds are on their way to the recipient's Alipay account.} wechat{Your funds are on their way to the recipient's WeChat account.} bank{Your funds are on their way to the recipient's Bank transfer account.} other{Your funds are on their way to the recipient's Crypto wallet account.}}",
+  "@paymentSubmittedBody": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentChannelLabel": "{channel, select, bank{Bank transfer} alipay{Alipay} wechat{WeChat Pay} other{Crypto wallet}}",
+  "@paymentChannelLabel": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentChannelTitle": "{channel, select, bank{Bank Account} alipay{Alipay} wechat{WeChat} other{Crypto wallet}}",
+  "@paymentChannelTitle": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentChannelBody": "{channel, select, bank{Send money directly to your recipient's bank account.} alipay{Send funds to your Alipay using an Alipay ID or QR Code.} wechat{Send funds to your WeChat using an ID(username) or a QR Code.} other{}}",
+  "@paymentChannelBody": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentIdLabel": "{channel, select, wechat{WeChat ID (@username)} other{Alipay ID (Phone number or email linked to Alipay)}}",
+  "@paymentIdLabel": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentIdPlaceholder": "{channel, select, wechat{WeChat ID} other{Alipay ID}}",
+  "@paymentIdPlaceholder": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReviewIdLabel": "{channel, select, wechat{WeChat ID} other{Alipay ID}}",
+  "@paymentReviewIdLabel": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentReviewMethod": "{channel, select, wechat{WeChat} alipay{Alipay} bank{Bank transfer} other{Crypto wallet}}",
+  "@paymentReviewMethod": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSafetyNoticeTitle": "{kind, select, firstPayment{First payment} beneficiaryCoolingOff{New recipient} newDeviceCoolingOff{New device} limitExceeded{Limit reached} unusualActivity{Unusual activity} other{Please note}}",
+  "@paymentSafetyNoticeTitle": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesWaitlistTitle": "Payouts to {country} are coming soon",
+  "@ratesWaitlistTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesWaitlistBody": "Join the waitlist and we'll tell you the day {code} payouts go live. Telling us what you'd send helps us open it sooner.",
+  "@ratesWaitlistBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesPair": "{pay}/{receive}",
+  "@ratesPair": {
+    "placeholders": {
+      "pay": {
+        "type": "String"
+      },
+      "receive": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesRateLine": "{receiveSymbol}1 = {paySymbol}{rate}",
+  "@ratesRateLine": {
+    "placeholders": {
+      "receiveSymbol": {
+        "type": "String"
+      },
+      "paySymbol": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "referralHeroTitle": "Invite your friends & earn up to {maxReward}",
+  "@referralHeroTitle": {
+    "placeholders": {
+      "maxReward": {
+        "type": "String"
+      }
+    }
+  },
+  "referralShareMessage": "Join me on Zolan and send money across Africa, Asia and the world. Use my code {code} or sign up here: {link}",
+  "@referralShareMessage": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionEnded": "{reason, select, expired{Your session has expired. Log in again.} revoked{You were signed out because your session was ended.} otherDevice{You were signed out because your account was opened on another device.} suspended{Your account is suspended. Contact support.} pinLocked{Too many incorrect PIN attempts. You were signed out to protect your account.} deviceRevoked{This device was removed from your account. Log in again.} other{}}",
+  "@sessionEnded": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUpRateLimited": "Too many attempts. Try again in {seconds} seconds.",
+  "@stepUpRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsStatusLabel": "{status, select, pending{Pending} success{Successful} other{Failed}}",
+  "@transactionsStatusLabel": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionsToRecipient": "To {counterparty}",
+  "@transactionsToRecipient": {
+    "placeholders": {
+      "counterparty": {
+        "type": "String"
+      }
+    }
+  },
+  "walletBalanceOf": "{currency} Balance",
+  "@walletBalanceOf": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRequestAccountButton": "Request {currency} account",
+  "@walletRequestAccountButton": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRequestWalletButton": "Get {currency} Wallet",
+  "@walletRequestWalletButton": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletMaintenanceFeeValue": "{fee} monthly",
+  "@walletMaintenanceFeeValue": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "walletFeeRangeValue": "{min}%-{max}%",
+  "@walletFeeRangeValue": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRequestAccountTitle": "Request for {currency} account",
+  "@walletRequestAccountTitle": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRequestAccountBody": "Get paid in {currency} directly to a dedicated {currency} bank account.",
+  "@walletRequestAccountBody": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRequestWalletBody": "Open a {currency} wallet to start receiving {currency}",
+  "@walletRequestWalletBody": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletAccountCreatedBody": "Your {currency} bank account has been created. You can now view your account details to receive money",
+  "@walletAccountCreatedBody": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletAddressCreatedBody": "Your address is ready. View your account details to receive {currency}.",
+  "@walletAddressCreatedBody": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletAccountDetailsTitle": "{currency} Account details",
+  "@walletAccountDetailsTitle": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCopied": "{label} copied",
+  "@walletCopied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "walletShareMessage": "{currency} account details\n{details}",
+  "@walletShareMessage": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "walletFeeValue": "{percent}%",
+  "@walletFeeValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "walletDurationValue": "<{seconds} seconds",
+  "@walletDurationValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "walletAddAddressTitle": "Add {currency}",
+  "@walletAddAddressTitle": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletRateValue": "1 {currency} = {value}",
+  "@walletRateValue": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawArrivesValue": "In {minDays}-{maxDays} business days",
+  "@withdrawArrivesValue": {
+    "placeholders": {
+      "minDays": {
+        "type": "int"
+      },
+      "maxDays": {
+        "type": "int"
+      }
+    }
+  },
+  "withdrawNameNote": "Only add account with the full name {fullName} any other account will be flagged.",
+  "@withdrawNameNote": {
+    "placeholders": {
+      "fullName": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawSuccessBody": "You have withdrawn {amount} to your {bank} account ending {lastDigits}.",
+  "@withdrawSuccessBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "bank": {
+        "type": "String"
+      },
+      "lastDigits": {
+        "type": "String"
+      }
+    }
+  },
+  "debugLabel": "{value, select, ok{OK} expireNext{Expire next} revokeNext{Revoke next} suspendNext{Suspend next} clean{Clean} suspicious{Suspicious} compromised{Compromised} tampered{Tampered} approve{Approve} reject{Reject} fail{Fail} timeoutAfterCommit{Timeout after commit} rateLimited{Rate limited} limitExceeded{Limit exceeded} stepUpRequired{Step-up required} match{Match} mismatch{Mismatch} unresolved{Unresolved} available{Available} unavailable{Unavailable} changed{Changed} send{Send} convert{Convert} addMoney{Add money} createAccount{Create account} addBeneficiary{Add beneficiary} exportStatement{Export statement} withdrawCrypto{Withdraw crypto} kycTierRequired{KYC tier required} channelDisabled{Channel disabled} deviceRestricted{Device restricted} upgradeRequired{Upgrade required} other{{value}}}",
+  "@debugLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "accountRelationshipSpouse": "Spouse",
+  "accountRelationshipParent": "Parent",
+  "accountRelationshipChild": "Child",
+  "accountRelationshipSibling": "Sibling",
+  "accountRelationshipRelative": "Relative",
+  "accountRelationshipFriend": "Friend",
+  "accountRelationshipOther": "Other"
+}

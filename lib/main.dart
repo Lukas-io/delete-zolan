@@ -1,10 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/config/zl_env.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/locale/zl_locale.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/services/zl_countries.dart';
@@ -17,6 +19,7 @@ import 'package:zolan/design/theme/zl_theme.dart';
 import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/initialize.dart';
+import 'package:zolan/l10n/zl_strings.dart';
 import 'package:zolan/view/common/session_end_toast.dart';
 import 'package:zolan/view/common/startup_error_app.dart';
 import 'package:zolan/view/common/update_gate.dart';
@@ -59,7 +62,14 @@ class Zolan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: Copy.appName,
+      onGenerateTitle: (context) => context.strings.commonAppName,
+      localizationsDelegates: const [
+        ZlStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: ZlStrings.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: ZlTheme.light,
       darkTheme: ZlTheme.dark,
@@ -67,18 +77,21 @@ class Zolan extends StatelessWidget {
       themeMode: ThemeMode.light,
       routerConfig: ZolanRouter.router,
       scrollBehavior: const ZlScrollBehavior(),
-      builder: (context, child) => DebugEntry(
-        child: ZlTextScale.wrap(
-          ZlInsets.keyboardAware(
-            ZlTapAway(
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: ZlTheme.systemUi(Brightness.light),
-                child: ZlUpdateGate(child: child!),
+      builder: (context, child) {
+        ZlL10n.bind(context);
+        return DebugEntry(
+          child: ZlTextScale.wrap(
+            ZlInsets.keyboardAware(
+              ZlTapAway(
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: ZlTheme.systemUi(Brightness.light),
+                  child: ZlUpdateGate(child: child!),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
