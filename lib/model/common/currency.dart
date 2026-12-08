@@ -1,5 +1,3 @@
-import 'package:zolan/model/common/crypto_network.dart';
-
 enum Currency {
   ngn('NGN', 'Nigerian Naira', '₦', 2, false),
   usd('USD', 'US Dollar', r'$', 2, false),
@@ -21,13 +19,6 @@ enum Currency {
   String get flagAsset => 'assets/flags/${code.toLowerCase()}.svg';
 
   bool get isFiat => !isStablecoin;
-
-  // TODO(api): GAPS S5, no network endpoint exists, the list is client side
-  List<CryptoNetwork> get networks => switch (this) {
-    Currency.usdt => const [CryptoNetwork.tron, CryptoNetwork.ethereum, CryptoNetwork.bsc],
-    Currency.usdc => const [CryptoNetwork.ethereum, CryptoNetwork.solana, CryptoNetwork.polygon],
-    _ => const [],
-  };
 
   static Currency fromCode(String code) {
     final upper = code.toUpperCase();

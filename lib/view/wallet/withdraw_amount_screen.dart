@@ -21,6 +21,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/common/money_permissions.dart';
+import 'package:zolan/model/wallet/withdraw_terms.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
@@ -48,6 +49,11 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
   void dispose() {
     _amount.dispose();
     super.dispose();
+  }
+
+  String _arrival(WithdrawTerms? terms) {
+    if (terms == null) return '';
+    return WithdrawCopy.arrivesValue(terms.minBusinessDays, terms.maxBusinessDays);
   }
 
   void _changeAccount() => context.pushReplacement(WalletRoutes.withdrawOf(_withdraw.currency.code));
@@ -121,7 +127,7 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
                 ),
               ),
               // TODO(design) N30: withdraw fee, the drawn rows are To and Arrives only
-              const ZlDetailRow(label: WithdrawCopy.arrives, value: WithdrawCopy.arrivesValue, showsDivider: false),
+              ZlDetailRow(label: WithdrawCopy.arrives, value: _arrival(_withdraw.terms.value), showsDivider: false),
             ],
           ).zlEnter(context);
         }),

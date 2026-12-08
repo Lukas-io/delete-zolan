@@ -15,13 +15,13 @@ import 'package:zolan/design/widgets/zl_centered_scroll.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_pull_refresh.dart';
+import 'package:zolan/design/widgets/zl_segmented.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/view/home/widgets/home_entry_row.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
 
-// TODO(design): N8 notification list rows and empty state
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -30,24 +30,42 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
+  static const List<String> _tabs = [HomeCopy.forYou, HomeCopy.general];
+
   final NotificationsController _notifications = Get.find<NotificationsController>();
 
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: const ZlAppBar(title: HomeCopy.notificationsTitle),
-      body: Obx(() {
-        final state = _notifications.state.value;
-        final items = _notifications.items.toList();
-        return ZlHandoff(
-          value: state,
-          child: switch (state) {
-            LoadState.loaded => _list(items),
-            LoadState.failed => ZlStateCard(onAction: _notifications.load, onRefresh: _notifications.load),
-            _ => const ZlContentSpinner(),
-          },
-        );
-      }),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+            child: Obx(
+              () => ZlSegmented(
+                labels: _tabs,
+                index: _notifications.isGeneral.value ? 1 : 0,
+                onChanged: (index) => _notifications.selectGeneral(index == 1),
+              ),
+            ),
+          ),
+          Expanded(
+            child: Obx(() {
+              final state = _notifications.state.value;
+              final items = _notifications.visible;
+              return ZlHandoff(
+                value: (state, _notifications.isGeneral.value),
+                child: switch (state) {
+                  LoadState.loaded => _list(items),
+                  LoadState.failed => ZlStateCard(onAction: _notifications.load, onRefresh: _notifications.load),
+                  _ => const ZlContentSpinner(),
+                },
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 
@@ -59,12 +77,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: ZlEmptyState(
                 title: HomeCopy.noNotifications,
                 body: HomeCopy.noNotificationsBody,
+                icon: ZlIcons.bell,
                 padding: EdgeInsets.zero,
               ),
             )
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
+              padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s2, ZlSpace.gutter, ZlSpace.s6),
               itemCount: items.length,
               itemBuilder: (context, index) =>
                   _NotificationRow(notification: items[index], showsDivider: index < items.length - 1),

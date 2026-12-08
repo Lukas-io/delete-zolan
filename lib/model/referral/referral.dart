@@ -10,11 +10,18 @@ class Referral {
 }
 
 class ReferralSummary {
-  const ReferralSummary({required this.code, required this.link, required this.earnings, required this.referrals});
+  const ReferralSummary({
+    required this.code,
+    required this.link,
+    required this.earnings,
+    required this.maxReward,
+    required this.referrals,
+  });
 
   final String code;
   final String link;
   final Money earnings;
+  final Money maxReward;
   final List<Referral> referrals;
 
   int get signups => referrals.length;

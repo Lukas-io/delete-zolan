@@ -2,9 +2,11 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_temp_files.dart';
+import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
+import 'package:zolan/model/transaction/transaction_filter_options.dart';
 
 abstract interface class TransactionRepository {
   Future<List<TransactionRecord>> getTransactions({TransactionFilter? filter, int limit = 50, int offset = 0});
@@ -12,6 +14,8 @@ abstract interface class TransactionRepository {
   Future<List<TransactionRecord>> getRecent({int count = 5});
 
   Future<TransactionRecord> getTransaction(String id);
+
+  Future<TransactionFilterOptions> getFilterOptions();
 
   Future<List<AppNotification>> getNotifications();
 
@@ -55,7 +59,18 @@ class MockTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<TransactionFilterOptions> getFilterOptions() async {
+    // TODO(api): GAPS S38, no endpoint serves the filter options
+    await MockLatency.wait();
+    return const TransactionFilterOptions(
+      currencies: [Currency.ngn, Currency.usd, Currency.eur, Currency.gbp, Currency.usdc, Currency.usdt],
+      types: [TransactionType.conversion, TransactionType.withdrawal, TransactionType.deposit],
+    );
+  }
+
+  @override
   Future<List<AppNotification>> getNotifications() async {
+    // TODO(api): GAPS S40, the server must say which tab (For you or General) a notification belongs to
     await MockLatency.wait(MockCall.list);
     final byId = {for (final record in _ledger.transactions) record.id: record};
     final sorted = [for (final item in _ledger.notifications) item.copyWith(transaction: byId[item.transactionId])]

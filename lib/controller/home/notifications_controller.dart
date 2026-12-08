@@ -11,6 +11,11 @@ class NotificationsController extends GetxController with ZlLoads {
 
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<AppNotification> items = <AppNotification>[].obs;
+  final RxBool isGeneral = false.obs;
+
+  List<AppNotification> get visible => items.where((item) => item.isGeneral == isGeneral.value).toList();
+
+  void selectGeneral(bool value) => isGeneral.value = value;
 
   @override
   void onReady() {

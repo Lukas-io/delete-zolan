@@ -22,9 +22,12 @@ import 'package:zolan/model/payment/payment_preview.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/model/transaction/transaction.dart';
+import 'package:zolan/model/wallet/account_terms.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
+import 'package:zolan/model/wallet/deposit_info.dart';
 import 'package:zolan/model/wallet/quote.dart';
 import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/model/wallet/withdraw_terms.dart';
 
 abstract interface class WalletRepository {
   Stream<void> get changes;
@@ -35,7 +38,15 @@ abstract interface class WalletRepository {
 
   Future<Money> getTotalBalanceUsd();
 
-  Future<Wallet> requestAccount(Currency currency, {bool consent = false, CryptoNetwork? network});
+  Future<Wallet> requestAccount(Currency currency, {bool consent = false, CryptoNetwork? network, String? type});
+
+  Future<Map<Currency, AccountTerms>> getAccountTerms();
+
+  Future<DepositInfo> getDepositInfo(Currency currency, {CryptoNetwork? network});
+
+  Future<bool> isFirstDepositFree();
+
+  Future<WithdrawTerms> getWithdrawTerms(Currency currency);
 
   Future<TransactionRecord?> checkForDeposit(Currency currency);
 
@@ -123,6 +134,9 @@ class MockWalletRepository implements WalletRepository {
   static const String _journalKey = 'zl_mock_money_journal';
   static const int _mockNgnDeposit = 50000;
   static const int _mockDeposit = 100;
+  static const double _minimumDepositUsd = 5;
+  static const int _depositMaxSeconds = 10;
+  static const List<String> _usdAccountTypes = ['ACH', 'Wire transfer'];
 
   final MockLedger _ledger;
   final MockAccountStore _accounts;
@@ -163,15 +177,71 @@ class MockWalletRepository implements WalletRepository {
   }
 
   @override
-  Future<Wallet> requestAccount(Currency currency, {bool consent = false, CryptoNetwork? network}) async {
+  Future<Wallet> requestAccount(
+    Currency currency, {
+    bool consent = false,
+    CryptoNetwork? network,
+    String? type,
+  }) async {
     await MockLatency.wait(MockCall.action);
     final current = _ledger.wallet(currency);
     if (current.hasAccount) return _priced(current);
-    _requireAccountAllowed(currency, consent: consent);
+    _requireAccountAllowed(currency, consent: consent, type: type);
     final created = current.copyWith(accountDetails: _buildDetails(currency, network));
     _ledger.putWallet(created);
     _ledger.addNotification(title: '${currency.code} account ready', kind: NotificationKind.accountReady);
     return _priced(created);
+  }
+
+  @override
+  Future<Map<Currency, AccountTerms>> getAccountTerms() async {
+    // TODO(api): GAPS S36, no endpoint serves account types, fees or availability
+    await MockLatency.wait();
+    return {
+      for (final currency in Currency.values)
+        currency: switch (currency) {
+          Currency.usd => AccountTerms(
+            types: _usdAccountTypes,
+            maintenanceFee: Money(2, Currency.usd),
+            minFeePercent: 0.5,
+            maxFeePercent: 1,
+            isAvailable: !MockSwitches.usdAccountComingSoon.value,
+          ),
+          _ => const AccountTerms(),
+        },
+    };
+  }
+
+  @override
+  Future<DepositInfo> getDepositInfo(Currency currency, {CryptoNetwork? network}) async {
+    // TODO(api): GAPS S35, no endpoint serves the networks, the address per network or the deposit terms
+    await MockLatency.wait();
+    final stored = _ledger.wallet(currency).accountDetails;
+    final chosen = network ?? stored?.network ?? CryptoNetwork.values.first;
+    final storedAddress = stored?.network == chosen ? stored?.walletAddress : null;
+    return DepositInfo(
+      network: chosen,
+      networks: CryptoNetwork.values,
+      address: MockSwitches.depositAddressOf(storedAddress ?? _addressOn(currency, chosen)),
+      minimumDeposit: Money(_minimumDepositUsd, Currency.usd),
+      feePercent: 0,
+      rate: Money(MockRates.usdOf(Money(1, currency)), Currency.usd),
+      maxSeconds: _depositMaxSeconds,
+    );
+  }
+
+  @override
+  Future<WithdrawTerms> getWithdrawTerms(Currency currency) async {
+    // TODO(api): GAPS S39, no endpoint serves the withdrawal arrival time or fee
+    await MockLatency.wait();
+    return const WithdrawTerms(minBusinessDays: 1, maxBusinessDays: 2);
+  }
+
+  @override
+  Future<bool> isFirstDepositFree() async {
+    // TODO(api): GAPS S37, no endpoint says whether the first deposit is free
+    await MockLatency.wait();
+    return _accounts.user.canMoveMoney && !_ledger.transactions.any((item) => item.type == TransactionType.deposit);
   }
 
   @override
@@ -605,8 +675,11 @@ class MockWalletRepository implements WalletRepository {
     return details.copyWith(walletAddress: MockSwitches.depositAddressOf(address));
   }
 
-  void _requireAccountAllowed(Currency currency, {required bool consent}) {
+  void _requireAccountAllowed(Currency currency, {required bool consent, String? type}) {
     if (currency.isStablecoin) return;
+    if (currency == Currency.usd && (MockSwitches.usdAccountComingSoon.value || !_usdAccountTypes.contains(type))) {
+      throw const ZlApiException(MockCopy.accountTypeRequired, code: ZlErrorCode.validation, statusCode: 400);
+    }
     if (!_accounts.user.canMoveMoney) {
       throw ZlApiException(
         currency == Currency.ngn ? MockCopy.virtualAccountTierRequired : MockCopy.provisionTierRequired,
@@ -628,10 +701,10 @@ class MockWalletRepository implements WalletRepository {
     final holder = _accounts.user.fullName;
     final reference = 'ZLN-${_accounts.user.username.toUpperCase()}';
     if (currency.isStablecoin) {
-      final network = requested ?? currency.networks.first;
+      final network = requested ?? CryptoNetwork.values.first;
       return AccountDetails(
         accountName: 'Zolan ${currency.code} Wallet',
-        walletAddress: _addressOn(network),
+        walletAddress: _addressOn(currency, network),
         network: network,
       );
     }
@@ -664,17 +737,21 @@ class MockWalletRepository implements WalletRepository {
     }
   }
 
-  String _addressOn(CryptoNetwork network) {
+  String _addressOn(Currency currency, CryptoNetwork network) {
+    final seeded = Random(Object.hash(currency.code, network.name, _accounts.user.username));
     return switch (network) {
-      CryptoNetwork.tron => 'T${_base58(33)}',
-      CryptoNetwork.solana => _base58(44),
-      CryptoNetwork.ethereum || CryptoNetwork.bsc || CryptoNetwork.polygon => '0x${_hex(40)}',
+      CryptoNetwork.solana => _base58(seeded, 44),
+      CryptoNetwork.sui => '0x${_hex(seeded, 64)}',
+      CryptoNetwork.polygon ||
+      CryptoNetwork.ethereum ||
+      CryptoNetwork.base ||
+      CryptoNetwork.bsc => '0x${_hex(seeded, 40)}',
     };
   }
 
-  String _base58(int length) {
+  String _base58(Random source, int length) {
     const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-    return List<String>.generate(length, (_) => alphabet[_random.nextInt(alphabet.length)]).join();
+    return List<String>.generate(length, (_) => alphabet[source.nextInt(alphabet.length)]).join();
   }
 
   String _depositSource(PaymentChannel channel) {
@@ -694,8 +771,8 @@ class MockWalletRepository implements WalletRepository {
     return List<int>.generate(length, (_) => _random.nextInt(10)).join();
   }
 
-  String _hex(int length) {
+  String _hex(Random source, int length) {
     const alphabet = '0123456789abcdef';
-    return List<String>.generate(length, (_) => alphabet[_random.nextInt(16)]).join();
+    return List<String>.generate(length, (_) => alphabet[source.nextInt(16)]).join();
   }
 }

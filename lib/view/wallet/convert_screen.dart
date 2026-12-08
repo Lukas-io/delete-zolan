@@ -122,8 +122,6 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
               ),
               _RateRow(label: ConvertCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
               _RateRow(label: ConvertCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
-              // TODO(design) M5: server quote expiry stands in for the 60 second timer drawn on the crypto frames
-              if (hasQuote) _RateRow(label: ConvertCopy.rateValidUntil, value: ZlFormat.time(quote!.expiresAt)),
               const SizedBox(height: ZlSpace.s4),
               ExchangeInput(
                 label: ConvertCopy.amountToReceive,

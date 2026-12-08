@@ -5,6 +5,7 @@ import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
+import 'package:zolan/model/transaction/transaction_filter_options.dart';
 
 class TransactionsController extends GetxController with ZlLoads {
   TransactionsController(this._transactions);
@@ -16,6 +17,7 @@ class TransactionsController extends GetxController with ZlLoads {
   final Rx<LoadState> state = LoadState.idle.obs;
   final RxList<TransactionRecord> items = <TransactionRecord>[].obs;
   final Rx<TransactionFilter> filter = TransactionFilter.empty.obs;
+  final Rxn<TransactionFilterOptions> options = Rxn<TransactionFilterOptions>();
 
   final ZlStaleGuard _guard = ZlStaleGuard();
 
@@ -29,6 +31,15 @@ class TransactionsController extends GetxController with ZlLoads {
   void onReady() {
     super.onReady();
     load();
+    _loadOptions();
+  }
+
+  Future<void> _loadOptions() async {
+    try {
+      options.value = await _transactions.getFilterOptions();
+    } on Object {
+      options.value = null;
+    }
   }
 
   Future<void> load() {

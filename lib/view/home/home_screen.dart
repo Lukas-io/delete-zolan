@@ -36,6 +36,7 @@ import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/view/home/widgets/kyc_sheet.dart';
 import 'package:zolan/view/home/widgets/home_banner.dart';
+import 'package:zolan/view/home/widgets/first_deposit_sheet.dart';
 import 'package:zolan/view/home/widgets/home_bar_actions.dart';
 import 'package:zolan/view/home/widgets/home_kyc_card.dart';
 import 'package:zolan/view/home/widgets/home_tx_row.dart';
@@ -59,9 +60,16 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _home.reload();
       Get.find<ZlMoneyGuard>().prefetch();
+      _loadAndOffer();
     });
+  }
+
+  Future<void> _loadAndOffer() async {
+    await _home.reload();
+    if (!mounted || !await _home.takeFirstDepositOffer() || !mounted) return;
+    final wantsToFund = await showFirstDepositSheet(context);
+    if (wantsToFund && mounted) _add();
   }
 
   Future<void> _verify() async {

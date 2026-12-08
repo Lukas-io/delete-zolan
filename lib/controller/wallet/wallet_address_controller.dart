@@ -1,29 +1,55 @@
 import 'package:get/get.dart';
-import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/controller/common/zl_loads.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
+import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
-import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/wallet/deposit_info.dart';
 
-class WalletAddressController extends GetxController {
-  WalletAddressController(this._wallets, this.currency) : network = _initialNetwork(_wallets, currency).obs;
+class WalletAddressController extends GetxController with ZlLoads {
+  WalletAddressController(this._repository, this.currency);
 
-  final WalletController _wallets;
+  final WalletRepository _repository;
   final Currency currency;
 
-  // TODO(api): GAPS S5, switching network must return the deposit address of that network
-  final Rx<CryptoNetwork?> network;
+  final Rx<LoadState> state = LoadState.idle.obs;
+  final Rxn<DepositInfo> info = Rxn<DepositInfo>();
+  final RxBool isSwitching = false.obs;
 
-  Wallet get wallet => _wallets.walletOf(currency);
+  final ZlStaleGuard _loads = ZlStaleGuard();
 
-  String get address => wallet.accountDetails?.walletAddress ?? '';
+  @override
+  void onReady() {
+    super.onReady();
+    _load();
+  }
 
-  List<CryptoNetwork> get networks => currency.networks;
+  @override
+  void onClose() {
+    _loads.cancel();
+    super.onClose();
+  }
 
-  void selectNetwork(CryptoNetwork next) => network.value = next;
+  Future<void> selectNetwork(CryptoNetwork next) async {
+    if (next == info.value?.network) return;
+    isSwitching.value = true;
+    await _load(network: next);
+    isSwitching.value = false;
+  }
 
-  static CryptoNetwork? _initialNetwork(WalletController wallets, Currency currency) {
-    final current = wallets.walletOf(currency).accountDetails?.network;
-    if (current != null) return current;
-    return currency.networks.isEmpty ? null : currency.networks.first;
+  Future<void> retry() => _load(network: info.value?.network);
+
+  Future<void> _load({CryptoNetwork? network}) {
+    final ticket = _loads.begin();
+    final hasData = info.value != null;
+    return trackLoad(
+      state,
+      () => _repository.getDepositInfo(currency, network: network),
+      apply: (value) => info.value = value,
+      showsLoading: !hasData,
+      keepsStateOnFailure: hasData,
+      isStale: () => _loads.isStale(ticket),
+    );
   }
 }

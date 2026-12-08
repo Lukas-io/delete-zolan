@@ -20,6 +20,7 @@ class WalletArtSheetBody extends StatelessWidget {
     this.onSecondary,
     this.isPrimaryLoading = false,
     this.bodyMaxWidth,
+    this.content,
   });
 
   final WalletArtKind art;
@@ -31,6 +32,7 @@ class WalletArtSheetBody extends StatelessWidget {
   final ZlTapCallback? onSecondary;
   final bool isPrimaryLoading;
   final double? bodyMaxWidth;
+  final Widget? content;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class WalletArtSheetBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ZlSpace.s6),
+        if (content != null) ...[content!, const SizedBox(height: ZlSpace.s6)],
         ZlButton(label: primaryLabel, onPressed: onPrimary, isLoading: isPrimaryLoading),
         if (secondaryLabel != null) ...[
           const SizedBox(height: ZlSpace.s4),
