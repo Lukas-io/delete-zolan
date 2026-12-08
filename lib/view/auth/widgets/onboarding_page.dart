@@ -22,7 +22,7 @@ class OnboardingPage extends StatelessWidget {
   final bool entersOnOpen;
 
   static const double _artShare = 0.55;
-  static const double _artGap = 24;
+  static const double _artGap = 48;
 
   @override
   Widget build(BuildContext context) {
