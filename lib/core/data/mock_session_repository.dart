@@ -1,7 +1,6 @@
 import 'package:zolan/core/data/session_repository.dart';
-import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_identity.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
 import 'package:zolan/core/data/mock_latency.dart';
@@ -63,7 +62,7 @@ class MockSessionRepository implements SessionRepository {
       accountType == AccountType.business ? MockIdentity.businessPasswordPolicy : MockIdentity.individualPasswordPolicy;
 
   void _requireStrong(String password, {AccountType accountType = AccountType.individual}) {
-    if (!_policyFor(accountType).isSatisfiedBy(password)) throw const ZlApiException(MockCopy.weakPassword);
+    if (!_policyFor(accountType).isSatisfiedBy(password)) throw const ZlApiException(MockMessages.weakPassword);
   }
 
   @override
@@ -85,10 +84,10 @@ class MockSessionRepository implements SessionRepository {
   Future<LoginResult> login({required String email, required String password}) async {
     await MockLatency.wait(MockCall.action);
     if (email.trim().isEmpty || password.isEmpty) {
-      throw const ZlApiException(MockCopy.loginFieldsRequired);
+      throw const ZlApiException(MockMessages.loginFieldsRequired);
     }
     if (password == MockIdentity.wrongPassword) {
-      throw const ZlApiException(MockCopy.loginIncorrect, statusCode: 401);
+      throw const ZlApiException(MockMessages.loginIncorrect, statusCode: 401);
     }
     // TODO(design): N1 emailed sign in code screen, the mock persona has the sign in code switched off
     _switchPersona(email);
@@ -113,9 +112,9 @@ class MockSessionRepository implements SessionRepository {
     await MockLatency.wait(MockCall.action);
     if (challengeId == MockIdentity.authenticatorChallengeId) {
       final isValid = RegExp(r'^\d{6}$').hasMatch(code) && !MockSwitches.twoFactorInvalidCode.value;
-      if (!isValid) throw const ZlApiException(MockCopy.twoFactorCodeIncorrect, statusCode: 400);
+      if (!isValid) throw const ZlApiException(MockMessages.twoFactorCodeIncorrect, statusCode: 400);
     } else if (challengeId != MockIdentity.challengeId || !_isAcceptedCode(code)) {
-      throw const ZlApiException(MockCopy.loginCodeInvalid, statusCode: 400);
+      throw const ZlApiException(MockMessages.loginCodeInvalid, statusCode: 400);
     }
     await _openSession();
     return _store.user;
@@ -131,7 +130,7 @@ class MockSessionRepository implements SessionRepository {
     _requireStrong(draft.password, accountType: accountType);
     if (accountType == AccountType.business) _requireBusinessDetails(business);
     if (draft.email.trim().toLowerCase() == MockIdentity.existingEmail) {
-      throw const ZlApiException(MockCopy.emailExists, code: ZlErrorCode.emailAlreadyExists, statusCode: 409);
+      throw const ZlApiException(MockMessages.emailExists, code: ZlErrorCode.emailAlreadyExists, statusCode: 409);
     }
     final email = draft.email.trim();
     final handle = email.split('@').first.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');
@@ -162,7 +161,7 @@ class MockSessionRepository implements SessionRepository {
   Future<OtpRequest> requestOtp(String destination) async {
     await MockLatency.wait(MockCall.action);
     if (destination.trim().isEmpty) {
-      throw const ZlApiException(MockCopy.otpDestinationInvalid);
+      throw const ZlApiException(MockMessages.otpDestinationInvalid);
     }
     return const OtpRequest(length: MockIdentity.otpLength);
   }
@@ -177,7 +176,7 @@ class MockSessionRepository implements SessionRepository {
   Future<void> setPin(String pin) async {
     await MockLatency.wait(MockCall.action);
     _requireValidPin(pin);
-    if (MockIdentity.pinPolicy.isRejected(pin)) throw const ZlApiException(MockCopy.pinWeak);
+    if (MockIdentity.pinPolicy.isRejected(pin)) throw const ZlApiException(MockMessages.pinWeak);
     _store.pin = pin;
   }
 
@@ -209,7 +208,7 @@ class MockSessionRepository implements SessionRepository {
   Future<OtpRequest> requestPasswordReset(String email) async {
     await MockLatency.wait(MockCall.action);
     if (email.trim().isEmpty || !email.contains('@')) {
-      throw const ZlApiException(MockCopy.emailInvalid);
+      throw const ZlApiException(MockMessages.emailInvalid);
     }
     return const OtpRequest(length: MockIdentity.otpLength);
   }
@@ -218,7 +217,7 @@ class MockSessionRepository implements SessionRepository {
   Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
     await MockLatency.wait(MockCall.action);
     if (MockIdentity.rejectedCodes.contains(code)) {
-      throw const ZlApiException(MockCopy.resetCodeInvalid);
+      throw const ZlApiException(MockMessages.resetCodeInvalid);
     }
     _requireStrong(newPassword);
     _store.password = newPassword;
@@ -228,7 +227,7 @@ class MockSessionRepository implements SessionRepository {
   Future<void> changePassword({required String current, required String next}) async {
     await MockLatency.wait(MockCall.action);
     if (current == MockIdentity.wrongPassword) {
-      throw const ZlApiException(MockCopy.currentPasswordIncorrect);
+      throw const ZlApiException(MockMessages.currentPasswordIncorrect);
     }
     _requireStrong(next);
     _store.password = next;
@@ -238,7 +237,7 @@ class MockSessionRepository implements SessionRepository {
   Future<void> changePin({required String current, required String next}) async {
     await MockLatency.wait(MockCall.action);
     if (current != _store.pin) {
-      throw const ZlApiException(MockCopy.currentPinIncorrect, code: ZlErrorCode.pinIncorrect);
+      throw const ZlApiException(MockMessages.currentPinIncorrect, code: ZlErrorCode.pinIncorrect);
     }
     _requireValidPin(next);
     _store.pin = next;
@@ -248,7 +247,7 @@ class MockSessionRepository implements SessionRepository {
   Future<void> deleteAccount({required String pin}) async {
     await MockLatency.wait(MockCall.action);
     if (!_checkPin(pin)) {
-      throw const ZlApiException(SessionCopy.pinIncorrect, code: ZlErrorCode.pinIncorrect);
+      throw const ZlApiException(MockMessages.sessionPinIncorrect, code: ZlErrorCode.pinIncorrect);
     }
     _store.hasSession = false;
   }
@@ -279,7 +278,7 @@ class MockSessionRepository implements SessionRepository {
         business.businessName.trim().isNotEmpty &&
         options.interests.any((option) => option.id == business.primaryInterestId) &&
         options.referralSources.any((option) => option.id == business.referralSourceId);
-    if (!isComplete) throw const ZlApiException(SessionCopy.businessDetailsIncomplete);
+    if (!isComplete) throw const ZlApiException(MockMessages.sessionBusinessDetailsIncomplete);
   }
 
   void _openBusiness(SignupDraft draft, BusinessSignupDetails business) {
@@ -298,7 +297,7 @@ class MockSessionRepository implements SessionRepository {
 
   void _requireValidPin(String pin) {
     if (!MockIdentity.pinPolicy.isValid(pin)) {
-      throw ZlApiException(MockCopy.pinLength(MockIdentity.pinPolicy.length));
+      throw ZlApiException(MockMessages.pinLength(MockIdentity.pinPolicy.length));
     }
   }
 
@@ -328,6 +327,6 @@ class MockSessionRepository implements SessionRepository {
 
   ZlApiException _pinLocked() {
     MockLatency.onSessionEnd?.call(ZlErrorCode.pinLocked);
-    return const ZlApiException(SessionCopy.pinLocked, code: ZlErrorCode.pinLocked);
+    return const ZlApiException(MockMessages.sessionPinLocked, code: ZlErrorCode.pinLocked);
   }
 }

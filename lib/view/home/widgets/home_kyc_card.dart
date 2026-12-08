@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -17,17 +17,23 @@ class HomeKycCard extends StatelessWidget {
   final bool isBusiness;
   final VoidCallback onVerify;
 
-  (String, String, String?) get _copy {
-    if (kyc.isInReview) return (KycCopy.cardPendingTitle, KycCopy.reviewBody, null);
+  (String, String, String?) _copy(BuildContext context) {
+    if (kyc.isInReview) return (context.strings.kycCardPendingTitle, context.strings.kycReviewBody, null);
     // TODO(design): N19 the in review and failed cards are not drawn
-    if (kyc.hasFailed) return (KycCopy.cardFailedTitle, KycCopy.cardFailedBody, KycCopy.tryAgain);
-    return (isBusiness ? KycCopy.cardTitleBusiness : KycCopy.cardTitle, KycCopy.cardBody, KycCopy.cardAction);
+    if (kyc.hasFailed) {
+      return (context.strings.kycCardFailedTitle, context.strings.kycCardFailedBody, context.strings.kycTryAgain);
+    }
+    return (
+      isBusiness ? context.strings.kycCardTitleBusiness : context.strings.kycCardTitle,
+      context.strings.kycCardBody,
+      context.strings.kycCardAction,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (title, body, action) = _copy;
+    final (title, body, action) = _copy(context);
     final onTap = action == null ? null : onVerify;
     return Semantics(
       button: onTap != null,

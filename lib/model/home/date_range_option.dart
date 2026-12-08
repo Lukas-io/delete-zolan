@@ -1,14 +1,8 @@
-import 'package:zolan/core/copy/transactions_copy.dart';
-
 enum DateRangeOption {
-  allTime(TransactionsCopy.allTime),
-  lastWeek(TransactionsCopy.lastWeek),
-  lastMonth(TransactionsCopy.lastMonth),
-  custom(TransactionsCopy.custom);
-
-  const DateRangeOption(this.label);
-
-  final String label;
+  allTime,
+  lastWeek,
+  lastMonth,
+  custom;
 
   (DateTime, DateTime)? rangeFrom(DateTime now) {
     switch (this) {

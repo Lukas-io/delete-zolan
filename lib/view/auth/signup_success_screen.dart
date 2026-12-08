@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -10,6 +8,7 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SignupSuccessScreen extends StatefulWidget {
   const SignupSuccessScreen({super.key});
@@ -37,17 +36,17 @@ class _SignupSuccessScreenState extends State<SignupSuccessScreen> {
       canPop: false,
       child: ZlScaffold(
         appBar: const ZlAppBar(showsBack: false),
-        bottom: ZlButton(label: Copy.done, onPressed: _done),
+        bottom: ZlButton(label: context.strings.commonDone, onPressed: _done),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, _topInset, ZlSpace.gutter, 0),
           child: Column(
             children: [
               Image.asset(_artAsset, width: ZlSize.resultArt, height: ZlSize.resultArt),
               const SizedBox(height: ZlSpace.s6),
-              Text(AuthSignupCopy.successTitle, textAlign: TextAlign.center, style: context.type.h4),
+              Text(context.strings.authSignupSuccessTitle, textAlign: TextAlign.center, style: context.type.h4),
               const SizedBox(height: ZlSpace.s1),
               Text(
-                AuthSignupCopy.successBody,
+                context.strings.authSignupSuccessBody,
                 textAlign: TextAlign.center,
                 style: context.type.body.copyWith(color: c.inkMuted),
               ),

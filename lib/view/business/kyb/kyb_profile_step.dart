@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/model/business/business_option.dart';
 import 'package:zolan/model/business/business_profile.dart';
@@ -51,16 +51,16 @@ class KybProfileStep extends StatelessWidget {
       Obx(
         () => _select(
           context,
-          label: KybCopy.companyType,
-          placeholder: KybCopy.companyTypePlaceholder,
-          sheetTitle: KybCopy.companyTypeSheet,
+          label: context.strings.kybCompanyType,
+          placeholder: context.strings.kybCompanyTypePlaceholder,
+          sheetTitle: context.strings.kybCompanyTypeSheet,
           options: _options.companyTypes,
           selectedId: _profile.companyTypeId,
           onPicked: (id) => _change(_profile.copyWith(companyTypeId: id)),
         ),
       ),
       KybTextField(
-        label: KybCopy.registrationNumber,
+        label: context.strings.kybRegistrationNumber,
         errors: kyb,
         field: 'registrationNumber',
         initial: initial.registrationNumber,
@@ -68,16 +68,16 @@ class KybProfileStep extends StatelessWidget {
         onChanged: (value) => _change(_profile.copyWith(registrationNumber: value)),
       ),
       KybTextField(
-        label: KybCopy.tradingName,
+        label: context.strings.kybTradingName,
         errors: kyb,
         field: 'tradingName',
-        helper: KybCopy.tradingNameHelper,
+        helper: context.strings.kybTradingNameHelper,
         initial: initial.tradingName,
         capitalization: TextCapitalization.words,
         onChanged: (value) => _change(_profile.copyWith(tradingName: value)),
       ),
       KybTextField(
-        label: KybCopy.description,
+        label: context.strings.kybDescription,
         errors: kyb,
         field: 'description',
         initial: initial.description,
@@ -89,7 +89,7 @@ class KybProfileStep extends StatelessWidget {
   List<Widget> _contactFields(BuildContext context, BusinessProfile initial) {
     return [
       KybTextField(
-        label: KybCopy.email,
+        label: context.strings.kybEmail,
         errors: kyb,
         field: 'email',
         initial: initial.email,
@@ -98,7 +98,7 @@ class KybProfileStep extends StatelessWidget {
         onChanged: (value) => _change(_profile.copyWith(email: value)),
       ),
       KybTextField(
-        label: KybCopy.taxId,
+        label: context.strings.kybTaxId,
         errors: kyb,
         field: 'taxId',
         initial: initial.taxId,
@@ -108,9 +108,9 @@ class KybProfileStep extends StatelessWidget {
       Obx(
         () => _select(
           context,
-          label: KybCopy.industry,
-          placeholder: KybCopy.industryPlaceholder,
-          sheetTitle: KybCopy.industrySheet,
+          label: context.strings.kybIndustry,
+          placeholder: context.strings.kybIndustryPlaceholder,
+          sheetTitle: context.strings.kybIndustrySheet,
           options: _options.industries,
           selectedId: _profile.industryId,
           isSearchable: true,
@@ -119,10 +119,10 @@ class KybProfileStep extends StatelessWidget {
       ),
       Obx(
         () => KybPhoneField(
-          label: KybCopy.phone,
+          label: context.strings.kybPhone,
           errors: kyb,
           field: 'phone',
-          placeholder: KybCopy.phonePlaceholder,
+          placeholder: context.strings.kybPhonePlaceholder,
           dial: _profile.phoneDialCode,
           initial: initial.phone,
           onChanged: (value) => _change(_profile.copyWith(phone: value)),
@@ -137,9 +137,9 @@ class KybProfileStep extends StatelessWidget {
       Obx(
         () => _select(
           context,
-          label: KybCopy.annualTurnover,
-          placeholder: KybCopy.select,
-          sheetTitle: KybCopy.annualTurnoverSheet,
+          label: context.strings.kybAnnualTurnover,
+          placeholder: context.strings.kybSelect,
+          sheetTitle: context.strings.kybAnnualTurnoverSheet,
           options: _options.annualTurnovers,
           selectedId: _profile.annualTurnoverId,
           onPicked: (id) => _change(_profile.copyWith(annualTurnoverId: id)),
@@ -148,9 +148,9 @@ class KybProfileStep extends StatelessWidget {
       Obx(
         () => _select(
           context,
-          label: KybCopy.incomeSource,
-          placeholder: KybCopy.select,
-          sheetTitle: KybCopy.incomeSourceSheet,
+          label: context.strings.kybIncomeSource,
+          placeholder: context.strings.kybSelect,
+          sheetTitle: context.strings.kybIncomeSourceSheet,
           options: _options.incomeSources,
           selectedId: _profile.incomeSourceId,
           onPicked: (id) => _change(_profile.copyWith(incomeSourceId: id)),
@@ -159,9 +159,9 @@ class KybProfileStep extends StatelessWidget {
       Obx(
         () => _select(
           context,
-          label: KybCopy.monthlyVolume,
-          placeholder: KybCopy.select,
-          sheetTitle: KybCopy.monthlyVolumeSheet,
+          label: context.strings.kybMonthlyVolume,
+          placeholder: context.strings.kybSelect,
+          sheetTitle: context.strings.kybMonthlyVolumeSheet,
           options: _options.monthlyVolumes,
           selectedId: _profile.monthlyVolumeId,
           onPicked: (id) => _change(_profile.copyWith(monthlyVolumeId: id)),
@@ -170,19 +170,19 @@ class KybProfileStep extends StatelessWidget {
       Obx(
         () => _select(
           context,
-          label: KybCopy.payoutCount,
-          placeholder: KybCopy.select,
-          sheetTitle: KybCopy.payoutCountSheet,
+          label: context.strings.kybPayoutCount,
+          placeholder: context.strings.kybSelect,
+          sheetTitle: context.strings.kybPayoutCountSheet,
           options: _options.payoutCounts,
           selectedId: _profile.payoutCountId,
           onPicked: (id) => _change(_profile.copyWith(payoutCountId: id)),
         ),
       ),
       KybTextField(
-        label: KybCopy.website,
+        label: context.strings.kybWebsite,
         errors: kyb,
         field: 'website',
-        placeholder: KybCopy.websitePlaceholder,
+        placeholder: context.strings.kybWebsitePlaceholder,
         initial: initial.website,
         keyboardType: TextInputType.url,
         capitalization: TextCapitalization.none,
@@ -195,7 +195,7 @@ class KybProfileStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final initial = _profile;
     return KybStepPage(
-      title: KybCopy.infoTitle,
+      title: context.strings.kybInfoTitle,
       children: [
         ..._companyFields(context, initial),
         ..._contactFields(context, initial),

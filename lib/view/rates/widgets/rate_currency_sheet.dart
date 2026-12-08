@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
-import 'package:zolan/core/copy/rates_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -16,7 +16,7 @@ import 'package:zolan/view/rates/widgets/rate_sections.dart';
 Future<RateCurrency?> showRateCurrencySheet(BuildContext context) {
   return showZlSheet<RateCurrency>(
     context,
-    title: RatesCopy.sendToWhichCurrency,
+    title: context.strings.ratesSendToWhichCurrency,
     builder: (sheetContext) => _RateCurrencySheetBody(onPicked: (currency) => sheetContext.pop(currency)),
   );
 }
@@ -49,7 +49,7 @@ class _RateCurrencySheetBodyState extends State<_RateCurrencySheetBody> {
         const SizedBox(height: ZlSpace.s2),
         ZlTextField(
           controller: _search,
-          placeholder: RatesCopy.searchPlaceholder,
+          placeholder: context.strings.ratesSearchPlaceholder,
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.search,
           autocorrect: false,
@@ -77,7 +77,7 @@ class _RateCurrencySheetBodyState extends State<_RateCurrencySheetBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (recents.isNotEmpty) ...[
-          Text(RatesCopy.recent, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
+          Text(context.strings.ratesRecent, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
           const SizedBox(height: ZlSpace.s2),
           Wrap(
             spacing: ZlSpace.s2,

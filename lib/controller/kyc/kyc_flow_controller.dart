@@ -2,9 +2,9 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/services/zl_document_picker.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_notice.dart';
@@ -81,7 +81,7 @@ class KycFlowController extends GetxController with ZlLoads, ZlNotices {
     }
   }
 
-  void setYesNo(String id, bool isYes) => answers[id] = isYes ? KycCopy.yes : KycCopy.no;
+  void setYesNo(String id, bool isYes) => answers[id] = isYes ? ZlL10n.strings.kycYes : ZlL10n.strings.kycNo;
 
   void toggle(String id, String option) {
     final current = [...listOf(id)];
@@ -103,7 +103,7 @@ class KycFlowController extends GetxController with ZlLoads, ZlNotices {
       final upload = await _picker.pick();
       if (upload != null) answers[field.id] = upload;
     } on Object {
-      notify(ZlNoticeKind.failure, detail: KycCopy.uploadFailed);
+      notify(ZlNoticeKind.failure, detail: ZlL10n.strings.kycUploadFailed);
     }
   }
 

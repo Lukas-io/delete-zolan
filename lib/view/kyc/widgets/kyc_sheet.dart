@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/kyc/kyc_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -18,6 +16,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/view/kyc/widgets/kyc_level_view.dart';
 import 'package:zolan/core/router/home_module.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 Future<void> showKycSheet(BuildContext context) async {
   final next = await showZlSheet<KycLevelKind>(
@@ -47,10 +46,10 @@ class _KycSheetBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(KycCopy.sheetTitle, textAlign: TextAlign.center, style: context.type.h5),
+        Text(context.strings.kycSheetTitle, textAlign: TextAlign.center, style: context.type.h5),
         const SizedBox(height: ZlSpace.s2),
         Text(
-          KycCopy.sheetBody,
+          context.strings.kycSheetBody,
           textAlign: TextAlign.center,
           style: context.type.bodyMedium.copyWith(color: c.inkMuted),
         ),
@@ -70,8 +69,8 @@ class _KycSheetBody extends StatelessWidget {
               for (var i = 0; i < levels.length; i++)
                 ZlListRow(
                   leading: ZlIcon(levels[i].kind.icon, color: c.brand),
-                  title: levels[i].kind.title,
-                  subtitle: levels[i].kind.body,
+                  title: levels[i].kind.title(context),
+                  subtitle: levels[i].kind.body(context),
                   subtitleMaxLines: 2,
                   isTitleMedium: true,
                   showsChevron: false,
@@ -79,7 +78,7 @@ class _KycSheetBody extends StatelessWidget {
                 ),
               const SizedBox(height: ZlSpace.s4),
               ZlButton(
-                label: kyc.kyc.value.nextLevel == null ? Copy.done : KycCopy.continueLabel,
+                label: kyc.kyc.value.nextLevel == null ? context.strings.commonDone : context.strings.kycContinueLabel,
                 onPressed: () => onContinue(kyc.kyc.value.nextLevel?.kind),
               ),
             ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -77,7 +77,7 @@ class _RecipientTextFieldState extends State<RecipientTextField> {
     if (widget.field == RecipientField.walletAddress) {
       return ZlPressable.text(
         onTap: _paste,
-        child: Text(PaymentCopy.paste, style: context.type.smallBold.copyWith(color: context.colors.brand)),
+        child: Text(context.strings.paymentPaste, style: context.type.smallBold.copyWith(color: context.colors.brand)),
       );
     }
     return widget.trailingBuilder?.call(context);
@@ -90,8 +90,14 @@ class _RecipientTextFieldState extends State<RecipientTextField> {
       builder: (context, _) => Obx(() {
         final value = widget.form.textOf(widget.field).value.trim();
         return ZlTextField(
-          label: widget.label ?? PaymentCopy.fieldLabel(widget.field),
-          placeholder: widget.placeholder ?? PaymentCopy.fieldPlaceholder(widget.field),
+          label: widget.label ?? context.strings.paymentFieldLabel(widget.field.name),
+          placeholder:
+              widget.placeholder ??
+              context.strings.paymentFieldPlaceholder(
+                widget.field.name,
+                '',
+                context.strings.paymentFieldLabel(widget.field.name),
+              ),
           controller: _text.controller,
           focusNode: _focus,
           keyboardType: _keyboard,

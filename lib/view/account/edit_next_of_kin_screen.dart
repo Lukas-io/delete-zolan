@@ -3,8 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -57,14 +56,27 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
       [_first, _last, _email, _phone, _address].every((field) => field.text.trim().isNotEmpty) &&
       _relationship.value != null;
 
+  List<String> _relationships(BuildContext context) {
+    final strings = context.strings;
+    return [
+      strings.accountRelationshipSpouse,
+      strings.accountRelationshipParent,
+      strings.accountRelationshipChild,
+      strings.accountRelationshipSibling,
+      strings.accountRelationshipRelative,
+      strings.accountRelationshipFriend,
+      strings.accountRelationshipOther,
+    ];
+  }
+
   Future<void> _pickRelationship() async {
     final picked = await showZlSheet<String>(
       context,
-      title: AccountCopy.relationship,
+      title: context.strings.accountRelationship,
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final option in AccountCopy.relationships)
+          for (final option in _relationships(context))
             ZlPressable.row(
               onTap: () => Navigator.of(sheetContext).pop(option),
               child: SizedBox(
@@ -127,11 +139,16 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.nextOfKin),
+      appBar: ZlAppBar(title: context.strings.accountNextOfKin),
       bottom: ListenableBuilder(
         listenable: _fields,
-        builder: (context, _) =>
-            Obx(() => ZlButton(label: Copy.save, isLoading: _isSaving.value, onPressed: _canSave ? _save : null)),
+        builder: (context, _) => Obx(
+          () => ZlButton(
+            label: context.strings.commonSave,
+            isLoading: _isSaving.value,
+            onPressed: _canSave ? _save : null,
+          ),
+        ),
       ),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -139,10 +156,10 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(AccountCopy.firstName, _first),
-            _field(AccountCopy.lastName, _last),
+            _field(context.strings.accountFirstName, _first),
+            _field(context.strings.accountLastName, _last),
             _field(
-              AccountCopy.emailLabel,
+              context.strings.accountEmailLabel,
               _email,
               type: TextInputType.emailAddress,
               capitalization: TextCapitalization.none,
@@ -153,21 +170,21 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
               child: ValueListenableBuilder<String?>(
                 valueListenable: _relationship,
                 builder: (context, value, _) => ZlSelectField(
-                  label: AccountCopy.relationship,
+                  label: context.strings.accountRelationship,
                   value: value,
-                  placeholder: AccountCopy.relationshipPlaceholder,
+                  placeholder: context.strings.accountRelationshipPlaceholder,
                   onTap: _pickRelationship,
                 ),
               ),
             ),
             _field(
-              AccountCopy.phoneNumber,
+              context.strings.accountPhoneNumber,
               _phone,
               type: TextInputType.phone,
               capitalization: TextCapitalization.none,
               errorField: 'phone',
             ),
-            _field(AccountCopy.address, _address),
+            _field(context.strings.accountAddress, _address),
           ],
         ),
       ),

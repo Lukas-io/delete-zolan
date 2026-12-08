@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/business/team_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/team_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -73,7 +73,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   Future<void> _pickDialCode() async {
     final picked = await showZlCountrySheet(
       context,
-      title: Copy.selectCountry,
+      title: context.strings.commonSelectCountry,
       selected: _country.value,
       showsDial: true,
     );
@@ -84,7 +84,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
     final selected = _team.genders.firstWhereOrNull((option) => option.id == _genderId.value);
     final picked = await showZlOptionSheet<BusinessOption>(
       context,
-      title: TeamCopy.gender,
+      title: context.strings.teamGender,
       options: _team.genders,
       selected: selected,
       labelOf: (option) => option.label,
@@ -114,7 +114,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
       return;
     }
     ZlHaptics.success();
-    ZlToast.success(_isEditing ? TeamCopy.updated : TeamCopy.added);
+    ZlToast.success(_isEditing ? ZlL10n.strings.teamUpdated : ZlL10n.strings.teamAdded);
     if (mounted) context.pop();
   }
 
@@ -149,12 +149,15 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   Widget build(BuildContext context) {
     return ZlScaffold(
       // TODO(design): N240 Add team member draws a progress bar, Edit does not
-      appBar: ZlAppBar(title: _isEditing ? TeamCopy.editTitle : TeamCopy.addTitle, leadingTitle: true),
+      appBar: ZlAppBar(
+        title: _isEditing ? context.strings.teamEditTitle : context.strings.teamAddTitle,
+        leadingTitle: true,
+      ),
       bottom: ListenableBuilder(
         listenable: _fields,
         builder: (context, _) => Obx(
           () => ZlButton(
-            label: _isEditing ? TeamCopy.confirm : TeamCopy.submit,
+            label: _isEditing ? context.strings.teamConfirm : context.strings.teamSubmit,
             isLoading: _isSaving.value,
             onPressed: _canSubmit ? _submit : null,
           ),
@@ -166,16 +169,22 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _spaced(_textField(TeamCopy.firstName, _first, 'firstName', capitalization: TextCapitalization.words)),
-            _spaced(_textField(TeamCopy.lastName, _last, 'lastName', capitalization: TextCapitalization.words)),
-            _spaced(_textField(TeamCopy.emailAddress, _email, 'email', keyboardType: TextInputType.emailAddress)),
+            _spaced(
+              _textField(context.strings.teamFirstName, _first, 'firstName', capitalization: TextCapitalization.words),
+            ),
+            _spaced(
+              _textField(context.strings.teamLastName, _last, 'lastName', capitalization: TextCapitalization.words),
+            ),
+            _spaced(
+              _textField(context.strings.teamEmailAddress, _email, 'email', keyboardType: TextInputType.emailAddress),
+            ),
             _spaced(
               ValueListenableBuilder<ZlCountry>(
                 valueListenable: _country,
                 builder: (context, country, _) => Obx(
                   () => ZlPhoneField(
-                    label: TeamCopy.phoneNumber,
-                    placeholder: TeamCopy.phonePlaceholder,
+                    label: context.strings.teamPhoneNumber,
+                    placeholder: context.strings.teamPhonePlaceholder,
                     error: _team.fieldErrorOf('phone'),
                     controller: _phone,
                     country: country,
@@ -191,9 +200,9 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
                 valueListenable: _genderId,
                 builder: (context, genderId, _) => Obx(
                   () => ZlSelectField(
-                    label: TeamCopy.gender,
+                    label: context.strings.teamGender,
                     value: genderId == null ? null : _team.genderLabel(genderId),
-                    placeholder: TeamCopy.gender,
+                    placeholder: context.strings.teamGender,
                     onTap: _pickGender,
                   ),
                 ),

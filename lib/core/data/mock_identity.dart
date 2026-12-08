@@ -1,4 +1,4 @@
-import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/model/account/delete_reason.dart';
 import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/model/auth/password_policy.dart';
@@ -36,12 +36,12 @@ abstract final class MockIdentity {
   );
 
   static const List<DeleteReason> deleteReasons = [
-    DeleteReason(id: 'no_longer_needed', label: AccountCopy.reasonNoLongerNeeded),
-    DeleteReason(id: 'switching', label: AccountCopy.reasonSwitching),
-    DeleteReason(id: 'mistake', label: AccountCopy.reasonMistake),
-    DeleteReason(id: 'not_satisfied', label: AccountCopy.reasonNotSatisfied),
-    DeleteReason(id: 'trouble', label: AccountCopy.reasonTrouble),
-    DeleteReason(id: 'others', label: AccountCopy.reasonOthers, isOthers: true),
+    DeleteReason(id: 'no_longer_needed', label: MockMessages.accountReasonNoLongerNeeded),
+    DeleteReason(id: 'switching', label: MockMessages.accountReasonSwitching),
+    DeleteReason(id: 'mistake', label: MockMessages.accountReasonMistake),
+    DeleteReason(id: 'not_satisfied', label: MockMessages.accountReasonNotSatisfied),
+    DeleteReason(id: 'trouble', label: MockMessages.accountReasonTrouble),
+    DeleteReason(id: 'others', label: MockMessages.accountReasonOthers, isOthers: true),
   ];
 
   static const String bothChannelsDetail = '₦50.00 Monthly';

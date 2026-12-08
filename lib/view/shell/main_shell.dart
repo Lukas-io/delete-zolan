@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/services/payment/zl_send_source.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -12,19 +12,22 @@ class MainShell extends StatefulWidget {
 
   final StatefulNavigationShell shell;
 
-  static const List<ZlTabItem> _items = [
-    ZlTabItem(label: Copy.tabHome, icon: ZlIcons.home, activeIcon: ZlIcons.homeFilled),
-    ZlTabItem(label: Copy.tabRates, icon: ZlIcons.rates, activeIcon: ZlIcons.ratesFilled),
-    ZlTabItem(label: Copy.tabPayment, icon: ZlIcons.payment, activeIcon: ZlIcons.paymentFilled),
-    ZlTabItem(label: Copy.tabAccount, icon: ZlIcons.account, activeIcon: ZlIcons.accountFilled),
-  ];
-
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
   final ZlTabScrollRegistry _scrollRegistry = ZlTabScrollRegistry();
+
+  List<ZlTabItem> _items(BuildContext context) {
+    final strings = context.strings;
+    return [
+      ZlTabItem(label: strings.commonTabHome, icon: ZlIcons.home, activeIcon: ZlIcons.homeFilled),
+      ZlTabItem(label: strings.commonTabRates, icon: ZlIcons.rates, activeIcon: ZlIcons.ratesFilled),
+      ZlTabItem(label: strings.commonTabPayment, icon: ZlIcons.payment, activeIcon: ZlIcons.paymentFilled),
+      ZlTabItem(label: strings.commonTabAccount, icon: ZlIcons.account, activeIcon: ZlIcons.accountFilled),
+    ];
+  }
 
   void _select(int index) {
     final shell = widget.shell;
@@ -52,7 +55,7 @@ class _MainShellState extends State<MainShell> {
         backgroundColor: context.colors.surface0,
         extendBody: true,
         body: ZlBottomBarScope(inset: ZlTabBar.heightOf(context), registry: _scrollRegistry, child: shell),
-        bottomNavigationBar: ZlTabBar(items: MainShell._items, index: shell.currentIndex, onSelected: _select),
+        bottomNavigationBar: ZlTabBar(items: _items(context), index: shell.currentIndex, onSelected: _select),
       ),
     );
   }

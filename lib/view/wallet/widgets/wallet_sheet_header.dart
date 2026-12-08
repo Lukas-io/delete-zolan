@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -22,7 +22,7 @@ class WalletSheetHeader extends StatelessWidget {
           ),
           Semantics(
             button: true,
-            label: Copy.close,
+            label: context.strings.commonClose,
             excludeSemantics: true,
             child: ZlPressable.text(
               onTap: onClose,

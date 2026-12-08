@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/withdraw_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
@@ -14,11 +13,11 @@ import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 class WithdrawSuccessScreen extends StatelessWidget {
   const WithdrawSuccessScreen({super.key});
 
-  String _body(WithdrawController withdraw) {
+  String _body(BuildContext context, WithdrawController withdraw) {
     final record = withdraw.result.value;
     final account = withdraw.selected.value;
-    if (record == null || account == null) return WithdrawCopy.successBodyPlain;
-    return WithdrawCopy.successBody(ZlFormat.money(record.amount), account.bankName, account.lastDigits);
+    if (record == null || account == null) return context.strings.withdrawSuccessBodyPlain;
+    return context.strings.withdrawSuccessBody(ZlFormat.money(record.amount), account.bankName, account.lastDigits);
   }
 
   @override
@@ -35,12 +34,12 @@ class WithdrawSuccessScreen extends StatelessWidget {
       },
       child: ZlResultScreen(
         art: const WalletArt(WalletArtKind.success),
-        title: isProcessing ? WithdrawCopy.processingTitle : WithdrawCopy.successTitle,
-        body: isProcessing ? WithdrawCopy.processingBody : _body(withdraw),
-        primaryLabel: Copy.done,
+        title: isProcessing ? context.strings.withdrawProcessingTitle : context.strings.withdrawSuccessTitle,
+        body: isProcessing ? context.strings.withdrawProcessingBody : _body(context, withdraw),
+        primaryLabel: context.strings.commonDone,
         onPrimary: finish,
-        secondaryLabel: record == null ? null : WithdrawCopy.shareReceipt,
-        onSecondary: record == null ? null : () => shareReceipt(context, record),
+        secondaryLabel: record == null ? null : context.strings.withdrawShareReceipt,
+        onSecondary: record == null ? null : () => shareReceipt(context, context, record),
       ),
     ).shielded('withdraw_success');
   }

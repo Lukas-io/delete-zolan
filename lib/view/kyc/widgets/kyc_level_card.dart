@@ -30,18 +30,18 @@ class KycLevelCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ZlIcon(level.kind.icon, color: c.brand),
-              ZlSwap(value: level.status, alignment: Alignment.centerRight, child: level.badge),
+              ZlSwap(value: level.status, alignment: Alignment.centerRight, child: level.badge(context)),
             ],
           ),
           const SizedBox(height: ZlSpace.s3),
-          Text(level.kind.title, style: context.type.bodyMedium),
-          Text(level.subtitle, style: context.type.body.copyWith(color: c.inkSubtle)),
+          Text(level.kind.title(context), style: context.type.bodyMedium),
+          Text(level.subtitle(context), style: context.type.body.copyWith(color: c.inkSubtle)),
         ],
       ),
     );
     return Semantics(
       button: onTap != null,
-      label: '${level.kind.title}. ${level.subtitle}',
+      label: '${level.kind.title(context)}. ${level.subtitle(context)}',
       excludeSemantics: onTap != null,
       child: onTap == null ? card : ZlPressable(onTap: onTap, pressedScale: 0.98, child: card),
     );

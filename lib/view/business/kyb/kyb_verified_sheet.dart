@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -30,16 +30,18 @@ class _KybVerifiedBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(child: Image.asset(_verifiedArt, width: _artSize, height: _artSize)),
+        Center(
+          child: Image.asset(_verifiedArt, width: _artSize, height: _artSize),
+        ),
         const SizedBox(height: ZlSpace.s5),
-        Text(KybCopy.verifiedTitle, textAlign: TextAlign.center, style: context.type.h5),
+        Text(context.strings.kybVerifiedTitle, textAlign: TextAlign.center, style: context.type.h5),
         Text(
-          KybCopy.verifiedBody,
+          context.strings.kybVerifiedBody,
           textAlign: TextAlign.center,
           style: context.type.body.copyWith(color: context.colors.inkMuted),
         ),
         const SizedBox(height: ZlSpace.s6),
-        ZlButton(label: KybCopy.done, onPressed: onDone),
+        ZlButton(label: context.strings.kybDone, onPressed: onDone),
       ],
     );
   }

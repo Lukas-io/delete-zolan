@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ZlSpinner extends StatelessWidget {
   const ZlSpinner({super.key, required this.color, this.size = 16, this.strokeWidth = 2});
@@ -25,7 +25,7 @@ class ZlSpinner extends StatelessWidget {
       backgroundColor: isCupertino ? color : null,
     );
     return Semantics(
-      label: Copy.loading,
+      label: context.strings.commonLoading,
       child: ExcludeSemantics(
         child: SizedBox.square(
           dimension: size,

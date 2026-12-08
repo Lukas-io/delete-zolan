@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -14,7 +14,7 @@ class ZlBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: isClose ? Copy.close : Copy.back,
+      label: isClose ? context.strings.commonClose : context.strings.commonBack,
       excludeSemantics: true,
       child: ZlPressable.text(
         onTap: onPressed,

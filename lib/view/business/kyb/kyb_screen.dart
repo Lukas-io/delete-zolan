@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_step_pager.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
@@ -71,7 +72,7 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
       return;
     }
     ZlHaptics.success();
-    ZlToast.success(KybCopy.submitted);
+    ZlToast.success(ZlL10n.strings.kybSubmitted);
   }
 
   Widget _step() {
@@ -90,7 +91,7 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
         bottom: ZlProgressBar(value: _kyb.progress),
       ),
       bottom: ZlButton(
-        label: _kyb.isLastStep ? KybCopy.submit : KybCopy.continueLabel,
+        label: _kyb.isLastStep ? context.strings.kybSubmit : context.strings.kybContinueLabel,
         isLoading: _kyb.isSaving.value,
         onPressed: _kyb.canContinue ? _continue : null,
       ),
@@ -104,7 +105,7 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
 
   Widget _overview(KybState state) {
     return ZlScaffold(
-      appBar: ZlAppBar(title: KybCopy.verificationTitle, onBack: _leave),
+      appBar: ZlAppBar(title: context.strings.kybVerificationTitle, onBack: _leave),
       body: KybOverviewView(state: state),
     );
   }
@@ -119,7 +120,7 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
   Widget _failed() {
     return ZlScaffold(
       appBar: ZlAppBar(onBack: _leave),
-      body: ZlStateCard(title: KybCopy.loadFailed, onAction: _kyb.load),
+      body: ZlStateCard(title: context.strings.kybLoadFailed, onAction: _kyb.load),
     );
   }
 

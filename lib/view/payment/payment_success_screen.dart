@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
@@ -12,6 +9,7 @@ import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/view/payment/widgets/payment_result_art.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   const PaymentSuccessScreen({super.key});
@@ -30,18 +28,18 @@ class PaymentSuccessScreen extends StatelessWidget {
       child: ZlResultScreen(
         art: const PaymentResultArt(),
         title: isProcessing
-            ? StepUpCopy.processingTitle
+            ? context.strings.stepUpProcessingTitle
             : isSettled
-            ? PaymentCopy.successTitle
-            : PaymentCopy.submittedTitle,
+            ? context.strings.paymentSuccessTitle
+            : context.strings.paymentSubmittedTitle,
         body: isProcessing
-            ? StepUpCopy.processingBody
+            ? context.strings.stepUpProcessingBody
             : isSettled
-            ? PaymentCopy.successBodyFor(payment.channel)
-            : PaymentCopy.submittedBody(payment.channel),
-        primaryLabel: Copy.done,
+            ? context.strings.paymentSuccessBody(payment.channel.name)
+            : context.strings.paymentSubmittedBody(payment.channel.name),
+        primaryLabel: context.strings.commonDone,
         onPrimary: () => ZlNav.go(context, PaymentRoutes.payment),
-        secondaryLabel: record == null ? null : PaymentCopy.shareReceipt,
+        secondaryLabel: record == null ? null : context.strings.paymentShareReceipt,
         onSecondary: record == null ? null : () => context.push(HomeRoutes.transactionDetailOf(record.id)),
       ),
     ).shielded('payment_success');

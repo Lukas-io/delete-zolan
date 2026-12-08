@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/core/services/zl_stale_guard.dart';
-import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/data/rates_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/format/zl_amount_entry.dart';
@@ -13,6 +12,7 @@ import 'package:zolan/model/rates/rate_currency.dart';
 import 'package:zolan/model/rates/rate_defaults.dart';
 import 'package:zolan/model/rates/rate_quote.dart';
 import 'package:zolan/model/rates/rate_payout_option.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 typedef _RatesCatalog = ({List<RateCurrency> currencies, RateDefaults defaults});
 
@@ -141,7 +141,7 @@ class RatesController extends GetxController with ZlLoads {
       await _rates.joinWaitlist(target);
       hasJoined.value = true;
       ZlHaptics.success();
-      ZlToast.success(RatesCopy.waitlistJoined);
+      ZlToast.success(ZlL10n.strings.ratesWaitlistJoined);
     } on ZlApiException catch (error) {
       ZlHaptics.error();
       ZlToast.error(error.message);

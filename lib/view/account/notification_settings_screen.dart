@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/account/notification_settings_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -28,7 +28,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.notificationsTitle),
+      appBar: ZlAppBar(title: context.strings.accountNotificationsTitle),
       body: Obx(
         () => ListView(
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),

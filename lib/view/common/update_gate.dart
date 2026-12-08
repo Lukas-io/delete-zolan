@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/guard_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/security/zl_device_signals.dart';
 import 'package:zolan/core/services/zl_external_links.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
@@ -24,7 +24,7 @@ class ZlUpdateGate extends StatelessWidget {
     return Obx(() {
       final needsUpdate = config.needsUpdate;
       final isBlocked = needsUpdate || config.isMaintenance;
-      final messages = _bannerMessages(config, signals);
+      final messages = _bannerMessages(context, config, signals);
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -42,11 +42,11 @@ class ZlUpdateGate extends StatelessWidget {
     });
   }
 
-  List<String> _bannerMessages(ZlRemoteConfig config, ZlDeviceSignals signals) {
+  List<String> _bannerMessages(BuildContext context, ZlRemoteConfig config, ZlDeviceSignals signals) {
     final level = signals.bannerLevel.value;
     return [
-      if (level != null) GuardCopy.integrityBanner(level),
-      if (signals.isRestrictedByServer.value) GuardCopy.restrictedBanner,
+      if (level != null) context.strings.guardIntegrityBanner(level.name),
+      if (signals.isRestrictedByServer.value) context.strings.guardRestrictedBanner,
       if (config.notice != null) config.notice!,
     ];
   }
@@ -110,10 +110,10 @@ class _UpdateScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ZlScaffold(
       body: ZlStateCard(
-        title: GuardCopy.updateTitle,
-        body: GuardCopy.updateBody,
+        title: context.strings.guardUpdateTitle,
+        body: context.strings.guardUpdateBody,
         icon: ZlIcons.lock,
-        actionLabel: url == null ? null : GuardCopy.updateAction,
+        actionLabel: url == null ? null : context.strings.guardUpdateAction,
         onAction: url == null ? null : () => ZlExternalLinks.open(url!),
       ),
     );
@@ -125,12 +125,11 @@ class _MaintenanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ZlScaffold(
+    return ZlScaffold(
       body: ZlStateCard(
-        title: GuardCopy.maintenanceTitle,
-        body: GuardCopy.maintenanceBody,
+        title: context.strings.guardMaintenanceTitle,
+        body: context.strings.guardMaintenanceBody,
         icon: ZlIcons.warning,
-        actionLabel: null,
       ),
     );
   }

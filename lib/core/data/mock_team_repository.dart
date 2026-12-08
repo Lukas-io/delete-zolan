@@ -2,7 +2,7 @@ import 'package:zolan/core/data/team_repository.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
 import 'package:zolan/core/data/mock_business_rules.dart';
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
@@ -34,15 +34,15 @@ class MockTeamRepository implements TeamRepository {
   Future<TeamMember> add(TeamMember member) async {
     await MockLatency.wait(MockCall.action);
     if (MockSwitches.teamAddFails.value) {
-      throw const ZlApiException(MockCopy.teamAddFailed, statusCode: 500);
+      throw const ZlApiException(MockMessages.teamAddFailed, statusCode: 500);
     }
     _validate(member);
     if (_team.any((item) => item.email.toLowerCase() == member.email.trim().toLowerCase())) {
-      throw ZlApiException(
-        MockCopy.teamEmailExists,
+      throw const ZlApiException(
+        MockMessages.teamEmailExists,
         code: ZlErrorCode.validation,
         statusCode: 409,
-        fieldErrors: const [ZlFieldError(field: 'email', message: MockCopy.teamEmailExists)],
+        fieldErrors: [ZlFieldError(field: 'email', message: MockMessages.teamEmailExists)],
       );
     }
     final saved = member.copyWith(id: _store.business.nextId('tm'), status: TeamMemberStatus.active);
@@ -78,22 +78,22 @@ class MockTeamRepository implements TeamRepository {
 
   int _indexOf(String id) {
     final index = _team.indexWhere((item) => item.id == id);
-    if (index < 0) throw const ZlApiException(MockCopy.teamMemberNotFound, statusCode: 404);
+    if (index < 0) throw const ZlApiException(MockMessages.teamMemberNotFound, statusCode: 404);
     return index;
   }
 
   void _requireNotOwner(TeamMember member) {
     if (member.roleId == MockBusinessCatalog.roleOwner) {
-      throw const ZlApiException(MockCopy.teamOwnerLocked, statusCode: 403);
+      throw const ZlApiException(MockMessages.teamOwnerLocked, statusCode: 403);
     }
   }
 
   void _validate(TeamMember member) {
     final isRoleKnown = MockBusinessCatalog.roles.any((role) => role.id == member.roleId);
     if (!isRoleKnown) {
-      throw const ZlApiException(MockCopy.teamMemberInvalid, code: ZlErrorCode.validation, statusCode: 400);
+      throw const ZlApiException(MockMessages.teamMemberInvalid, code: ZlErrorCode.validation, statusCode: 400);
     }
     final fields = MockBusinessRules.teamMember(member);
-    if (fields.isNotEmpty) throw MockBusinessRules.invalid(MockCopy.checkHighlightedFields, fields);
+    if (fields.isNotEmpty) throw MockBusinessRules.invalid(MockMessages.checkHighlightedFields, fields);
   }
 }

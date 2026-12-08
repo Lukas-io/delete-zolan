@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -45,11 +45,11 @@ class _FirstDepositBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(HomeCopy.firstDepositTitle, style: context.type.h5),
+              Text(context.strings.homeFirstDepositTitle, style: context.type.h5),
               const SizedBox(height: ZlSpace.s1),
-              Text(HomeCopy.firstDepositBody, style: context.type.bodyMedium.copyWith(color: c.inkMuted)),
+              Text(context.strings.homeFirstDepositBody, style: context.type.bodyMedium.copyWith(color: c.inkMuted)),
               const SizedBox(height: ZlSpace.s6),
-              ZlButton(label: HomeCopy.fundWallet, onPressed: onFund),
+              ZlButton(label: context.strings.homeFundWallet, onPressed: onFund),
             ],
           ),
         ),

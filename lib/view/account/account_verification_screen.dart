@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/kyc/kyc_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -38,7 +38,7 @@ class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.verificationTitle),
+      appBar: ZlAppBar(title: context.strings.accountVerificationTitle),
       body: Obx(() {
         final levels = kyc.kyc.value.levels;
         return switch (kyc.state.value) {

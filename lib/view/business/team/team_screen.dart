@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/business/team_controller.dart';
-import 'package:zolan/core/copy/team_copy.dart';
 import 'package:zolan/core/router/business_routes.dart';
 import 'package:zolan/core/router/zl_path.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -28,6 +27,8 @@ import 'package:zolan/view/account/widgets/account_svg_icon.dart';
 import 'package:zolan/view/business/team/widgets/team_member_sheet.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class TeamScreen extends StatefulWidget {
   const TeamScreen({super.key});
@@ -67,9 +68,9 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
   Future<void> _block(TeamMember member) async {
     final isConfirmed = await showZlConfirmSheet(
       context,
-      title: TeamCopy.blockTitle,
-      body: TeamCopy.blockBody,
-      confirmLabel: TeamCopy.block,
+      title: context.strings.teamBlockTitle,
+      body: context.strings.teamBlockBody,
+      confirmLabel: context.strings.teamBlock,
       isDestructive: true,
     );
     if (isConfirmed) await _setBlocked(member, isBlocked: true);
@@ -79,7 +80,7 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
     final isDone = await _controller.setBlocked(member, isBlocked: isBlocked);
     if (!isDone) return;
     ZlHaptics.success();
-    ZlToast.success(isBlocked ? TeamCopy.blocked : TeamCopy.unblocked);
+    ZlToast.success(isBlocked ? ZlL10n.strings.teamBlocked : ZlL10n.strings.teamUnblocked);
   }
 
   // TODO(design): N68 Remove is not drawn, the row long press stands in
@@ -90,8 +91,8 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
       title: member.fullName,
       builder: (sheetContext) => AccountMenuRow(
         icon: ZlIcons.removeCircle,
-        title: TeamCopy.removeMember,
-        subtitle: TeamCopy.removeMemberBody,
+        title: context.strings.teamRemoveMember,
+        subtitle: context.strings.teamRemoveMemberBody,
         isDestructive: true,
         showsDivider: false,
         showsChevron: false,
@@ -101,9 +102,9 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
     if (shouldRemove != true || !mounted) return;
     final isConfirmed = await showZlConfirmSheet(
       context,
-      title: TeamCopy.removeTitle,
-      body: TeamCopy.removeBody,
-      confirmLabel: TeamCopy.remove,
+      title: context.strings.teamRemoveTitle,
+      body: context.strings.teamRemoveBody,
+      confirmLabel: context.strings.teamRemove,
       isDestructive: true,
     );
     if (!isConfirmed) return;
@@ -112,14 +113,14 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
     _collapsing.remove(member.id);
     if (!isRemoved) return;
     ZlHaptics.success();
-    ZlToast.success(TeamCopy.removed);
+    ZlToast.success(ZlL10n.strings.teamRemoved);
   }
 
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: TeamCopy.title),
-      bottom: ZlButton(label: TeamCopy.addMember, leading: ZlIcons.plus, onPressed: _add),
+      appBar: ZlAppBar(title: context.strings.teamTitle),
+      bottom: ZlButton(label: context.strings.teamAddMember, leading: ZlIcons.plus, onPressed: _add),
       body: Obx(() {
         final phase = _controller.state.value == LoadState.loaded && _controller.members.isEmpty
             ? LoadState.idle
@@ -143,9 +144,9 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
       case LoadState.idle:
         return SizedBox(
           height: height * 0.8,
-          child: const ZlEmptyState(
-            title: TeamCopy.emptyTitle,
-            body: TeamCopy.emptyBody,
+          child: ZlEmptyState(
+            title: context.strings.teamEmptyTitle,
+            body: context.strings.teamEmptyBody,
             icon: ZlIcons.users,
             padding: EdgeInsets.zero,
           ),
@@ -178,7 +179,7 @@ class _TeamList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s2),
           child: PaymentSearchField(
-            placeholder: TeamCopy.searchPlaceholder,
+            placeholder: context.strings.teamSearchPlaceholder,
             onChanged: (value) => controller.query.value = value,
           ),
         ),
@@ -223,7 +224,7 @@ class _TeamRow extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
-  String get _subtitle => member.isBlocked ? '$role · ${TeamCopy.statusBlocked}' : role;
+  String _subtitle(BuildContext context) => member.isBlocked ? '$role · ${context.strings.teamStatusBlocked}' : role;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +234,7 @@ class _TeamRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         child: ZlListRow(
           title: member.fullName,
-          subtitle: _subtitle,
+          subtitle: _subtitle(context),
           isTitleMedium: true,
           showsDivider: showsDivider,
           leading: const AccountSvgIcon(AccountAsset.avatar, size: ZlSize.leading),

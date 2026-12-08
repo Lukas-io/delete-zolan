@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -87,7 +87,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: ZlSpace.s6),
             child: Text(
-              PaymentCopy.noMatches,
+              context.strings.paymentNoMatches,
               textAlign: TextAlign.center,
               style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
@@ -144,7 +144,7 @@ class _OptionRow<T> extends StatelessWidget {
 Future<Currency?> showBalanceSheet(BuildContext context, {required List<Wallet> wallets}) {
   return showZlSheet<Currency>(
     context,
-    title: PaymentCopy.selectBalanceTitle,
+    title: context.strings.paymentSelectBalanceTitle,
     builder: (sheetContext) {
       final cash = [
         for (final wallet in wallets)
@@ -158,8 +158,8 @@ Future<Currency?> showBalanceSheet(BuildContext context, {required List<Wallet> 
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ..._balanceGroup(sheetContext, PaymentCopy.cashGroup, cash),
-          ..._balanceGroup(sheetContext, PaymentCopy.stablecoinGroup, stablecoins),
+          ..._balanceGroup(sheetContext, context.strings.paymentCashGroup, cash),
+          ..._balanceGroup(sheetContext, context.strings.paymentStablecoinGroup, stablecoins),
         ],
       );
     },
@@ -188,12 +188,12 @@ List<Widget> _balanceGroup(BuildContext sheetContext, String title, List<Wallet>
 Future<bool?> showRecipientMoreSheet(BuildContext context) {
   return showZlSheet<bool>(
     context,
-    title: PaymentCopy.moreTitle,
+    title: context.strings.paymentMoreTitle,
     builder: (sheetContext) {
       final c = sheetContext.colors;
       return ZlListRow(
-        title: PaymentCopy.removeRecipientTitle,
-        subtitle: PaymentCopy.removeRecipientBody,
+        title: context.strings.paymentRemoveRecipientTitle,
+        subtitle: context.strings.paymentRemoveRecipientBody,
         showsChevron: false,
         leading: ZlRowIcon(ZlIcons.removeCircle, color: c.dangerAction, background: c.dangerSoft),
         onTap: () => Navigator.of(sheetContext).pop(true),
@@ -205,7 +205,7 @@ Future<bool?> showRecipientMoreSheet(BuildContext context) {
 Future<PaymentChannel?> showPaymentTypeSheet(BuildContext context, {required List<PaymentChannel> channels}) {
   return showZlSheet<PaymentChannel>(
     context,
-    title: PaymentCopy.paymentTypeTitle,
+    title: context.strings.paymentPaymentTypeTitle,
     builder: (sheetContext) {
       final guard = Get.find<ZlMoneyGuard>();
       return Obx(() {

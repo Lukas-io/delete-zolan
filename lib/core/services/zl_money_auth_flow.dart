@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/model/common/money_flow_outcome.dart';
@@ -34,8 +34,8 @@ class ZlMoneyAuthFlow {
         final next = await attempt(auth: auth);
         return switch (next) {
           MoneyFlowOutcome.done || MoneyFlowOutcome.processing => ZlPinSheetResult.done(next),
-          MoneyFlowOutcome.wrongPin => const ZlPinSheetResult.retry(StepUpCopy.pinIncorrect),
-          MoneyFlowOutcome.needsStepUp => const ZlPinSheetResult.retry(StepUpCopy.stepUpAgain),
+          MoneyFlowOutcome.wrongPin => ZlPinSheetResult.retry(ZlL10n.strings.stepUpPinIncorrect),
+          MoneyFlowOutcome.needsStepUp => ZlPinSheetResult.retry(ZlL10n.strings.stepUpStepUpAgain),
           MoneyFlowOutcome.failed => const ZlPinSheetResult.cancel(),
         };
       },

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 
 class SignupPinStep extends StatelessWidget {
@@ -21,8 +21,8 @@ class SignupPinStep extends StatelessWidget {
       key: pad,
       isEmbedded: true,
       showsKeypad: false,
-      title: AuthSignupCopy.pinTitle,
-      subtitle: AuthSignupCopy.pinSubtitle,
+      title: context.strings.authSignupPinTitle,
+      subtitle: context.strings.authSignupPinSubtitle,
       onCompleted: _completed,
     );
   }

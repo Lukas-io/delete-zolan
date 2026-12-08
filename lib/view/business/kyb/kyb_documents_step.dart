@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -31,12 +30,12 @@ class KybDocumentsStep extends StatelessWidget {
         Obx(() {
           final document = kyb.documents.documents[slot.id];
           return ZlUploadBox(
-            prompt: KybCopy.uploadFile,
-            hint: KybCopy.uploadFormats,
+            prompt: context.strings.kybUploadFile,
+            hint: context.strings.kybUploadFormats,
             isBusy: kyb.documents.busySlots.contains(slot.id),
             fileName: document?.fileName,
             fileSize: document?.sizeLabel,
-            removeLabel: Copy.remove,
+            removeLabel: context.strings.commonRemove,
             onPick: () => _pick(context, slot),
             onRemove: () => kyb.removeDocument(slot.id),
           );
@@ -48,7 +47,7 @@ class KybDocumentsStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return KybStepPage(
-      title: KybCopy.documentsTitle,
+      title: context.strings.kybDocumentsTitle,
       children: [for (final slot in kyb.documents.slots) _slot(context, slot)],
     );
   }

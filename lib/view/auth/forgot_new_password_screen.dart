@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
-import 'package:zolan/core/copy/auth_forgot_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -12,6 +10,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ForgotNewPasswordScreen extends StatefulWidget {
   const ForgotNewPasswordScreen({super.key});
@@ -41,11 +40,11 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: AuthForgotCopy.newPasswordTitle,
-      subtitle: const Text(AuthForgotCopy.newPasswordSubtitle),
+      title: context.strings.authForgotNewPasswordTitle,
+      subtitle: Text(context.strings.authForgotNewPasswordSubtitle),
       bottom: Obx(
         () => ZlButton(
-          label: Copy.continueLabel,
+          label: context.strings.commonContinueLabel,
           isLoading: _controller.resetState.value == LoadState.loading,
           onPressed: _controller.canReset ? _submit : null,
         ),
@@ -57,9 +56,9 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
             children: [
               Obx(
                 () => ZlPasswordField(
-                  label: AuthForgotCopy.newPasswordLabel,
-                  placeholder: AuthForgotCopy.newPasswordPlaceholder,
-                  error: _controller.showsPasswordTooShort ? AuthForgotCopy.passwordTooShort : null,
+                  label: context.strings.authForgotNewPasswordLabel,
+                  placeholder: context.strings.authForgotNewPasswordPlaceholder,
+                  error: _controller.showsPasswordTooShort ? context.strings.authForgotPasswordTooShort : null,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.newPassword],
                   autofocus: true,
@@ -70,12 +69,12 @@ class _ForgotNewPasswordScreenState extends State<ForgotNewPasswordScreen> {
               const SizedBox(height: ZlSpace.s3),
               Obx(
                 () => ZlPasswordField(
-                  label: AuthForgotCopy.confirmPasswordLabel,
-                  placeholder: AuthForgotCopy.confirmPasswordPlaceholder,
+                  label: context.strings.authForgotConfirmPasswordLabel,
+                  placeholder: context.strings.authForgotConfirmPasswordPlaceholder,
                   focusNode: _confirmFocus,
                   error: _controller.showsMismatchError
-                      ? AuthForgotCopy.passwordMismatch
-                      : forgotFieldText(_controller.resetError.value),
+                      ? context.strings.authForgotPasswordMismatch
+                      : forgotFieldText(context.strings, _controller.resetError.value),
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
                   onChanged: _controller.confirmPasswordChanged,

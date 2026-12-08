@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/services/zl_deferred_press.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -61,10 +60,10 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
   @override
   Widget build(BuildContext context) {
     return PaymentPage(
-      title: PaymentCopy.amountTitle,
+      title: context.strings.paymentAmountTitle,
       bottom: Obx(
         () => ZlButton(
-          label: Copy.continueLabel,
+          label: context.strings.commonContinueLabel,
           isLoading: _payment.isEstimating.value,
           acceptsPressWhileLoading: true,
           onPressed: _payment.canContinueAmount || _isWaitingForEstimate ? _continue : null,
@@ -76,14 +75,16 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
         Obx(() {
           final send = _payment.sendCurrency.value;
           return PaymentAmountCard(
-            label: PaymentCopy.amountTitle,
+            label: context.strings.paymentAmountTitle,
             symbol: send.symbol,
             decimals: send.decimals,
             controller: _amount.controller,
             autofocus: true,
             onChanged: _payment.setAmountText,
-            balance: PaymentCopy.balance(PaymentFormat.withSymbol(send.symbol, _payment.balance.amount, trimmed: true)),
-            error: _payment.isInsufficient ? PaymentCopy.insufficientBalance : _payment.amountError,
+            balance: context.strings.paymentBalance(
+              PaymentFormat.withSymbol(send.symbol, _payment.balance.amount, trimmed: true),
+            ),
+            error: _payment.isInsufficient ? context.strings.paymentInsufficientBalance : _payment.amountError,
             chip: PaymentCurrencyChip(code: send.code, flagAsset: send.flagAsset, onTap: _pickBalance),
           );
         }),
@@ -97,19 +98,19 @@ class _PaymentAmountScreenState extends State<PaymentAmountScreen> with ZlNotice
             children: [
               PaymentInfoRow(
                 isInk: true,
-                label: PaymentCopy.todaysRate,
+                label: context.strings.paymentTodaysRate,
                 value: units == null
-                    ? PaymentCopy.noRate
+                    ? context.strings.paymentNoRate
                     : '${payout.symbol}1 = ${PaymentFormat.withSymbol(send.symbol, units, trimmed: true)}',
               ),
               PaymentInfoRow(
                 isInk: true,
-                label: PaymentCopy.fees,
+                label: context.strings.paymentFees,
                 value: '=${PaymentFormat.withSymbol(send.symbol, _payment.fee.value)}',
               ),
               PaymentInfoRow(
                 isInk: true,
-                label: PaymentCopy.amountWeSend,
+                label: context.strings.paymentAmountWeSend,
                 value: '=${PaymentFormat.withSymbol(send.symbol, amount)}',
               ),
             ],

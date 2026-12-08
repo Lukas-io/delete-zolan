@@ -1,11 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/device_copy.dart';
-import 'package:zolan/core/copy/lock_copy.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 
@@ -13,25 +8,25 @@ void showZlNotice(ZlNotice notice) {
   final detail = notice.detail;
   switch (notice.kind) {
     case ZlNoticeKind.failure:
-      ZlToast.error(detail == null || detail.isEmpty ? Copy.somethingWentWrong : detail);
+      ZlToast.error(detail == null || detail.isEmpty ? ZlL10n.strings.commonSomethingWentWrong : detail);
     case ZlNoticeKind.somethingWentWrong:
-      ZlToast.error(Copy.somethingWentWrong);
+      ZlToast.error(ZlL10n.strings.commonSomethingWentWrong);
     case ZlNoticeKind.passwordChanged:
-      ZlToast.success(AccountCopy.passwordChanged);
+      ZlToast.success(ZlL10n.strings.accountPasswordChanged);
     case ZlNoticeKind.pinChanged:
-      ZlToast.success(AccountCopy.pinChanged);
+      ZlToast.success(ZlL10n.strings.accountPinChanged);
     case ZlNoticeKind.biometricEnableFailed:
-      ZlToast.error(LockCopy.enableFailed);
+      ZlToast.error(ZlL10n.strings.lockEnableFailed);
     case ZlNoticeKind.quoteFailed:
-      ZlToast.error(WalletCopy.quoteFailed);
+      ZlToast.error(ZlL10n.strings.walletQuoteFailed);
     case ZlNoticeKind.stepUpMethodUnavailable:
-      ZlToast.error(StepUpCopy.methodUnavailable);
+      ZlToast.error(ZlL10n.strings.stepUpMethodUnavailable);
     case ZlNoticeKind.deviceRevoked:
-      ZlToast.success(DeviceCopy.revoked);
+      ZlToast.success(ZlL10n.strings.deviceRevoked);
     case ZlNoticeKind.otherDevicesRevoked:
-      ZlToast.success(DeviceCopy.revokedOthers);
+      ZlToast.success(ZlL10n.strings.deviceRevokedOthers);
     case ZlNoticeKind.addressReverification:
-      ZlToast.success(AccountCopy.addressReverification);
+      ZlToast.success(ZlL10n.strings.accountAddressReverification);
   }
 }
 

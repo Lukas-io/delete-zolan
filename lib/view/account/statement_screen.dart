@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zolan/controller/account/statement_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/security/zl_temp_files.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -79,21 +79,21 @@ class _StatementScreenState extends State<StatementScreen> with ZlNoticeListener
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.statementOfAccount),
+      appBar: ZlAppBar(title: context.strings.accountStatementOfAccount),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         children: [
           ZlTextField(
-            label: AccountCopy.startDate,
-            placeholder: AccountCopy.datePlaceholder,
+            label: context.strings.accountStartDate,
+            placeholder: context.strings.accountDatePlaceholder,
             controller: _startField,
             leading: _calendar(context),
             onTap: _pickStart,
           ),
           const SizedBox(height: ZlSpace.field),
           ZlTextField(
-            label: AccountCopy.endDate,
-            placeholder: AccountCopy.datePlaceholder,
+            label: context.strings.accountEndDate,
+            placeholder: context.strings.accountDatePlaceholder,
             controller: _endField,
             leading: _calendar(context),
             onTap: _pickEnd,
@@ -102,7 +102,7 @@ class _StatementScreenState extends State<StatementScreen> with ZlNoticeListener
       ),
       bottom: Obx(
         () => ZlButton(
-          label: AccountCopy.downloadStatement,
+          label: context.strings.accountDownloadStatement,
           isLoading: _statement.isDownloading.value,
           onPressed: _statement.hasRange ? _download : null,
         ),

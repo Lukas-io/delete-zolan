@@ -1,4 +1,4 @@
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/permissions_repository.dart';
 
 import 'dart:async';
@@ -55,7 +55,7 @@ class MockPermissionsRepository implements PermissionsRepository {
   Future<MoneyPermissions> load() async {
     await MockLatency.wait();
     if (MockSwitches.permissionsUnavailable.value) {
-      throw const ZlApiException(MockCopy.permissionsUnavailable, code: ZlErrorCode.offline);
+      throw const ZlApiException(MockMessages.permissionsUnavailable, code: ZlErrorCode.offline);
     }
     return MoneyPermissions(
       actions: {for (final action in GuardedAction.values) action: _permissionOf(action)},

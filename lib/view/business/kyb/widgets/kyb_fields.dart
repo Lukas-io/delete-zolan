@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/widgets/zl_phone_field.dart';
 import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/model/common/zl_country.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class KybTextField extends StatefulWidget {
   const KybTextField({
@@ -109,7 +109,7 @@ class _KybPhoneFieldState extends State<KybPhoneField> {
   Future<void> _pickDial() async {
     final picked = await showZlCountrySheet(
       context,
-      title: AuthSignupCopy.dialSheetTitle,
+      title: context.strings.authSignupDialSheetTitle,
       selected: _country,
       showsDial: true,
     );

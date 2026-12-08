@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/team_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -16,7 +16,7 @@ Future<TeamMemberAction?> showTeamMemberSheet(
 }) {
   return showZlSheet<TeamMemberAction>(
     context,
-    title: TeamCopy.detailTitle,
+    title: context.strings.teamDetailTitle,
     builder: (sheetContext) =>
         _TeamMemberSheetBody(member: member, role: role, onAction: (action) => Navigator.of(sheetContext).pop(action)),
   );
@@ -48,28 +48,31 @@ class _TeamMemberSheetBody extends StatelessWidget {
           style: context.type.body.copyWith(color: c.inkSubtle),
         ),
         const SizedBox(height: ZlSpace.s6),
-        _DetailLine(label: TeamCopy.email, value: member.email),
+        _DetailLine(label: context.strings.teamEmail, value: member.email),
         // TODO(design): N67 the frame shows Unblock as the status value
-        _DetailLine(label: TeamCopy.status, value: member.isBlocked ? TeamCopy.statusBlocked : TeamCopy.statusActive),
+        _DetailLine(
+          label: context.strings.teamStatus,
+          value: member.isBlocked ? context.strings.teamStatusBlocked : context.strings.teamStatusActive,
+        ),
         const SizedBox(height: ZlSpace.s6),
         Row(
           children: [
             Expanded(
               child: member.isBlocked
                   ? ZlButton(
-                      label: TeamCopy.unblock,
+                      label: context.strings.teamUnblock,
                       variant: ZlButtonVariant.secondary,
                       onPressed: () => onAction(TeamMemberAction.unblock),
                     )
                   : ZlButton(
-                      label: TeamCopy.block,
+                      label: context.strings.teamBlock,
                       variant: ZlButtonVariant.destructive,
                       onPressed: () => onAction(TeamMemberAction.block),
                     ),
             ),
             const SizedBox(width: ZlSpace.s3),
             Expanded(
-              child: ZlButton(label: TeamCopy.edit, onPressed: () => onAction(TeamMemberAction.edit)),
+              child: ZlButton(label: context.strings.teamEdit, onPressed: () => onAction(TeamMemberAction.edit)),
             ),
           ],
         ),

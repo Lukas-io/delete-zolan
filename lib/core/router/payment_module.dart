@@ -9,7 +9,6 @@ import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/controller/payment/payment_recipients_controller.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/payee_repository.dart';
 import 'package:zolan/core/data/payment_catalog_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
@@ -31,6 +30,7 @@ import 'package:zolan/view/payment/recipient_details_screen.dart';
 import 'package:zolan/view/payment/recipient_screen.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class PaymentModule implements ZolanModule {
   const PaymentModule();
@@ -68,7 +68,7 @@ class PaymentModule implements ZolanModule {
 
   static Future<void> _resumePending(ZlMoneyIntent intent) async {
     final record = await intent.resumePending();
-    if (record != null) ZlToast.success(StepUpCopy.resumedApproved);
+    if (record != null) ZlToast.success(ZlL10n.strings.stepUpResumedApproved);
   }
 
   @override

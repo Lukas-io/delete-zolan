@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_authenticator_code_entry.dart';
-import 'package:zolan/core/copy/two_factor_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
@@ -51,11 +51,11 @@ class _AuthenticatorCodeViewState extends State<AuthenticatorCodeView> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: TwoFactorCopy.codeTitle,
-      subtitle: const Text(TwoFactorCopy.codeBody),
+      title: context.strings.twoFactorCodeTitle,
+      subtitle: Text(context.strings.twoFactorCodeBody),
       bottom: Obx(
         () => ZlButton(
-          label: TwoFactorCopy.continueLabel,
+          label: context.strings.twoFactorContinueLabel,
           isLoading: _entry.isVerifying.value,
           onPressed: _code.text.length == _codeLength ? _verify : null,
         ),

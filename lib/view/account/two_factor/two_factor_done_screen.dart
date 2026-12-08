@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/two_factor_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 
@@ -17,9 +17,9 @@ class TwoFactorDoneScreen extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: ZlResultScreen(
-        title: TwoFactorCopy.enabledTitle,
-        body: TwoFactorCopy.enabledBody,
-        primaryLabel: TwoFactorCopy.done,
+        title: context.strings.twoFactorEnabledTitle,
+        body: context.strings.twoFactorEnabledBody,
+        primaryLabel: context.strings.twoFactorDone,
         onPrimary: () async => _done(context),
         art: Image.asset(_artAsset, width: 194, height: 194),
       ),

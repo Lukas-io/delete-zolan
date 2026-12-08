@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_press_scale.dart';
@@ -56,7 +56,7 @@ class ZlKeypad extends StatelessWidget {
               Expanded(
                 child: ZlKeypadKey(
                   icon: ZlIcons.eraser,
-                  semanticLabel: Copy.backspace,
+                  semanticLabel: context.strings.commonBackspace,
                   onTap: () {
                     ZlHaptics.selectionChanged();
                     onDelete();

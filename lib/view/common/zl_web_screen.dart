@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:zolan/core/config/zl_links.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/services/zl_external_links.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -127,7 +127,8 @@ class _ZlWebScreenState extends State<ZlWebScreen> {
                 child: const ZlContentSpinner(),
               ),
             ),
-            if (_status == _WebStatus.failed) ZlStateCard(body: Copy.pageLoadFailedBody, onAction: _retry),
+            if (_status == _WebStatus.failed)
+              ZlStateCard(body: context.strings.commonPageLoadFailedBody, onAction: _retry),
           ],
         ),
       ),

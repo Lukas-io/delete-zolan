@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/business_account_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
@@ -35,7 +35,7 @@ class _EditIndustryScreenState extends State<EditIndustryScreen> with ZlNoticeLi
   Future<void> _pick() {
     return pickKybOption(
       context,
-      title: AccountCopy.industry,
+      title: context.strings.accountIndustry,
       options: _industries,
       selectedId: _selectedId.value,
       isSearchable: true,
@@ -55,10 +55,10 @@ class _EditIndustryScreenState extends State<EditIndustryScreen> with ZlNoticeLi
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.changeIndustryTitle),
+      appBar: ZlAppBar(title: context.strings.accountChangeIndustryTitle),
       bottom: Obx(
         () => ZlButton(
-          label: AccountCopy.save,
+          label: context.strings.accountSave,
           isLoading: _isSaving.value,
           onPressed: _selectedId.value == null ? null : _save,
         ),
@@ -69,8 +69,8 @@ class _EditIndustryScreenState extends State<EditIndustryScreen> with ZlNoticeLi
           alignment: Alignment.topCenter,
           child: Obx(
             () => ZlSelectField(
-              label: AccountCopy.industry,
-              placeholder: AccountCopy.selectPlaceholder,
+              label: context.strings.accountIndustry,
+              placeholder: context.strings.accountSelectPlaceholder,
               value: _selectedId.value == null ? null : BusinessOptions.labelOf(_industries, _selectedId.value),
               onTap: _pick,
             ),

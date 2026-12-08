@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
-import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/services/zl_support.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -19,6 +18,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/core/format/home_format.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class TransactionDetailScreen extends StatefulWidget {
   const TransactionDetailScreen({super.key, required this.transactionId});
@@ -39,7 +39,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       final record = _detail.record.value;
       final isReady = state == LoadState.loaded && record != null && record.id == widget.transactionId;
       return ZlScaffold(
-        appBar: const ZlAppBar(title: TransactionsCopy.summary),
+        appBar: ZlAppBar(title: context.strings.transactionsSummary),
         bottom: isReady ? _actions(record) : null,
         body: ZlHandoff(
           value: isReady ? LoadState.loaded : state,
@@ -59,12 +59,14 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Builder(
-          builder: (buttonContext) =>
-              ZlButton(label: TransactionsCopy.downloadReceipt, onPressed: () => shareReceipt(buttonContext, record)),
+          builder: (buttonContext) => ZlButton(
+            label: context.strings.transactionsDownloadReceipt,
+            onPressed: () => shareReceipt(context, buttonContext, record),
+          ),
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: TransactionsCopy.reportTransaction,
+          label: context.strings.transactionsReportTransaction,
           variant: ZlButtonVariant.destructive,
           onPressed: ZlSupport.open,
         ),
@@ -79,13 +81,13 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     final note = record.note;
     // TODO(design): N4 transaction detail fields and pending, failed and reversed variants
     final rows = <(String, String)>[
-      (TransactionsCopy.recipient, record.counterparty),
-      if (rate.isNotEmpty) (TransactionsCopy.exchangeRate, rate),
-      (TransactionsCopy.transactionType, HomeFormat.typeLabel(record)),
-      (TransactionsCopy.status, TransactionsCopy.statusLabel(record.status)),
-      (TransactionsCopy.dateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
-      (TransactionsCopy.reference, record.reference),
-      if (note != null) (TransactionsCopy.description, note),
+      (context.strings.transactionsRecipient, record.counterparty),
+      if (rate.isNotEmpty) (context.strings.transactionsExchangeRate, rate),
+      (context.strings.transactionsTransactionType, HomeFormat.typeLabel(record)),
+      (context.strings.transactionsStatus, context.strings.transactionsStatusLabel(record.status.name)),
+      (context.strings.transactionsDateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
+      (context.strings.transactionsReference, record.reference),
+      if (note != null) (context.strings.transactionsDescription, note),
     ];
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),

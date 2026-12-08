@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
@@ -11,6 +9,7 @@ import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/payment/widgets/payment_failure_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class PaymentPinScreen extends StatefulWidget {
   const PaymentPinScreen({super.key});
@@ -40,7 +39,7 @@ class _PaymentPinScreenState extends State<PaymentPinScreen> {
       case PaymentStatus.wrongPin:
       case PaymentStatus.stepUpRequired:
         setState(() {
-          _error = paymentFailureText(result);
+          _error = paymentFailureText(context, result);
           _errorSignal++;
         });
         _pad.currentState?.clear();
@@ -57,8 +56,8 @@ class _PaymentPinScreenState extends State<PaymentPinScreen> {
     return Obx(
       () => ZlPinScaffold(
         key: _pad,
-        title: PaymentCopy.pinTitle,
-        subtitle: _payment.isSubmitting.value ? StepUpCopy.processingSubtitle : null,
+        title: context.strings.paymentPinTitle,
+        subtitle: _payment.isSubmitting.value ? context.strings.stepUpProcessingSubtitle : null,
         error: _error,
         errorSignal: _errorSignal,
         isLoading: _payment.isSubmitting.value,

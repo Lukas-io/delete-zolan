@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:zolan/core/services/zl_stale_guard.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class ZlAccountNameLookup {
   static const Duration typingPause = Duration(milliseconds: 350);
@@ -38,7 +38,7 @@ class ZlAccountNameLookup {
       error.value = failure.message;
     } on Object {
       if (_guard.isStale(ticket)) return;
-      error.value = Copy.somethingWentWrong;
+      error.value = ZlL10n.strings.commonSomethingWentWrong;
     }
     isResolving.value = false;
   }

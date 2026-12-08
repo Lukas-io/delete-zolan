@@ -1,5 +1,7 @@
+import 'package:zolan/core/data/zl_api_exception.dart';
+
 // TODO(api): mock only messages, the server sends its own
-abstract final class MockCopy {
+abstract final class MockMessages {
   static const String previewFirstPayment = 'This is your first payment to this recipient.';
   static const String previewNewDevice = 'Transfers from a new device may be held for review.';
   static const String transferFailed = 'The transfer could not be completed.';
@@ -73,4 +75,50 @@ abstract final class MockCopy {
   static String ownershipRange(num min, num max) => 'Ownership must be between $min and $max percent.';
 
   static String pinLength(int length) => 'Your PIN must be $length digits.';
+
+  static const String stepUpStepUpAgain = 'Enter your PIN again to confirm this transfer.';
+  static const String stepUpPinIncorrect = 'Your PIN is incorrect. Try again.';
+  static const String securityAddressMismatch =
+      'This address does not match its network, so it is hidden. Contact support.';
+  static const String accountReasonNoLongerNeeded = 'I no longer need this account.';
+  static const String accountReasonSwitching = "I'm switching to another service.";
+  static const String accountReasonMistake = 'I created this account by mistake.';
+  static const String accountReasonNotSatisfied = "I'm not satisfied with the service.";
+  static const String accountReasonTrouble = "I'm having trouble using the app.";
+  static const String accountReasonOthers = 'Others';
+  static const String paymentSafetyCnyWalletInvalid = 'Check this ID. It does not look right.';
+  static const String paymentSafetyNubanInvalid = 'An account number is exactly 10 digits.';
+  static const String paymentSafetyCnyAccountInvalid = 'A bank account number is 12 to 19 digits.';
+  static const String paymentIndividual = 'Individual';
+  static const String paymentCorporate = 'Corporate';
+  static const String paymentSavings = 'Savings';
+  static const String paymentChecking = 'Checking';
+  static const String paymentCurrent = 'Current';
+  static const String paymentAch = 'ACH';
+  static const String paymentWireTransfer = 'Wire transfer';
+  static const String withdrawAccountExists = 'This bank account is already saved.';
+  static const String deviceCannotRemoveCurrent = 'You cannot remove the device you are using.';
+  static const String deviceNotFound = 'This device is no longer on your account.';
+  static const String devicePinLocked = 'Too many incorrect PIN attempts. Try again later.';
+  static const String devicePinIncorrect = 'Your PIN is incorrect.';
+  static const String debugMaintenanceMessage = 'Zolan is down for maintenance. Try again shortly.';
+  static const String debugUpgradeRequired = 'Update the app to continue.';
+  static const String sessionPinIncorrect = 'Your PIN is incorrect.';
+  static const String sessionBusinessDetailsIncomplete = 'Complete your business details to continue.';
+  static const String sessionPinLocked =
+      'Too many incorrect PIN attempts. You were signed out to protect your account.';
+
+  static const String debugSessionExpired = 'Your session has expired. Log in again.';
+  static const String debugSessionRevoked = 'You were signed out because your account was used on another device.';
+  static const String debugAccountSuspended = 'Your account is suspended. Contact support.';
+  static const String debugSomethingWentWrong = 'Something went wrong';
+
+  static String errorMessageFor(ZlErrorCode code) => switch (code) {
+    ZlErrorCode.sessionExpired => debugSessionExpired,
+    ZlErrorCode.sessionRevoked => debugSessionRevoked,
+    ZlErrorCode.accountSuspended => debugAccountSuspended,
+    ZlErrorCode.maintenance => debugMaintenanceMessage,
+    ZlErrorCode.upgradeRequired => debugUpgradeRequired,
+    _ => debugSomethingWentWrong,
+  };
 }

@@ -1,6 +1,5 @@
-import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_kyc_forms.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
@@ -14,6 +13,7 @@ import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/model/account/kyc_flags.dart';
 import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/core/data/mock_kyc_text.dart';
 
 // TODO(api): GAPS S18 and S19 levels 2 and 3 and the review result have no endpoints, level 1 follows GAPS F7
 class MockKyc {
@@ -58,11 +58,11 @@ class MockKyc {
   Future<KycState> submit(KycLevelKind kind, KycAnswers answers) async {
     await MockLatency.wait(MockCall.action);
     if (MockSwitches.kycSubmitFails.value) {
-      throw const ZlApiException(MockCopy.kycSubmitFailed, statusCode: 500);
+      throw const ZlApiException(MockMessages.kycSubmitFailed, statusCode: 500);
     }
     final level = state().levels.firstWhere((candidate) => candidate.kind == kind);
     if (!level.canStart) {
-      throw const ZlApiException(MockCopy.kycLevelUnavailable, code: ZlErrorCode.validation, statusCode: 409);
+      throw const ZlApiException(MockMessages.kycLevelUnavailable, code: ZlErrorCode.validation, statusCode: 409);
     }
     _validate(kind, answers);
     _store.kycLevels[kind] = KycLevel(kind: kind, status: KycLevelStatus.inReview);
@@ -86,14 +86,14 @@ class MockKyc {
     for (final page in form(kind).pages.where((page) => answers.isMet(page.shownWhen))) {
       for (final field in page.fields.where((field) => answers.isMet(field.shownWhen))) {
         if (!field.isAnswered(answers)) {
-          throw const ZlApiException(MockCopy.kycIncomplete, code: ZlErrorCode.validation, statusCode: 400);
+          throw const ZlApiException(MockMessages.kycIncomplete, code: ZlErrorCode.validation, statusCode: 400);
         }
       }
     }
-    final isNin = answers.textOf(MockKycForms.documentTypeId) == KycCopy.documentNin;
+    final isNin = answers.textOf(MockKycForms.documentTypeId) == MockKycText.kycDocumentNin;
     final number = answers.textOf(MockKycForms.documentNumberId) ?? '';
     if (isNin && !RegExp('^\\d{$ninLength}\$').hasMatch(number)) {
-      throw const ZlApiException(MockCopy.kycNinInvalid, code: ZlErrorCode.validation, statusCode: 400);
+      throw const ZlApiException(MockMessages.kycNinInvalid, code: ZlErrorCode.validation, statusCode: 400);
     }
   }
 
@@ -103,11 +103,11 @@ class MockKyc {
     _store.kycLevels[kind] = KycLevel(
       kind: kind,
       status: isRejected ? KycLevelStatus.rejected : KycLevelStatus.approved,
-      rejectionReason: isRejected ? MockCopy.kycRejectionReason : null,
+      rejectionReason: isRejected ? MockMessages.kycRejectionReason : null,
     );
     _syncUser();
     if (!isRejected) {
-      _ledger.addNotification(title: KycCopy.levelApprovedNotification, kind: NotificationKind.verified);
+      _ledger.addNotification(title: MockKycText.kycLevelApprovedNotification, kind: NotificationKind.verified);
     }
   }
 

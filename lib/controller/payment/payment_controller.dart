@@ -4,7 +4,6 @@ import 'package:zolan/core/services/zl_stale_guard.dart';
 import 'package:zolan/controller/payment/payment_recipients_controller.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_preview_check.dart';
@@ -21,6 +20,7 @@ import 'package:zolan/model/payment/payment_result.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class PaymentController extends GetxController with ZlNotices, ZlFormErrors {
   PaymentController(this._service, this._recipients, this._form, this._wallets);
@@ -128,7 +128,7 @@ class PaymentController extends GetxController with ZlNotices, ZlFormErrors {
     record.value = result.record;
     isProcessing.value = result.isPending;
     failure.value = result.failure == null ? null : result;
-    if (result.isApproved && !result.isRecipientSaved) ZlToast.error(PaymentCopy.recipientNotSaved);
+    if (result.isApproved && !result.isRecipientSaved) ZlToast.error(ZlL10n.strings.paymentRecipientNotSaved);
     return result;
   }
 

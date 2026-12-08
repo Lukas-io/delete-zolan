@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/security/zl_integrity_policy.dart';
 import 'package:zolan/view/debug/widgets/debug_rows.dart';
 
@@ -12,21 +12,21 @@ class DebugDeviceSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DebugSectionHeader(DebugCopy.sectionDevice),
+        DebugSectionHeader(context.strings.debugSectionDevice),
         DebugChoiceRow<MockDeviceIntegrity>(
-          title: DebugCopy.deviceIntegrity,
+          title: context.strings.debugDeviceIntegrity,
           values: MockDeviceIntegrity.values,
           selected: MockSwitches.deviceIntegrity,
-          labelOf: DebugCopy.label,
+          labelOf: (value) => context.strings.debugLabel(value.name),
         ),
-        DebugToggleRow(title: DebugCopy.isNewDevice, value: MockSwitches.isNewDevice),
+        DebugToggleRow(title: context.strings.debugIsNewDevice, value: MockSwitches.isNewDevice),
         DebugChoiceRow<MockBiometrics>(
-          title: DebugCopy.biometrics,
+          title: context.strings.debugBiometrics,
           values: MockBiometrics.values,
           selected: MockSwitches.biometrics,
-          labelOf: DebugCopy.label,
+          labelOf: (value) => context.strings.debugLabel(value.name),
         ),
-        DebugInfoRow(title: DebugCopy.integrityResponse, value: ZlIntegrityPolicy.selected.name),
+        DebugInfoRow(title: context.strings.debugIntegrityResponse, value: ZlIntegrityPolicy.selected.name),
       ],
     );
   }

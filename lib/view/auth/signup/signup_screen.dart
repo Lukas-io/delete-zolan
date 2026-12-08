@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/motion/zl_step_pager.dart';
@@ -27,6 +26,7 @@ import 'package:zolan/view/auth/signup/signup_password_step.dart';
 import 'package:zolan/view/auth/signup/signup_pin_confirm_step.dart';
 import 'package:zolan/view/auth/signup/signup_pin_step.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -133,7 +133,7 @@ class _SignupScreenState extends State<SignupScreen> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s4, ZlSpace.s4, ZlInsets.actionBottom(context)),
           child: ZlButton(
-            label: Copy.continueLabel,
+            label: context.strings.commonContinueLabel,
             isLoading: _controller.isContinueLoading(step),
             onPressed: _controller.canContinue(step) ? () => _actions.run(step) : null,
           ),

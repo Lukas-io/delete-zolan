@@ -1,4 +1,4 @@
-import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 enum PasswordRule {
   minLength,
@@ -9,21 +9,21 @@ enum PasswordRule {
   symbol;
 
   String get label => switch (this) {
-    PasswordRule.minLength => AuthSignupCopy.ruleMinLength,
-    PasswordRule.uppercase => AuthSignupCopy.ruleUppercase,
-    PasswordRule.lowercase => AuthSignupCopy.ruleLowercase,
-    PasswordRule.letter => AuthSignupCopy.ruleLetter,
-    PasswordRule.number => AuthSignupCopy.ruleNumber,
-    PasswordRule.symbol => AuthSignupCopy.ruleSymbol,
+    PasswordRule.minLength => ZlL10n.strings.authSignupRuleMinLength,
+    PasswordRule.uppercase => ZlL10n.strings.authSignupRuleUppercase,
+    PasswordRule.lowercase => ZlL10n.strings.authSignupRuleLowercase,
+    PasswordRule.letter => ZlL10n.strings.authSignupRuleLetter,
+    PasswordRule.number => ZlL10n.strings.authSignupRuleNumber,
+    PasswordRule.symbol => ZlL10n.strings.authSignupRuleSymbol,
   };
 
   String get sentence => switch (this) {
-    PasswordRule.minLength => AuthSignupCopy.ruleMinLength,
-    PasswordRule.uppercase => AuthSignupCopy.sentenceUppercase,
-    PasswordRule.lowercase => AuthSignupCopy.sentenceLowercase,
-    PasswordRule.letter => AuthSignupCopy.sentenceLetter,
-    PasswordRule.number => AuthSignupCopy.sentenceNumber,
-    PasswordRule.symbol => AuthSignupCopy.sentenceSymbol,
+    PasswordRule.minLength => ZlL10n.strings.authSignupRuleMinLength,
+    PasswordRule.uppercase => ZlL10n.strings.authSignupSentenceUppercase,
+    PasswordRule.lowercase => ZlL10n.strings.authSignupSentenceLowercase,
+    PasswordRule.letter => ZlL10n.strings.authSignupSentenceLetter,
+    PasswordRule.number => ZlL10n.strings.authSignupSentenceNumber,
+    PasswordRule.symbol => ZlL10n.strings.authSignupSentenceSymbol,
   };
 }
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/team_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
@@ -35,7 +35,7 @@ class TeamRolePicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ZlFieldLabel(TeamCopy.role),
+        ZlFieldLabel(context.strings.teamRole),
         const SizedBox(height: ZlSpace.s2),
         Wrap(
           spacing: ZlSpace.s2,

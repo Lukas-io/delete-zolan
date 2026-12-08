@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/log/zl_log.dart';
 import 'package:zolan/core/security/zl_secure_window.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -10,6 +9,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_frosted_surface.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ZlCaptureShield extends StatefulWidget {
   const ZlCaptureShield({super.key, required this.child, this.debugLabel = 'screen'});
@@ -80,7 +80,7 @@ class _ZlCaptureShieldState extends State<ZlCaptureShield> with WidgetsBindingOb
   }
 
   void _noticeScreenshot() {
-    if (_isHeld) ZlToast.error(SecurityCopy.screenshotNotice);
+    if (_isHeld) ZlToast.error(context.strings.securityScreenshotNotice);
   }
 
   @override
@@ -118,10 +118,10 @@ class _CaptureCover extends StatelessWidget {
               children: [
                 ZlIcon(ZlIcons.lock, color: c.inkMuted),
                 const SizedBox(height: ZlSpace.s3),
-                Text(SecurityCopy.captureTitle, textAlign: TextAlign.center, style: context.type.h6),
+                Text(context.strings.securityCaptureTitle, textAlign: TextAlign.center, style: context.type.h6),
                 const SizedBox(height: ZlSpace.s1),
                 Text(
-                  SecurityCopy.captureBody,
+                  context.strings.securityCaptureBody,
                   textAlign: TextAlign.center,
                   style: context.type.body.copyWith(color: c.inkMuted),
                 ),

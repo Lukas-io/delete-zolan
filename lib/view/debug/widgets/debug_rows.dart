@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
@@ -131,16 +131,16 @@ class DebugDenialRow extends StatelessWidget {
     return Obx(() {
       final selected = MockSwitches.deniedActions.value[action];
       return _DebugChipGroup(
-        title: '${DebugCopy.deniedActions}: ${DebugCopy.label(action)}',
+        title: '${context.strings.debugDeniedActions}: ${context.strings.debugLabel(action.name)}',
         chips: [
           ZlChip(
-            label: DebugCopy.allowed,
+            label: context.strings.debugAllowed,
             style: selected == null ? ZlChipStyle.selected : ZlChipStyle.outlined,
             onTap: () => MockSwitches.setDenial(action, null),
           ),
           for (final reason in MockDenialReason.values)
             ZlChip(
-              label: DebugCopy.label(reason),
+              label: context.strings.debugLabel(reason.name),
               style: reason == selected ? ZlChipStyle.selected : ZlChipStyle.outlined,
               onTap: () => MockSwitches.setDenial(action, reason),
             ),

@@ -1,61 +1,57 @@
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/auth_forgot_copy.dart';
-import 'package:zolan/core/copy/auth_login_copy.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/l10n/zl_strings.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
 
-String? signupFieldText(ZlFieldFailure? failure) {
+String? signupFieldText(ZlStrings strings, ZlFieldFailure? failure) {
   if (failure == null) return null;
   return switch (failure.issue) {
-    ZlFieldIssue.emailInvalid => AuthSignupCopy.emailInvalid,
-    ZlFieldIssue.emailTaken => AuthSignupCopy.emailTaken,
-    ZlFieldIssue.phoneInvalid => AuthSignupCopy.phoneInvalid,
-    ZlFieldIssue.passwordMismatch => AuthSignupCopy.passwordMismatch,
-    ZlFieldIssue.otpInvalid => AuthSignupCopy.invalidCode,
-    ZlFieldIssue.pinMismatch => AuthSignupCopy.pinMismatch,
+    ZlFieldIssue.emailInvalid => strings.authSignupEmailInvalid,
+    ZlFieldIssue.emailTaken => strings.authSignupEmailTaken,
+    ZlFieldIssue.phoneInvalid => strings.authSignupPhoneInvalid,
+    ZlFieldIssue.passwordMismatch => strings.authSignupPasswordMismatch,
+    ZlFieldIssue.otpInvalid => strings.authSignupInvalidCode,
+    ZlFieldIssue.pinMismatch => strings.authSignupPinMismatch,
     ZlFieldIssue.server => failure.detail,
-    _ => Copy.somethingWentWrong,
+    _ => strings.commonSomethingWentWrong,
   };
 }
 
-String? forgotFieldText(ZlFieldFailure? failure) {
+String? forgotFieldText(ZlStrings strings, ZlFieldFailure? failure) {
   if (failure == null) return null;
   return switch (failure.issue) {
-    ZlFieldIssue.emailInvalid => AuthForgotCopy.emailInvalid,
-    ZlFieldIssue.otpIncorrect => AuthForgotCopy.otpIncorrect,
-    ZlFieldIssue.passwordTooShort => AuthForgotCopy.passwordTooShort,
-    ZlFieldIssue.passwordMismatch => AuthForgotCopy.passwordMismatch,
+    ZlFieldIssue.emailInvalid => strings.authForgotEmailInvalid,
+    ZlFieldIssue.otpIncorrect => strings.authForgotOtpIncorrect,
+    ZlFieldIssue.passwordTooShort => strings.authForgotPasswordTooShort,
+    ZlFieldIssue.passwordMismatch => strings.authForgotPasswordMismatch,
     ZlFieldIssue.server => failure.detail,
-    _ => Copy.somethingWentWrong,
+    _ => strings.commonSomethingWentWrong,
   };
 }
 
-String? loginFieldText(ZlFieldFailure? failure) {
+String? loginFieldText(ZlStrings strings, ZlFieldFailure? failure) {
   if (failure == null) return null;
   return switch (failure.issue) {
-    ZlFieldIssue.pinIncorrect => AuthLoginCopy.pinIncorrect,
+    ZlFieldIssue.pinIncorrect => strings.authLoginPinIncorrect,
     ZlFieldIssue.server => failure.detail,
-    _ => Copy.somethingWentWrong,
+    _ => strings.commonSomethingWentWrong,
   };
 }
 
-String? moneyFieldText(ZlFieldFailure? failure) {
+String? moneyFieldText(ZlStrings strings, ZlFieldFailure? failure) {
   if (failure == null) return null;
   return switch (failure.issue) {
     ZlFieldIssue.server => failure.detail,
-    _ => Copy.somethingWentWrong,
+    _ => strings.commonSomethingWentWrong,
   };
 }
 
-String? accountFieldText(ZlFieldFailure? failure) {
+String? accountFieldText(ZlStrings strings, ZlFieldFailure? failure) {
   if (failure == null) return null;
   return switch (failure.issue) {
-    ZlFieldIssue.passwordTooShort => AccountCopy.passwordTooShort,
-    ZlFieldIssue.passwordMismatch => AccountCopy.passwordMismatch,
-    ZlFieldIssue.pinIncorrect => AccountCopy.pinIncorrect,
-    ZlFieldIssue.pinMismatch => AccountCopy.pinMismatch,
+    ZlFieldIssue.passwordTooShort => strings.accountPasswordTooShort,
+    ZlFieldIssue.passwordMismatch => strings.accountPasswordMismatch,
+    ZlFieldIssue.pinIncorrect => strings.accountPinIncorrect,
+    ZlFieldIssue.pinMismatch => strings.accountPinMismatch,
     ZlFieldIssue.server => failure.detail,
-    _ => Copy.somethingWentWrong,
+    _ => strings.commonSomethingWentWrong,
   };
 }

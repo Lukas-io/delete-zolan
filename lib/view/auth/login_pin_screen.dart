@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/lock_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/security/zl_app_lock.dart';
@@ -14,6 +13,7 @@ import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class LoginPinScreen extends StatefulWidget {
   const LoginPinScreen({super.key, this.isOverlay = false});
@@ -66,7 +66,7 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
 
   String get _firstName {
     final name = _session.user.value?.firstName.trim() ?? '';
-    return name.isEmpty ? AuthLoginCopy.fallbackName : name;
+    return name.isEmpty ? context.strings.authLoginFallbackName : name;
   }
 
   Widget _biometricKey() {
@@ -82,23 +82,27 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
   Widget build(BuildContext context) {
     return Obx(
       () => ZlPinScaffold(
-        title: AuthLoginCopy.welcomeBack(_firstName),
-        subtitle: AuthLoginCopy.pinSubtitle,
+        title: context.strings.authLoginWelcomeBack(_firstName),
+        subtitle: context.strings.authLoginPinSubtitle,
         isCentered: true,
         keepsPinOnError: true,
         showsBack: false,
-        error: loginFieldText(_controller.pinError.value),
+        error: loginFieldText(context.strings, _controller.pinError.value),
         errorSignal: _controller.pinErrorCount.value,
         isLoading: _controller.isVerifyingPin,
         onCompleted: _verify,
         onChanged: _controller.clearPinError,
         // TODO(design): N15 the passcode screen draws a support chat icon top right, signed out users cannot reach support yet
         accessory: ZlTextLink(
-          label: AuthLoginCopy.pinForgotPassword,
+          label: context.strings.authLoginPinForgotPassword,
           onTap: () => context.push(AuthRoutes.forgotEmail),
         ),
         keypadLeading: _controller.canUseBiometrics.value ? _biometricKey() : null,
-        footer: ZlLinkText(text: AuthLoginCopy.notYourAccount, link: AuthLoginCopy.logOut, onTap: _logout),
+        footer: ZlLinkText(
+          text: context.strings.authLoginNotYourAccount,
+          link: context.strings.authLoginLogOut,
+          onTap: _logout,
+        ),
       ),
     );
   }

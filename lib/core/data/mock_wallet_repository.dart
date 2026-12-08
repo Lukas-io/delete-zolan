@@ -4,12 +4,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:zolan/core/copy/step_up_copy.dart';
-import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/data/mock_account_details_builder.dart';
 import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_wallet_journal.dart';
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_crypto_networks.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
@@ -36,6 +34,8 @@ import 'package:zolan/model/wallet/deposit_info.dart';
 import 'package:zolan/model/wallet/quote.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/withdraw_terms.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 
 class MockWalletRepository implements WalletRepository {
   MockWalletRepository(this._ledger, this._accounts, this._verifyPin, {ZlSecureStore? store})
@@ -177,7 +177,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: TransactionsCopy.titleOf(record),
+      title: ZlL10n.strings.transactionTitle(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -197,10 +197,10 @@ class MockWalletRepository implements WalletRepository {
   Future<PaymentPreview> preview({required PaymentRecipient recipient, required Money amount}) async {
     await MockLatency.wait();
     if (!amount.isPositive) {
-      throw const ZlApiException(MockCopy.amountInvalid);
+      throw const ZlApiException(MockMessages.amountInvalid);
     }
     if (recipient.name.trim().isEmpty) {
-      throw const ZlApiException(MockCopy.chooseRecipient);
+      throw const ZlApiException(MockMessages.chooseRecipient);
     }
     _requireChannelEnabled(recipient.channel);
     final payee = MockPayeeRepository.evaluate(
@@ -227,9 +227,9 @@ class MockWalletRepository implements WalletRepository {
       proofMethods: const {ZlStepUp.pinMethod},
       notices: [
         if (!_ledger.hasPaid(payee.name))
-          const ServerNotice(kind: ServerNoticeKind.firstPayment, message: MockCopy.previewFirstPayment),
+          const ServerNotice(kind: ServerNoticeKind.firstPayment, message: MockMessages.previewFirstPayment),
         if (MockSwitches.isNewDevice.value)
-          const ServerNotice(kind: ServerNoticeKind.newDeviceCoolingOff, message: MockCopy.previewNewDevice),
+          const ServerNotice(kind: ServerNoticeKind.newDeviceCoolingOff, message: MockMessages.previewNewDevice),
       ],
     );
     _previews[preview.id] = MockStoredPreview(preview, recipient);
@@ -292,11 +292,11 @@ class MockWalletRepository implements WalletRepository {
 
   ConversionQuote _quote({required Money amount, required Currency to}) {
     if (!amount.isPositive) {
-      throw const ZlApiException(MockCopy.amountInvalid);
+      throw const ZlApiException(MockMessages.amountInvalid);
     }
     final from = amount.currency;
     if (from == to) {
-      throw const ZlApiException(MockCopy.sameCurrency);
+      throw const ZlApiException(MockMessages.sameCurrency);
     }
     // TODO(api): the server converts NGN and CNY only, every other pair answers 400 Unsupported currency pair
     final rate = MockRates.between(from, to);
@@ -335,7 +335,7 @@ class MockWalletRepository implements WalletRepository {
     final known = _journal[key];
     if (known != null) {
       if (known.requestHash != requestHash) {
-        throw const ZlApiException(MockCopy.keyConflict, code: ZlErrorCode.idempotencyConflict);
+        throw const ZlApiException(MockMessages.keyConflict, code: ZlErrorCode.idempotencyConflict);
       }
       return _applied(known);
     }
@@ -355,7 +355,7 @@ class MockWalletRepository implements WalletRepository {
     _journal[entry.key] = entry;
     await _persistJournal();
     if (MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit) {
-      throw const ZlApiException(MockCopy.timedOut, code: ZlErrorCode.timeout);
+      throw const ZlApiException(MockMessages.timedOut, code: ZlErrorCode.timeout);
     }
     return entry.record;
   }
@@ -368,18 +368,18 @@ class MockWalletRepository implements WalletRepository {
   }) async {
     final stored = _previews[previewId];
     if (stored == null || stored.preview.isExpired) {
-      throw const ZlApiException(MockCopy.previewMissing, code: ZlErrorCode.quoteExpired);
+      throw const ZlApiException(MockMessages.previewMissing, code: ZlErrorCode.quoteExpired);
     }
     final preview = stored.preview;
     if (stored.consumedBy != null && stored.consumedBy != key) {
-      throw const ZlApiException(MockCopy.keyConflict, code: ZlErrorCode.idempotencyConflict);
+      throw const ZlApiException(MockMessages.keyConflict, code: ZlErrorCode.idempotencyConflict);
     }
     _requireChannelEnabled(preview.channel);
     await _authorise(auth);
     _enforceOutcome();
     final currency = preview.amount.currency;
     if (_ledger.wallet(currency).balance < preview.total) {
-      throw const ZlApiException(MockCopy.insufficientBalance);
+      throw const ZlApiException(MockMessages.insufficientBalance);
     }
     _ledger.debit(preview.total);
     stored.consumedBy = key;
@@ -399,7 +399,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: TransactionsCopy.titleOf(record),
+      title: ZlL10n.strings.transactionTitle(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -415,11 +415,11 @@ class MockWalletRepository implements WalletRepository {
   }) async {
     final quote = _quotes[quoteId];
     if (quote == null || quote.isExpired) {
-      throw const ZlApiException(MockCopy.quoteMissing, code: ZlErrorCode.quoteExpired);
+      throw const ZlApiException(MockMessages.quoteMissing, code: ZlErrorCode.quoteExpired);
     }
     if (auth == null && MockSwitches.sendOutcome.value == MockSendOutcome.stepUpRequired) {
       throw const ZlApiException(
-        StepUpCopy.stepUpAgain,
+        MockMessages.stepUpStepUpAgain,
         code: ZlErrorCode.stepUpRequired,
         details: {
           'methods': ['pin'],
@@ -429,7 +429,7 @@ class MockWalletRepository implements WalletRepository {
     if (auth != null) await _authorise(auth);
     _enforceOutcome();
     if (_ledger.wallet(quote.from).balance < quote.totalAmount) {
-      throw const ZlApiException(MockCopy.conversionInsufficient);
+      throw const ZlApiException(MockMessages.conversionInsufficient);
     }
     _ledger.debit(quote.totalAmount);
     _ledger.credit(quote.toAmount);
@@ -447,7 +447,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: TransactionsCopy.titleOf(record),
+      title: ZlL10n.strings.transactionTitle(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -462,11 +462,11 @@ class MockWalletRepository implements WalletRepository {
     required String key,
   }) async {
     if (!amount.isPositive) {
-      throw const ZlApiException(MockCopy.amountInvalid);
+      throw const ZlApiException(MockMessages.amountInvalid);
     }
     if (auth == null && MockSwitches.sendOutcome.value == MockSendOutcome.stepUpRequired) {
       throw const ZlApiException(
-        StepUpCopy.stepUpAgain,
+        MockMessages.stepUpStepUpAgain,
         code: ZlErrorCode.stepUpRequired,
         details: {
           'methods': ['pin'],
@@ -478,7 +478,7 @@ class MockWalletRepository implements WalletRepository {
     final fee = Money.zero(amount.currency);
     final total = amount + fee;
     if (_ledger.wallet(amount.currency).balance < total) {
-      throw const ZlApiException(MockCopy.insufficientBalance);
+      throw const ZlApiException(MockMessages.insufficientBalance);
     }
     _ledger.debit(total);
     final record = MockLedger.record(
@@ -495,7 +495,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: TransactionsCopy.titleOf(record),
+      title: ZlL10n.strings.transactionTitle(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -527,22 +527,22 @@ class MockWalletRepository implements WalletRepository {
     };
     final isCorrect = await _verifyPin(pin);
     if (!isCorrect) {
-      throw const ZlApiException(StepUpCopy.pinIncorrect, code: ZlErrorCode.pinIncorrect);
+      throw const ZlApiException(MockMessages.stepUpPinIncorrect, code: ZlErrorCode.pinIncorrect);
     }
   }
 
   void _enforceOutcome() {
     switch (MockSwitches.sendOutcome.value) {
       case MockSendOutcome.fail:
-        throw const ZlApiException(MockCopy.transferFailed);
+        throw const ZlApiException(MockMessages.transferFailed);
       case MockSendOutcome.rateLimited:
         throw const ZlApiException(
-          MockCopy.transferFailed,
+          MockMessages.transferFailed,
           code: ZlErrorCode.rateLimited,
           details: {'retryAfter': _retryAfterSeconds},
         );
       case MockSendOutcome.limitExceeded:
-        throw const ZlApiException(MockCopy.limitExceeded, code: ZlErrorCode.limitExceeded);
+        throw const ZlApiException(MockMessages.limitExceeded, code: ZlErrorCode.limitExceeded);
       case MockSendOutcome.approve:
       case MockSendOutcome.timeoutAfterCommit:
       case MockSendOutcome.stepUpRequired:
@@ -552,7 +552,7 @@ class MockWalletRepository implements WalletRepository {
 
   void _requireChannelEnabled(PaymentChannel channel) {
     if (MockSwitches.disabledChannels.value.contains(channel)) {
-      throw const ZlApiException(MockCopy.channelDisabled, code: ZlErrorCode.channelDisabled);
+      throw const ZlApiException(MockMessages.channelDisabled, code: ZlErrorCode.channelDisabled);
     }
   }
 
@@ -606,21 +606,21 @@ class MockWalletRepository implements WalletRepository {
     if (currency.isStablecoin) return;
     if (currency == MockCurrencies.usd &&
         (MockSwitches.usdAccountComingSoon.value || !MockWalletPolicy.usdAccountTypes.contains(type))) {
-      throw const ZlApiException(MockCopy.accountTypeRequired, code: ZlErrorCode.validation, statusCode: 400);
+      throw const ZlApiException(MockMessages.accountTypeRequired, code: ZlErrorCode.validation, statusCode: 400);
     }
     if (!_accounts.user.canMoveMoney) {
       throw ZlApiException(
-        currency == MockCurrencies.ngn ? MockCopy.virtualAccountTierRequired : MockCopy.provisionTierRequired,
+        currency == MockCurrencies.ngn ? MockMessages.virtualAccountTierRequired : MockMessages.provisionTierRequired,
         code: ZlErrorCode.kycTierRequired,
         statusCode: 403,
       );
     }
     if (currency == MockCurrencies.ngn && !consent) {
       throw const ZlApiException(
-        MockCopy.consentRequired,
+        MockMessages.consentRequired,
         code: ZlErrorCode.validation,
         statusCode: 400,
-        fieldErrors: [ZlFieldError(field: 'consent', message: MockCopy.consentRequired)],
+        fieldErrors: [ZlFieldError(field: 'consent', message: MockMessages.consentRequired)],
       );
     }
   }

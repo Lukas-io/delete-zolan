@@ -58,9 +58,9 @@ class AuthModule implements ZolanModule {
       pageBuilder: (context, state) => NoTransitionPage<void>(
         key: state.pageKey,
         name: AuthRoutes.lock,
-        child: ZlFlowScope<LockController>(
+        child: const ZlFlowScope<LockController>(
           create: _lock,
-          child: const PopScope(canPop: false, child: LoginPinScreen(isOverlay: true)),
+          child: PopScope(canPop: false, child: LoginPinScreen(isOverlay: true)),
         ),
       ),
     ),

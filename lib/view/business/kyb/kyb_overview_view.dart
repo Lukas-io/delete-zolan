@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
@@ -13,12 +13,15 @@ class KybOverviewView extends StatelessWidget {
 
   final KybState state;
 
-  static const Map<String, (ZlIcons, String, String)> _rows = {
-    KybStepIds.businessInfo: (ZlIcons.briefcase, KybCopy.businessInfoRowTitle, KybCopy.businessInfoRowBody),
-    KybStepIds.address: (ZlIcons.location, KybCopy.addressRowTitle, KybCopy.addressRowBody),
-    KybStepIds.documents: (ZlIcons.document, KybCopy.documentsRowTitle, KybCopy.documentsRowBody),
-    KybStepIds.owners: (ZlIcons.users, KybCopy.ownersRowTitle, KybCopy.ownersRowBody),
-  };
+  (ZlIcons, String, String) _row(BuildContext context, String stepId) {
+    final strings = context.strings;
+    return switch (stepId) {
+      KybStepIds.businessInfo => (ZlIcons.briefcase, strings.kybBusinessInfoRowTitle, strings.kybBusinessInfoRowBody),
+      KybStepIds.address => (ZlIcons.location, strings.kybAddressRowTitle, strings.kybAddressRowBody),
+      KybStepIds.documents => (ZlIcons.document, strings.kybDocumentsRowTitle, strings.kybDocumentsRowBody),
+      _ => (ZlIcons.users, strings.kybOwnersRowTitle, strings.kybOwnersRowBody),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,7 @@ class KybOverviewView extends StatelessWidget {
       itemCount: steps.length,
       separatorBuilder: (context, index) => const SizedBox(height: ZlSpace.s5),
       itemBuilder: (context, index) {
-        final (icon, title, body) = _rows[steps[index].id]!;
+        final (icon, title, body) = _row(context, steps[index].id);
         return _StepCard(icon: icon, title: title, body: body, status: state.status).zlEnter(context, index: index);
       },
     );
@@ -64,8 +67,8 @@ class _StepCard extends StatelessWidget {
                 value: isVerified,
                 alignment: Alignment.centerRight,
                 child: isVerified
-                    ? const ZlBadge.success(label: KybCopy.statusVerified)
-                    : const ZlBadge.pending(label: KybCopy.statusUnderReview),
+                    ? ZlBadge.success(label: context.strings.kybStatusVerified)
+                    : ZlBadge.pending(label: context.strings.kybStatusUnderReview),
               ),
             ],
           ),

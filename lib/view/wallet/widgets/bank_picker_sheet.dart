@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/bank_account_form_controller.dart';
-import 'package:zolan/core/copy/withdraw_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -16,7 +16,7 @@ import 'package:zolan/model/common/load_state.dart';
 Future<String?> showBankPickerSheet(BuildContext context, BankAccountFormController form) {
   return showZlSheet<String>(
     context,
-    title: WithdrawCopy.selectBankTitle,
+    title: context.strings.withdrawSelectBankTitle,
     builder: (sheetContext) => _BankPicker(form: form, onPick: (bank) => Navigator.of(sheetContext).pop(bank)),
   );
 }
@@ -51,7 +51,7 @@ class _BankPickerState extends State<_BankPicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ZlTextField(
-          placeholder: WithdrawCopy.searchBank,
+          placeholder: context.strings.withdrawSearchBank,
           sensitivity: ZlFieldSensitivity.free,
           textInputAction: TextInputAction.search,
           autocorrect: false,
@@ -67,7 +67,7 @@ class _BankPickerState extends State<_BankPicker> {
           if (state == LoadState.failed && widget.form.banks.isEmpty) {
             return SizedBox(
               height: _stateHeight,
-              child: ZlStateCard(title: WithdrawCopy.banksFailed, onAction: widget.form.loadBanks),
+              child: ZlStateCard(title: context.strings.withdrawBanksFailed, onAction: widget.form.loadBanks),
             );
           }
           if (widget.form.banks.isEmpty) return const SizedBox(height: _stateHeight, child: ZlContentSpinner());

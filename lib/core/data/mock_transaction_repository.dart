@@ -1,4 +1,4 @@
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_latency.dart';
@@ -39,7 +39,7 @@ class MockTransactionRepository implements TransactionRepository {
     for (final record in _ledger.transactions) {
       if (record.id == id) return record;
     }
-    throw const ZlApiException(MockCopy.transactionNotFound);
+    throw const ZlApiException(MockMessages.transactionNotFound);
   }
 
   @override

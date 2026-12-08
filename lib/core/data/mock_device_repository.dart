@@ -1,6 +1,5 @@
 import 'package:zolan/core/data/device_repository.dart';
 import 'package:flutter/foundation.dart';
-import 'package:zolan/core/copy/device_copy.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/session_repository.dart';
@@ -8,6 +7,7 @@ import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/core/data/mock_identity.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 
 class MockDeviceRepository implements DeviceRepository {
   MockDeviceRepository(this._session) : _others = MockIdentity.otherDevices(DateTime.now());
@@ -36,12 +36,12 @@ class MockDeviceRepository implements DeviceRepository {
     await MockLatency.wait(MockCall.action);
     await _requireValidPin(pin);
     if (id == ZlSecureStore.instance.deviceId) {
-      throw const ZlApiException(DeviceCopy.cannotRemoveCurrent, code: ZlErrorCode.validation);
+      throw const ZlApiException(MockMessages.deviceCannotRemoveCurrent, code: ZlErrorCode.validation);
     }
     final before = _others.length;
     _others.removeWhere((device) => device.id == id);
     if (_others.length == before) {
-      throw const ZlApiException(DeviceCopy.notFound, code: ZlErrorCode.validation);
+      throw const ZlApiException(MockMessages.deviceNotFound, code: ZlErrorCode.validation);
     }
   }
 
@@ -54,7 +54,7 @@ class MockDeviceRepository implements DeviceRepository {
 
   Future<void> _requireValidPin(String pin) async {
     if (_failedPinAttempts >= MockSwitches.pinLockAfter.value) {
-      throw const ZlApiException(DeviceCopy.pinLocked, code: ZlErrorCode.pinLocked);
+      throw const ZlApiException(MockMessages.devicePinLocked, code: ZlErrorCode.pinLocked);
     }
     if (await _session.verifyPin(pin)) {
       _failedPinAttempts = 0;
@@ -63,7 +63,7 @@ class MockDeviceRepository implements DeviceRepository {
     _failedPinAttempts++;
     final isLocked = _failedPinAttempts >= MockSwitches.pinLockAfter.value;
     throw ZlApiException(
-      isLocked ? DeviceCopy.pinLocked : DeviceCopy.pinIncorrect,
+      isLocked ? MockMessages.devicePinLocked : MockMessages.devicePinIncorrect,
       code: isLocked ? ZlErrorCode.pinLocked : ZlErrorCode.pinIncorrect,
     );
   }

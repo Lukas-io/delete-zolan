@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/widgets/zl_otp_input.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
@@ -11,6 +10,7 @@ import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
 import 'package:zolan/view/auth/widgets/signup_shake.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/controller/auth/signup_otp_flow.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SignupOtpStep extends StatefulWidget {
   const SignupOtpStep({super.key});
@@ -40,7 +40,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
   Future<void> _request() async {
     final isSent = await _otp.request();
     if (!mounted || isSent) return;
-    ZlToast.error(_otp.failure?.message ?? AuthSignupCopy.genericError);
+    ZlToast.error(_otp.failure?.message ?? context.strings.authSignupGenericError);
   }
 
   Future<void> _resend() async {
@@ -49,11 +49,11 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
     final isSent = await _otp.requestAgain();
     if (!mounted) return;
     if (isSent) {
-      ZlToast.success(AuthSignupCopy.resendSent);
+      ZlToast.success(context.strings.authSignupResendSent);
       return;
     }
     if (!_otp.resend.isActive) {
-      ZlToast.error(_otp.failure?.message ?? AuthSignupCopy.genericError);
+      ZlToast.error(_otp.failure?.message ?? context.strings.authSignupGenericError);
     }
   }
 
@@ -65,7 +65,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
       _controller.goNext();
       return;
     }
-    ZlToast.error(_otp.failure?.message ?? AuthSignupCopy.invalidCode);
+    ZlToast.error(_otp.failure?.message ?? context.strings.authSignupInvalidCode);
     await Future<void>.delayed(ZlMotion.morph);
     if (mounted) _code.clear();
   }
@@ -73,8 +73,8 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
   @override
   Widget build(BuildContext context) {
     return SignupStepLayout(
-      title: AuthSignupCopy.otpTitle,
-      subtitle: AuthSignupCopy.otpSubtitle(_controller.trimmedEmail),
+      title: context.strings.authSignupOtpTitle,
+      subtitle: context.strings.authSignupOtpSubtitle(_controller.trimmedEmail),
       children: [
         Obx(() {
           final length = _otp.length.value;
@@ -84,7 +84,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
             child: ZlOtpInput(
               length: length,
               controller: _code,
-              error: signupFieldText(_otp.error.value),
+              error: signupFieldText(context.strings, _otp.error.value),
               onChanged: (_) => _otp.clearError(),
               onCompleted: _verify,
             ),
@@ -92,10 +92,10 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
         }),
         Obx(
           () => AuthResendLine(
-            prompt: AuthSignupCopy.resendPrompt,
-            action: AuthSignupCopy.resendAction,
+            prompt: context.strings.authSignupResendPrompt,
+            action: context.strings.authSignupResendAction,
             onResend: _resend,
-            countdownLabel: AuthSignupCopy.resendCountdown,
+            countdownLabel: context.strings.authSignupResendCountdown,
             until: _otp.resend.until.value,
             textAlign: TextAlign.start,
           ),

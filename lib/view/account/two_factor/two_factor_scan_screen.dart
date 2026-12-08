@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zolan/controller/account/two_factor_controller.dart';
-import 'package:zolan/core/copy/two_factor_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -23,14 +23,17 @@ class TwoFactorScanScreen extends StatelessWidget {
     final TwoFactorSetup? setup = controller.setup.value;
     if (setup == null) return const SizedBox.shrink();
     return AuthScaffold(
-      title: TwoFactorCopy.scanTitle,
-      subtitle: const Text(TwoFactorCopy.scanBody),
-      bottom: ZlButton(label: TwoFactorCopy.continueLabel, onPressed: () => context.push(AccountRoutes.twoFactorCode)),
+      title: context.strings.twoFactorScanTitle,
+      subtitle: Text(context.strings.twoFactorScanBody),
+      bottom: ZlButton(
+        label: context.strings.twoFactorContinueLabel,
+        onPressed: () => context.push(AccountRoutes.twoFactorCode),
+      ),
       children: [
         TwoFactorKeyField(secret: setup.secret, controller: controller),
         const SizedBox(height: ZlSpace.s6),
         Text(
-          TwoFactorCopy.orScan,
+          context.strings.twoFactorOrScan,
           textAlign: TextAlign.center,
           style: context.type.bodyBold.copyWith(color: context.colors.ink),
         ),
@@ -40,7 +43,7 @@ class TwoFactorScanScreen extends StatelessWidget {
             data: setup.otpauthUri,
             size: _qrSize,
             padding: EdgeInsets.zero,
-            semanticsLabel: TwoFactorCopy.orScan,
+            semanticsLabel: context.strings.twoFactorOrScan,
           ),
         ),
       ],

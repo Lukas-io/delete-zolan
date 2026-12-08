@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 
 enum ZlBadgeTone { success, pending, failed, neutral, brand }
 
 class ZlBadge extends StatelessWidget {
-  const ZlBadge({super.key, required this.label, this.tone = ZlBadgeTone.success});
+  const ZlBadge({super.key, required String this.label, this.tone = ZlBadgeTone.success});
 
-  const ZlBadge.success({super.key, this.label = Copy.statusSuccess}) : tone = ZlBadgeTone.success;
+  const ZlBadge.success({super.key, this.label}) : tone = ZlBadgeTone.success;
 
-  const ZlBadge.pending({super.key, this.label = Copy.statusPending}) : tone = ZlBadgeTone.pending;
+  const ZlBadge.pending({super.key, this.label}) : tone = ZlBadgeTone.pending;
 
-  const ZlBadge.failed({super.key, this.label = Copy.statusFailed}) : tone = ZlBadgeTone.failed;
+  const ZlBadge.failed({super.key, this.label}) : tone = ZlBadgeTone.failed;
 
-  final String label;
+  final String? label;
   final ZlBadgeTone tone;
+
+  String _defaultLabel(BuildContext context) => switch (tone) {
+    ZlBadgeTone.success => context.strings.commonStatusSuccess,
+    ZlBadgeTone.pending => context.strings.commonStatusPending,
+    ZlBadgeTone.failed => context.strings.commonStatusFailed,
+    ZlBadgeTone.neutral || ZlBadgeTone.brand => '',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +39,11 @@ class ZlBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
       alignment: Alignment.center,
       decoration: ShapeDecoration(color: background, shape: const StadiumBorder()),
-      child: Text(label, maxLines: 1, style: context.type.smallMedium.copyWith(color: foreground)),
+      child: Text(
+        label ?? _defaultLabel(context),
+        maxLines: 1,
+        style: context.type.smallMedium.copyWith(color: foreground),
+      ),
     );
   }
 }

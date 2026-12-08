@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/account/two_factor_controller.dart';
-import 'package:zolan/core/copy/two_factor_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
@@ -18,7 +19,7 @@ class TwoFactorKeyField extends StatelessWidget {
 
   Future<void> _copy() async {
     if (!await controller.key.copy(secret)) {
-      ZlToast.error(TwoFactorCopy.copyFailed);
+      ZlToast.error(ZlL10n.strings.twoFactorCopyFailed);
       return;
     }
     ZlHaptics.success();
@@ -42,7 +43,7 @@ class TwoFactorKeyField extends StatelessWidget {
           Obx(
             () => ZlPressable(
               onTap: _copy,
-              semanticLabel: TwoFactorCopy.copyKey,
+              semanticLabel: context.strings.twoFactorCopyKey,
               child: ZlSwap(
                 value: controller.key.isCopied.value,
                 child: ZlIcon(

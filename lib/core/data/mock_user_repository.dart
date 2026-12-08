@@ -17,7 +17,7 @@ import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_identity.dart';
 
 class MockUserRepository implements UserRepository {
@@ -36,7 +36,7 @@ class MockUserRepository implements UserRepository {
   Future<UserProfile> updateProfile(UserProfile profile) async {
     await MockLatency.wait(MockCall.action);
     if (profile.firstName.trim().isEmpty) {
-      throw const ZlApiException(MockCopy.firstNameEmpty);
+      throw const ZlApiException(MockMessages.firstNameEmpty);
     }
     _store.user = _store.user.copyWith(
       firstName: profile.firstName,
@@ -54,10 +54,10 @@ class MockUserRepository implements UserRepository {
     await MockLatency.wait(MockCall.action);
     if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$').hasMatch(address.postalCode)) {
       throw const ZlApiException(
-        MockCopy.postalCodeInvalid,
+        MockMessages.postalCodeInvalid,
         code: ZlErrorCode.validation,
         statusCode: 400,
-        fieldErrors: [ZlFieldError(field: 'postalCode', message: MockCopy.postalCodeInvalid)],
+        fieldErrors: [ZlFieldError(field: 'postalCode', message: MockMessages.postalCodeInvalid)],
       );
     }
     _store.user = _store.user.copyWith(address: address);
@@ -70,9 +70,9 @@ class MockUserRepository implements UserRepository {
     await MockLatency.wait(MockCall.action);
     final errors = [
       if (!ZlEmail.isValid(nextOfKin.email))
-        const ZlFieldError(field: 'email', message: MockCopy.nextOfKinEmailInvalid),
+        const ZlFieldError(field: 'email', message: MockMessages.nextOfKinEmailInvalid),
       if (!RegExp(r'^\+?\d{7,15}$').hasMatch(nextOfKin.phone.replaceAll(RegExp(r'[\s-]'), '')))
-        const ZlFieldError(field: 'phone', message: MockCopy.nextOfKinPhoneInvalid),
+        const ZlFieldError(field: 'phone', message: MockMessages.nextOfKinPhoneInvalid),
     ];
     if (errors.isNotEmpty) {
       throw ZlApiException(errors.first.message, code: ZlErrorCode.validation, statusCode: 400, fieldErrors: errors);
@@ -148,7 +148,7 @@ class MockUserRepository implements UserRepository {
     await MockLatency.wait(MockCall.action);
     final isValid = RegExp(r'^\d{6}$').hasMatch(code) && !MockSwitches.twoFactorInvalidCode.value;
     if (!isValid || !_store.hasPendingTwoFactor) {
-      throw const ZlApiException(MockCopy.twoFactorCodeIncorrect);
+      throw const ZlApiException(MockMessages.twoFactorCodeIncorrect);
     }
     _store.user = _store.user.copyWith(isAuthenticatorEnabled: true);
     return _store.user;
@@ -175,7 +175,7 @@ class MockUserRepository implements UserRepository {
   Future<Beneficiary> addBeneficiary(Beneficiary beneficiary) async {
     await MockLatency.wait(MockCall.action);
     if (beneficiary.name.trim().isEmpty) {
-      throw const ZlApiException(MockCopy.recipientNameRequired);
+      throw const ZlApiException(MockMessages.recipientNameRequired);
     }
     final duplicate = _store.beneficiaries.any(
       (item) =>
@@ -184,7 +184,7 @@ class MockUserRepository implements UserRepository {
           item.identifier == beneficiary.identifier,
     );
     if (duplicate) {
-      throw const ZlApiException(MockCopy.recipientDuplicate);
+      throw const ZlApiException(MockMessages.recipientDuplicate);
     }
     final saved = beneficiary.copyWith(id: _store.nextBeneficiaryId(), createdAt: DateTime.now());
     _store.beneficiaries.insert(0, saved);
@@ -195,7 +195,7 @@ class MockUserRepository implements UserRepository {
   Future<Beneficiary> updateBeneficiary(Beneficiary beneficiary) async {
     await MockLatency.wait(MockCall.action);
     final index = _store.beneficiaries.indexWhere((item) => item.id == beneficiary.id);
-    if (index < 0) throw const ZlApiException(MockCopy.recipientNotFound);
+    if (index < 0) throw const ZlApiException(MockMessages.recipientNotFound);
     _store.beneficiaries[index] = beneficiary;
     return beneficiary;
   }
@@ -206,7 +206,7 @@ class MockUserRepository implements UserRepository {
     final before = _store.beneficiaries.length;
     _store.beneficiaries.removeWhere((item) => item.id == id);
     if (_store.beneficiaries.length == before) {
-      throw const ZlApiException(MockCopy.recipientNotFound);
+      throw const ZlApiException(MockMessages.recipientNotFound);
     }
   }
 }

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallets_list_controller.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -20,6 +19,8 @@ import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/widgets/wallet_list_card.dart';
 import 'package:zolan/view/wallet/widgets/wallet_request.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
+import 'package:zolan/core/l10n/zl_option_labels.dart';
 
 class WalletsScreen extends StatelessWidget {
   const WalletsScreen({super.key});
@@ -29,14 +30,14 @@ class WalletsScreen extends StatelessWidget {
     final wallets = Get.find<WalletController>();
     final list = Get.find<WalletsListController>();
     return ZlScaffold(
-      appBar: const ZlAppBar(title: WalletCopy.walletsTitle),
+      appBar: ZlAppBar(title: context.strings.walletWalletsTitle),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
             child: Obx(
               () => ZlSegmented(
-                labels: [for (final group in WalletGroup.values) group.label],
+                labels: [for (final group in WalletGroup.values) context.strings.walletGroupLabel(group)],
                 index: list.group.value.index,
                 onChanged: (index) => list.selectGroup(WalletGroup.values[index]),
               ),
@@ -45,7 +46,11 @@ class WalletsScreen extends StatelessWidget {
           Expanded(
             child: Obx(() {
               if (wallets.state.value == LoadState.failed && wallets.wallets.isEmpty) {
-                return ZlStateCard(title: WalletCopy.loadFailed, onAction: wallets.load, onRefresh: wallets.load);
+                return ZlStateCard(
+                  title: context.strings.walletLoadFailed,
+                  onAction: wallets.load,
+                  onRefresh: wallets.load,
+                );
               }
               final isLoading = wallets.wallets.isEmpty;
               return ZlHandoff(

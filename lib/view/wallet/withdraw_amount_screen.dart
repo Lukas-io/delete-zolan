@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/withdraw_controller.dart';
-import 'package:zolan/core/copy/convert_copy.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
-import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/core/services/zl_money_auth_flow.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -34,10 +32,10 @@ class WithdrawAmountScreen extends StatefulWidget {
 
 class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoticeListener<WithdrawAmountScreen> {
   final WithdrawController _withdraw = Get.find<WithdrawController>();
-  final ZlMoneyAuthFlow _authFlow = const ZlMoneyAuthFlow(
+  late final ZlMoneyAuthFlow _authFlow = ZlMoneyAuthFlow(
     action: GuardedAction.withdraw,
-    title: StepUpCopy.convertPinTitle,
-    subtitle: WithdrawCopy.pinSubtitle,
+    title: context.strings.stepUpConvertPinTitle,
+    subtitle: context.strings.withdrawPinSubtitle,
   );
   late final ZlRxText _amount = ZlRxText(_withdraw.amountText);
 
@@ -55,7 +53,7 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
 
   String _arrival(WithdrawTerms? terms) {
     if (terms == null) return '';
-    return WithdrawCopy.arrivesValue(terms.minBusinessDays, terms.maxBusinessDays);
+    return context.strings.withdrawArrivesValue(terms.minBusinessDays, terms.maxBusinessDays);
   }
 
   void _changeAccount() => context.pushReplacement(WalletRoutes.withdrawOf(_withdraw.currency.code));
@@ -78,16 +76,18 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Obx(() {
-          final amountError = _withdraw.isInsufficient ? ConvertCopy.insufficientBalance : _withdraw.amountError;
+          final amountError = _withdraw.isInsufficient
+              ? context.strings.convertInsufficientBalance
+              : _withdraw.amountError;
           final account = _withdraw.selected.value;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BalanceInputCard(
-                balance: ConvertCopy.balanceLine(ZlFormat.symbolAmount(_withdraw.balance)),
+                balance: context.strings.convertBalanceLine(ZlFormat.symbolAmount(_withdraw.balance)),
                 error: amountError,
                 input: ExchangeInput(
-                  label: WithdrawCopy.amount,
+                  label: context.strings.withdrawAmount,
                   currency: currency,
                   controller: _amount.controller,
                   autofocus: true,
@@ -97,7 +97,7 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
               ),
               const SizedBox(height: ZlSpace.s4),
               ZlDetailRow(
-                label: WithdrawCopy.to,
+                label: context.strings.withdrawTo,
                 valueWidget: ZlPressable.text(
                   onTap: _changeAccount,
                   child: Row(
@@ -111,14 +111,18 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
                 ),
               ),
               // TODO(design) N30: withdraw fee, the drawn rows are To and Arrives only
-              ZlDetailRow(label: WithdrawCopy.arrives, value: _arrival(_withdraw.terms.value), showsDivider: false),
+              ZlDetailRow(
+                label: context.strings.withdrawArrives,
+                value: _arrival(_withdraw.terms.value),
+                showsDivider: false,
+              ),
             ],
           ).zlEnter(context);
         }),
       ),
       bottom: Obx(
         () => ZlButton(
-          label: WithdrawCopy.withdraw,
+          label: context.strings.withdrawWithdraw,
           onPressed: _withdraw.canWithdraw ? _submit : null,
           isLoading: _withdraw.isWithdrawing.value,
         ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -29,7 +29,9 @@ class BankDetailsBody extends StatelessWidget {
                 ? () => ZlClipboard.copyWithFeedback(
                     fields[i].label,
                     fields[i].value,
-                    toast: fields[i].label == WalletCopy.accountNumber ? WalletCopy.accountNumberCopied : null,
+                    toast: fields[i].label == context.strings.walletAccountNumber
+                        ? context.strings.walletAccountNumberCopied
+                        : null,
                   )
                 : null,
           ),
@@ -46,7 +48,7 @@ class BankDetailsBody extends StatelessWidget {
   }
 }
 
-String shareTextOf(Wallet wallet, List<AccountField> fields) {
+String shareTextOf(BuildContext context, Wallet wallet, List<AccountField> fields) {
   final details = [for (final field in fields) '${field.label}: ${field.value}'].join('\n');
-  return WalletCopy.shareMessage(wallet.currency, details);
+  return context.strings.walletShareMessage(wallet.currency.code, details);
 }

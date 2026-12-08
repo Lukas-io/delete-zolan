@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/view/debug/widgets/debug_rows.dart';
 
@@ -13,24 +12,24 @@ class DebugPaymentsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DebugSectionHeader(DebugCopy.sectionPayments),
+        DebugSectionHeader(context.strings.debugSectionPayments),
         DebugChoiceRow<MockSendOutcome>(
-          title: DebugCopy.sendOutcome,
+          title: context.strings.debugSendOutcome,
           values: MockSendOutcome.values,
           selected: MockSwitches.sendOutcome,
-          labelOf: DebugCopy.label,
+          labelOf: (value) => context.strings.debugLabel(value.name),
         ),
         DebugChoiceRow<MockPayeeName>(
-          title: DebugCopy.payeeName,
+          title: context.strings.debugPayeeName,
           values: MockPayeeName.values,
           selected: MockSwitches.payeeName,
-          labelOf: DebugCopy.label,
+          labelOf: (value) => context.strings.debugLabel(value.name),
         ),
         DebugMultiChoiceRow<PaymentChannel>(
-          title: DebugCopy.disabledChannels,
+          title: context.strings.debugDisabledChannels,
           values: PaymentChannel.values,
           selected: MockSwitches.disabledChannels,
-          labelOf: PaymentCopy.channelLabel,
+          labelOf: (channel) => context.strings.paymentChannelLabel(channel.name),
           onToggle: MockSwitches.toggleChannel,
         ),
       ],

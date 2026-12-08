@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -24,11 +24,19 @@ class KycYesNo extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: _Choice(label: KycCopy.yes, isSelected: value == KycCopy.yes, onTap: () => onChanged(true)),
+              child: _Choice(
+                label: context.strings.kycYes,
+                isSelected: value == context.strings.kycYes,
+                onTap: () => onChanged(true),
+              ),
             ),
             const SizedBox(width: ZlSpace.s3),
             Expanded(
-              child: _Choice(label: KycCopy.no, isSelected: value == KycCopy.no, onTap: () => onChanged(false)),
+              child: _Choice(
+                label: context.strings.kycNo,
+                isSelected: value == context.strings.kycNo,
+                onTap: () => onChanged(false),
+              ),
             ),
           ],
         ),

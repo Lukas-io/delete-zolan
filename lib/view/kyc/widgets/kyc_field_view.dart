@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/controller/kyc/kyc_flow_controller.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -15,6 +14,7 @@ import 'package:zolan/design/widgets/zl_upload_box.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
 import 'package:zolan/view/kyc/widgets/kyc_yes_no.dart';
 import 'package:zolan/design/widgets/zl_option_sheet.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class KycFieldView extends StatelessWidget {
   const KycFieldView({super.key, required this.flow, required this.field});
@@ -32,7 +32,7 @@ class KycFieldView extends StatelessWidget {
         onChanged: (isYes) => flow.setYesNo(field.id, isYes),
       ),
       KycFieldKind.single || KycFieldKind.multi => _select(context),
-      KycFieldKind.upload => _upload(),
+      KycFieldKind.upload => _upload(context),
       KycFieldKind.checklist => _KycChecklist(flow: flow, field: field),
     };
   }
@@ -67,7 +67,7 @@ class KycFieldView extends StatelessWidget {
     if (picked != null && !isMulti) flow.setText(field.id, picked.label);
   }
 
-  Widget _upload() {
+  Widget _upload(BuildContext context) {
     final upload = flow.answers.uploadOf(field.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -75,12 +75,12 @@ class KycFieldView extends StatelessWidget {
         ZlFieldLabel(flow.labelOf(field)),
         const SizedBox(height: ZlSpace.s1),
         ZlUploadBox(
-          prompt: KycCopy.uploadFile,
-          hint: KycCopy.uploadFormats,
+          prompt: context.strings.kycUploadFile,
+          hint: context.strings.kycUploadFormats,
           onPick: () => flow.pickUpload(field),
           fileName: upload?.name,
           fileSize: upload?.sizeLabel,
-          removeLabel: KycCopy.removeFile,
+          removeLabel: context.strings.kycRemoveFile,
           onRemove: () => flow.removeUpload(field),
         ),
       ],

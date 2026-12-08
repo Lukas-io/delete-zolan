@@ -1,17 +1,15 @@
-import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 
 enum TransactionTypeOption {
-  all(TransactionsCopy.allType, null),
-  conversion(TransactionsCopy.conversion, TransactionType.conversion),
-  withdrawal(TransactionsCopy.withdrawal, TransactionType.withdrawal),
-  funding(TransactionsCopy.funding, TransactionType.deposit),
-  transfer(TransactionsCopy.transfer, TransactionType.transfer),
-  payment(TransactionsCopy.payment, TransactionType.payment);
+  all(null),
+  conversion(TransactionType.conversion),
+  withdrawal(TransactionType.withdrawal),
+  funding(TransactionType.deposit),
+  transfer(TransactionType.transfer),
+  payment(TransactionType.payment);
 
-  const TransactionTypeOption(this.label, this.type);
+  const TransactionTypeOption(this.type);
 
-  final String label;
   final TransactionType? type;
 
   static TransactionTypeOption of(TransactionType? type) {

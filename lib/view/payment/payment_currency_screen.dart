@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -20,6 +19,7 @@ import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/view/payment/widgets/payment_catalog_gate.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class PaymentCurrencyScreen extends StatefulWidget {
   const PaymentCurrencyScreen({super.key});
@@ -58,7 +58,10 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
 
   List<Widget> _group(CorridorGroup group, List<PayoutCurrency> currencies) {
     return [
-      Text(PaymentCopy.groupTitle(group), style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
+      Text(
+        context.strings.paymentGroupTitle(group.name),
+        style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
+      ),
       const SizedBox(height: ZlSpace.s2),
       for (final currency in currencies)
         ZlListRow(
@@ -90,10 +93,10 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ZlLargeTitle(PaymentCopy.currencyTitle, style: context.type.h4).zlEnter(context),
+                  ZlLargeTitle(context.strings.paymentCurrencyTitle, style: context.type.h4).zlEnter(context),
                   const SizedBox(height: ZlSpace.group),
                   PaymentSearchField(
-                    placeholder: PaymentCopy.currencySearchPlaceholder,
+                    placeholder: context.strings.paymentCurrencySearchPlaceholder,
                     onChanged: (value) => setState(() => _query = value),
                   ),
                   const SizedBox(height: ZlSpace.s5),
@@ -103,10 +106,13 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
           ),
           if (visible.isEmpty)
             // TODO(design) N37: the No result frame reuses the recipient empty copy, this body is a stand-in
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: ZlEmptyState(title: PaymentCopy.noCurrencyTitle, body: PaymentCopy.noCurrencyBody),
+                child: ZlEmptyState(
+                  title: context.strings.paymentNoCurrencyTitle,
+                  body: context.strings.paymentNoCurrencyBody,
+                ),
               ),
             )
           else

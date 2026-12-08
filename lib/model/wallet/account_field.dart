@@ -1,4 +1,4 @@
-import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 class AccountField {
@@ -15,33 +15,33 @@ class AccountField {
     final bank = details.bankName ?? '';
     return switch (wallet.currency.code) {
       'USD' => [
-        AccountField(label: WalletCopy.accountNumber, value: number),
-        const AccountField(label: WalletCopy.accountType, value: WalletCopy.accountTypeChecking),
-        AccountField(label: WalletCopy.achRouting, value: details.routingNumber ?? ''),
-        AccountField(label: WalletCopy.bankName, value: bank),
-        const AccountField(label: WalletCopy.bankAddress, value: WalletCopy.bankAddressValue),
-        AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
+        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
+        AccountField(label: ZlL10n.strings.walletAccountType, value: ZlL10n.strings.walletAccountTypeChecking),
+        AccountField(label: ZlL10n.strings.walletAchRouting, value: details.routingNumber ?? ''),
+        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
+        AccountField(label: ZlL10n.strings.walletBankAddress, value: ZlL10n.strings.walletBankAddressValue),
+        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
       ],
       'GBP' => [
-        AccountField(label: WalletCopy.accountNumber, value: number),
-        AccountField(label: WalletCopy.bankName, value: bank),
-        AccountField(label: WalletCopy.swiftCode, value: details.swiftCode ?? ''),
-        const AccountField(label: WalletCopy.bankAddress, value: WalletCopy.bankAddressValue),
-        AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
+        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
+        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
+        AccountField(label: ZlL10n.strings.walletSwiftCode, value: details.swiftCode ?? ''),
+        AccountField(label: ZlL10n.strings.walletBankAddress, value: ZlL10n.strings.walletBankAddressValue),
+        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
       ],
       'EUR' => [
-        AccountField(label: WalletCopy.accountNumber, value: number),
-        const AccountField(label: WalletCopy.accountType, value: WalletCopy.accountTypeChecking),
-        AccountField(label: WalletCopy.bankName, value: bank),
-        AccountField(label: WalletCopy.ibanCode, value: number),
-        AccountField(label: WalletCopy.swiftCode, value: details.swiftCode ?? ''),
-        const AccountField(label: WalletCopy.bankAddress, value: WalletCopy.bankAddressValue),
-        AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
+        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
+        AccountField(label: ZlL10n.strings.walletAccountType, value: ZlL10n.strings.walletAccountTypeChecking),
+        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
+        AccountField(label: ZlL10n.strings.walletIbanCode, value: number),
+        AccountField(label: ZlL10n.strings.walletSwiftCode, value: details.swiftCode ?? ''),
+        AccountField(label: ZlL10n.strings.walletBankAddress, value: ZlL10n.strings.walletBankAddressValue),
+        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
       ],
       _ => [
-        AccountField(label: WalletCopy.accountNumber, value: number),
-        AccountField(label: WalletCopy.bankName, value: bank),
-        AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
+        AccountField(label: ZlL10n.strings.walletAccountNumber, value: number),
+        AccountField(label: ZlL10n.strings.walletBankName, value: bank),
+        AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
       ],
     };
   }
@@ -50,9 +50,9 @@ class AccountField {
     final details = wallet.accountDetails;
     if (details == null) return const [];
     return [
-      AccountField(label: WalletCopy.accountNumber, value: details.accountNumber ?? ''),
-      AccountField(label: WalletCopy.bankName, value: details.bankName ?? ''),
-      AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
+      AccountField(label: ZlL10n.strings.walletAccountNumber, value: details.accountNumber ?? ''),
+      AccountField(label: ZlL10n.strings.walletBankName, value: details.bankName ?? ''),
+      AccountField(label: ZlL10n.strings.walletAccountName, value: details.accountName, isCopyable: false),
     ];
   }
 }

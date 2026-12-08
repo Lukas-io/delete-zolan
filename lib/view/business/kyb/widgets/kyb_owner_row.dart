@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -62,7 +61,7 @@ class _KybOwnerRowState extends State<KybOwnerRow> {
                       children: [
                         Text(widget.owner.fullName, style: context.type.bodyMedium),
                         Text(
-                          KybCopy.ownerSummary(_percent, isDirector: widget.owner.isDirector),
+                          context.strings.kybOwnerSummary(_percent, widget.owner.isDirector ? 'director' : 'owner'),
                           style: context.type.body.copyWith(color: c.inkSubtle),
                         ),
                       ],
@@ -72,7 +71,7 @@ class _KybOwnerRowState extends State<KybOwnerRow> {
               ),
               Semantics(
                 button: true,
-                label: Copy.remove,
+                label: context.strings.commonRemove,
                 excludeSemantics: true,
                 child: ZlPressable.text(
                   onTap: _isRemoving ? null : _remove,

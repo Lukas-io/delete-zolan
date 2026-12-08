@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/common/zl_form_errors.dart';
 import 'package:zolan/core/services/zl_document_picker.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
@@ -19,6 +18,7 @@ import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/kyc/kyc_upload.dart';
 import 'package:zolan/view/account/widgets/photo_sheet.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class EditAddressScreen extends StatefulWidget {
   const EditAddressScreen({
@@ -110,12 +110,15 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.changeAddressTitle),
+      appBar: ZlAppBar(title: context.strings.accountChangeAddressTitle),
       bottom: ListenableBuilder(
         listenable: _fields,
         builder: (context, _) => Obx(
-          () =>
-              ZlButton(label: AccountCopy.saveAddress, isLoading: _isSaving.value, onPressed: _canSave ? _save : null),
+          () => ZlButton(
+            label: context.strings.accountSaveAddress,
+            isLoading: _isSaving.value,
+            onPressed: _canSave ? _save : null,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -124,17 +127,17 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _field(AccountCopy.houseNumber, _house),
-            _field(AccountCopy.streetName, _street),
-            _field(AccountCopy.city, _city),
-            _field(AccountCopy.state, _state),
-            _field(AccountCopy.postalCode, _postal, type: TextInputType.text, errorField: 'postalCode'),
-            ZlFieldLabel(AccountCopy.utilityBill),
+            _field(context.strings.accountHouseNumber, _house),
+            _field(context.strings.accountStreetName, _street),
+            _field(context.strings.accountCity, _city),
+            _field(context.strings.accountState, _state),
+            _field(context.strings.accountPostalCode, _postal, type: TextInputType.text, errorField: 'postalCode'),
+            ZlFieldLabel(context.strings.accountUtilityBill),
             const SizedBox(height: ZlSpace.s1),
             Obx(
               () => ZlUploadBox(
-                prompt: AccountCopy.uploadFile,
-                hint: AccountCopy.uploadFormats,
+                prompt: context.strings.accountUploadFile,
+                hint: context.strings.accountUploadFormats,
                 onPick: _pickBill,
                 fileName: _bill.value?.name,
                 fileSize: _bill.value?.sizeLabel,

@@ -5,10 +5,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/session_copy.dart';
-import 'package:zolan/core/copy/two_factor_copy.dart';
-import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -19,6 +15,8 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
@@ -40,10 +38,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
     if (value) return _security.setPinLogin(true);
     final isConfirmed = await showZlPinSheet<bool>(
       context,
-      title: AccountCopy.pinLoginOffTitle,
-      subtitle: AccountCopy.pinLoginOffBody,
+      title: context.strings.accountPinLoginOffTitle,
+      subtitle: context.strings.accountPinLoginOffBody,
       onSubmit: (pin) async {
-        if (!await _security.confirmPin(pin)) return const ZlPinSheetResult.retry(SessionCopy.pinIncorrect);
+        if (!await _security.confirmPin(pin)) return ZlPinSheetResult.retry(ZlL10n.strings.sessionPinIncorrect);
         return const ZlPinSheetResult.done(true);
       },
     );
@@ -54,21 +52,21 @@ class _SecurityScreenState extends State<SecurityScreen> {
   Widget build(BuildContext context) {
     final brand = context.colors.brand;
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.securityTitle),
+      appBar: ZlAppBar(title: context.strings.accountSecurityTitle),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           AccountSimpleRow(
-            title: AccountCopy.changePassword,
+            title: context.strings.accountChangePassword,
             leading: ZlIcon(ZlIcons.lock, color: brand),
             onTap: () => context.push(AccountRoutes.changePassword),
           ).zlEnter(context),
           Obx(
             () => AccountSimpleRow(
-              title: LockCopy.logInWithPin,
+              title: context.strings.lockLogInWithPin,
               leading: ZlIcon(ZlIcons.key, color: brand),
               trailing: ZlSwitch(
-                label: LockCopy.logInWithPin,
+                label: context.strings.lockLogInWithPin,
                 isOn: _security.isPinLoginEnabled.value,
                 onChanged: _security.isChangingPinLogin.value ? null : _togglePinLogin,
               ),
@@ -78,7 +76,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
             ),
           ).zlEnter(context, index: 1),
           AccountSimpleRow(
-            title: AccountCopy.changePin,
+            title: context.strings.accountChangePin,
             leading: ZlIcon(ZlIcons.dialpad, color: brand),
             onTap: () => context.push(AccountRoutes.changePin),
           ).zlEnter(context, index: 2),
@@ -102,16 +100,18 @@ class _SecurityScreenState extends State<SecurityScreen> {
           Obx(() {
             final isOn = Get.find<SessionController>().user.value?.isAuthenticatorEnabled ?? false;
             return AccountSimpleRow(
-              title: TwoFactorCopy.row,
+              title: context.strings.twoFactorRow,
               leading: ZlIcon(ZlIcons.shield, color: brand),
-              trailing: isOn ? Text(TwoFactorCopy.rowOn, style: context.type.bodyMedium.copyWith(color: brand)) : null,
+              trailing: isOn
+                  ? Text(context.strings.twoFactorRowOn, style: context.type.bodyMedium.copyWith(color: brand))
+                  : null,
               showsChevron: !isOn,
               onTap: () => context.push(AccountRoutes.twoFactor),
             );
           }).zlEnter(context, index: 4),
           // TODO(off-design): hidden until the new design includes it
           // AccountSimpleRow(
-          //   title: LockCopy.devicesRowTitle,
+          //   title: context.strings.lockDevicesRowTitle,
           //   leading: ZlIcon(ZlIcons.phone, color: brand),
           //   showsChevron: true,
           //   onTap: () => context.push(AccountRoutes.devices),

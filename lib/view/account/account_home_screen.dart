@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/account/business_account_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
 import 'package:zolan/core/guards/zl_verify_entry.dart';
 import 'package:zolan/core/router/business_routes.dart';
 import 'package:zolan/core/router/account_routes.dart';
@@ -25,6 +23,7 @@ import 'package:zolan/view/account/logout_sheet.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 import 'package:zolan/view/account/widgets/account_avatar.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class AccountHomeScreen extends StatefulWidget {
   const AccountHomeScreen({super.key, this.isBusiness = false});
@@ -56,7 +55,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(showsBack: false, leadingTitle: true, title: AccountCopy.homeTitle),
+      appBar: ZlAppBar(showsBack: false, leadingTitle: true, title: context.strings.accountHomeTitle),
       body: Obx(() {
         final profile = _session.user.value;
         final business = _business?.profile.value;
@@ -79,52 +78,75 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
   List<_MenuItem> _personalItems() => [
     _push(
       ZlIcons.user,
-      AccountCopy.personalDetailsRow,
-      AccountCopy.personalDetailsRowBody,
+      context.strings.accountPersonalDetailsRow,
+      context.strings.accountPersonalDetailsRowBody,
       AccountRoutes.personalDetails,
     ),
     _beneficiaries(),
-    _push(ZlIcons.idCard, AccountCopy.verificationRow, AccountCopy.verificationRowBody, AccountRoutes.verification),
+    _push(
+      ZlIcons.idCard,
+      context.strings.accountVerificationRow,
+      context.strings.accountVerificationRowBody,
+      AccountRoutes.verification,
+    ),
     _security(),
     _bankAccount(),
     _notification(),
-    _push(ZlIcons.scroll, AccountCopy.activityRow, AccountCopy.activityRowBody, AccountRoutes.activity),
+    _push(
+      ZlIcons.scroll,
+      context.strings.accountActivityRow,
+      context.strings.accountActivityRowBody,
+      AccountRoutes.activity,
+    ),
     _support(),
     _terms(),
-    _switchSide(ZlIcons.briefcase, AccountCopy.switchToBusinessRow, AccountCopy.switchToBusinessRowBody),
+    _switchSide(
+      ZlIcons.briefcase,
+      context.strings.accountSwitchToBusinessRow,
+      context.strings.accountSwitchToBusinessRowBody,
+    ),
     _logout(),
   ];
 
   List<_MenuItem> _businessItems() => [
     _push(
       ZlIcons.briefcase,
-      AccountCopy.businessDetailsRow,
-      AccountCopy.businessDetailsRowBody,
+      context.strings.accountBusinessDetailsRow,
+      context.strings.accountBusinessDetailsRowBody,
       AccountRoutes.businessDetails,
     ),
     _beneficiaries(),
     _MenuItem(
       ZlIcons.idCard,
-      AccountCopy.verificationRow,
-      AccountCopy.verificationRowBody,
+      context.strings.accountVerificationRow,
+      context.strings.accountVerificationRowBody,
       ZlVerifyEntry.open,
       badge: _kybBadge(),
     ),
     _bankAccount(),
     _security(),
     _notification(),
-    _push(ZlIcons.users, AccountCopy.teamRow, AccountCopy.teamRowBody, BusinessRoutes.team),
-    _push(ZlIcons.scroll, AccountCopy.statementRow, AccountCopy.statementRowBody, AccountRoutes.activity),
+    _push(ZlIcons.users, context.strings.accountTeamRow, context.strings.accountTeamRowBody, BusinessRoutes.team),
+    _push(
+      ZlIcons.scroll,
+      context.strings.accountStatementRow,
+      context.strings.accountStatementRowBody,
+      AccountRoutes.activity,
+    ),
     _support(),
     _terms(),
-    _switchSide(ZlIcons.user, AccountCopy.switchToIndividualRow, AccountCopy.switchToIndividualRowBody),
+    _switchSide(
+      ZlIcons.user,
+      context.strings.accountSwitchToIndividualRow,
+      context.strings.accountSwitchToIndividualRowBody,
+    ),
     _logout(),
   ];
 
   Widget? _kybBadge() {
     return switch (_business?.kyb.value?.status) {
-      KybStatus.verified => const ZlBadge.success(label: KybCopy.statusVerified),
-      KybStatus.inReview => const ZlBadge.pending(label: KybCopy.statusUnderReview),
+      KybStatus.verified => ZlBadge.success(label: context.strings.kybStatusVerified),
+      KybStatus.inReview => ZlBadge.pending(label: context.strings.kybStatusUnderReview),
       _ => null,
     };
   }
@@ -132,34 +154,59 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
   _MenuItem _push(ZlIcons icon, String title, String subtitle, String route) =>
       _MenuItem(icon, title, subtitle, (context) => context.push(route));
 
-  _MenuItem _beneficiaries() =>
-      _push(ZlIcons.users, AccountCopy.beneficiariesRow, AccountCopy.beneficiariesRowBody, AccountRoutes.beneficiaries);
+  _MenuItem _beneficiaries() => _push(
+    ZlIcons.users,
+    context.strings.accountBeneficiariesRow,
+    context.strings.accountBeneficiariesRowBody,
+    AccountRoutes.beneficiaries,
+  );
 
-  _MenuItem _security() =>
-      _push(ZlIcons.lock, AccountCopy.securityRow, AccountCopy.securityRowBody, AccountRoutes.security);
+  _MenuItem _security() => _push(
+    ZlIcons.lock,
+    context.strings.accountSecurityRow,
+    context.strings.accountSecurityRowBody,
+    AccountRoutes.security,
+  );
 
-  _MenuItem _bankAccount() =>
-      _push(ZlIcons.bank, AccountCopy.bankAccountRow, AccountCopy.bankAccountRowBody, AccountRoutes.bankAccounts);
+  _MenuItem _bankAccount() => _push(
+    ZlIcons.bank,
+    context.strings.accountBankAccountRow,
+    context.strings.accountBankAccountRowBody,
+    AccountRoutes.bankAccounts,
+  );
 
   _MenuItem _notification() => _push(
     ZlIcons.bell,
-    AccountCopy.notificationRow,
-    AccountCopy.notificationRowBody,
+    context.strings.accountNotificationRow,
+    context.strings.accountNotificationRowBody,
     AccountRoutes.notificationSettings,
   );
 
-  _MenuItem _support() =>
-      _MenuItem(ZlIcons.headset, AccountCopy.supportRow, AccountCopy.supportRowBody, (context) => ZlSupport.open());
+  _MenuItem _support() => _MenuItem(
+    ZlIcons.headset,
+    context.strings.accountSupportRow,
+    context.strings.accountSupportRowBody,
+    (context) => ZlSupport.open(),
+  );
 
-  _MenuItem _terms() =>
-      _MenuItem(ZlIcons.document, AccountCopy.termsAndPrivacyRow, AccountCopy.termsRowBody, showLegalSheet);
+  _MenuItem _terms() => _MenuItem(
+    ZlIcons.document,
+    context.strings.accountTermsAndPrivacyRow,
+    context.strings.accountTermsRowBody,
+    showLegalSheet,
+  );
 
   // TODO(design): N140 what Switch to Zolan Business and Switch to Zolan Individual do (the log out sheet stands in, the other side is a separate account)
   _MenuItem _switchSide(ZlIcons icon, String title, String subtitle) =>
       _MenuItem(icon, title, subtitle, showLogoutSheet);
 
-  _MenuItem _logout() =>
-      _MenuItem(ZlIcons.logout, AccountCopy.logoutRow, AccountCopy.logoutRowBody, showLogoutSheet, isDestructive: true);
+  _MenuItem _logout() => _MenuItem(
+    ZlIcons.logout,
+    context.strings.accountLogoutRow,
+    context.strings.accountLogoutRowBody,
+    showLogoutSheet,
+    isDestructive: true,
+  );
 }
 
 class _Header extends StatelessWidget {

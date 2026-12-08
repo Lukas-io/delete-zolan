@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -26,6 +25,7 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/deposit_info.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class WalletAddressScreen extends StatelessWidget {
   const WalletAddressScreen({super.key});
@@ -36,7 +36,7 @@ class WalletAddressScreen extends StatelessWidget {
   Future<void> _pickNetwork(BuildContext context, WalletAddressController controller) {
     return showZlSheet<void>(
       context,
-      title: WalletCopy.selectNetwork,
+      title: context.strings.walletSelectNetwork,
       builder: (sheetContext) => Obx(() {
         final info = controller.info.value!;
         return Column(
@@ -65,7 +65,7 @@ class WalletAddressScreen extends StatelessWidget {
     final controller = Get.find<WalletAddressController>();
     final info = controller.info;
     return ZlScaffold(
-      appBar: ZlAppBar(title: WalletCopy.addAddressTitle(controller.currency)),
+      appBar: ZlAppBar(title: context.strings.walletAddAddressTitle(controller.currency.code)),
       body: Obx(() {
         final state = controller.state.value;
         final deposit = info.value;
@@ -86,13 +86,13 @@ class WalletAddressScreen extends StatelessWidget {
         final deposit = info.value;
         final isReady = deposit != null && _check(deposit).isValid && !controller.isSwitching.value;
         return ZlButton(
-          label: WalletCopy.copyAddress,
+          label: context.strings.walletCopyAddress,
           variant: ZlButtonVariant.gray,
           onPressed: isReady
               ? () => ZlClipboard.copyWithFeedback(
-                  WalletCopy.walletAddress,
+                  context.strings.walletWalletAddress,
                   deposit.address,
-                  toast: WalletCopy.addressCopied,
+                  toast: context.strings.walletAddressCopied,
                 )
               : null,
         );
@@ -140,12 +140,21 @@ class _Content extends StatelessWidget {
         const SizedBox(height: ZlSpace.s4),
         ZlDetailCard(
           rows: [
-            ZlDetailRow(label: WalletCopy.minimumDeposit, value: ZlFormat.symbolAmount(deposit.minimumDeposit)),
-            ZlDetailRow(label: WalletCopy.transactionFee, value: WalletCopy.feeValue(deposit.feePercent)),
-            ZlDetailRow(label: WalletCopy.rate, value: WalletCopy.rateValue(currency, deposit.rate.formatted)),
             ZlDetailRow(
-              label: WalletCopy.duration,
-              value: WalletCopy.durationValue(deposit.maxSeconds),
+              label: context.strings.walletMinimumDeposit,
+              value: ZlFormat.symbolAmount(deposit.minimumDeposit),
+            ),
+            ZlDetailRow(
+              label: context.strings.walletTransactionFee,
+              value: context.strings.walletFeeValue(deposit.feePercent),
+            ),
+            ZlDetailRow(
+              label: context.strings.walletRate,
+              value: context.strings.walletRateValue(currency.code, deposit.rate.formatted),
+            ),
+            ZlDetailRow(
+              label: context.strings.walletDuration,
+              value: context.strings.walletDurationValue(deposit.maxSeconds),
               showsDivider: false,
             ),
           ],

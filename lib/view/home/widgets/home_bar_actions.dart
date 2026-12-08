@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -27,8 +27,13 @@ class HomeBarActions extends StatelessWidget {
       children: [
         _RewardsChip(onTap: onRewards),
         const SizedBox(width: ZlSpace.s1),
-        _BarIcon(icon: ZlIcons.headset, label: HomeCopy.support, onTap: onSupport),
-        _BarIcon(icon: ZlIcons.bell, label: HomeCopy.notificationsTitle, onTap: onNotifications, hasDot: hasUnread),
+        _BarIcon(icon: ZlIcons.headset, label: context.strings.homeSupport, onTap: onSupport),
+        _BarIcon(
+          icon: ZlIcons.bell,
+          label: context.strings.homeNotificationsTitle,
+          onTap: onNotifications,
+          hasDot: hasUnread,
+        ),
       ],
     );
   }
@@ -44,7 +49,7 @@ class _RewardsChip extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: HomeCopy.rewards,
+      label: context.strings.homeRewards,
       excludeSemantics: true,
       child: ZlPressable(
         onTap: onTap,
@@ -57,7 +62,7 @@ class _RewardsChip extends StatelessWidget {
             children: [
               ZlIcon(ZlIcons.coins, size: ZlSize.iconNote, color: c.brand),
               const SizedBox(width: ZlSpace.s1),
-              Text(HomeCopy.rewards, style: context.type.smallMedium.copyWith(color: c.brandPressed)),
+              Text(context.strings.homeRewards, style: context.type.smallMedium.copyWith(color: c.brandPressed)),
             ],
           ),
         ),

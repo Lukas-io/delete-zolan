@@ -5,7 +5,6 @@ import 'package:zolan/model/wallet/wallet.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
@@ -13,6 +12,7 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/account_field.dart';
 import 'package:zolan/core/services/zl_share.dart';
 import 'package:zolan/view/wallet/widgets/bank_details_body.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class AccountDetailsScreen extends StatefulWidget {
   const AccountDetailsScreen({super.key, required this.currency});
@@ -35,7 +35,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return ZlSheet(
-      title: WalletCopy.accountDetailsTitle(widget.currency),
+      title: context.strings.walletAccountDetailsTitle(widget.currency.code),
       onClose: context.pop,
       child: Obx(() {
         final wallet = _wallets.walletOf(widget.currency);
@@ -51,8 +51,8 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     final fields = AccountField.of(wallet);
     return BankDetailsBody(
       fields: fields,
-      actionLabel: WalletCopy.shareDetails,
-      onAction: (origin) => ZlShare.text(shareTextOf(wallet, fields), origin: origin),
+      actionLabel: context.strings.walletShareDetails,
+      onAction: (origin) => ZlShare.text(shareTextOf(context, wallet, fields), origin: origin),
     );
   }
 }

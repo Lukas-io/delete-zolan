@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
-import 'package:zolan/core/copy/convert_copy.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/core/services/zl_money_auth_flow.dart';
@@ -20,9 +17,9 @@ import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
 import 'package:zolan/view/wallet/widgets/exchange_input.dart';
 import 'package:zolan/design/widgets/zl_option_sheet.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ConvertScreen extends StatefulWidget {
   const ConvertScreen({super.key});
@@ -33,10 +30,10 @@ class ConvertScreen extends StatefulWidget {
 
 class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<ConvertScreen> {
   final ConvertController _convert = Get.find<ConvertController>();
-  final ZlMoneyAuthFlow _authFlow = const ZlMoneyAuthFlow(
+  late final ZlMoneyAuthFlow _authFlow = ZlMoneyAuthFlow(
     action: GuardedAction.convert,
-    title: StepUpCopy.convertPinTitle,
-    subtitle: StepUpCopy.convertPinSubtitle,
+    title: context.strings.stepUpConvertPinTitle,
+    subtitle: context.strings.stepUpConvertPinSubtitle,
   );
   late final ZlRxText _amount = ZlRxText(_convert.amountText);
 
@@ -55,7 +52,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
   Future<Currency?> _pickCurrency(Currency selected) {
     return showZlOptionSheet<Currency>(
       context,
-      title: Copy.selectCurrency,
+      title: context.strings.commonSelectCurrency,
       options: CurrencyDirectory.all,
       labelOf: (currency) => '${currency.code} · ${currency.name}',
       selected: selected,
@@ -94,17 +91,17 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
           final quote = _convert.quote.value;
           final hasQuote = _convert.hasQuote;
           final isInsufficient = _convert.isInsufficient;
-          final amountError = isInsufficient ? ConvertCopy.insufficientBalance : _convert.amountError;
+          final amountError = isInsufficient ? context.strings.convertInsufficientBalance : _convert.amountError;
           final fee = hasQuote ? quote!.feeAmount.amount : 0.0;
           final send = hasQuote ? quote!.netFromAmount.amount : 0.0;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BalanceInputCard(
-                balance: ConvertCopy.balanceLine(ZlFormat.symbolAmount(_convert.balance)),
+                balance: context.strings.convertBalanceLine(ZlFormat.symbolAmount(_convert.balance)),
                 error: amountError,
                 input: ExchangeInput(
-                  label: ConvertCopy.amountToConvert,
+                  label: context.strings.convertAmountToConvert,
                   currency: from,
                   controller: _amount.controller,
                   autofocus: true,
@@ -115,14 +112,14 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
               ),
               const SizedBox(height: ZlSpace.s4),
               _RateRow(
-                label: ConvertCopy.todaysRate,
-                value: hasQuote ? ZlFormat.inverseRate(from, to, quote!.rate) : ConvertCopy.noRate,
+                label: context.strings.convertTodaysRate,
+                value: hasQuote ? ZlFormat.inverseRate(from, to, quote!.rate) : context.strings.convertNoRate,
               ),
-              _RateRow(label: ConvertCopy.fees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
-              _RateRow(label: ConvertCopy.amountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
+              _RateRow(label: context.strings.convertFees, value: '=${from.symbol}${ZlFormat.amount(fee)}'),
+              _RateRow(label: context.strings.convertAmountWeSend, value: '=${from.symbol}${ZlFormat.amount(send)}'),
               const SizedBox(height: ZlSpace.s4),
               ExchangeInput(
-                label: ConvertCopy.amountToReceive,
+                label: context.strings.convertAmountToReceive,
                 currency: to,
                 displayValue: hasQuote ? ZlFormat.wholeOrFraction(quote!.toAmount.amount) : null,
                 onCurrencyTap: _pickTo,
@@ -133,7 +130,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
       ),
       bottom: Obx(
         () => ZlButton(
-          label: WalletCopy.convert,
+          label: context.strings.walletConvert,
           onPressed: _convert.canConvert && !_convert.isQuoting.value ? _submit : null,
           isLoading: _convert.isConverting.value || _convert.isQuoting.value,
         ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
@@ -19,6 +18,8 @@ import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SignupDetailsStep extends StatefulWidget {
   const SignupDetailsStep({super.key});
@@ -75,7 +76,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
   Future<void> _pickDialCode() async {
     final picked = await showZlCountrySheet(
       context,
-      title: AuthSignupCopy.dialSheetTitle,
+      title: context.strings.authSignupDialSheetTitle,
       selected: _country,
       showsDial: true,
     );
@@ -88,7 +89,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
     if (options == null || !mounted) return;
     final picked = await showZlOptionSheet<BusinessOption>(
       context,
-      title: AuthSignupCopy.interestLabel,
+      title: context.strings.authSignupInterestLabel,
       options: options.interests,
       labelOf: (option) => option.label,
       selected: _controller.interest.value,
@@ -101,7 +102,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
     if (options == null || !mounted) return;
     final picked = await showZlOptionSheet<BusinessOption>(
       context,
-      title: AuthSignupCopy.referralLabel,
+      title: context.strings.authSignupReferralLabel,
       options: options.referralSources,
       labelOf: (option) => option.label,
       selected: _controller.referralSource.value,
@@ -112,7 +113,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
   Future<BusinessSignupOptions?> _businessOptions() async {
     await _controller.loadBusinessOptions();
     final options = _controller.businessOptions.value;
-    if (options == null) ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
+    if (options == null) ZlToast.error(_controller.failure?.message ?? ZlL10n.strings.authSignupGenericError);
     return options;
   }
 
@@ -125,16 +126,16 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
   Widget build(BuildContext context) {
     final isBusiness = _controller.isBusiness;
     return SignupStepLayout(
-      title: isBusiness ? AuthSignupCopy.businessDetailsTitle : AuthSignupCopy.detailsTitle,
-      subtitle: AuthSignupCopy.supporting,
+      title: isBusiness ? context.strings.authSignupBusinessDetailsTitle : context.strings.authSignupDetailsTitle,
+      subtitle: context.strings.authSignupSupporting,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (isBusiness) ...[
               ZlTextField(
-                label: AuthSignupCopy.businessNameLabel,
-                placeholder: AuthSignupCopy.businessNamePlaceholder,
+                label: context.strings.authSignupBusinessNameLabel,
+                placeholder: context.strings.authSignupBusinessNamePlaceholder,
                 controller: _businessName.controller,
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
@@ -146,8 +147,8 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
               const SizedBox(height: ZlSpace.field),
             ],
             ZlTextField(
-              label: AuthSignupCopy.firstNameLabel,
-              placeholder: AuthSignupCopy.firstNamePlaceholder,
+              label: context.strings.authSignupFirstNameLabel,
+              placeholder: context.strings.authSignupFirstNamePlaceholder,
               controller: _firstName.controller,
               focusNode: _firstNameFocus,
               autofocus: !isBusiness,
@@ -160,8 +161,8 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
             const SizedBox(height: ZlSpace.field),
             if (isBusiness) ...[
               ZlTextField(
-                label: AuthSignupCopy.middleNameLabel,
-                placeholder: AuthSignupCopy.middleNamePlaceholder,
+                label: context.strings.authSignupMiddleNameLabel,
+                placeholder: context.strings.authSignupMiddleNamePlaceholder,
                 controller: _middleName.controller,
                 focusNode: _middleNameFocus,
                 textCapitalization: TextCapitalization.words,
@@ -173,8 +174,8 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
               const SizedBox(height: ZlSpace.field),
             ],
             ZlTextField(
-              label: AuthSignupCopy.lastNameLabel,
-              placeholder: AuthSignupCopy.lastNamePlaceholder,
+              label: context.strings.authSignupLastNameLabel,
+              placeholder: context.strings.authSignupLastNamePlaceholder,
               controller: _lastName.controller,
               focusNode: _lastNameFocus,
               textCapitalization: TextCapitalization.words,
@@ -186,13 +187,13 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
             const SizedBox(height: ZlSpace.field),
             Obx(
               () => ZlPhoneField(
-                label: AuthSignupCopy.phoneLabel,
-                placeholder: AuthSignupCopy.phonePlaceholder,
+                label: context.strings.authSignupPhoneLabel,
+                placeholder: context.strings.authSignupPhonePlaceholder,
                 controller: _phone.controller,
                 focusNode: _phoneFocus,
                 country: _country,
                 onDialTap: _pickDialCode,
-                error: signupFieldText(_controller.phoneError),
+                error: signupFieldText(context.strings, _controller.phoneError),
                 onChanged: _controller.setPhone,
                 onSubmitted: (_) => _next(),
               ),
@@ -201,18 +202,18 @@ class _SignupDetailsStepState extends State<SignupDetailsStep> with SignupStepAc
               const SizedBox(height: ZlSpace.field),
               Obx(
                 () => ZlSelectField(
-                  label: AuthSignupCopy.interestLabel,
+                  label: context.strings.authSignupInterestLabel,
                   value: _controller.interest.value?.label,
-                  placeholder: AuthSignupCopy.selectPlaceholder,
+                  placeholder: context.strings.authSignupSelectPlaceholder,
                   onTap: _pickInterest,
                 ),
               ),
               const SizedBox(height: ZlSpace.field),
               Obx(
                 () => ZlSelectField(
-                  label: AuthSignupCopy.referralLabel,
+                  label: context.strings.authSignupReferralLabel,
                   value: _controller.referralSource.value?.label,
-                  placeholder: AuthSignupCopy.selectPlaceholder,
+                  placeholder: context.strings.authSignupSelectPlaceholder,
                   onTap: _pickReferral,
                 ),
               ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/auth_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -19,14 +19,14 @@ class OnboardingAccountsArt extends StatelessWidget {
         width: _cardWidth + 28,
         height: _cardHeight + _step * 2,
         child: Stack(
-          children: const [
+          children: [
             Positioned(
               left: 14,
               top: 0,
               child: _AccountCard(
                 flag: 'assets/flags/gbp.svg',
-                code: AuthOnboardingCopy.gbpCode,
-                amount: AuthOnboardingCopy.gbpAmount,
+                code: context.strings.authOnboardingGbpCode,
+                amount: context.strings.authOnboardingGbpAmount,
                 width: _cardWidth - 14,
               ),
             ),
@@ -35,8 +35,8 @@ class OnboardingAccountsArt extends StatelessWidget {
               top: _step,
               child: _AccountCard(
                 flag: 'assets/flags/eur.svg',
-                code: AuthOnboardingCopy.eurCode,
-                amount: AuthOnboardingCopy.eurAmount,
+                code: context.strings.authOnboardingEurCode,
+                amount: context.strings.authOnboardingEurAmount,
                 width: _cardWidth - 7,
               ),
             ),
@@ -45,10 +45,10 @@ class OnboardingAccountsArt extends StatelessWidget {
               top: _step * 2,
               child: _AccountCard(
                 flag: 'assets/flags/usd.svg',
-                code: AuthOnboardingCopy.usdCode,
-                amount: AuthOnboardingCopy.usdAmount,
+                code: context.strings.authOnboardingUsdCode,
+                amount: context.strings.authOnboardingUsdAmount,
                 width: _cardWidth,
-                accountMask: AuthOnboardingCopy.usdAccountMask,
+                accountMask: context.strings.authOnboardingUsdAccountMask,
               ),
             ),
           ],
