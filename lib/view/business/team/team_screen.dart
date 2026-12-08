@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zolan/controller/business/team_controller.dart';
+import 'package:zolan/core/copy/team_copy.dart';
+import 'package:zolan/core/router/business_routes.dart';
+import 'package:zolan/core/router/zl_path.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_presence.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_dim_overlay.dart';
+import 'package:zolan/design/widgets/zl_empty_state.dart';
+import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/widgets/zl_sheet.dart';
+import 'package:zolan/design/widgets/zl_state_card.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/model/business/team_member.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/account/widgets/account_rows.dart';
+import 'package:zolan/view/account/widgets/account_svg_icon.dart';
+import 'package:zolan/view/business/team/widgets/team_member_sheet.dart';
+import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/view/payment/widgets/payment_search_field.dart';
+
+class TeamScreen extends StatefulWidget {
+  const TeamScreen({super.key});
+
+  @override
+  State<TeamScreen> createState() => _TeamScreenState();
+}
+
+class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScreen> {
+  final TeamController _controller = Get.find<TeamController>();
+
+  @override
+  void initState() {
+    super.initState();
+    listenForNotices(_controller.notice);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
+  }
+
+  void _add() => context.push(BusinessRoutes.teamAdd);
+
+  void _edit(TeamMember member) => context.push(ZlPath.of(BusinessRoutes.teamEdit, {'id': member.id}));
+
+  Future<void> _openDetail(TeamMember member) async {
+    final action = await showTeamMemberSheet(context, member: member, role: _controller.roleLabel(member.roleId));
+    if (action == null || !mounted) return;
+    switch (action) {
+      case TeamMemberAction.edit:
+        _edit(member);
+      case TeamMemberAction.block:
+        await _block(member);
+      case TeamMemberAction.unblock:
+        await _setBlocked(member, isBlocked: false);
+    }
+  }
+
+  Future<void> _block(TeamMember member) async {
+    final isConfirmed = await showZlConfirmSheet(
+      context,
+      title: TeamCopy.blockTitle,
+      body: TeamCopy.blockBody,
+      confirmLabel: TeamCopy.block,
+      isDestructive: true,
+    );
+    if (isConfirmed) await _setBlocked(member, isBlocked: true);
+  }
+
+  Future<void> _setBlocked(TeamMember member, {required bool isBlocked}) async {
+    final isDone = await _controller.setBlocked(member, isBlocked: isBlocked);
+    if (!isDone) return;
+    ZlHaptics.success();
+    ZlToast.success(isBlocked ? TeamCopy.blocked : TeamCopy.unblocked);
+  }
+
+  // TODO(design): N65 Remove is not drawn, the row long press stands in
+  Future<void> _openMore(TeamMember member) async {
+    ZlHaptics.holdRecognized();
+    final shouldRemove = await showZlSheet<bool>(
+      context,
+      title: member.fullName,
+      builder: (sheetContext) => AccountMenuRow(
+        icon: ZlIcons.removeCircle,
+        title: TeamCopy.removeMember,
+        subtitle: TeamCopy.removeMemberBody,
+        isDestructive: true,
+        showsDivider: false,
+        showsChevron: false,
+        onTap: () => Navigator.of(sheetContext).pop(true),
+      ),
+    );
+    if (shouldRemove != true || !mounted) return;
+    final isConfirmed = await showZlConfirmSheet(
+      context,
+      title: TeamCopy.removeTitle,
+      body: TeamCopy.removeBody,
+      confirmLabel: TeamCopy.remove,
+      isDestructive: true,
+    );
+    if (!isConfirmed) return;
+    final isRemoved = await _controller.remove(member);
+    if (!isRemoved) return;
+    ZlHaptics.success();
+    ZlToast.success(TeamCopy.removed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlScaffold(
+      appBar: const ZlAppBar(title: TeamCopy.title),
+      bottom: ZlButton(label: TeamCopy.addMember, leading: ZlIcons.plus, onPressed: _add),
+      body: Obx(() {
+        final phase = _controller.state.value == LoadState.loaded && _controller.members.isEmpty
+            ? LoadState.idle
+            : _controller.state.value;
+        return ZlDimOverlay(
+          isVisible: _controller.busyId.value != null,
+          showsSpinner: false,
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
+            children: [ZlHandoff(value: phase, child: _body(phase))],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _body(LoadState phase) {
+    final height = MediaQuery.sizeOf(context).height;
+    switch (phase) {
+      case LoadState.idle:
+        return SizedBox(
+          height: height * 0.8,
+          child: const ZlEmptyState(
+            title: TeamCopy.emptyTitle,
+            body: TeamCopy.emptyBody,
+            icon: ZlIcons.users,
+            padding: EdgeInsets.zero,
+          ),
+        );
+      case LoadState.loading:
+        return SizedBox(height: height * 0.5, child: const ZlContentSpinner(size: 24));
+      case LoadState.failed:
+        return SizedBox(
+          height: height * 0.6,
+          child: ZlStateCard(onAction: _controller.load),
+        );
+      case LoadState.loaded:
+        return _TeamList(controller: _controller, onOpen: _openDetail, onMore: _openMore);
+    }
+  }
+}
+
+class _TeamList extends StatelessWidget {
+  const _TeamList({required this.controller, required this.onOpen, required this.onMore});
+
+  final TeamController controller;
+  final ValueChanged<TeamMember> onOpen;
+  final ValueChanged<TeamMember> onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s2),
+          child: PaymentSearchField(
+            placeholder: TeamCopy.searchPlaceholder,
+            onChanged: (value) => controller.query.value = value,
+          ),
+        ),
+        Obx(() {
+          // TODO(design): N65 no result state for a search
+          final members = controller.visibleMembers;
+          return Column(
+            children: [
+              for (var i = 0; i < members.length; i++)
+                ZlPresence(
+                  key: ValueKey(members[i].id),
+                  axis: Axis.vertical,
+                  isVisible: !controller.collapsingIds.contains(members[i].id),
+                  child: _TeamRow(
+                    member: members[i],
+                    role: controller.roleLabel(members[i].roleId),
+                    showsDivider: i < members.length - 1,
+                    onOpen: () => onOpen(members[i]),
+                    onMore: () => onMore(members[i]),
+                  ),
+                ),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _TeamRow extends StatelessWidget {
+  const _TeamRow({
+    required this.member,
+    required this.role,
+    required this.showsDivider,
+    required this.onOpen,
+    required this.onMore,
+  });
+
+  final TeamMember member;
+  final String role;
+  final bool showsDivider;
+  final VoidCallback onOpen;
+  final VoidCallback onMore;
+
+  String get _subtitle => member.isBlocked ? '$role · ${TeamCopy.statusBlocked}' : role;
+
+  @override
+  Widget build(BuildContext context) {
+    return KeyedSubtree(
+      key: ValueKey('${member.id}/${member.roleId}/${member.status.name}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+        child: ZlListRow(
+          title: member.fullName,
+          subtitle: _subtitle,
+          isTitleMedium: true,
+          showsDivider: showsDivider,
+          leading: const AccountSvgIcon(AccountAsset.avatar, size: ZlSize.leading),
+          onTap: onOpen,
+          onLongPress: onMore,
+        ),
+      ).zlEnter(context),
+    );
+  }
+}

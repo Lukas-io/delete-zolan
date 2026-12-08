@@ -116,7 +116,10 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N60 | Business information | The frame labels the first income select "Expected monthly income" but the sheet is Annual Turnover, and the Industry sheet lists Jewellery twice and shows a stray "Middle Name" search field | Label and list mismatches. |
 | N61 | Business onboarding | What "Other (please specify)" opens in Company Type and Primary Source of Income; full option lists for Proof of Address and ID Document Type (the sheets are cut off at two rows) | Not drawn. |
 | N62 | Business onboarding | In review and error states after Submit (the drawn end is the Verification completed sheet) | Not drawn. |
-| N63 | Team | The permission lists of Owner, Admin, Manager and Member (only Viewer is drawn), the team list rows and the Block confirmation | Mock values stand in. |
+| N63 | Team | The Block and Remove confirmations (a confirm sheet stands in) | Not drawn. |
+| N64 | Team | Status value on the member sheet reads "Unblock" for an active member (Active and Blocked stand in), and the blocked look of a list row | Frame 3791:77136 and the list are drawn for one state only. |
+| N65 | Team | Where Remove team member lives (the row long press More sheet stands in), no result for a search, and loading and error states of the list | Remove is not drawn anywhere. |
+| N66 | Add team member | Four filled frames keep a leftover progress bar under the back arrow (not built), and the validation errors (email already used, invalid email) are not drawn | Frames 3932:244471 to 3932:244734. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.
 
@@ -131,3 +134,10 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 - [ ] After the KYC questionnaire, Home went straight to verified without showing the pending state in the mock.
 - [ ] Account rows use icons in grey circles; the frame draws plain blue outline icons.
 - [ ] KYC progress bar sits under the top bar, not inline beside the back arrow.
+
+## Extra states (Mobbin backed)
+
+| Area | State | mobbin_url |
+|---|---|---|
+| Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
+| Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
