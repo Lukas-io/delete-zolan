@@ -218,3 +218,7 @@ KYB resume: reopening KYB starts at the first incomplete step (`KybController._s
 | 3731_52871/3773_72144.png | Delete account | We’re sorry to see you go, Ebube. To continue, please let us | n/a | shared screen, owned by another agent (Account): Account Delete account frames are the same screens as Personal, no Business specific mismatch found by this audit |
 | 3731_52871/3773_72166.png | Delete account | We’re sorry to see you go, Ebube. To continue, please let us | n/a | shared screen, owned by another agent (Account): Account Delete account frames are the same screens as Personal, no Business specific mismatch found by this audit |
 | 3731_52871/3773_72204.png | Delete account | We’re sorry to see you go, Ebube. To continue, please let us | n/a | shared screen, owned by another agent (Account): Account Delete account frames are the same screens as Personal, no Business specific mismatch found by this audit |
+
+## Shared frames
+
+A text comparison of every Business frame against the Personal frames (Home, Send, Rates, Account) found that only 47 Business frames carry text that no Personal frame has: the Home greeting with the business name, the KYB card and steps, Business details and Team. All 47 are covered in the rows above. Every other Business frame, including all of Send (3930_223232) and Rates (3830_109762), uses the same text as its Personal twin, so it is covered by docs/coverage/home-send-rates.md and docs/coverage/entry-and-account.md.
