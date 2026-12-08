@@ -37,6 +37,7 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S14 | Profile photo ("Choose Photo") and residential address on the profile. `/user/me` has neither, and `PATCH /user/profile` only edits names, username and phone. | question (#0183, #0184 to #0188), Figma: Account (draft 34) |
 | S15 | GBP and EUR account requests (Request for GBP account, Request for EUR account, account details). Every currency list in the API names NGN, USD and CNY only. | question (#0042, #0063), Figma: Home 3600, 3597 (draft 32) |
 | S16 | Push notifications (added 2026-12-08). The app registers with Firebase Cloud Messaging after sign in and unregisters on sign out. The server needs: an endpoint to save and remove the Firebase installation id (FID) per user and device, sending by FID with the FCM HTTP v1 API, and a payload field that says which screen a tap opens (a transaction id, KYC, and so on). Until then a tap opens the notifications list. | question |
+| S17 | Send corridor catalog (added 2026-12-08). The app asks for the payment types, the currency groups, the required recipient fields per corridor and recipient type, bank, account type, network, country and state lists, fees and limits. No endpoint names them; the mock `PaymentCatalogRepository` stands in. | open, Figma: Send 3833:112604 |
 
 ## Backend features with no screen
 

@@ -11,6 +11,7 @@ import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/payee_repository.dart';
+import 'package:zolan/core/data/payment_catalog_repository.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/router/payment_routes.dart';
@@ -23,7 +24,6 @@ import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/view/payment/payment_amount_screen.dart';
 import 'package:zolan/view/payment/payment_currency_screen.dart';
 import 'package:zolan/view/payment/payment_failed_screen.dart';
-import 'package:zolan/view/payment/payment_home_screen.dart';
 import 'package:zolan/view/payment/payment_pin_screen.dart';
 import 'package:zolan/view/payment/payment_review_screen.dart';
 import 'package:zolan/view/payment/payment_success_screen.dart';
@@ -37,7 +37,10 @@ class PaymentModule implements ZolanModule {
 
   static final GoRoute tabRoute = GoRoute(
     path: PaymentRoutes.payment,
-    builder: (context, state) => const PaymentHomeScreen(),
+    builder: (context, state) => ZlFlowScope<PaymentRecipientsController>(
+      create: () => PaymentRecipientsController(Get.find<PaymentService>()),
+      child: const RecipientScreen(),
+    ),
   );
 
   static PaymentChannel _channelOf(GoRouterState state) => PaymentChannel.fromCode(state.pathParameters['channel']);
@@ -51,7 +54,6 @@ class PaymentModule implements ZolanModule {
 
   @override
   List<RouteBase> get routes => [
-    _flowRoute(PaymentRoutes.recipient, const RecipientScreen()),
     _flowRoute(PaymentRoutes.currency, const PaymentCurrencyScreen()),
     _flowRoute(PaymentRoutes.recipientDetails, const RecipientDetailsScreen()),
     _flowRoute(PaymentRoutes.amount, const PaymentAmountScreen()),
@@ -78,6 +80,7 @@ class PaymentModule implements ZolanModule {
         Get.find<WalletRepository>(),
         Get.find<UserRepository>(),
         Get.find<PayeeRepository>(),
+        Get.find<PaymentCatalogRepository>(),
         Get.find<ZlMoneyIntent>(),
         Get.find<ZlMoneyGuard>(),
       ),
@@ -95,7 +98,7 @@ class _PaymentFlowScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ZlFlowScope<PaymentRecipientsController>(
-      create: () => PaymentRecipientsController(Get.find<PaymentService>(), channel),
+      create: () => PaymentRecipientsController(Get.find<PaymentService>()),
       child: ZlFlowScope<RecipientFormController>(
         create: () => RecipientFormController(Get.find<PaymentService>(), channel),
         child: ZlFlowScope<PaymentController>(
