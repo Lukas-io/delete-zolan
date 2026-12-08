@@ -69,6 +69,7 @@ abstract final class AccountCopy {
   static const String uploadFormats = 'PDF, JPEG, or PNG';
   static const String saveAddress = 'Save address';
   static const String saved = 'Saved';
+  static const String addressReverification = 'Address saved. Proof of address is back in review.';
   static const String emailLabel = 'Email address';
   static const String relationship = 'Relationship';
   static const String relationshipPlaceholder = 'Select relationship';
@@ -87,11 +88,11 @@ abstract final class AccountCopy {
 
   static const String beneficiariesTitle = 'Beneficiaries';
   static const String beneficiariesEmptyTitle = 'No Beneficiary';
-  static const String beneficiariesEmptyBody = 'Your recipent will appear here';
+  static const String beneficiariesEmptyBody = 'Your recipient will appear here';
   static const String addBeneficiary = 'Add to beneficiary';
   static const String beneficiaryMoreTitle = 'More';
   static const String removeRecipient = 'Remove recipient';
-  static const String removeRecipientBody = 'Permanently remove this receipt';
+  static const String removeRecipientBody = 'Permanently remove this recipient';
 
   static const String verificationTitle = 'Account verification';
 

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:zolan/core/security/zl_app_lock.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
+import 'package:zolan/core/services/zl_biometric_offer.dart';
 import 'package:zolan/core/security/zl_user_scope.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
@@ -51,7 +52,8 @@ class AppModule implements ZolanModule {
     hub.register('tempFiles', (_) => ZlTempFiles.purge());
     MockLatency.onSessionEnd = hub.endFor;
     Get.put(SessionController(Get.find<SessionRepository>(), hub), permanent: true);
-    Get.put(ZlBiometrics(ZlSecureStore.instance, hub), permanent: true);
+    final biometrics = Get.put(ZlBiometrics(ZlSecureStore.instance, hub), permanent: true);
+    Get.put(ZlBiometricOffer(ZlSecureStore.instance, biometrics), permanent: true);
     Get.put(ZlAppLock(Get.find<SessionController>()), permanent: true);
     final signals = Get.put(ZlDeviceSignals(Get.find<PermissionsRepository>()), permanent: true);
     Get.put(ZlCountries(Get.find<ConfigRepository>()), permanent: true);

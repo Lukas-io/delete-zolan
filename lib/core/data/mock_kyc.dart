@@ -71,6 +71,17 @@ class MockKyc {
     return state();
   }
 
+  KycState? reopenAddressReview() {
+    if (_store.kycLevels[KycLevelKind.address]!.status != KycLevelStatus.approved) return null;
+    _store.kycLevels[KycLevelKind.address] = const KycLevel(
+      kind: KycLevelKind.address,
+      status: KycLevelStatus.inReview,
+    );
+    _syncUser();
+    Future<void>.delayed(reviewDelay, () => _decide(KycLevelKind.address));
+    return state();
+  }
+
   void _validate(KycLevelKind kind, KycAnswers answers) {
     for (final page in form(kind).pages.where((page) => answers.isMet(page.shownWhen))) {
       for (final field in page.fields.where((field) => answers.isMet(field.shownWhen))) {

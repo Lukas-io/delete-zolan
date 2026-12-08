@@ -149,7 +149,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |
 | N72 | KYC | The second label on ID Verification reads Country above Select document type | Built as Document type. |
-| N73 | Account | Two-factor authentication once enabled: the Deactivate 2FA screen is drawn (frame 3992:170478, built on the intro screen), the confirmation before turning it off and the wrong-code state are not drawn | Deactivate runs at once and shows a toast. |
+| N73 | Account | Two-factor authentication once enabled: the Deactivate 2FA screen is drawn (frame 3992:170478, built on the intro screen), the confirmation before turning it off is built from a Mobbin reference (2026-12-08), the wrong-code state is not drawn | The code screen shows the mock's message under the boxes and shakes. |
 | N140 | Account | What Switch to Zolan Business and Switch to Zolan Individual do (Personal and Business landing rows), and whether they ask for confirmation | The Log out sheet stands in, the other side is a separate account. |
 | N141 | Account | Personal and Business details draw a chevron on Country, but not where it leads (country list or fixed) | Built as a plain row. |
 | N142 | Account | Account landing frames end at Log out: Delete account lives only on the details screens; Business Contact details show a Next of Kin row that the Business frames do not explain (Business owner or the business) | Next of Kin edits the signed in owner. |
@@ -159,6 +159,12 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N80 | KYC | Account verification cards for Not verified, Rejected (with a reason) and Locked levels | Only Verified and Under review are drawn. |
 
 Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the recipient list (All, flag chips, More sheet with Remove), Send to new recipient opens the Payment type sheet (Bank Account, Alipay, WeChat), then the currency list for Bank Account. China, Alipay and WeChat run on to amount, review, PIN, success and failure as drawn. US, Euro, South Africa, Mobile money, Ghana, India, Hong Kong and Stablecoin are drawn only down to the recipient form and its sheets, so N7 and N36 stay open (the app continues them through the same amount, review and PIN steps). N34, N37 and N38 are unchanged by the new frames. N39 is resolved for entry (the Payment type sheet plus the currency list picks the corridor); Mobile money and Ghana still have no own landing frame, they follow the picked currency.
+
+| N200 | Login | The authenticator code screen is drawn only inside two-factor setup. At login it is reused as is (title, six boxes, Continue); no way out when the authenticator is lost (use a backup code, contact support) | Login challenge reuses the setup screen. |
+| N201 | Security | Frame 3772:61169 draws Change Password, Log in with PIN (switch), Change Zolan PIN, Log in with Face ID (switch), Two-factor Authentication. The app shows Change Password, Change Zolan PIN, Two-factor Authentication: the Face ID switch stays commented out (owner decision pending, extends N13) and what Log in with PIN off means (password at the lock screen?) is not specified | Two switch rows are not built. |
+| N202 | Account | Two-factor frame 2fa/3974:164336 draws an older intro with three rows (authenticator, Email address, Enter Verification code, each with a chevron and "Receive OTP via ..." text). The Account frames 3990:170048 and 3992:170478 draw two rows without chevrons. The app follows the Account frames | Two versions in the file. |
+| N203 | Account | Wording of the notice when a new address sends proof of address back to review, and whether the user is warned before saving | Toast "Address saved. Proof of address is back in review." stands in. |
+| N204 | Account | Validation messages for postal code, Next of Kin email and phone (inline under the field, like the Forgot password email error) | Built with stand-in wording served by the mock. |
 
 Add to this table whenever a build step finds a missing state. Do not invent the screen.
 
@@ -181,4 +187,7 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 | Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
 | Business KYB | Owners and directors added so far, listed above the owners form with edit and remove (collapses on remove) | https://mobbin.com/screens/b9e45b58-662b-486e-aed2-733bce82bb4e |
 | KYC | "Details submitted" result after the last level page (in review until the mock decides) | https://mobbin.com/screens/46b7902e-44cb-46c6-91bf-5e436443ff3d (Rover), https://mobbin.com/screens/6d191470-8151-446c-a0ef-00c1a0cac89b (X) |
+| Account, Security | Confirmation sheet before turning two-factor off (Deactivate 2FA?) | https://mobbin.com/screens/bedd0e09-9ff8-49fb-83b4-83adb154b198 (Phantom, Disable authentication confirm) |
+| Login | One-time offer to turn on Face ID after the first successful sign in (Turn on, Maybe later) | https://mobbin.com/screens/95f70fff-ae5d-473f-a301-ec91fc221af7 (Lightyear), https://mobbin.com/screens/c9d3445b-9284-4289-98c7-af7ba0be0eb1 (Trust Wallet) |
+| Forms | Validation errors inline under the field, not as toasts | https://mobbin.com/screens/e3f739ff-492c-4508-9eda-18f19a2a8297 (Muse), https://mobbin.com/screens/146b111e-3ab8-4963-b769-fef94c300239 (On), https://mobbin.com/screens/5a72c820-f2b7-4a0d-9453-7dce93a9cf42 (OpenTable, code entry) |
 - [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.

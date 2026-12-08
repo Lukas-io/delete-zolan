@@ -15,8 +15,8 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/core/router/auth_routes.dart';
-import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/view/auth/widgets/login_header.dart';
+import 'package:zolan/view/auth/widgets/sign_in_completion.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
@@ -44,10 +44,16 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final isLoggedIn = await _controller.submit();
-    if (!mounted || !isLoggedIn) return;
-    TextInput.finishAutofillContext();
-    ZlNav.go(context, HomeRoutes.home);
+    final outcome = await _controller.submit();
+    if (!mounted) return;
+    switch (outcome) {
+      case LoginOutcome.failed:
+        return;
+      case LoginOutcome.needsCode:
+        context.push(AuthRoutes.loginCode);
+      case LoginOutcome.signedIn:
+        await completeSignIn(context, _controller);
+    }
   }
 
   Future<void> _createAccount() async {

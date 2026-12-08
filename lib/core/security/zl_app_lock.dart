@@ -14,6 +14,7 @@ abstract final class ZlLockPolicy {
   static Duration get externalLinkPause => ZlRemoteConfig.to.timings.externalLinkPause;
   static const Duration biometricPromptPause = Duration(minutes: 1);
   static const bool biometricUnlockDefault = false;
+  static const bool offersBiometricAfterSignIn = true;
 
   static Duration get effectiveTimeout => kDebugMode ? MockSwitches.lockTimeout.value : lockTimeout;
 }

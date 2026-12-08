@@ -12,5 +12,10 @@ abstract final class LockCopy {
   static const String enableFailed = 'Biometric unlock was not turned on.';
   static const String unavailable = 'Biometrics are not available on this device.';
 
+  static const String offerConfirm = 'Turn on';
+  static const String offerLater = 'Maybe later';
+
+  static String offerTitle(String method) => 'Log in faster with $method?';
+  static String offerBody(String method) => 'Use $method instead of typing your passcode next time you log in.';
   static String unlockWith(String method) => 'Unlock with $method';
 }

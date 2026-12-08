@@ -5,7 +5,6 @@ import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 
@@ -24,13 +23,7 @@ class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
   Future<void> _completed(String pin) async {
     final isSet = await _controller.confirmPin(pin);
     if (!mounted) return;
-    if (isSet) {
-      ZlNav.go(context, AuthRoutes.signupSuccess);
-      return;
-    }
-    if (_controller.pinError.value != null) return;
-    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
-    widget.pad.currentState?.clear();
+    if (isSet) ZlNav.go(context, AuthRoutes.signupSuccess);
   }
 
   @override

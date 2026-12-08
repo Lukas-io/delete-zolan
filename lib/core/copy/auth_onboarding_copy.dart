@@ -43,6 +43,9 @@ abstract final class AuthOnboardingCopy {
   static const String continueWithApple = 'Continue with Apple';
   static const String continueWithGoogle = 'Continue with Google';
   static const String continueWithEmail = 'Continue with Email';
+  static const String logInWithApple = 'Login with Apple';
+  static const String logInWithGoogle = 'Login with Google';
+  static const String logInWithEmail = 'Login with Email';
   static const String socialUnavailable = 'This sign in option is not available yet.';
 
   // TODO(design): N12 the design pasted Business copy under the picker title, the picker has no subtitle

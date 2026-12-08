@@ -8,6 +8,7 @@ abstract final class MockIdentity {
   static const String accessToken = 'mock-access-token';
   static const String refreshToken = 'mock-refresh-token';
   static const String challengeId = 'mock-challenge';
+  static const String authenticatorChallengeId = 'mock-authenticator-challenge';
 
   static const String existingEmail = 'exists@zolan.app';
   static const String wrongPassword = 'wrong';

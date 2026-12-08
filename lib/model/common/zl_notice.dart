@@ -9,6 +9,7 @@ enum ZlNoticeKind {
   stepUpMethodUnavailable,
   deviceRevoked,
   otherDevicesRevoked,
+  addressReverification,
 }
 
 class ZlNotice {

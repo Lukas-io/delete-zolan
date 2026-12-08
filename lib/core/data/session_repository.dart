@@ -42,7 +42,11 @@ abstract interface class SessionRepository {
 
   Future<UserProfile> verifyLoginCode({required String email, required String challengeId, required String code});
 
-  Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual, BusinessSignupDetails? business});
+  Future<void> signUp(
+    SignupDraft draft, {
+    AccountType accountType = AccountType.individual,
+    BusinessSignupDetails? business,
+  });
 
   Future<OtpRequest> requestOtp(String destination);
 
@@ -139,6 +143,13 @@ class MockSessionRepository implements SessionRepository {
     }
     // TODO(design): N1 emailed sign in code screen, the mock persona has the sign in code switched off
     _switchPersona(email);
+    if (_store.user.isAuthenticatorEnabled) {
+      // TODO(api): GAPS S81 the login challenge for authenticator two-factor has no endpoint
+      return const LoginResult.challenge(
+        challengeId: MockIdentity.authenticatorChallengeId,
+        method: LoginChallengeMethod.authenticator,
+      );
+    }
     if (_store.user.emailTwoFactorEnabled) return const LoginResult.challenge(challengeId: MockIdentity.challengeId);
     await _openSession();
     return LoginResult.signedIn(_store.user);
@@ -151,7 +162,10 @@ class MockSessionRepository implements SessionRepository {
     required String code,
   }) async {
     await MockLatency.wait(MockCall.action);
-    if (challengeId != MockIdentity.challengeId || !_isAcceptedCode(code)) {
+    if (challengeId == MockIdentity.authenticatorChallengeId) {
+      final isValid = RegExp(r'^\d{6}$').hasMatch(code) && !MockSwitches.twoFactorInvalidCode.value;
+      if (!isValid) throw const ZlApiException(MockCopy.twoFactorCodeIncorrect, statusCode: 400);
+    } else if (challengeId != MockIdentity.challengeId || !_isAcceptedCode(code)) {
       throw const ZlApiException(MockCopy.loginCodeInvalid, statusCode: 400);
     }
     await _openSession();
@@ -168,11 +182,7 @@ class MockSessionRepository implements SessionRepository {
     _requireStrong(draft.password, accountType: accountType);
     if (accountType == AccountType.business) _requireBusinessDetails(business);
     if (draft.email.trim().toLowerCase() == MockIdentity.existingEmail) {
-      throw const ZlApiException(
-        MockCopy.emailExists,
-        code: ZlErrorCode.emailAlreadyExists,
-        statusCode: 409,
-      );
+      throw const ZlApiException(MockCopy.emailExists, code: ZlErrorCode.emailAlreadyExists, statusCode: 409);
     }
     final email = draft.email.trim();
     final handle = email.split('@').first.toLowerCase().replaceAll(RegExp(r'[^a-z0-9_]'), '_');

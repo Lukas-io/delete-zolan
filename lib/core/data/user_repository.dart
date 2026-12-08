@@ -3,6 +3,8 @@ import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_kyc.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/validation/zl_email.dart';
+import 'package:zolan/model/account/address_update.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
@@ -28,7 +30,7 @@ abstract interface class UserRepository {
 
   Future<KycState> submitKyc(KycLevelKind kind, KycAnswers answers);
 
-  Future<UserProfile> updateAddress(UserAddress address);
+  Future<AddressUpdate> updateAddress(UserAddress address);
 
   Future<UserProfile> updateNextOfKin(NextOfKin nextOfKin);
 
@@ -81,17 +83,35 @@ class MockUserRepository implements UserRepository {
   }
 
   @override
-  Future<UserProfile> updateAddress(UserAddress address) async {
+  Future<AddressUpdate> updateAddress(UserAddress address) async {
     // TODO(api): S14 draft 34, no address endpoint
+    // TODO(api): GAPS S80 the address change sends proof of address back to review
     await MockLatency.wait(MockCall.action);
+    if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$').hasMatch(address.postalCode)) {
+      throw const ZlApiException(
+        MockCopy.postalCodeInvalid,
+        code: ZlErrorCode.validation,
+        statusCode: 400,
+        fieldErrors: [ZlFieldError(field: 'postalCode', message: MockCopy.postalCodeInvalid)],
+      );
+    }
     _store.user = _store.user.copyWith(address: address);
-    return _store.user;
+    return AddressUpdate(profile: _store.user, kyc: _kyc.reopenAddressReview());
   }
 
   @override
   Future<UserProfile> updateNextOfKin(NextOfKin nextOfKin) async {
     // TODO(api): S14 draft 34, no next of kin endpoint
     await MockLatency.wait(MockCall.action);
+    final errors = [
+      if (!ZlEmail.isValid(nextOfKin.email))
+        const ZlFieldError(field: 'email', message: MockCopy.nextOfKinEmailInvalid),
+      if (!RegExp(r'^\+?\d{7,15}$').hasMatch(nextOfKin.phone.replaceAll(RegExp(r'[\s-]'), '')))
+        const ZlFieldError(field: 'phone', message: MockCopy.nextOfKinPhoneInvalid),
+    ];
+    if (errors.isNotEmpty) {
+      throw ZlApiException(errors.first.message, code: ZlErrorCode.validation, statusCode: 400, fieldErrors: errors);
+    }
     _store.user = _store.user.copyWith(nextOfKin: nextOfKin);
     return _store.user;
   }

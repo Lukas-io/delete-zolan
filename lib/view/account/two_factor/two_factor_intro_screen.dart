@@ -12,6 +12,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 
@@ -28,6 +29,14 @@ class TwoFactorIntroScreen extends StatelessWidget {
   }
 
   Future<void> _deactivate(BuildContext context, TwoFactorController controller) async {
+    final isConfirmed = await showZlConfirmSheet(
+      context,
+      title: TwoFactorCopy.deactivateTitle,
+      body: TwoFactorCopy.deactivateBody,
+      confirmLabel: TwoFactorCopy.deactivate,
+      isDestructive: true,
+    );
+    if (!isConfirmed || !context.mounted) return;
     final isDeactivated = await controller.deactivate();
     if (!isDeactivated || !context.mounted) return;
     ZlHaptics.success();

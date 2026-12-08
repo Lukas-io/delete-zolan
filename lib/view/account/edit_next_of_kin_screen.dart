@@ -18,7 +18,7 @@ import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
-// TODO(design): N57 next of kin validation errors and the phone prefix picker
+// TODO(design): N57 the phone prefix picker, validation errors are drawn by the mock under each field
 class EditNextOfKinScreen extends StatefulWidget {
   const EditNextOfKinScreen({super.key});
 
@@ -105,16 +105,21 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
     ZlFieldSensitivity sensitivity = ZlFieldSensitivity.personal,
     TextCapitalization capitalization = TextCapitalization.words,
     String? placeholder,
+    String? errorField,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: ZlSpace.s4),
-      child: ZlTextField(
-        label: label,
-        placeholder: placeholder ?? label,
-        controller: controller,
-        sensitivity: sensitivity,
-        keyboardType: type,
-        textCapitalization: capitalization,
+      child: Obx(
+        () => ZlTextField(
+          label: label,
+          placeholder: placeholder ?? label,
+          controller: controller,
+          sensitivity: sensitivity,
+          keyboardType: type,
+          textCapitalization: capitalization,
+          error: errorField == null ? null : _account.fieldErrors[errorField],
+          onChanged: errorField == null ? null : (_) => _account.clearFieldError(errorField),
+        ),
       ),
     );
   }
@@ -141,6 +146,7 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
               _email,
               type: TextInputType.emailAddress,
               capitalization: TextCapitalization.none,
+              errorField: 'email',
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: ZlSpace.s4),
@@ -154,7 +160,13 @@ class _EditNextOfKinScreenState extends State<EditNextOfKinScreen> with ZlNotice
                 ),
               ),
             ),
-            _field(AccountCopy.phoneNumber, _phone, type: TextInputType.phone, capitalization: TextCapitalization.none),
+            _field(
+              AccountCopy.phoneNumber,
+              _phone,
+              type: TextInputType.phone,
+              capitalization: TextCapitalization.none,
+              errorField: 'phone',
+            ),
             _field(AccountCopy.address, _address),
           ],
         ),

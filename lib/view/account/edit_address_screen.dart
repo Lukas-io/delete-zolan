@@ -20,11 +20,18 @@ import 'package:zolan/view/account/widgets/photo_sheet.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 
 class EditAddressScreen extends StatefulWidget {
-  const EditAddressScreen({super.key, required this.initial, required this.onSave, required this.notice});
+  const EditAddressScreen({
+    super.key,
+    required this.initial,
+    required this.onSave,
+    required this.notice,
+    this.fieldErrors,
+  });
 
   final AddressFields? initial;
   final Future<bool> Function(AddressFields fields) onSave;
   final Rxn<ZlNotice> notice;
+  final RxMap<String, String>? fieldErrors;
 
   @override
   State<EditAddressScreen> createState() => _EditAddressScreenState();
@@ -81,16 +88,20 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
     if (isSaved && mounted) context.pop();
   }
 
-  Widget _field(String label, TextEditingController controller, {TextInputType? type}) {
+  Widget _field(String label, TextEditingController controller, {TextInputType? type, String? errorField}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: ZlSpace.s4),
-      child: ZlTextField(
-        label: label,
-        placeholder: label,
-        controller: controller,
-        sensitivity: ZlFieldSensitivity.personal,
-        keyboardType: type,
-        textCapitalization: TextCapitalization.words,
+      child: Obx(
+        () => ZlTextField(
+          label: label,
+          placeholder: label,
+          controller: controller,
+          sensitivity: ZlFieldSensitivity.personal,
+          keyboardType: type,
+          textCapitalization: TextCapitalization.words,
+          error: errorField == null ? null : widget.fieldErrors?[errorField],
+          onChanged: errorField == null ? null : (_) => widget.fieldErrors?.remove(errorField),
+        ),
       ),
     );
   }
@@ -116,7 +127,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
             _field(AccountCopy.streetName, _street),
             _field(AccountCopy.city, _city),
             _field(AccountCopy.state, _state),
-            _field(AccountCopy.postalCode, _postal, type: TextInputType.text),
+            _field(AccountCopy.postalCode, _postal, type: TextInputType.text, errorField: 'postalCode'),
             ZlFieldLabel(AccountCopy.utilityBill),
             const SizedBox(height: ZlSpace.s1),
             Obx(

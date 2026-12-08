@@ -16,17 +16,20 @@ Future<bool> showAccountEntrySheet(BuildContext context, AccountEntryKind kind) 
         ? AuthOnboardingCopy.createAccountSheetTitle
         : AuthOnboardingCopy.logInSheetTitle,
     hasClose: false,
-    builder: (sheetContext) => _AccountEntryOptions(onEmail: () => Navigator.of(sheetContext).pop(true)),
+    builder: (sheetContext) => _AccountEntryOptions(kind: kind, onEmail: () => Navigator.of(sheetContext).pop(true)),
   );
   return isEmail ?? false;
 }
 
 class _AccountEntryOptions extends StatelessWidget {
-  const _AccountEntryOptions({required this.onEmail});
+  const _AccountEntryOptions({required this.kind, required this.onEmail});
 
+  final AccountEntryKind kind;
   final VoidCallback onEmail;
 
   static const String _googleAsset = 'assets/images/auth/google.svg';
+
+  bool get _isLogIn => kind == AccountEntryKind.logIn;
 
   void _socialUnavailable() {
     // TODO(api): Apple and Google sign in have no backend endpoint yet
@@ -39,21 +42,21 @@ class _AccountEntryOptions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ZlButton(
-          label: AuthOnboardingCopy.continueWithApple,
+          label: _isLogIn ? AuthOnboardingCopy.logInWithApple : AuthOnboardingCopy.continueWithApple,
           variant: ZlButtonVariant.gray,
           leading: ZlIcons.apple,
           onPressed: _socialUnavailable,
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: AuthOnboardingCopy.continueWithGoogle,
+          label: _isLogIn ? AuthOnboardingCopy.logInWithGoogle : AuthOnboardingCopy.continueWithGoogle,
           variant: ZlButtonVariant.gray,
           leadingWidget: SvgPicture.asset(_googleAsset, width: ZlSize.iconBar, height: ZlSize.iconBar),
           onPressed: _socialUnavailable,
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: AuthOnboardingCopy.continueWithEmail,
+          label: _isLogIn ? AuthOnboardingCopy.logInWithEmail : AuthOnboardingCopy.continueWithEmail,
           variant: ZlButtonVariant.gray,
           leading: ZlIcons.mail,
           onPressed: onEmail,

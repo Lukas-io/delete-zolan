@@ -7,7 +7,6 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/auth/signup_step.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
@@ -53,8 +52,7 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
       _controller.goNext();
       return;
     }
-    ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
-    _controller.goTo(SignupStep.email);
+    if (_controller.emailServerError.value != null) _controller.goTo(SignupStep.email);
   }
 
   @override
@@ -74,7 +72,10 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
                 autofocus: true,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                onChanged: (value) => _controller.password.value = value,
+                onChanged: (value) {
+                  _controller.password.value = value;
+                  _controller.passwordServerError.value = null;
+                },
                 onSubmitted: (_) => _confirmFocus.requestFocus(),
               ),
               const SizedBox(height: ZlSpace.field),
@@ -86,8 +87,11 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
                   focusNode: _confirmFocus,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
-                  error: signupFieldText(_controller.confirmPasswordError),
-                  onChanged: (value) => _controller.confirmPassword.value = value,
+                  error: signupFieldText(_controller.confirmPasswordError ?? _controller.passwordServerError.value),
+                  onChanged: (value) {
+                    _controller.confirmPassword.value = value;
+                    _controller.passwordServerError.value = null;
+                  },
                   onSubmitted: (_) => _submit(),
                 ),
               ),

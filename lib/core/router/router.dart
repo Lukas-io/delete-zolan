@@ -38,6 +38,7 @@ abstract final class ZolanRouter {
     AuthRoutes.onboarding,
     AuthRoutes.accountType,
     AuthRoutes.login,
+    AuthRoutes.loginCode,
     AuthRoutes.signup,
     AuthRoutes.signupSuccess,
     AuthRoutes.signupNotifications,

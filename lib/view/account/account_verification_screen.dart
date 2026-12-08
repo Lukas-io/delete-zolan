@@ -14,8 +14,21 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 import 'package:zolan/view/home/widgets/kyc_level_card.dart';
 
-class AccountVerificationScreen extends StatelessWidget {
+class AccountVerificationScreen extends StatefulWidget {
   const AccountVerificationScreen({super.key});
+
+  @override
+  State<AccountVerificationScreen> createState() => _AccountVerificationScreenState();
+}
+
+class _AccountVerificationScreenState extends State<AccountVerificationScreen> {
+  final KycController kyc = Get.find<KycController>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => kyc.load());
+  }
 
   Future<void> _open(BuildContext context, KycController kyc, KycLevel level) async {
     await context.push<bool>(HomeRoutes.kycLevelOf(level.kind));
@@ -24,7 +37,6 @@ class AccountVerificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kyc = Get.find<KycController>();
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.verificationTitle),
       body: Obx(() {

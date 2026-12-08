@@ -52,6 +52,7 @@ class SignupController extends GetxController with ZlEmailEntry, ZlPasswordConfi
   final RxString lastName = ''.obs;
   final RxString phone = ''.obs;
 
+  final Rxn<ZlFieldFailure> passwordServerError = Rxn<ZlFieldFailure>();
   final Rx<LoadState> signUpState = LoadState.idle.obs;
   final Rx<LoadState> pinState = LoadState.idle.obs;
   final Rx<LoadState> finishState = LoadState.idle.obs;
@@ -65,10 +66,11 @@ class SignupController extends GetxController with ZlEmailEntry, ZlPasswordConfi
   bool get isFirstStep => step.value.previous == null;
 
   SignupDraft get draft => SignupDraft(
-    fullName: [firstName.value, middleName.value, lastName.value]
-        .map((part) => part.trim())
-        .where((part) => part.isNotEmpty)
-        .join(' '),
+    fullName: [
+      firstName.value,
+      middleName.value,
+      lastName.value,
+    ].map((part) => part.trim()).where((part) => part.isNotEmpty).join(' '),
     email: trimmedEmail,
     phone: phoneDigits,
     countryDialCode: countryDialCode.value,
@@ -172,6 +174,7 @@ class SignupController extends GetxController with ZlEmailEntry, ZlPasswordConfi
 
   Future<bool> createAccount() async {
     failure = null;
+    passwordServerError.value = null;
     signUpState.value = LoadState.loading;
     try {
       await _repository.signUp(draft, accountType: accountType, business: _businessDetails);
@@ -180,7 +183,11 @@ class SignupController extends GetxController with ZlEmailEntry, ZlPasswordConfi
       return true;
     } on ZlApiException catch (error) {
       failure = error;
-      emailServerError.value = const ZlFieldFailure(ZlFieldIssue.emailTaken);
+      if (error.code == ZlErrorCode.emailAlreadyExists) {
+        emailServerError.value = const ZlFieldFailure(ZlFieldIssue.emailTaken);
+      } else {
+        passwordServerError.value = ZlFieldFailure.server(error.message);
+      }
       signUpState.value = LoadState.failed;
       return false;
     }
@@ -194,6 +201,8 @@ class SignupController extends GetxController with ZlEmailEntry, ZlPasswordConfi
     pinState.value = LoadState.loading;
     final result = await _pin.confirm(pin, _repository.setPin);
     failure = _pin.failure;
+    final rejection = failure;
+    if (result == ZlPinEntryResult.failed && rejection != null) _pin.reject(ZlFieldFailure.server(rejection.message));
     pinState.value = result == ZlPinEntryResult.committed ? LoadState.loaded : LoadState.failed;
     return result == ZlPinEntryResult.committed;
   }

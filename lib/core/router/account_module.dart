@@ -71,7 +71,12 @@ class AccountModule implements ZolanModule {
       return EditAddressScreen(initial: business.addressFields, onSave: business.saveAddress, notice: business.notice);
     }
     final account = Get.find<AccountController>();
-    return EditAddressScreen(initial: account.addressFields, onSave: account.saveAddress, notice: account.notice);
+    return EditAddressScreen(
+      initial: account.addressFields,
+      onSave: account.saveAddress,
+      notice: account.notice,
+      fieldErrors: account.fieldErrors,
+    );
   }
 
   @override

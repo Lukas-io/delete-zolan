@@ -50,6 +50,9 @@ abstract final class MockCopy {
   static const String currentPinIncorrect = 'Your current PIN is incorrect.';
   static const String weakPassword = 'Password does not meet the requirements.';
   static const String twoFactorCodeIncorrect = 'That code is incorrect. Check your authenticator app and try again.';
+  static const String postalCodeInvalid = 'Enter a valid postal code.';
+  static const String nextOfKinEmailInvalid = 'Enter a valid email address.';
+  static const String nextOfKinPhoneInvalid = 'Enter a valid phone number.';
   static const String recipientNameRequired = 'Recipient name is required.';
   static const String recipientDuplicate = 'This recipient is already saved.';
   static const String recipientNotFound = 'Recipient not found.';

@@ -32,6 +32,8 @@ void showZlNotice(ZlNotice notice) {
       ZlToast.success(DeviceCopy.revoked);
     case ZlNoticeKind.otherDevicesRevoked:
       ZlToast.success(DeviceCopy.revokedOthers);
+    case ZlNoticeKind.addressReverification:
+      ZlToast.success(AccountCopy.addressReverification);
   }
 }
 

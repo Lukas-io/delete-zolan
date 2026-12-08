@@ -1,13 +1,16 @@
 abstract final class TwoFactorCopy {
-  static const String row = 'Two-factor authentication';
+  static const String row = 'Two-factor Authentication';
   static const String rowOn = 'On';
   static const String title = 'Two-factor Authentication';
   static const String downloadTitle = 'Download and Open authenticator';
   static const String downloadBody = 'E.g Google Authenticator, Microsoft Authenticator';
   static const String enterTitle = 'Enter Verification code';
-  static const String enterBody = 'Once entered correctly, two-factor authentication will be turned on for your account.';
+  static const String enterBody =
+      'Once entered correctly, two-factor authentication will be turned on for your account.';
   static const String activate = 'Activate 2FA';
   static const String deactivate = 'Deactivate 2FA';
+  static const String deactivateTitle = 'Deactivate 2FA?';
+  static const String deactivateBody = 'Your account will be less secure without the extra layer of protection.';
   static const String deactivated = 'Two-factor authentication turned off';
 
   static const String scanTitle = 'Scan this QR code';

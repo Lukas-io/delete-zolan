@@ -66,6 +66,8 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S74 | KYC capability flags (can move money, verification complete, show the verify card) come with the mock KYC state and the signed in user. The server only returns the tier and status. | Home, Account verification |
 | S75 | Business owner rules (minimum and maximum age, ownership bounds) are served by the mock `BusinessOptions.ownerRules`. They should come from the server. | Business KYB owners |
 | S55 | Turning authenticator two-factor off (Deactivate 2FA on the Two-factor screen). Only setup and confirm are known; the app asks the mock to disable it. | Account, 2FA |
+| S80 | Changing the residential address after proof of address (KYC level 2) is verified: whether the server sends level 2 back to in review, and how it returns the new KYC state with the address response. The mock decides in `MockKyc.reopenAddressReview` and returns the state with the saved address. | Account, Personal details, Account verification |
+| S81 | Login with authenticator two-factor on: the login response telling the app a code is needed, and the call that checks the code and opens the session. Only the emailed code is known (F3). The mock returns a challenge from `SessionRepository.login` and checks the code in `verifyLoginCode`. | Login, two-factor code |
 
 ## Backend features with no screen
 
