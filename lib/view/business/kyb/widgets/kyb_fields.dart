@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_field_errors.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/services/zl_countries.dart';
@@ -13,6 +15,8 @@ class KybTextField extends StatefulWidget {
     required this.label,
     required this.initial,
     required this.onChanged,
+    required this.errors,
+    required this.field,
     this.placeholder,
     this.helper,
     this.keyboardType,
@@ -23,6 +27,8 @@ class KybTextField extends StatefulWidget {
   final String label;
   final String initial;
   final ValueChanged<String> onChanged;
+  final ZlFieldErrors errors;
+  final String field;
   final String? placeholder;
   final String? helper;
   final TextInputType? keyboardType;
@@ -44,15 +50,21 @@ class _KybTextFieldState extends State<KybTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return ZlTextField(
-      label: widget.label,
-      placeholder: widget.placeholder ?? widget.label,
-      helper: widget.helper,
-      controller: _controller,
-      keyboardType: widget.keyboardType,
-      textCapitalization: widget.capitalization,
-      sensitivity: widget.sensitivity,
-      onChanged: widget.onChanged,
+    return Obx(
+      () => ZlTextField(
+        label: widget.label,
+        placeholder: widget.placeholder ?? widget.label,
+        helper: widget.helper,
+        error: widget.errors.of(widget.field),
+        controller: _controller,
+        keyboardType: widget.keyboardType,
+        textCapitalization: widget.capitalization,
+        sensitivity: widget.sensitivity,
+        onChanged: (value) {
+          widget.errors.clear(widget.field);
+          widget.onChanged(value);
+        },
+      ),
     );
   }
 }
@@ -66,6 +78,8 @@ class KybPhoneField extends StatefulWidget {
     required this.initial,
     required this.onChanged,
     required this.onDialChanged,
+    required this.errors,
+    required this.field,
   });
 
   final String label;
@@ -74,6 +88,8 @@ class KybPhoneField extends StatefulWidget {
   final String initial;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onDialChanged;
+  final ZlFieldErrors errors;
+  final String field;
 
   @override
   State<KybPhoneField> createState() => _KybPhoneFieldState();
@@ -102,14 +118,20 @@ class _KybPhoneFieldState extends State<KybPhoneField> {
 
   @override
   Widget build(BuildContext context) {
-    return ZlPhoneField(
-      label: widget.label,
-      placeholder: widget.placeholder,
-      controller: _controller,
-      country: _country,
-      onDialTap: _pickDial,
-      sensitivity: ZlFieldSensitivity.personal,
-      onChanged: widget.onChanged,
+    return Obx(
+      () => ZlPhoneField(
+        label: widget.label,
+        placeholder: widget.placeholder,
+        error: widget.errors.of(widget.field),
+        controller: _controller,
+        country: _country,
+        onDialTap: _pickDial,
+        sensitivity: ZlFieldSensitivity.personal,
+        onChanged: (value) {
+          widget.errors.clear(widget.field);
+          widget.onChanged(value);
+        },
+      ),
     );
   }
 }

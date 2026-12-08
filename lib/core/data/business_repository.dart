@@ -1,11 +1,11 @@
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
+import 'package:zolan/core/data/mock_business_rules.dart';
 import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/model/business/business_address.dart';
 import 'package:zolan/model/business/business_document.dart';
 import 'package:zolan/model/business/business_option.dart';
@@ -80,7 +80,7 @@ class MockBusinessRepository implements BusinessRepository {
         profile.payoutCountId == null) {
       throw _invalid(MockCopy.businessFieldsRequired);
     }
-    if (!ZlEmail.isValid(profile.email.trim())) throw _invalid(MockCopy.businessEmailInvalid);
+    _requireValid(MockBusinessRules.profile(profile));
     _store.business.profile = profile;
     _store.business.touched = true;
     return profile;
@@ -118,6 +118,7 @@ class MockBusinessRepository implements BusinessRepository {
         address.proofType.isNotEmpty &&
         address.proof != null;
     if (!isComplete) throw _invalid(MockCopy.addressRequired);
+    _requireValid(MockBusinessRules.address(address));
     _store.business.address = address;
     _store.business.touched = true;
     return address;
@@ -211,16 +212,13 @@ class MockBusinessRepository implements BusinessRepository {
   }
 
   void _validateOwner(BusinessOwner owner) {
-    final rules = MockBusinessCatalog.options.ownerRules;
-    final isValid =
-        owner.fullName.trim().isNotEmpty &&
-        ZlEmail.isValid(owner.email.trim()) &&
-        owner.phone.trim().isNotEmpty &&
-        owner.residentialAddress.trim().isNotEmpty &&
-        owner.ownershipPercent >= rules.minOwnershipPercent &&
-        owner.ownershipPercent <= rules.maxOwnershipPercent &&
-        owner.idDocument != null;
-    if (!isValid) throw _invalid(MockCopy.ownerInvalid);
+    final isComplete = owner.residentialAddress.trim().isNotEmpty && owner.idDocument != null;
+    if (!isComplete) throw _invalid(MockCopy.ownerInvalid);
+    _requireValid(MockBusinessRules.owner(owner, MockBusinessCatalog.options.ownerRules));
+  }
+
+  void _requireValid(Map<String, String> fields) {
+    if (fields.isNotEmpty) throw MockBusinessRules.invalid(MockCopy.checkHighlightedFields, fields);
   }
 
   ZlApiException _invalid(String message) {

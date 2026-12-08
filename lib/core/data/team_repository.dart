@@ -1,10 +1,10 @@
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
+import 'package:zolan/core/data/mock_business_rules.dart';
 import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/model/business/team_member.dart';
 
 abstract interface class TeamRepository {
@@ -51,7 +51,12 @@ class MockTeamRepository implements TeamRepository {
     }
     _validate(member);
     if (_team.any((item) => item.email.toLowerCase() == member.email.trim().toLowerCase())) {
-      throw const ZlApiException(MockCopy.teamEmailExists, code: ZlErrorCode.validation, statusCode: 409);
+      throw ZlApiException(
+        MockCopy.teamEmailExists,
+        code: ZlErrorCode.validation,
+        statusCode: 409,
+        fieldErrors: const [ZlFieldError(field: 'email', message: MockCopy.teamEmailExists)],
+      );
     }
     final saved = member.copyWith(id: _store.business.nextId('tm'), status: TeamMemberStatus.active);
     _team.add(saved);
@@ -98,9 +103,10 @@ class MockTeamRepository implements TeamRepository {
 
   void _validate(TeamMember member) {
     final isRoleKnown = MockBusinessCatalog.roles.any((role) => role.id == member.roleId);
-    final isValid = member.firstName.trim().isNotEmpty && ZlEmail.isValid(member.email.trim()) && isRoleKnown;
-    if (!isValid) {
+    if (!isRoleKnown) {
       throw const ZlApiException(MockCopy.teamMemberInvalid, code: ZlErrorCode.validation, statusCode: 400);
     }
+    final fields = MockBusinessRules.teamMember(member);
+    if (fields.isNotEmpty) throw MockBusinessRules.invalid(MockCopy.checkHighlightedFields, fields);
   }
 }
