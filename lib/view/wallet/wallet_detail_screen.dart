@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
 import 'package:zolan/core/copy/copy.dart';

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallets_list_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
-import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';

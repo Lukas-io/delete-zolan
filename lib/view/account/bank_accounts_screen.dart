@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/account/bank_accounts_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';

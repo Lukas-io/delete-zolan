@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/router/rates_routes.dart';

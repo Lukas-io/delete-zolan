@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/home/transaction_detail_controller.dart';
 import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
