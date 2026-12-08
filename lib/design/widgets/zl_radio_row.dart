@@ -12,6 +12,7 @@ class ZlRadioRow extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     this.showsDivider = true,
+    this.leading,
   });
 
   static const double _size = 20;
@@ -21,6 +22,7 @@ class ZlRadioRow extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final bool showsDivider;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +43,7 @@ class ZlRadioRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
             child: Row(
               children: [
+                if (leading != null) ...[leading!, const SizedBox(width: ZlSpace.s3)],
                 Expanded(child: Text(label, style: context.type.bodyMedium)),
                 AnimatedContainer(
                   duration: ZlMotion.of(context, ZlMotion.quick),

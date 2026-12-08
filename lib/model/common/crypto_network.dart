@@ -1,15 +1,18 @@
 enum CryptoNetwork {
-  solana('Solana', 'SPL'),
-  polygon('Polygon', 'ERC20'),
-  ethereum('Ethereum', 'ERC20'),
-  base('Base', 'ERC20'),
-  sui('Sui', 'SUI'),
-  bsc('BNB Smart Chain', 'BEP20');
+  solana('Solana', 'SPL', 'solana'),
+  polygon('Polygon', 'ERC20', 'polygon'),
+  ethereum('Ethereum', 'ERC20', 'ethereum'),
+  base('Base', 'ERC20', 'base'),
+  sui('Sui', 'SUI', 'sui'),
+  bsc('BNB Smart Chain', 'BEP20', 'bsc');
 
-  const CryptoNetwork(this.name, this.standard);
+  const CryptoNetwork(this.name, this.standard, this._icon);
 
   final String name;
   final String standard;
+  final String _icon;
+
+  String get iconAsset => 'assets/networks/$_icon.svg';
 
   String get label => '$name ($standard)';
 

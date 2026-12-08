@@ -44,6 +44,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/flags/
+    - assets/networks/
     - assets/fonts/CabinetGrotesk-FFL.txt
     - assets/images/brand/
     - assets/images/onboarding/
