@@ -121,6 +121,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N103 | Transactions | Type filter drawn with All type, Conversion, Withdrawal, Funding only, so Send transfers cannot be filtered | Send types are missing. |
 | N104 | Withdraw | Fee row and loading state of the arrival time | Only To and Arrives are drawn. |
 | N105 | Convert | Success copy: "suucessful" and "sent to the recipient's bank account" on both Convert and Convert crypto (app keeps its own wording) | Copy defect. |
+| N150 | Rates | List titles mix codes and countries (USD, United Kingdom, Canada with the UAE flag, NGN, Kenya); the app shows country names with the right flags | Inconsistent frame. |
 | N60 | Send | The Send tab draws a back arrow on its root screen (Who are you sending to?), which has nothing to go back to as a tab; the app hides it | Back on a tab root. |
 | N61 | Send | Where the Payment type sheet opens: Send to new recipient on the list is assumed (China draws it after the currency list, Alipay and WeChat straight after the list) | Overlay frames sit out of order. |
 | N62 | Send | Corridor, bank, network, country and state lists, fees and limits come from the mock catalog (GAPS S17), the drawn sheets show only a few rows | Full lists unknown. |

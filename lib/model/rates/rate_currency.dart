@@ -1,3 +1,5 @@
+import 'package:zolan/model/payment/payout_currency.dart';
+
 enum RateRegion { global, africa, asia }
 
 class RateCurrency {
@@ -8,6 +10,7 @@ class RateCurrency {
     required this.name,
     required this.region,
     this.decimals = 2,
+    this.isLive = true,
   });
 
   final String code;
@@ -16,8 +19,11 @@ class RateCurrency {
   final String name;
   final RateRegion region;
   final int decimals;
+  final bool isLive;
 
-  String get flagAsset => 'assets/flags/${code.toLowerCase()}.svg';
+  PayoutCurrency get payout => PayoutCurrency.fromCode(code);
+
+  String get flagAsset => payout.flagAsset;
 
   bool matches(String query) {
     final needle = query.trim().toLowerCase();
@@ -26,12 +32,4 @@ class RateCurrency {
         country.toLowerCase().contains(needle) ||
         name.toLowerCase().contains(needle);
   }
-}
-
-class ExchangeRate {
-  const ExchangeRate({required this.from, required this.to, required this.rate});
-
-  final RateCurrency from;
-  final RateCurrency to;
-  final double rate;
 }
