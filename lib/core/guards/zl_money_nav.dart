@@ -29,13 +29,13 @@ abstract final class ZlMoneyNav {
     required String payoutCode,
   }) async {
     if (!await allows(context, GuardedAction.send, channel: channel) || !context.mounted) return;
-    ZlSendSource.prefer(null);
+    ZlSendSource.clear();
     await context.push(PaymentRoutes.recipientDetailsOf(channel.code, payoutCode: payoutCode));
   }
 
   static Future<void> startAddBeneficiary(BuildContext context) async {
     if (!await allows(context, GuardedAction.addBeneficiary) || !context.mounted) return;
-    ZlSendSource.prefer(null);
+    ZlSendSource.clear();
     await context.push(PaymentRoutes.currencyOf(PaymentChannel.bank.code));
   }
 

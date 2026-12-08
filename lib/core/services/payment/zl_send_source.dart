@@ -5,9 +5,11 @@ abstract final class ZlSendSource {
 
   static void prefer(Currency? currency) => _preferred = currency;
 
+  static void clear() => _preferred = null;
+
   static Currency take() {
     final currency = _preferred ?? CurrencyDirectory.primary!;
-    _preferred = null;
+    clear();
     return currency;
   }
 }
