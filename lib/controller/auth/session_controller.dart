@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/security/zl_pin_login.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
 import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_state.dart';
@@ -48,7 +49,7 @@ class SessionController extends GetxController {
       return;
     }
     user.value = restored;
-    status.value = AuthStatus.locked;
+    status.value = await Get.find<ZlPinLogin>().isRequired() ? AuthStatus.locked : AuthStatus.signedIn;
   }
 
   Future<bool> _isOnboarded() async {

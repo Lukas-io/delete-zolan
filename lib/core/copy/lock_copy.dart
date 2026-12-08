@@ -17,5 +17,7 @@ abstract final class LockCopy {
 
   static String offerTitle(String method) => 'Log in faster with $method?';
   static String offerBody(String method) => 'Use $method instead of typing your passcode next time you log in.';
+  static const String logInWithPin = 'Log in with PIN';
+  static String logInWith(String method) => 'Log in with $method';
   static String unlockWith(String method) => 'Unlock with $method';
 }

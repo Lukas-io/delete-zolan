@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/log/zl_log.dart';
+import 'package:zolan/core/security/zl_pin_login.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
 
 abstract final class ZlLockPolicy {
@@ -20,12 +21,13 @@ abstract final class ZlLockPolicy {
 }
 
 class ZlAppLock extends GetxService with WidgetsBindingObserver {
-  ZlAppLock(this._session);
+  ZlAppLock(this._session, this._pinLogin);
 
   static const MethodChannel _channel = MethodChannel('zolan/app_lock');
   static const Duration _lockSurfaceWait = Duration(milliseconds: 1200);
 
   final SessionController _session;
+  final ZlPinLogin _pinLogin;
 
   DateTime? _backgroundedAt;
   DateTime? _pausedUntil;
@@ -85,7 +87,8 @@ class ZlAppLock extends GetxService with WidgetsBindingObserver {
     try {
       final leftAt = _backgroundedAt;
       _backgroundedAt = null;
-      final shouldLock = leftAt != null && !_isDeliberateExit && _session.isSignedIn && _hasExpired(leftAt);
+      final shouldLock =
+          leftAt != null && !_isDeliberateExit && _session.isSignedIn && _pinLogin.isEnabled.value && _hasExpired(leftAt);
       _isDeliberateExit = false;
       if (shouldLock) await _lockAndWaitForSurface();
       await _invoke('releaseCover');

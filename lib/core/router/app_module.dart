@@ -18,6 +18,7 @@ import 'package:zolan/core/router/router.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/core/security/zl_device_signals.dart';
+import 'package:zolan/core/security/zl_pin_login.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
 import 'package:zolan/core/security/zl_temp_files.dart';
@@ -54,7 +55,8 @@ class AppModule implements ZolanModule {
     Get.put(SessionController(Get.find<SessionRepository>(), hub), permanent: true);
     final biometrics = Get.put(ZlBiometrics(ZlSecureStore.instance, hub), permanent: true);
     Get.put(ZlBiometricOffer(ZlSecureStore.instance, biometrics), permanent: true);
-    Get.put(ZlAppLock(Get.find<SessionController>()), permanent: true);
+    final pinLogin = Get.put(ZlPinLogin(ZlSecureStore.instance, biometrics, hub), permanent: true);
+    Get.put(ZlAppLock(Get.find<SessionController>(), pinLogin), permanent: true);
     final signals = Get.put(ZlDeviceSignals(Get.find<PermissionsRepository>()), permanent: true);
     Get.put(ZlCountries(Get.find<ConfigRepository>()), permanent: true);
     Get.put(ZlPinRules(Get.find<SessionRepository>()), permanent: true);

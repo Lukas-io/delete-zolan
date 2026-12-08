@@ -5,19 +5,28 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
+import 'package:zolan/core/security/zl_pin_login.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 
 class SecurityController extends GetxController with WidgetsBindingObserver, ZlNotices {
-  SecurityController({ZlBiometrics? biometrics}) : _biometrics = biometrics ?? Get.find<ZlBiometrics>();
+  SecurityController({ZlBiometrics? biometrics, ZlPinLogin? pinLogin})
+    : _biometrics = biometrics ?? Get.find<ZlBiometrics>(),
+      _pinLogin = pinLogin ?? Get.find<ZlPinLogin>();
 
   final ZlBiometrics _biometrics;
+  final ZlPinLogin _pinLogin;
 
   final RxBool isBiometricAvailable = false.obs;
   final RxBool isChangingBiometrics = false.obs;
+  final RxBool isChangingPinLogin = false.obs;
 
   RxBool get isBiometricEnabled => _biometrics.isEnabled;
 
-  String get biometricTitle => LockCopy.unlockWith(_biometrics.kind.value.label);
+  RxBool get isPinLoginEnabled => _pinLogin.isEnabled;
+
+  ZlBiometricKind get biometricKind => _biometrics.kind.value;
+
+  String get biometricTitle => LockCopy.logInWith(_biometrics.kind.value.label);
 
   @override
   void onInit() {
@@ -38,13 +47,22 @@ class SecurityController extends GetxController with WidgetsBindingObserver, ZlN
   }
 
   Future<void> refreshBiometrics() async {
-    await _biometrics.load();
+    await Future.wait([_biometrics.load(), _pinLogin.load()]);
     isBiometricAvailable.value = await _biometrics.isAvailable() || _biometrics.isEnabled.value;
   }
 
-  // TODO(design): the biometrics switch is hidden, so Face ID unlock only works for users who turned it on earlier
+  Future<void> setPinLogin(bool value) async {
+    if (isChangingPinLogin.value) return;
+    isChangingPinLogin.value = true;
+    try {
+      await (value ? _pinLogin.enable() : _pinLogin.disable());
+    } finally {
+      isChangingPinLogin.value = false;
+    }
+  }
+
   Future<void> setBiometricUnlock(bool value) async {
-    if (isChangingBiometrics.value) return;
+    if (isChangingBiometrics.value || !_pinLogin.isEnabled.value) return;
     isChangingBiometrics.value = true;
     try {
       if (!value) {
