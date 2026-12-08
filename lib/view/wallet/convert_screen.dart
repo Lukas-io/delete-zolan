@@ -15,6 +15,7 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/model/common/money_permissions.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
@@ -76,6 +77,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
     // TODO(design) N5: convert review step before the PIN
+    // TODO(design) N220: conversion failed result screen (not debited), no finance reference found on Mobbin, an inline error stands in
     final outcome = await _authFlow.submit(context, _convert.convert);
     if (outcome.isFinished && mounted) context.pushReplacement(WalletRoutes.convertSuccess);
   }
@@ -93,6 +95,7 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
           final quote = _convert.quote.value;
           final hasQuote = _convert.hasQuote;
           final isInsufficient = _convert.isInsufficient;
+          final amountError = isInsufficient ? ConvertCopy.insufficientBalance : moneyFieldText(_convert.amountError.value);
           final fee = hasQuote ? quote!.feeAmount.amount : 0.0;
           final send = hasQuote ? quote!.netFromAmount.amount : 0.0;
           return Column(
@@ -100,13 +103,13 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
             children: [
               BalanceInputCard(
                 balance: ConvertCopy.balanceLine(ZlFormat.symbolAmount(_convert.balance)),
-                error: isInsufficient ? ConvertCopy.insufficientBalance : null,
+                error: amountError,
                 input: ExchangeInput(
                   label: ConvertCopy.amountToConvert,
                   currency: from,
                   controller: _amount.controller,
                   autofocus: true,
-                  hasError: isInsufficient,
+                  hasError: amountError != null,
                   onChanged: _convert.setAmountText,
                   onCurrencyTap: _pickFrom,
                 ),

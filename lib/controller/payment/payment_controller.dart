@@ -10,6 +10,8 @@ import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_preview_check.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/controller/common/zl_amount_errors.dart';
+import 'package:zolan/core/services/payment/zl_send_source.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -20,7 +22,7 @@ import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
-class PaymentController extends GetxController with ZlNotices {
+class PaymentController extends GetxController with ZlNotices, ZlAmountErrors {
   PaymentController(this._service, this._recipients, this._form, this._wallets);
 
   static const Duration _typingPause = Duration(milliseconds: 350);
@@ -31,7 +33,7 @@ class PaymentController extends GetxController with ZlNotices {
   final WalletController _wallets;
   final ZlStaleGuard _previews = ZlStaleGuard();
 
-  final Rx<Currency> sendCurrency = CurrencyDirectory.primary!.obs;
+  final Rx<Currency> sendCurrency = ZlSendSource.take().obs;
   final RxString amountText = ''.obs;
   final RxDouble fee = 0.0.obs;
   final RxBool isEstimating = false.obs;
@@ -80,6 +82,7 @@ class PaymentController extends GetxController with ZlNotices {
   void setAmountText(String value) {
     amountText.value = value;
     preview.value = null;
+    clearAmountError();
     _scheduleFee();
   }
 
@@ -187,7 +190,7 @@ class PaymentController extends GetxController with ZlNotices {
       if (_previews.isStale(ticket)) return;
       preview.value = null;
       fee.value = 0;
-      if (!error.code.endsSession) notifyFailure(error);
+      if (!error.code.endsSession) failAmount(error);
     } on Object catch (error) {
       if (_previews.isStale(ticket)) return;
       previewError.value = error.toString();

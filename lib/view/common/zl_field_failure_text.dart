@@ -40,6 +40,14 @@ String? loginFieldText(ZlFieldFailure? failure) {
   };
 }
 
+String? moneyFieldText(ZlFieldFailure? failure) {
+  if (failure == null) return null;
+  return switch (failure.issue) {
+    ZlFieldIssue.server => failure.detail,
+    _ => Copy.somethingWentWrong,
+  };
+}
+
 String? accountFieldText(ZlFieldFailure? failure) {
   if (failure == null) return null;
   return switch (failure.issue) {

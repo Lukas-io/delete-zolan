@@ -122,7 +122,7 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           icon: ZlIcons.arrowUpRight,
           label: WalletCopy.send,
           isDimmed: !isActive,
-          onTap: isActive ? () => ZlMoneyNav.startSend(context) : () => _onAccountTap(currency),
+          onTap: isActive ? () => ZlMoneyNav.startSend(context, currency: currency) : () => _onAccountTap(currency),
         ),
         if (currency.isFiat)
           ZlActionButton(

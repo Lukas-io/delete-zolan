@@ -57,7 +57,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N1 | Login | Emailed sign in code screen after the password | The backend always emails a code on login (GAPS F3). |
 | N2 | Login, sign up, forgot password | Error states: wrong password, wrong or expired code, email already used, too many attempts | Only unlabeled row variants exist. |
 | N3 | KYC | Submitted, in review, approved and rejected screens after the questionnaire | The flow ends at the PEP page. |
-| N4 | Transactions | Transaction detail with status, fee, rate, reference and recipient; pending, failed and reversed variants | The drawn detail has one amount only. |
+| N4 | Transactions | Transaction detail fee row and the pending, failed and reversed variants. Recipient, rate, type, status, date, reference and description are drawn (frame 3472:11609) and built | The drawn detail has no fee and one status look. |
 | N5 | Convert | Review step (and PIN, if the policy turns it on) | Payout has both, Convert has neither. |
 | N6 | Withdraw | Review step, PIN and a complete success sentence ("You have withdrawn" stops short). Share receipt is drawn and built (2026-12-08) | Same as N5. |
 | N7 | Payout | Amount, review, PIN and result for US, Euro, Africa, India, Hong Kong and Stablecoin corridors | Those groups stop at the pickers. |
@@ -74,7 +74,7 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N18 | Home | Resolved 2026-12-08: Withdraw is drawn on the Cash wallet detail (Send, Withdraw, Add, Convert) and built there; Home keeps Send, Add and Convert | Withdraw is reachable from the wallet detail. |
 | N19 | Home | KYC card in review and failed states | Only the not started card is drawn. |
 | N20 | Home | Icon for the Rewards chip | A coins glyph stands in. |
-| N21 | Home | Promo banner autoplay and what a tap does | Banner variants are drawn, behaviour is not. |
+| N21 | Home | What a tap on a promo banner does. Autoplay is built (2026-12-08, interval served by the mock config, paused while touched, off with reduced motion) | Banner variants are drawn, the tap is not. |
 | N22 | Wallet | Select Network sheet: Base and Sui added to the model and served by the mock (resolved 2026-12-08). Network icons are exported SVG assets and built (2026-12-08) | Resolved. |
 | N23 | Wallet | Resolved 2026-12-08: deposit info values and the address per network come from the mock (GAPS S35); changing the network loads that network address | Values were fixed in copy. |
 | N24 | Add money | Resolved 2026-12-08: "I have paid" is drawn again and built (closes the sheet and refreshes balances). Still needed: loading and error states for the bank account | The frame draws "I have paid". |
@@ -114,6 +114,8 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | Both are built. |
 | N90 | Send | Flags for Andorra and the euro countries, India, Hong Kong and Senegal: drawn in the Send frames, no flag assets exist yet, the globe stands in (extends N35) | Assets missing. |
 | N91 | Send | Placeholders and labels differ per corridor (Select recipient type, Recipient type, Select bank, Iban) and Euro Account name placeholder reads "Accont name"; the app follows the frames and fixes the typo | Copy inconsistencies. |
+| N220 | Convert | Conversion failed result screen (not debited). No finance reference on Mobbin, so the failure shows inline under the amount | Only the success state is drawn. |
+| N221 | Transactions | Paging footer: loading and retry rows when more transactions load at the end of the list. No finance reference on Mobbin, so the list loads in one page | Not drawn. |
 | N59 | Push | What a tapped notification opens for each kind (transaction, KYC, security) and how a notification looks while the app is open (a toast stands in) | Only the Enable notifications step is drawn. |
 | N100 | Home | What triggers the "The first deposit is free" sheet (built: once per session on Home for a verified user with no deposit) and the button typo "Fund ny wallet" (built as "Fund my wallet") | Trigger not drawn. |
 | N101 | Wallets | Loading and error states of the Wallets list and what a failed account request shows | Not drawn. |
@@ -177,6 +179,8 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 
 | Area | State | mobbin_url |
 |---|---|---|
+| Send | Transfer processing result (title and body of the pending state, forced with Send outcome: timeout after commit in the debug switches) | https://mobbin.com/screens/e981b191-dfab-45c0-ad3e-f897c21afdb0 (Starling) |
+| Money forms | Inline field errors from the mock under the field (add bank account, amount fields) instead of toasts | https://mobbin.com/screens/e3f739ff-492c-4508-9eda-18f19a2a8297 (Muse), https://mobbin.com/screens/146b111e-3ab8-4963-b769-fef94c300239 (On) |
 | Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
 | Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
 | Business KYB | Owners and directors added so far, listed above the owners form with edit and remove (collapses on remove) | https://mobbin.com/screens/b9e45b58-662b-486e-aed2-733bce82bb4e |

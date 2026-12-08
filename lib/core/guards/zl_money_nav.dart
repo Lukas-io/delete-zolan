@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
+import 'package:zolan/core/services/payment/zl_send_source.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -16,8 +17,9 @@ abstract final class ZlMoneyNav {
     return _guard.ensure(context, action, channel: channel);
   }
 
-  static Future<void> startSend(BuildContext context) async {
+  static Future<void> startSend(BuildContext context, {Currency? currency}) async {
     if (!await allows(context, GuardedAction.send) || !context.mounted) return;
+    ZlSendSource.prefer(currency);
     ZlNav.go(context, PaymentRoutes.payment);
   }
 
@@ -27,11 +29,13 @@ abstract final class ZlMoneyNav {
     required String payoutCode,
   }) async {
     if (!await allows(context, GuardedAction.send, channel: channel) || !context.mounted) return;
+    ZlSendSource.prefer(null);
     await context.push(PaymentRoutes.recipientDetailsOf(channel.code, payoutCode: payoutCode));
   }
 
   static Future<void> startAddBeneficiary(BuildContext context) async {
     if (!await allows(context, GuardedAction.addBeneficiary) || !context.mounted) return;
+    ZlSendSource.prefer(null);
     await context.push(PaymentRoutes.currencyOf(PaymentChannel.bank.code));
   }
 

@@ -94,6 +94,5 @@ abstract final class WalletCopy {
 
   static String rateValue(Currency currency, String value) => '1 ${currency.code} = $value';
 
-  static const String conversionFailed = 'We could not complete this conversion';
   static const String quoteFailed = 'We could not get a rate right now';
 }

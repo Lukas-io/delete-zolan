@@ -16,6 +16,7 @@ abstract final class StepUpCopy {
 
   static const String convertPinTitle = 'Enter your PIN to confirm';
   static const String convertPinSubtitle = 'Confirm this conversion with your PIN.';
+  static const String addBankAccountPinSubtitle = 'Confirm this bank account with your PIN.';
   static const String convertProcessingTitle = 'Processing your conversion';
   static const String convertProcessingBody = 'We are confirming your conversion. This can take a moment.';
 

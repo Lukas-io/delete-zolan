@@ -24,8 +24,6 @@ void showZlNotice(ZlNotice notice) {
       ZlToast.error(LockCopy.enableFailed);
     case ZlNoticeKind.quoteFailed:
       ZlToast.error(WalletCopy.quoteFailed);
-    case ZlNoticeKind.conversionFailed:
-      ZlToast.error(detail == null || detail.isEmpty ? WalletCopy.conversionFailed : detail);
     case ZlNoticeKind.stepUpMethodUnavailable:
       ZlToast.error(StepUpCopy.methodUnavailable);
     case ZlNoticeKind.deviceRevoked:

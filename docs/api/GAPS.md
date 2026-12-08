@@ -65,6 +65,8 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S73 | The PIN policy (length, rejected patterns) is served by the mock `SessionRepository.getPinPolicy` and the OTP code length with the OTP request response. The server serves neither. | Sign up, Change PIN, Forgot password |
 | S74 | KYC capability flags (can move money, verification complete, show the verify card) come with the mock KYC state and the signed in user. The server only returns the tier and status. | Home, Account verification |
 | S75 | Business owner rules (minimum and maximum age, ownership bounds) are served by the mock `BusinessOptions.ownerRules`. They should come from the server. | Business KYB owners |
+| S90 | The promo banner autoplay interval is served by the mock config timings (`bannerAutoplay`). The server serves no such setting. | Home banner |
+| S91 | Adding a bank account asks for the transaction PIN when the permissions response says `requiresPin` for a new `addBankAccount` action, and the save call carries the PIN. No endpoint saves a bank account or checks a PIN for it. | Add bank account |
 | S55 | Turning authenticator two-factor off (Deactivate 2FA on the Two-factor screen). Only setup and confirm are known; the app asks the mock to disable it. | Account, 2FA |
 
 ## Backend features with no screen

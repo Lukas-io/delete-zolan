@@ -45,6 +45,7 @@ class MockPermissionsRepository implements PermissionsRepository {
     GuardedAction.addMoney: false,
     GuardedAction.createAccount: false,
     GuardedAction.addBeneficiary: false,
+    GuardedAction.addBankAccount: true,
     GuardedAction.exportStatement: false,
     GuardedAction.withdrawCrypto: false,
   };
