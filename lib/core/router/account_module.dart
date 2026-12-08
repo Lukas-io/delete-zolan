@@ -16,7 +16,6 @@ import 'package:zolan/controller/account/two_factor_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
 import 'package:zolan/core/config/zl_links.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 // TODO(off-design): hidden until the new design includes it
 // import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
@@ -55,6 +54,7 @@ import 'package:zolan/view/account/statement_screen.dart';
 import 'package:zolan/view/account/support_screen.dart';
 import 'package:zolan/view/common/zl_web_screen.dart';
 import 'package:zolan/core/router/zl_nav.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class AccountModule implements ZolanModule {
   const AccountModule();
@@ -153,11 +153,11 @@ class AccountModule implements ZolanModule {
     ZlRoute(path: AccountRoutes.support, builder: (context, state) => const SupportScreen()),
     ZlRoute(
       path: AccountRoutes.terms,
-      builder: (context, state) => const ZlWebScreen(title: AccountCopy.termsTitle, url: ZlLinks.terms),
+      builder: (context, state) => ZlWebScreen(title: ZlL10n.strings.accountTermsTitle, url: ZlLinks.terms),
     ),
     ZlRoute(
       path: AccountRoutes.privacy,
-      builder: (context, state) => const ZlWebScreen(title: AccountCopy.privacyTitle, url: ZlLinks.privacy),
+      builder: (context, state) => ZlWebScreen(title: ZlL10n.strings.accountPrivacyTitle, url: ZlLinks.privacy),
     ),
     ZlFlowRoute<DeleteAccountController>(
       path: AccountRoutes.deleteAccount,

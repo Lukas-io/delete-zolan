@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/format/zl_phone_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -15,8 +15,8 @@ import 'package:zolan/model/common/zl_country.dart';
 class ZlPhoneField extends StatefulWidget {
   const ZlPhoneField({
     super.key,
-    this.label = Copy.phoneLabel,
-    this.placeholder = Copy.phonePlaceholder,
+    this.label,
+    this.placeholder,
     this.controller,
     this.focusNode,
     required this.country,
@@ -30,7 +30,7 @@ class ZlPhoneField extends StatefulWidget {
   });
 
   final String? label;
-  final String placeholder;
+  final String? placeholder;
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final ZlCountry country;
@@ -97,7 +97,8 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.label != null) ...[ZlFieldLabel(widget.label!), const SizedBox(height: ZlSpace.s1)],
+        ZlFieldLabel(widget.label ?? context.strings.commonPhoneLabel),
+        const SizedBox(height: ZlSpace.s1),
         ZlFocusArea(
           child: ZlFieldFrame(
             height: ZlSize.field,
@@ -141,7 +142,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                       style: type.bodyMedium,
                       cursorColor: c.brand,
                       decoration: InputDecoration.collapsed(
-                        hintText: widget.placeholder,
+                        hintText: widget.placeholder ?? context.strings.commonPhonePlaceholder,
                         hintStyle: type.bodyMedium.copyWith(color: c.inkPlaceholder),
                       ),
                     ),

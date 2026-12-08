@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/rates_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
@@ -12,10 +12,10 @@ class RateSections extends StatelessWidget {
   final Map<RateRegion, List<RateCurrency>> sections;
   final ValueChanged<RateCurrency> onTap;
 
-  static String titleOf(RateRegion region) => switch (region) {
-    RateRegion.global => RatesCopy.global,
-    RateRegion.africa => RatesCopy.africa,
-    RateRegion.asia => RatesCopy.asia,
+  static String titleOf(BuildContext context, RateRegion region) => switch (region) {
+    RateRegion.global => context.strings.ratesGlobal,
+    RateRegion.africa => context.strings.ratesAfrica,
+    RateRegion.asia => context.strings.ratesAsia,
   };
 
   @override
@@ -29,7 +29,7 @@ class RateSections extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              titleOf(entries[i].key),
+              titleOf(context, entries[i].key),
               style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
           ),

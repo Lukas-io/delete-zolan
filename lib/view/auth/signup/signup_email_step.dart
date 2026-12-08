@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/model/auth/signup_step.dart';
@@ -9,6 +8,7 @@ import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SignupEmailStep extends StatefulWidget {
   const SignupEmailStep({super.key});
@@ -54,19 +54,19 @@ class _SignupEmailStepState extends State<SignupEmailStep> with SignupStepAction
   @override
   Widget build(BuildContext context) {
     return SignupStepLayout(
-      title: AuthSignupCopy.emailTitle,
+      title: context.strings.authSignupEmailTitle,
       children: [
         Obx(
           () => ZlTextField(
-            label: AuthSignupCopy.emailLabel,
-            placeholder: AuthSignupCopy.emailPlaceholder,
+            label: context.strings.authSignupEmailLabel,
+            placeholder: context.strings.authSignupEmailPlaceholder,
             controller: _email.controller,
             focusNode: _focus,
             autofocus: true,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],
-            error: signupFieldText(_controller.emailError),
+            error: signupFieldText(context.strings, _controller.emailError),
             onChanged: _controller.setEmail,
             onSubmitted: (_) => _next(),
           ),

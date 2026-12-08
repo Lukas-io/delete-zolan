@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -16,18 +16,18 @@ class AccountActivityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final brand = context.colors.brand;
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.activityTitle),
+      appBar: ZlAppBar(title: context.strings.accountActivityTitle),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
           AccountSimpleRow(
-            title: AccountCopy.statementOfAccount,
+            title: context.strings.accountStatementOfAccount,
             leading: ZlIcon(ZlIcons.scroll, color: brand),
             showsChevron: true,
             onTap: () => context.push(AccountRoutes.statement),
           ).zlEnter(context),
           AccountSimpleRow(
-            title: AccountCopy.transactionHistory,
+            title: context.strings.accountTransactionHistory,
             leading: ZlIcon(ZlIcons.scroll, color: brand),
             showsChevron: true,
             onTap: () => context.push(AccountRoutes.transactions),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -11,15 +11,15 @@ import 'package:zolan/design/widgets/zl_centered_scroll.dart';
 class ZlStateCard extends StatelessWidget {
   const ZlStateCard({
     super.key,
-    this.title = Copy.somethingWentWrong,
+    this.title,
     this.body,
     this.icon = ZlIcons.warning,
-    this.actionLabel = Copy.tryAgain,
+    this.actionLabel,
     this.onAction,
     this.onRefresh,
   });
 
-  final String title;
+  final String? title;
   final String? body;
   final ZlIcons icon;
   final String? actionLabel;
@@ -42,14 +42,19 @@ class ZlStateCard extends StatelessWidget {
             child: ZlIcon(icon, size: 24, color: c.ink),
           ),
           const SizedBox(height: ZlSpace.s4),
-          ZlBalancedText(title, style: context.type.h6),
+          ZlBalancedText(title ?? context.strings.commonSomethingWentWrong, style: context.type.h6),
           if (body != null) ...[
             const SizedBox(height: 4),
             ZlBalancedText(body!, style: context.type.body.copyWith(color: c.inkMuted)),
           ],
-          if (onAction != null && actionLabel != null) ...[
+          if (onAction != null) ...[
             const SizedBox(height: ZlSpace.s5),
-            ZlButton(label: actionLabel!, onPressed: onAction, isBlock: false, variant: ZlButtonVariant.secondary),
+            ZlButton(
+              label: actionLabel ?? context.strings.commonTryAgain,
+              onPressed: onAction,
+              isBlock: false,
+              variant: ZlButtonVariant.secondary,
+            ),
           ],
         ],
       ),

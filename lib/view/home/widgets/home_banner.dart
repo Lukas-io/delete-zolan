@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/services/zl_auto_advance.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -10,6 +9,7 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_page_dots.dart';
 import 'package:zolan/view/home/widgets/home_assets.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 enum HomeBannerKind { africa, usdChina, india, stablecoin }
 
@@ -108,10 +108,22 @@ class HomeBanner extends StatelessWidget {
       HomeBannerKind.stablecoin => c.bannerGreen,
     };
     final (text, style, textWidth) = switch (kind) {
-      HomeBannerKind.africa => (HomeCopy.bannerAfrica, context.type.bodyLgBold, ZlBannerMetrics.africaTextWidth),
-      HomeBannerKind.usdChina => (HomeCopy.bannerUsdChina, context.type.bodyLgBold, ZlBannerMetrics.usdChinaTextWidth),
-      HomeBannerKind.india => (HomeCopy.bannerIndia, context.type.h5, ZlBannerMetrics.indiaTextWidth),
-      HomeBannerKind.stablecoin => (HomeCopy.bannerStablecoin, context.type.h6, ZlBannerMetrics.stablecoinTextWidth),
+      HomeBannerKind.africa => (
+        context.strings.homeBannerAfrica,
+        context.type.bodyLgBold,
+        ZlBannerMetrics.africaTextWidth,
+      ),
+      HomeBannerKind.usdChina => (
+        context.strings.homeBannerUsdChina,
+        context.type.bodyLgBold,
+        ZlBannerMetrics.usdChinaTextWidth,
+      ),
+      HomeBannerKind.india => (context.strings.homeBannerIndia, context.type.h5, ZlBannerMetrics.indiaTextWidth),
+      HomeBannerKind.stablecoin => (
+        context.strings.homeBannerStablecoin,
+        context.type.h6,
+        ZlBannerMetrics.stablecoinTextWidth,
+      ),
     };
     final textBlock = Padding(
       padding: const EdgeInsets.all(ZlSpace.s4),
@@ -171,7 +183,11 @@ class _BannerArt extends StatelessWidget {
         offset: ZlBannerMetrics.usdChinaOffset,
         size: ZlBannerMetrics.usdChinaSize,
       ),
-      HomeBannerKind.india => _placed(HomeAssets.bannerIndia, offset: ZlBannerMetrics.indiaOffset, size: ZlBannerMetrics.indiaSize),
+      HomeBannerKind.india => _placed(
+        HomeAssets.bannerIndia,
+        offset: ZlBannerMetrics.indiaOffset,
+        size: ZlBannerMetrics.indiaSize,
+      ),
       HomeBannerKind.stablecoin => Stack(
         clipBehavior: Clip.hardEdge,
         children: [

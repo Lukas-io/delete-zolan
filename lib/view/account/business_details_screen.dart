@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/account/business_account_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
@@ -12,6 +11,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/view/account/widgets/account_details_body.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/core/services/zl_countries.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class BusinessDetailsScreen extends StatefulWidget {
   const BusinessDetailsScreen({super.key});
@@ -35,7 +35,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> with ZlNo
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.businessDetailsTitle),
+      appBar: ZlAppBar(title: context.strings.accountBusinessDetailsTitle),
       body: Obx(() {
         final user = _session.user.value;
         final profile = _business.profile.value;
@@ -43,33 +43,43 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> with ZlNo
         return AccountDetailsBody(
           sections: [
             AccountDetailsSection(
-              title: AccountCopy.businessSection,
+              title: context.strings.accountBusinessSection,
               rows: [
-                ZlDetailRow(label: AccountCopy.businessName, value: profile.businessName, showsDivider: true),
-                ZlDetailRow(label: AccountCopy.firstName, value: user.firstName, showsDivider: true),
-                ZlDetailRow(label: AccountCopy.lastName, value: user.lastName, showsDivider: true),
                 ZlDetailRow(
-                  label: AccountCopy.registrationNumber,
-                  value: profile.registrationNumber.isEmpty ? AccountCopy.notSet : profile.registrationNumber,
+                  label: context.strings.accountBusinessName,
+                  value: profile.businessName,
+                  showsDivider: true,
+                ),
+                ZlDetailRow(label: context.strings.accountFirstName, value: user.firstName, showsDivider: true),
+                ZlDetailRow(label: context.strings.accountLastName, value: user.lastName, showsDivider: true),
+                ZlDetailRow(
+                  label: context.strings.accountRegistrationNumber,
+                  value: profile.registrationNumber.isEmpty
+                      ? context.strings.accountNotSet
+                      : profile.registrationNumber,
                   showsDivider: true,
                 ),
                 AccountDetailsTapRow(
-                  label: AccountCopy.industry,
-                  value: _business.industryLabel.isEmpty ? AccountCopy.notSet : _business.industryLabel,
+                  label: context.strings.accountIndustry,
+                  value: _business.industryLabel.isEmpty ? context.strings.accountNotSet : _business.industryLabel,
                   onTap: () => context.push(AccountRoutes.editIndustry),
                 ),
               ],
             ),
             AccountDetailsSection(
-              title: AccountCopy.addressSection,
+              title: context.strings.accountAddressSection,
               rows: [
                 AccountDetailsTapRow(
-                  label: AccountCopy.address,
-                  value: _business.address.value?.line ?? AccountCopy.notSet,
+                  label: context.strings.accountAddress,
+                  value: _business.address.value?.line ?? context.strings.accountNotSet,
                   onTap: () => context.push(AccountRoutes.editAddress),
                 ),
                 // TODO(design): N141 Country draws a chevron, destination unknown
-                ZlDetailRow(label: AccountCopy.country, value: ZlCountries.to.nameOfCode(user.country), showsDivider: true),
+                ZlDetailRow(
+                  label: context.strings.accountCountry,
+                  value: ZlCountries.to.nameOfCode(user.country),
+                  showsDivider: true,
+                ),
               ],
             ),
             AccountContactSection(

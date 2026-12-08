@@ -1,15 +1,14 @@
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_switches.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/data/mock_payment_catalog.dart';
 import 'package:zolan/core/data/mock_payee_repository.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
 import 'package:zolan/model/wallet/bank_directory.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 
 class MockBankAccountRepository implements BankAccountRepository {
   MockBankAccountRepository(this._verifyPin);
@@ -54,7 +53,7 @@ class MockBankAccountRepository implements BankAccountRepository {
     await MockLatency.wait(MockCall.action);
     await _requireAuth(auth);
     final isKnown = _accounts.any((item) => item.accountNumber == accountNumber && item.bankName == bankName);
-    if (isKnown) throw const ZlApiException(WithdrawCopy.accountExists);
+    if (isKnown) throw const ZlApiException(MockMessages.withdrawAccountExists);
     final account = BankAccount(
       id: 'bnk_${_sequence++}',
       bankName: bankName,
@@ -69,7 +68,7 @@ class MockBankAccountRepository implements BankAccountRepository {
     if (auth == null) {
       if (MockSwitches.sendOutcome.value != MockSendOutcome.stepUpRequired) return;
       throw const ZlApiException(
-        StepUpCopy.stepUpAgain,
+        MockMessages.stepUpStepUpAgain,
         code: ZlErrorCode.stepUpRequired,
         details: {
           'methods': ['pin'],
@@ -80,7 +79,7 @@ class MockBankAccountRepository implements BankAccountRepository {
       PinAuth(:final pin) => pin,
     };
     final isCorrect = await _verifyPin(pin);
-    if (!isCorrect) throw const ZlApiException(StepUpCopy.pinIncorrect, code: ZlErrorCode.pinIncorrect);
+    if (!isCorrect) throw const ZlApiException(MockMessages.stepUpPinIncorrect, code: ZlErrorCode.pinIncorrect);
   }
 
   @override

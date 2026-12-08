@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/log/zl_log.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/model/transaction/transaction.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 enum ZlMoneyKind { transfer, conversion, withdrawal }
 
@@ -95,7 +95,7 @@ class ZlMoneyIntent {
       if (settled != null) return settled;
       if (held.fingerprintHash != hash) {
         return ZlMoneyRejected(
-          const ZlApiException(StepUpCopy.previousStillProcessing, code: ZlErrorCode.outcomeUnknown),
+          ZlApiException(ZlL10n.strings.stepUpPreviousStillProcessing, code: ZlErrorCode.outcomeUnknown),
         );
       }
       return _pollHeld(held);
@@ -156,7 +156,7 @@ class ZlMoneyIntent {
         }
         if (_isPastRequestWindow(held)) {
           await _clear();
-          return ZlMoneyRejected(const ZlApiException(StepUpCopy.transferNotExecuted));
+          return ZlMoneyRejected(ZlApiException(ZlL10n.strings.stepUpTransferNotExecuted));
         }
       } on ZlApiException catch (error) {
         if (error.code.endsSession) return ZlMoneyRejected(error);

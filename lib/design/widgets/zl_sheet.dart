@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -49,7 +49,7 @@ Future<bool> showZlConfirmSheet(
   required String title,
   required String body,
   required String confirmLabel,
-  String cancelLabel = Copy.cancel,
+  String? cancelLabel,
   bool isDestructive = false,
 }) async {
   if (isDestructive) ZlHaptics.warning();
@@ -59,7 +59,7 @@ Future<bool> showZlConfirmSheet(
       title: title,
       body: body,
       confirmLabel: confirmLabel,
-      cancelLabel: cancelLabel,
+      cancelLabel: cancelLabel ?? context.strings.commonCancel,
       isDestructive: isDestructive,
       onConfirm: () => Navigator.of(sheetContext).pop(true),
       onCancel: () => Navigator.of(sheetContext).pop(false),
@@ -172,7 +172,7 @@ class ZlSheet extends StatelessWidget {
                         if (hasClose)
                           Semantics(
                             button: true,
-                            label: Copy.close,
+                            label: context.strings.commonClose,
                             excludeSemantics: true,
                             child: ZlPressable.text(
                               onTap: onClose,

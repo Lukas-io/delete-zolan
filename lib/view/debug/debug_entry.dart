@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/debug_routes.dart';
 import 'package:zolan/core/router/router.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -47,7 +47,7 @@ class _DebugEntryState extends State<DebugEntry> {
           top: _offset.dy,
           child: Semantics(
             button: true,
-            label: DebugCopy.entryLabel,
+            label: context.strings.debugEntryLabel,
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,

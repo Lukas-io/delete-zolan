@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/view/debug/widgets/debug_rows.dart';
 
 class DebugSessionSection extends StatelessWidget {
@@ -11,33 +11,34 @@ class DebugSessionSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DebugSectionHeader(DebugCopy.sectionSession),
+        DebugSectionHeader(context.strings.debugSectionSession),
         DebugChoiceRow<MockSessionOutcome>(
-          title: DebugCopy.sessionOutcome,
+          title: context.strings.debugSessionOutcome,
           values: MockSessionOutcome.values,
           selected: MockSwitches.sessionOutcome,
-          labelOf: DebugCopy.label,
+          labelOf: (value) => context.strings.debugLabel(value.name),
         ),
-        DebugToggleRow(title: DebugCopy.persistSession, value: MockSwitches.persistSession),
+        DebugToggleRow(title: context.strings.debugPersistSession, value: MockSwitches.persistSession),
         DebugChoiceRow<Duration>(
-          title: DebugCopy.lockTimeout,
+          title: context.strings.debugLockTimeout,
           values: [MockSwitches.lockTimeoutDefault, MockSwitches.lockTimeoutShort],
           selected: MockSwitches.lockTimeout,
-          labelOf: _lockTimeoutLabel,
+          labelOf: (value) => _lockTimeoutLabel(context, value),
         ),
         DebugChoiceRow<int>(
-          title: DebugCopy.pinLockAfter,
+          title: context.strings.debugPinLockAfter,
           values: [MockSwitches.pinLockAfterDefault, MockSwitches.pinLockAfterShort],
           selected: MockSwitches.pinLockAfter,
-          labelOf: _pinLockLabel,
+          labelOf: (value) => _pinLockLabel(context, value),
         ),
       ],
     );
   }
 }
 
-String _lockTimeoutLabel(Duration value) {
-  return value == MockSwitches.lockTimeoutShort ? DebugCopy.seconds5 : DebugCopy.seconds60;
+String _lockTimeoutLabel(BuildContext context, Duration value) {
+  return value == MockSwitches.lockTimeoutShort ? context.strings.debugSeconds5 : context.strings.debugSeconds60;
 }
 
-String _pinLockLabel(int value) => value == MockSwitches.pinLockAfterShort ? DebugCopy.attempts2 : DebugCopy.attempts5;
+String _pinLockLabel(BuildContext context, int value) =>
+    value == MockSwitches.pinLockAfterShort ? context.strings.debugAttempts2 : context.strings.debugAttempts5;

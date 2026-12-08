@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
@@ -24,17 +23,17 @@ class HomeRecentSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ZlSectionHeader(
-            title: HomeCopy.recentTransactions,
-            action: Copy.seeAll,
+            title: context.strings.homeRecentTransactions,
+            action: context.strings.commonSeeAll,
             onAction: () => context.push(HomeRoutes.transactions),
           ),
           SizedBox(height: recent.isEmpty ? ZlSpace.s4 : 0),
           if (recent.isEmpty)
-            const SizedBox(
+            SizedBox(
               height: _emptyHeight,
               child: ZlEmptyState(
-                title: Copy.emptyTransactionsTitle,
-                body: Copy.emptyTransactionsBody,
+                title: context.strings.commonEmptyTransactionsTitle,
+                body: context.strings.commonEmptyTransactionsBody,
                 padding: EdgeInsets.zero,
               ),
             )

@@ -6,8 +6,6 @@ import 'package:zolan/design/motion/zl_sliver_fade_in.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -27,6 +25,8 @@ import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
 import 'package:zolan/design/widgets/zl_transaction_row.dart';
 import 'package:zolan/view/home/widgets/transaction_filter_sheet.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
+import 'package:zolan/core/l10n/zl_option_labels.dart';
 
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
@@ -56,10 +56,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: ZlAppBar(
-        title: TransactionsCopy.title,
+        title: context.strings.transactionsTitle,
         trailing: Semantics(
           button: true,
-          label: TransactionsCopy.filters,
+          label: context.strings.transactionsFilters,
           excludeSemantics: true,
           child: ZlPressable.text(
             onTap: _openFilters,
@@ -116,7 +116,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s2),
       child: ZlTextField(
         controller: _search,
-        placeholder: Copy.search,
+        placeholder: context.strings.commonSearch,
         keyboardType: TextInputType.text,
         textInputAction: TextInputAction.search,
         textCapitalization: TextCapitalization.none,
@@ -150,7 +150,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     children: [
                       if (filter.currency != null) _chip(filter.currency!.code, _transactions.removeCurrency),
                       if (filter.type != null)
-                        _chip(TransactionTypeOption.of(filter.type).label, _transactions.removeType),
+                        _chip(
+                          context.strings.transactionTypeLabel(TransactionTypeOption.of(filter.type)),
+                          _transactions.removeType,
+                        ),
                       if (filter.from != null || filter.to != null)
                         _chip(_dateLabel(filter), _transactions.removeDates),
                     ],
@@ -161,7 +164,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             const SizedBox(width: ZlSpace.s3),
             ZlPressable.text(
               onTap: _transactions.clearChips,
-              child: Text(Copy.clearAll, style: context.type.bodyBold.copyWith(color: context.colors.brand)),
+              child: Text(
+                context.strings.commonClearAll,
+                style: context.type.bodyBold.copyWith(color: context.colors.brand),
+              ),
             ),
           ],
         ),
@@ -184,11 +190,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Widget _empty() {
-    return const Align(
+    return Align(
       alignment: Alignment.topCenter,
       child: ZlEmptyState(
-        title: Copy.emptyTransactionsTitle,
-        body: Copy.emptyTransactionsBody,
+        title: context.strings.commonEmptyTransactionsTitle,
+        body: context.strings.commonEmptyTransactionsBody,
         padding: EdgeInsets.zero,
         height: ZlSize.emptyBlock,
       ),

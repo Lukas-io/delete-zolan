@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/core/services/zl_push.dart';
@@ -50,7 +50,7 @@ class _SignupNotificationsScreenState extends State<SignupNotificationsScreen> {
     final isReady = await _controller.finish();
     if (!mounted) return;
     if (!isReady) {
-      ZlToast.error(_controller.failure?.message ?? AuthSignupCopy.genericError);
+      ZlToast.error(_controller.failure?.message ?? context.strings.authSignupGenericError);
       return;
     }
     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
@@ -66,10 +66,10 @@ class _SignupNotificationsScreenState extends State<SignupNotificationsScreen> {
         bottom: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ZlButton(label: AuthSignupCopy.notificationsEnable, isLoading: _isAsking, onPressed: _enable),
+            ZlButton(label: context.strings.authSignupNotificationsEnable, isLoading: _isAsking, onPressed: _enable),
             const SizedBox(height: ZlSpace.s4),
             ZlButton(
-              label: AuthSignupCopy.notificationsSkip,
+              label: context.strings.authSignupNotificationsSkip,
               variant: ZlButtonVariant.gray,
               onPressed: _isAsking ? null : _showAccountCreated,
             ),
@@ -83,10 +83,10 @@ class _SignupNotificationsScreenState extends State<SignupNotificationsScreen> {
               children: [
                 Image.asset(_artAsset, width: ZlSize.promptArt, height: ZlSize.promptArt),
                 const SizedBox(height: ZlSpace.s6),
-                Text(AuthSignupCopy.notificationsTitle, textAlign: TextAlign.center, style: context.type.h4),
+                Text(context.strings.authSignupNotificationsTitle, textAlign: TextAlign.center, style: context.type.h4),
                 const SizedBox(height: ZlSpace.s1),
                 Text(
-                  AuthSignupCopy.notificationsBody,
+                  context.strings.authSignupNotificationsBody,
                   textAlign: TextAlign.center,
                   style: context.type.body.copyWith(color: context.colors.inkMuted),
                 ),
@@ -114,17 +114,17 @@ class _AccountCreatedBody extends StatelessWidget {
       children: [
         Image.asset(_artAsset, width: ZlSize.promptArt, height: ZlSize.promptArt),
         const SizedBox(height: ZlSpace.s6),
-        Text(AuthSignupCopy.accountCreatedTitle, textAlign: TextAlign.center, style: context.type.h5),
+        Text(context.strings.authSignupAccountCreatedTitle, textAlign: TextAlign.center, style: context.type.h5),
         const SizedBox(height: ZlSpace.s1),
         Text(
-          AuthSignupCopy.accountCreatedBody,
+          context.strings.authSignupAccountCreatedBody,
           textAlign: TextAlign.center,
           style: context.type.body.copyWith(color: context.colors.inkMuted),
         ),
         const SizedBox(height: ZlSpace.s6),
         Obx(
           () => ZlButton(
-            label: AuthSignupCopy.startExploring,
+            label: context.strings.authSignupStartExploring,
             isLoading: controller.finishState.value == LoadState.loading,
             onPressed: onContinue,
           ),

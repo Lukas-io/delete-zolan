@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/view/debug/widgets/debug_rows.dart';
 
 class DebugKycSection extends StatelessWidget {
@@ -11,14 +11,14 @@ class DebugKycSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DebugSectionHeader(DebugCopy.sectionKyc),
+        DebugSectionHeader(context.strings.debugSectionKyc),
         DebugChoiceRow<MockKycReview>(
-          title: DebugCopy.kycReview,
+          title: context.strings.debugKycReview,
           values: MockKycReview.values,
           selected: MockSwitches.kycReview,
-          labelOf: DebugCopy.label,
+          labelOf: (value) => context.strings.debugLabel(value.name),
         ),
-        DebugToggleRow(title: DebugCopy.kycSubmitFails, value: MockSwitches.kycSubmitFails),
+        DebugToggleRow(title: context.strings.debugKycSubmitFails, value: MockSwitches.kycSubmitFails),
       ],
     );
   }

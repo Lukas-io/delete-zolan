@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:zolan/core/copy/security_copy.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/log/zl_log.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
@@ -28,9 +27,9 @@ abstract final class ZlClipboard {
     final isCopied = await copySensitive(value);
     if (isCopied) {
       ZlHaptics.success();
-      ZlToast.success(toast ?? WalletCopy.copied(label));
+      ZlToast.success(toast ?? ZlL10n.strings.walletCopied(label));
     } else {
-      ZlToast.error(SecurityCopy.copyFailed);
+      ZlToast.error(ZlL10n.strings.securityCopyFailed);
     }
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/view/debug/widgets/debug_rows.dart';
 
@@ -12,10 +12,10 @@ class DebugScreenSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DebugSectionHeader(DebugCopy.sectionScreen),
-        DebugToggleRow(title: DebugCopy.forceCaptured, value: MockSwitches.forceCaptured),
-        DebugToggleRow(title: DebugCopy.mismatchedAddress, value: MockSwitches.mismatchedDepositAddress),
-        DebugToggleRow(title: DebugCopy.permissionsUnavailable, value: MockSwitches.permissionsUnavailable),
+        DebugSectionHeader(context.strings.debugSectionScreen),
+        DebugToggleRow(title: context.strings.debugForceCaptured, value: MockSwitches.forceCaptured),
+        DebugToggleRow(title: context.strings.debugMismatchedAddress, value: MockSwitches.mismatchedDepositAddress),
+        DebugToggleRow(title: context.strings.debugPermissionsUnavailable, value: MockSwitches.permissionsUnavailable),
         for (final action in GuardedAction.values) DebugDenialRow(action: action),
       ],
     );

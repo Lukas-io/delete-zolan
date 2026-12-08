@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/account/beneficiaries_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
@@ -24,6 +23,7 @@ import 'package:zolan/model/account/beneficiary_label.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class BeneficiariesScreen extends StatefulWidget {
   const BeneficiariesScreen({super.key});
@@ -50,7 +50,7 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
     ZlHaptics.holdRecognized();
     final shouldRemove = await showZlSheet<bool>(
       context,
-      title: AccountCopy.beneficiaryMoreTitle,
+      title: context.strings.accountBeneficiaryMoreTitle,
       builder: (sheetContext) => _MoreSheetBody(onRemove: () => Navigator.of(sheetContext).pop(true)),
     );
     if (shouldRemove == true) await _controller.remove(beneficiary);
@@ -59,8 +59,8 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.beneficiariesTitle),
-      bottom: ZlButton(label: AccountCopy.addBeneficiary, leading: ZlIcons.plus, onPressed: _add),
+      appBar: ZlAppBar(title: context.strings.accountBeneficiariesTitle),
+      bottom: ZlButton(label: context.strings.accountAddBeneficiary, leading: ZlIcons.plus, onPressed: _add),
       body: Obx(() {
         final phase = _controller.state.value == LoadState.loaded && _controller.items.isEmpty
             ? LoadState.idle
@@ -85,9 +85,9 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const ZlEmptyState(
-                title: AccountCopy.beneficiariesEmptyTitle,
-                body: AccountCopy.beneficiariesEmptyBody,
+              ZlEmptyState(
+                title: context.strings.accountBeneficiariesEmptyTitle,
+                body: context.strings.accountBeneficiariesEmptyBody,
                 padding: EdgeInsets.zero,
               ),
             ],
@@ -159,7 +159,7 @@ class _BeneficiaryRow extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                label: AccountCopy.beneficiaryMoreTitle,
+                label: context.strings.accountBeneficiaryMoreTitle,
                 excludeSemantics: true,
                 child: ZlPressable.text(
                   onTap: onMore,
@@ -189,8 +189,8 @@ class _MoreSheetBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return AccountMenuRow(
       icon: ZlIcons.removeCircle,
-      title: AccountCopy.removeRecipient,
-      subtitle: AccountCopy.removeRecipientBody,
+      title: context.strings.accountRemoveRecipient,
+      subtitle: context.strings.accountRemoveRecipientBody,
       isDestructive: true,
       showsDivider: false,
       showsChevron: false,

@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/widgets/zl_badge.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 
 extension KycLevelKindView on KycLevelKind {
-  String get title => switch (this) {
-    KycLevelKind.identity => KycCopy.identityTitle,
-    KycLevelKind.address => KycCopy.addressTitle,
-    KycLevelKind.dueDiligence => KycCopy.dueDiligenceTitle,
+  String title(BuildContext context) => switch (this) {
+    KycLevelKind.identity => context.strings.kycIdentityTitle,
+    KycLevelKind.address => context.strings.kycAddressTitle,
+    KycLevelKind.dueDiligence => context.strings.kycDueDiligenceTitle,
   };
 
-  String get body => switch (this) {
-    KycLevelKind.identity => KycCopy.identityBody,
-    KycLevelKind.address => KycCopy.addressBody,
-    KycLevelKind.dueDiligence => KycCopy.dueDiligenceBody,
+  String body(BuildContext context) => switch (this) {
+    KycLevelKind.identity => context.strings.kycIdentityBody,
+    KycLevelKind.address => context.strings.kycAddressBody,
+    KycLevelKind.dueDiligence => context.strings.kycDueDiligenceBody,
   };
 
   ZlIcons get icon => switch (this) {
@@ -26,17 +26,17 @@ extension KycLevelKindView on KycLevelKind {
 
 extension KycLevelView on KycLevel {
   // TODO(design): N80 the Account verification cards draw Verified and Under review only
-  Widget get badge => switch (status) {
-    KycLevelStatus.approved => const ZlBadge.success(label: KycCopy.statusApproved),
-    KycLevelStatus.inReview => const ZlBadge.pending(label: KycCopy.statusInReview),
-    KycLevelStatus.rejected => const ZlBadge.failed(label: KycCopy.statusRejected),
-    KycLevelStatus.locked => const ZlBadge(label: KycCopy.statusLocked, tone: ZlBadgeTone.neutral),
-    KycLevelStatus.notStarted => const ZlBadge(label: KycCopy.statusNotVerified, tone: ZlBadgeTone.neutral),
+  Widget badge(BuildContext context) => switch (status) {
+    KycLevelStatus.approved => ZlBadge.success(label: context.strings.kycStatusApproved),
+    KycLevelStatus.inReview => ZlBadge.pending(label: context.strings.kycStatusInReview),
+    KycLevelStatus.rejected => ZlBadge.failed(label: context.strings.kycStatusRejected),
+    KycLevelStatus.locked => ZlBadge(label: context.strings.kycStatusLocked, tone: ZlBadgeTone.neutral),
+    KycLevelStatus.notStarted => ZlBadge(label: context.strings.kycStatusNotVerified, tone: ZlBadgeTone.neutral),
   };
 
-  String get subtitle => switch (status) {
-    KycLevelStatus.rejected => rejectionReason ?? KycCopy.rejectedBody,
-    KycLevelStatus.locked => KycCopy.lockedBody,
-    _ => kind.body,
+  String subtitle(BuildContext context) => switch (status) {
+    KycLevelStatus.rejected => rejectionReason ?? context.strings.kycRejectedBody,
+    KycLevelStatus.locked => context.strings.kycLockedBody,
+    _ => kind.body(context),
   };
 }

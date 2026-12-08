@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/guard_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/router/business_routes.dart';
 import 'package:zolan/view/common/guard_notice_sheet.dart';
 import 'package:zolan/view/kyc/widgets/kyc_sheet.dart';
@@ -20,9 +20,9 @@ abstract final class ZlVerifyEntry {
     // TODO(design): N120 Business gate copy
     final wantsToVerify = await showGuardNoticeSheet(
       context,
-      title: GuardCopy.kybRequiredTitle,
-      body: GuardCopy.kybRequiredBody,
-      primaryLabel: GuardCopy.kybRequiredAction,
+      title: ZlL10n.strings.guardKybRequiredTitle,
+      body: ZlL10n.strings.guardKybRequiredBody,
+      primaryLabel: ZlL10n.strings.guardKybRequiredAction,
     );
     if (wantsToVerify && context.mounted) await context.push<void>(BusinessRoutes.kyb);
   }

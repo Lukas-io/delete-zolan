@@ -5,7 +5,6 @@ import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_recipients_controller.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
@@ -35,6 +34,7 @@ import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/view/payment/widgets/payment_search_field.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class RecipientScreen extends StatefulWidget {
   const RecipientScreen({super.key});
@@ -120,12 +120,12 @@ class _RecipientScreenState extends State<RecipientScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _gutter(ZlLargeTitle(PaymentCopy.recipientTitle, style: context.type.h4).zlEnter(context)),
+        _gutter(ZlLargeTitle(context.strings.paymentRecipientTitle, style: context.type.h4).zlEnter(context)),
         const SizedBox(height: ZlSpace.group),
         if (_recipients.recipients.isNotEmpty) ...[
           _gutter(
             ZlButton(
-              label: PaymentCopy.sendToNewRecipient,
+              label: context.strings.paymentSendToNewRecipient,
               leading: ZlIcons.plus,
               variant: ZlButtonVariant.outlined,
               onPressed: _newRecipient,
@@ -156,7 +156,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         children: [
           ZlChip(
-            label: PaymentCopy.allCurrencies,
+            label: context.strings.paymentAllCurrencies,
             style: selected == null ? ZlChipStyle.active : ZlChipStyle.outlined,
             onTap: () => _pickCurrency(null),
           ),
@@ -181,9 +181,9 @@ class _RecipientScreenState extends State<RecipientScreen> {
         padding: const EdgeInsets.only(bottom: ZlSpace.s6, left: ZlSpace.gutter, right: ZlSpace.gutter),
         child: Center(
           child: ZlEmptyState(
-            title: PaymentCopy.noRecipientTitle,
-            body: PaymentCopy.noRecipientBody,
-            actionLabel: PaymentCopy.sendToNewRecipient,
+            title: context.strings.paymentNoRecipientTitle,
+            body: context.strings.paymentNoRecipientBody,
+            actionLabel: context.strings.paymentSendToNewRecipient,
             onAction: _newRecipient,
           ),
         ),
@@ -197,7 +197,10 @@ class _RecipientScreenState extends State<RecipientScreen> {
       padding: const EdgeInsets.only(left: ZlSpace.gutter, right: ZlSpace.gutter, bottom: ZlSpace.s6),
       sliver: SliverList.list(
         children: [
-          Text(PaymentCopy.allRecipients, style: context.type.bodyMedium.copyWith(color: context.colors.ink)),
+          Text(
+            context.strings.paymentAllRecipients,
+            style: context.type.bodyMedium.copyWith(color: context.colors.ink),
+          ),
           const SizedBox(height: ZlSpace.s2h),
           for (var i = 0; i < visible.length; i++)
             ZlPresence(
@@ -232,7 +235,7 @@ class _RecipientTile extends StatelessWidget {
       leading: ZlAvatar(initials: ZlFormat.initials(recipient.name), badgeAsset: recipient.payout.flagAsset),
       trailing: Semantics(
         button: true,
-        label: PaymentCopy.moreTitle,
+        label: context.strings.paymentMoreTitle,
         excludeSemantics: true,
         child: ZlPressable.text(
           onTap: onMore,

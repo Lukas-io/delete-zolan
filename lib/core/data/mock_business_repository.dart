@@ -2,9 +2,9 @@ import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
 import 'package:zolan/core/data/mock_business_rules.dart';
-import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/business/business_address.dart';
@@ -47,7 +47,7 @@ class MockBusinessRepository implements BusinessRepository {
         profile.incomeSourceId == null ||
         profile.monthlyVolumeId == null ||
         profile.payoutCountId == null) {
-      throw _invalid(MockCopy.businessFieldsRequired);
+      throw _invalid(MockMessages.businessFieldsRequired);
     }
     _requireValid(MockBusinessRules.profile(profile));
     _store.business.profile = profile;
@@ -61,7 +61,7 @@ class MockBusinessRepository implements BusinessRepository {
     await MockLatency.wait(MockCall.action);
     _requireEditable();
     final isKnown = MockBusinessCatalog.options.industries.any((industry) => industry.id == industryId);
-    if (!isKnown) throw _invalid(MockCopy.businessFieldsRequired);
+    if (!isKnown) throw _invalid(MockMessages.businessFieldsRequired);
     _store.business.profile = _store.business.profile.copyWith(industryId: industryId);
     _store.business.touched = true;
     return _store.business.profile;
@@ -86,7 +86,7 @@ class MockBusinessRepository implements BusinessRepository {
         address.postalCode.trim().isNotEmpty &&
         address.proofType.isNotEmpty &&
         address.proof != null;
-    if (!isComplete) throw _invalid(MockCopy.addressRequired);
+    if (!isComplete) throw _invalid(MockMessages.addressRequired);
     _requireValid(MockBusinessRules.address(address));
     _store.business.address = address;
     _store.business.touched = true;
@@ -105,7 +105,7 @@ class MockBusinessRepository implements BusinessRepository {
     await MockLatency.wait(MockCall.action);
     _requireEditable();
     final isKnown = MockBusinessCatalog.options.documentSlots.any((slot) => slot.id == document.slotId);
-    if (!isKnown) throw _invalid(MockCopy.documentSlotUnknown);
+    if (!isKnown) throw _invalid(MockMessages.documentSlotUnknown);
     _store.business.documents[document.slotId] = document;
     _store.business.touched = true;
     return document;
@@ -142,7 +142,7 @@ class MockBusinessRepository implements BusinessRepository {
     _requireEditable();
     _validateOwner(owner);
     final index = _store.business.owners.indexWhere((item) => item.id == owner.id);
-    if (index < 0) throw const ZlApiException(MockCopy.ownerNotFound, statusCode: 404);
+    if (index < 0) throw const ZlApiException(MockMessages.ownerNotFound, statusCode: 404);
     _store.business.owners[index] = owner;
     return owner;
   }
@@ -153,7 +153,9 @@ class MockBusinessRepository implements BusinessRepository {
     _requireEditable();
     final before = _store.business.owners.length;
     _store.business.owners.removeWhere((item) => item.id == id);
-    if (_store.business.owners.length == before) throw const ZlApiException(MockCopy.ownerNotFound, statusCode: 404);
+    if (_store.business.owners.length == before) {
+      throw const ZlApiException(MockMessages.ownerNotFound, statusCode: 404);
+    }
   }
 
   @override
@@ -167,27 +169,27 @@ class MockBusinessRepository implements BusinessRepository {
   Future<KybState> submitKyb() async {
     await MockLatency.wait(MockCall.action);
     if (MockSwitches.kybSubmitFails.value) {
-      throw const ZlApiException(MockCopy.kybSubmitFailed, statusCode: 500);
+      throw const ZlApiException(MockMessages.kybSubmitFailed, statusCode: 500);
     }
-    if (!_store.business.kyb.canSubmit) throw _invalid(MockCopy.kybIncomplete);
+    if (!_store.business.kyb.canSubmit) throw _invalid(MockMessages.kybIncomplete);
     _verifier.startReview();
     return _store.business.kyb;
   }
 
   void _requireEditable() {
     if (!_store.business.kyb.status.isOpenForEditing) {
-      throw const ZlApiException(MockCopy.kybLocked, statusCode: 409);
+      throw const ZlApiException(MockMessages.kybLocked, statusCode: 409);
     }
   }
 
   void _validateOwner(BusinessOwner owner) {
     final isComplete = owner.residentialAddress.trim().isNotEmpty && owner.idDocument != null;
-    if (!isComplete) throw _invalid(MockCopy.ownerInvalid);
+    if (!isComplete) throw _invalid(MockMessages.ownerInvalid);
     _requireValid(MockBusinessRules.owner(owner, MockBusinessCatalog.options.ownerRules));
   }
 
   void _requireValid(Map<String, String> fields) {
-    if (fields.isNotEmpty) throw MockBusinessRules.invalid(MockCopy.checkHighlightedFields, fields);
+    if (fields.isNotEmpty) throw MockBusinessRules.invalid(MockMessages.checkHighlightedFields, fields);
   }
 
   ZlApiException _invalid(String message) {

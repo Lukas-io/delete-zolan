@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/account/delete_account_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -20,6 +17,7 @@ import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/design/widgets/zl_text_area.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 // TODO(design): N58 delete account failure states and which of the two entry points is final
 class DeleteAccountScreen extends StatefulWidget {
@@ -51,8 +49,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     if (isConfirmed != true || !mounted) return;
     await showZlPinSheet<bool>(
       context,
-      title: SessionCopy.deletePinTitle,
-      subtitle: SessionCopy.deletePinBody,
+      title: context.strings.sessionDeletePinTitle,
+      subtitle: context.strings.sessionDeletePinBody,
       onSubmit: _submitPin,
     );
   }
@@ -60,7 +58,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   Future<bool?> _confirmDeletion() {
     return showZlSheet<bool>(
       context,
-      title: AccountCopy.deleteConfirmTitle,
+      title: context.strings.accountDeleteConfirmTitle,
       builder: (sheetContext) => _ConfirmDeleteBody(
         onConfirm: () => Navigator.of(sheetContext).pop(true),
         onCancel: () => Navigator.of(sheetContext).pop(),
@@ -69,9 +67,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   }
 
   Future<ZlPinSheetResult<bool>> _submitPin(String pin) async {
+    final strings = context.strings;
     final isDeleted = await _controller.delete(pin);
     if (isDeleted) return const ZlPinSheetResult.done(true);
-    final error = accountFieldText(_controller.pinError.value);
+    final error = accountFieldText(strings, _controller.pinError.value);
     return error == null ? const ZlPinSheetResult.cancel() : ZlPinSheetResult.retry(error);
   }
 
@@ -81,7 +80,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final firstName = _session.user.value?.firstName ?? '';
     return ZlTapAway(
       child: ZlScaffold(
-        appBar: const ZlAppBar(title: AccountCopy.deleteTitle),
+        appBar: ZlAppBar(title: context.strings.accountDeleteTitle),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
           child: Obx(
@@ -89,7 +88,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${AccountCopy.deleteIntroBefore}$firstName${AccountCopy.deleteIntroAfter}',
+                  '${context.strings.accountDeleteIntroBefore}$firstName${context.strings.accountDeleteIntroAfter}',
                   style: context.type.body.copyWith(color: c.inkMuted),
                 ),
                 const SizedBox(height: ZlSpace.s4),
@@ -115,7 +114,12 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             ),
           ),
         ),
-        bottom: Obx(() => ZlButton(label: Copy.continueLabel, onPressed: _controller.canContinue ? _continue : null)),
+        bottom: Obx(
+          () => ZlButton(
+            label: context.strings.commonContinueLabel,
+            onPressed: _controller.canContinue ? _continue : null,
+          ),
+        ),
       ),
     );
   }
@@ -146,11 +150,14 @@ class _ConfirmDeleteBodyState extends State<_ConfirmDeleteBody> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(AccountCopy.deleteConfirmBody, style: context.type.body.copyWith(color: context.colors.inkMuted)),
+        Text(
+          context.strings.accountDeleteConfirmBody,
+          style: context.type.body.copyWith(color: context.colors.inkMuted),
+        ),
         const SizedBox(height: ZlSpace.s4),
         ZlTextField(
           controller: _text,
-          placeholder: AccountCopy.deleteConfirmPlaceholder,
+          placeholder: context.strings.accountDeleteConfirmPlaceholder,
           sensitivity: ZlFieldSensitivity.free,
           textInputAction: TextInputAction.done,
         ),
@@ -158,13 +165,15 @@ class _ConfirmDeleteBodyState extends State<_ConfirmDeleteBody> {
         ListenableBuilder(
           listenable: _text,
           builder: (context, _) => ZlButton(
-            label: AccountCopy.deleteTitle,
+            label: context.strings.accountDeleteTitle,
             variant: ZlButtonVariant.destructive,
-            onPressed: _text.text.trim().toLowerCase() == AccountCopy.deleteConfirmWord ? widget.onConfirm : null,
+            onPressed: _text.text.trim().toLowerCase() == context.strings.accountDeleteConfirmWord
+                ? widget.onConfirm
+                : null,
           ),
         ),
         const SizedBox(height: ZlSpace.s3),
-        ZlButton(label: Copy.cancel, variant: ZlButtonVariant.outlined, onPressed: widget.onCancel),
+        ZlButton(label: context.strings.commonCancel, variant: ZlButtonVariant.outlined, onPressed: widget.onCancel),
       ],
     );
   }

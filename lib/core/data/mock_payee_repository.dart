@@ -1,5 +1,5 @@
 import 'package:zolan/core/data/payee_repository.dart';
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_payees.dart';
 import 'package:zolan/core/data/mock_switches.dart';
@@ -23,7 +23,7 @@ class MockPayeeRepository implements PayeeRepository {
   }) {
     final outcome = MockSwitches.payeeName.value;
     if (outcome == MockPayeeName.unresolved) {
-      throw const ZlApiException(MockCopy.payeeUnresolved, code: ZlErrorCode.payeeUnresolved);
+      throw const ZlApiException(MockMessages.payeeUnresolved, code: ZlErrorCode.payeeUnresolved);
     }
     final registered = _holderFor(channel == PaymentChannel.bank ? '${payout.code}$identifier' : identifier);
     final claimed = claimedName?.trim() ?? '';

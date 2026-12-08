@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
@@ -25,8 +24,8 @@ class HomeWalletSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           child: ZlSectionHeader(
-            title: HomeCopy.wallet,
-            action: Copy.seeAll,
+            title: context.strings.homeWallet,
+            action: context.strings.commonSeeAll,
             onAction: () => context.push(WalletRoutes.wallets),
           ),
         ),

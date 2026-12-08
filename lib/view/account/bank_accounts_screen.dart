@@ -3,8 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/account/bank_accounts_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -21,6 +19,7 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 // TODO(design): N56 bank account list loading and error states, confirmation before removing
 class BankAccountsScreen extends StatefulWidget {
@@ -47,7 +46,7 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
   Future<void> _open(BankAccount account) async {
     final shouldRemove = await showZlSheet<bool>(
       context,
-      title: AccountCopy.bankAccountsTitle,
+      title: context.strings.accountBankAccountsTitle,
       builder: (sheetContext) => _DetailSheet(account: account, onRemove: () => Navigator.of(sheetContext).pop(true)),
     );
     if (shouldRemove == true) await _controller.remove(account);
@@ -56,10 +55,10 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: AccountCopy.bankAccountsTitle),
+      appBar: ZlAppBar(title: context.strings.accountBankAccountsTitle),
       bottom: Obx(() {
         if (_controller.state.value != LoadState.loaded) return const SizedBox.shrink();
-        return ZlButton(label: WithdrawCopy.addAccount, leading: ZlIcons.plus, onPressed: _add);
+        return ZlButton(label: context.strings.withdrawAddAccount, leading: ZlIcons.plus, onPressed: _add);
       }),
       body: Obx(() {
         final state = _controller.state.value;
@@ -67,7 +66,7 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
           value: state,
           child: switch (state) {
             LoadState.loaded => _loaded(),
-            LoadState.failed => ZlStateCard(title: WithdrawCopy.accountsFailed, onAction: _controller.load),
+            LoadState.failed => ZlStateCard(title: context.strings.withdrawAccountsFailed, onAction: _controller.load),
             _ => const ZlContentSpinner(),
           },
         );
@@ -78,9 +77,9 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
   Widget _loaded() {
     final items = _controller.items;
     if (items.isEmpty) {
-      return const ZlEmptyState(
-        title: WithdrawCopy.noAccountTitle,
-        body: WithdrawCopy.noAccountBody,
+      return ZlEmptyState(
+        title: context.strings.withdrawNoAccountTitle,
+        body: context.strings.withdrawNoAccountBody,
         icon: ZlIcons.bank,
         height: double.infinity,
       );
@@ -142,7 +141,11 @@ class _DetailSheet extends StatelessWidget {
           style: context.type.body.copyWith(color: c.inkSubtle),
         ),
         const SizedBox(height: ZlSpace.s6),
-        ZlButton(label: AccountCopy.removeBankAccount, variant: ZlButtonVariant.destructive, onPressed: onRemove),
+        ZlButton(
+          label: context.strings.accountRemoveBankAccount,
+          variant: ZlButtonVariant.destructive,
+          onPressed: onRemove,
+        ),
       ],
     );
   }

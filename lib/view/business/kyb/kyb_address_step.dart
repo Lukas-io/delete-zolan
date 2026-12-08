@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/widgets/zl_pickers.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
@@ -17,6 +14,7 @@ import 'package:zolan/view/business/kyb/kyb_file_source_sheet.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_fields.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_pickers.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_step_page.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class KybAddressStep extends StatelessWidget {
   const KybAddressStep({super.key, required this.kyb});
@@ -32,7 +30,7 @@ class KybAddressStep extends StatelessWidget {
   Future<void> _pickCountry(BuildContext context) async {
     final picked = await showZlCountrySheet(
       context,
-      title: AuthSignupCopy.countrySheetTitle,
+      title: context.strings.authSignupCountrySheetTitle,
       selected: ZlCountries.to.byCountry(_address.country),
     );
     if (picked != null) _change(_address.copyWith(country: picked.name));
@@ -46,9 +44,9 @@ class KybAddressStep extends StatelessWidget {
   Widget _countryField(BuildContext context) {
     final current = ZlCountries.to.byCountry(_address.country);
     return ZlSelectField(
-      label: KybCopy.country,
+      label: context.strings.kybCountry,
       value: current?.name,
-      placeholder: KybCopy.countryPlaceholder,
+      placeholder: context.strings.kybCountryPlaceholder,
       leading: current == null ? null : ZlFlag(asset: current.flagAsset, size: ZlSize.flagRow),
       onTap: () => _pickCountry(context),
     );
@@ -60,20 +58,20 @@ class KybAddressStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(KybCopy.uploadProof(typeLabel), style: context.type.bodyMedium),
+        Text(context.strings.kybUploadProof(typeLabel), style: context.type.bodyMedium),
         const SizedBox(height: ZlSpace.s1),
         ZlUploadBox(
-          prompt: KybCopy.uploadFile,
-          hint: KybCopy.uploadFormats,
+          prompt: context.strings.kybUploadFile,
+          hint: context.strings.kybUploadFormats,
           fileName: proof?.fileName,
           fileSize: proof?.sizeLabel,
-          removeLabel: Copy.remove,
+          removeLabel: context.strings.commonRemove,
           onPick: () => _pickProof(context),
           onRemove: kyb.address.removeProof,
         ),
         if (proof != null) ...[
           const SizedBox(height: ZlSpace.s2),
-          Text(KybCopy.proofHelper, style: context.type.body.copyWith(color: context.colors.inkSubtle)),
+          Text(context.strings.kybProofHelper, style: context.type.body.copyWith(color: context.colors.inkSubtle)),
         ],
       ],
     );
@@ -83,10 +81,10 @@ class KybAddressStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final initial = _address;
     return KybStepPage(
-      title: KybCopy.addressTitle,
+      title: context.strings.kybAddressTitle,
       children: [
         KybTextField(
-          label: KybCopy.street,
+          label: context.strings.kybStreet,
           errors: kyb,
           field: 'street',
           initial: initial.street,
@@ -94,7 +92,7 @@ class KybAddressStep extends StatelessWidget {
           onChanged: (value) => _change(_address.copyWith(street: value)),
         ),
         KybTextField(
-          label: KybCopy.city,
+          label: context.strings.kybCity,
           errors: kyb,
           field: 'city',
           initial: initial.city,
@@ -104,12 +102,12 @@ class KybAddressStep extends StatelessWidget {
         Obx(() {
           final label = BusinessOptions.labelOf(_options.states, _address.state);
           return ZlSelectField(
-            label: KybCopy.state,
+            label: context.strings.kybState,
             value: label.isEmpty ? null : label,
-            placeholder: KybCopy.state,
+            placeholder: context.strings.kybState,
             onTap: () => pickKybOption(
               context,
-              title: KybCopy.stateSheet,
+              title: context.strings.kybStateSheet,
               options: _options.states,
               selectedId: _address.state,
               isSearchable: true,
@@ -119,7 +117,7 @@ class KybAddressStep extends StatelessWidget {
         }),
         Obx(() => _countryField(context)),
         KybTextField(
-          label: KybCopy.postalCode,
+          label: context.strings.kybPostalCode,
           errors: kyb,
           field: 'postalCode',
           initial: initial.postalCode,
@@ -129,12 +127,12 @@ class KybAddressStep extends StatelessWidget {
         Obx(() {
           final label = BusinessOptions.labelOf(_options.proofOfAddressTypes, _address.proofType);
           return ZlSelectField(
-            label: KybCopy.proofType,
+            label: context.strings.kybProofType,
             value: label.isEmpty ? null : label,
-            placeholder: KybCopy.proofTypePlaceholder,
+            placeholder: context.strings.kybProofTypePlaceholder,
             onTap: () => pickKybOption(
               context,
-              title: KybCopy.proofSheet,
+              title: context.strings.kybProofSheet,
               options: _options.proofOfAddressTypes,
               selectedId: _address.proofType,
               onPicked: kyb.address.changeProofType,

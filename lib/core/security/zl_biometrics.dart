@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/log/zl_log.dart';
 import 'package:zolan/core/security/zl_app_lock.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
 import 'package:zolan/core/security/zl_session_hub.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 enum ZlBiometricKind {
   face,
@@ -18,9 +18,9 @@ enum ZlBiometricKind {
   String get label {
     final isIos = defaultTargetPlatform == TargetPlatform.iOS;
     return switch (this) {
-      face => isIos ? LockCopy.faceId : LockCopy.faceUnlock,
-      fingerprint => isIos ? LockCopy.touchId : LockCopy.fingerprint,
-      generic => LockCopy.biometrics,
+      face => isIos ? ZlL10n.strings.lockFaceId : ZlL10n.strings.lockFaceUnlock,
+      fingerprint => isIos ? ZlL10n.strings.lockTouchId : ZlL10n.strings.lockFingerprint,
+      generic => ZlL10n.strings.lockBiometrics,
     };
   }
 }
@@ -96,7 +96,7 @@ class ZlBiometrics extends GetxService {
   Future<bool> enable() async {
     await load();
     if (!await isAvailable()) return false;
-    if (!await authenticate(LockCopy.enableReason)) return false;
+    if (!await authenticate(ZlL10n.strings.lockEnableReason)) return false;
     final enrolled = await _enrolledOrNull();
     if (enrolled == null || enrolled.isEmpty) return false;
     await _store.write(_enabledKey, _signature(enrolled));

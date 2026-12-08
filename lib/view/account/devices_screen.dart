@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/account/devices_controller.dart';
-import 'package:zolan/core/copy/device_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -23,6 +22,8 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({super.key});
@@ -44,9 +45,9 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
   Future<void> _revoke(TrustedDevice device) async {
     final isConfirmed = await showZlConfirmSheet(
       context,
-      title: DeviceCopy.revokeSheetTitle,
-      body: DeviceCopy.revokeSheetBody,
-      confirmLabel: DeviceCopy.revokeConfirm,
+      title: context.strings.deviceRevokeSheetTitle,
+      body: context.strings.deviceRevokeSheetBody,
+      confirmLabel: context.strings.deviceRevokeConfirm,
       isDestructive: true,
     );
     if (!isConfirmed || !mounted) return;
@@ -56,9 +57,9 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
   Future<void> _revokeOthers() async {
     final isConfirmed = await showZlConfirmSheet(
       context,
-      title: DeviceCopy.revokeOthersSheetTitle,
-      body: DeviceCopy.revokeOthersSheetBody,
-      confirmLabel: DeviceCopy.revokeConfirm,
+      title: context.strings.deviceRevokeOthersSheetTitle,
+      body: context.strings.deviceRevokeOthersSheetBody,
+      confirmLabel: context.strings.deviceRevokeConfirm,
       isDestructive: true,
     );
     if (!isConfirmed || !mounted) return;
@@ -68,12 +69,12 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
   Future<void> _askPin(Future<bool> Function(String pin) submit) {
     return showZlPinSheet<bool>(
       context,
-      title: DeviceCopy.pinTitle,
-      subtitle: DeviceCopy.pinBody,
+      title: context.strings.devicePinTitle,
+      subtitle: context.strings.devicePinBody,
       onSubmit: (pin) async {
         final isDone = await submit(pin);
         if (isDone) return const ZlPinSheetResult.done(true);
-        return const ZlPinSheetResult.retry(DeviceCopy.pinIncorrect);
+        return ZlPinSheetResult.retry(ZlL10n.strings.devicePinIncorrect);
       },
     );
   }
@@ -81,7 +82,7 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: DeviceCopy.title),
+      appBar: ZlAppBar(title: context.strings.deviceTitle),
       body: Obx(() {
         final phase = _controller.state.value;
         return ZlHandoff(value: phase, child: _body(phase));
@@ -110,10 +111,10 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
       children: [
         for (var i = 0; i < current.length; i++) _currentRow(current[i]).zlEnter(context, index: i),
         if (others.isEmpty)
-          const ZlEmptyState(
+          ZlEmptyState(
             icon: ZlIcons.phone,
-            title: DeviceCopy.emptyTitle,
-            body: DeviceCopy.emptyBody,
+            title: context.strings.deviceEmptyTitle,
+            body: context.strings.deviceEmptyBody,
           ).zlEnter(context, index: 1)
         else ...[
           for (var i = 0; i < others.length; i++)
@@ -124,7 +125,7 @@ class _DevicesScreenState extends State<DevicesScreen> with ZlNoticeListener<Dev
           Padding(
             padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s4, ZlSpace.gutter, 0),
             child: ZlButton(
-              label: DeviceCopy.revokeOthers,
+              label: context.strings.deviceRevokeOthers,
               variant: ZlButtonVariant.destructive,
               onPressed: _revokeOthers,
             ),
@@ -155,25 +156,37 @@ class _DeviceRow extends StatelessWidget {
   final TrustedDevice device;
   final VoidCallback? onRevoke;
 
-  String get _platform => switch (device.platform) {
-    DevicePlatform.ios => DeviceCopy.platformIos,
-    DevicePlatform.android => DeviceCopy.platformAndroid,
+  String _platform(BuildContext context) => switch (device.platform) {
+    DevicePlatform.ios => context.strings.devicePlatformIos,
+    DevicePlatform.android => context.strings.devicePlatformAndroid,
   };
+
+  String _lastSeen(BuildContext context) {
+    final since = DateTime.now().difference(device.lastSeen);
+    final strings = context.strings;
+    if (since.inMinutes < 1) return strings.deviceLastSeen('now', 0);
+    if (since.inHours < 1) return strings.deviceLastSeen('minutes', since.inMinutes);
+    if (since.inDays < 1) return strings.deviceLastSeen('hours', since.inHours);
+    return strings.deviceLastSeen('days', since.inDays);
+  }
 
   Widget _trailing(BuildContext context) {
     if (device.isCurrent) {
-      return const ZlBadge(label: DeviceCopy.thisDevice, tone: ZlBadgeTone.brand);
+      return ZlBadge(label: context.strings.deviceThisDevice, tone: ZlBadgeTone.brand);
     }
     return Semantics(
       button: true,
-      label: '${DeviceCopy.revoke} ${device.name}',
+      label: '${context.strings.deviceRevoke} ${device.name}',
       excludeSemantics: true,
       child: ZlPressable.text(
         onTap: onRevoke,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           child: Center(
-            child: Text(DeviceCopy.revoke, style: context.type.bodyMedium.copyWith(color: context.colors.danger)),
+            child: Text(
+              context.strings.deviceRevoke,
+              style: context.type.bodyMedium.copyWith(color: context.colors.danger),
+            ),
           ),
         ),
       ),
@@ -182,12 +195,11 @@ class _DeviceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lastSeen = DeviceCopy.lastSeen(DateTime.now().difference(device.lastSeen));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
       child: ZlListRow(
         title: device.name,
-        subtitle: '$_platform · $lastSeen',
+        subtitle: '${_platform(context)} · ${_lastSeen(context)}',
         leading: const ZlRowIcon(ZlIcons.phone),
         trailing: _trailing(context),
       ),

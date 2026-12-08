@@ -1,4 +1,4 @@
-import 'package:zolan/core/data/mock_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/validation/zl_email.dart';
 import 'package:zolan/model/business/business_address.dart';
@@ -24,29 +24,30 @@ abstract final class MockBusinessRules {
 
   static Map<String, String> profile(BusinessProfile value) => {
     if (!_registrationNumber.hasMatch(value.registrationNumber.trim()))
-      'registrationNumber': MockCopy.registrationNumberInvalid,
-    if (!ZlEmail.isValid(value.email.trim())) 'email': MockCopy.businessEmailInvalid,
-    if (!_isPhone(value.phone)) 'phone': MockCopy.phoneInvalid,
-    if (value.website.trim().isNotEmpty && !_website.hasMatch(value.website.trim())) 'website': MockCopy.websiteInvalid,
+      'registrationNumber': MockMessages.registrationNumberInvalid,
+    if (!ZlEmail.isValid(value.email.trim())) 'email': MockMessages.businessEmailInvalid,
+    if (!_isPhone(value.phone)) 'phone': MockMessages.phoneInvalid,
+    if (value.website.trim().isNotEmpty && !_website.hasMatch(value.website.trim()))
+      'website': MockMessages.websiteInvalid,
   };
 
   static Map<String, String> address(BusinessAddress value) => {
-    if (!_postalCode.hasMatch(value.postalCode.trim())) 'postalCode': MockCopy.postalCodeInvalid,
+    if (!_postalCode.hasMatch(value.postalCode.trim())) 'postalCode': MockMessages.postalCodeInvalid,
   };
 
   static Map<String, String> owner(BusinessOwner value, OwnerRules rules) => {
-    if (value.fullName.trim().split(RegExp(r'\s+')).length < 2) 'fullName': MockCopy.fullNameInvalid,
-    if (!ZlEmail.isValid(value.email.trim())) 'email': MockCopy.emailInvalid,
-    if (!_isPhone(value.phone)) 'phone': MockCopy.phoneInvalid,
+    if (value.fullName.trim().split(RegExp(r'\s+')).length < 2) 'fullName': MockMessages.fullNameInvalid,
+    if (!ZlEmail.isValid(value.email.trim())) 'email': MockMessages.emailInvalid,
+    if (!_isPhone(value.phone)) 'phone': MockMessages.phoneInvalid,
     if (value.ownershipPercent < rules.minOwnershipPercent || value.ownershipPercent > rules.maxOwnershipPercent)
-      'ownership': MockCopy.ownershipRange(rules.minOwnershipPercent, rules.maxOwnershipPercent),
+      'ownership': MockMessages.ownershipRange(rules.minOwnershipPercent, rules.maxOwnershipPercent),
   };
 
   static Map<String, String> teamMember(TeamMember value) => {
-    if (value.firstName.trim().isEmpty) 'firstName': MockCopy.firstNameRequired,
-    if (value.lastName.trim().isEmpty) 'lastName': MockCopy.lastNameRequired,
-    if (!ZlEmail.isValid(value.email.trim())) 'email': MockCopy.emailInvalid,
-    if (!_isPhone(value.phone)) 'phone': MockCopy.phoneInvalid,
+    if (value.firstName.trim().isEmpty) 'firstName': MockMessages.firstNameRequired,
+    if (value.lastName.trim().isEmpty) 'lastName': MockMessages.lastNameRequired,
+    if (!ZlEmail.isValid(value.email.trim())) 'email': MockMessages.emailInvalid,
+    if (!_isPhone(value.phone)) 'phone': MockMessages.phoneInvalid,
   };
 
   static bool _isPhone(String value) {

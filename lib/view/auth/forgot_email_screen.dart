@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
-import 'package:zolan/core/copy/auth_forgot_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
@@ -51,11 +51,11 @@ class _ForgotEmailScreenState extends State<ForgotEmailScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: AuthForgotCopy.emailTitle,
-      subtitle: const Text(AuthForgotCopy.emailSubtitle),
+      title: context.strings.authForgotEmailTitle,
+      subtitle: Text(context.strings.authForgotEmailSubtitle),
       bottom: Obx(
         () => ZlButton(
-          label: AuthForgotCopy.requestOtp,
+          label: context.strings.authForgotRequestOtp,
           isLoading: _controller.requestState.value == LoadState.loading,
           onPressed: _controller.canRequest ? _submit : null,
         ),
@@ -63,11 +63,11 @@ class _ForgotEmailScreenState extends State<ForgotEmailScreen> {
       children: [
         Obx(
           () => ZlTextField(
-            label: AuthForgotCopy.emailLabel,
-            placeholder: AuthForgotCopy.emailPlaceholder,
+            label: context.strings.authForgotEmailLabel,
+            placeholder: context.strings.authForgotEmailPlaceholder,
             controller: _email.controller,
             focusNode: _focus,
-            error: forgotFieldText(_controller.emailError),
+            error: forgotFieldText(context.strings, _controller.emailError),
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.email],

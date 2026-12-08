@@ -1,6 +1,5 @@
-import 'package:zolan/core/copy/payment_copy.dart';
-import 'package:zolan/core/copy/payment_safety_copy.dart';
 import 'package:zolan/core/data/mock_crypto_networks.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/validation/zl_input_rule.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/corridor.dart';
@@ -144,19 +143,19 @@ abstract final class MockPaymentCatalog {
 
   static const ZlInputRule walletIdRule = ZlInputRule(
     pattern: r'^\S{3,64}$',
-    message: PaymentSafetyCopy.cnyWalletInvalid,
+    message: MockMessages.paymentSafetyCnyWalletInvalid,
   );
 
   static const ZlInputRule nuban = ZlInputRule(
     pattern: r'^\d{10}$',
-    message: PaymentSafetyCopy.nubanInvalid,
+    message: MockMessages.paymentSafetyNubanInvalid,
     minLength: 10,
     maxLength: 10,
   );
 
   static const ZlInputRule _cnyAccount = ZlInputRule(
     pattern: r'^\d{12,19}$',
-    message: PaymentSafetyCopy.cnyAccountInvalid,
+    message: MockMessages.paymentSafetyCnyAccountInvalid,
     minLength: 12,
     maxLength: 19,
   );
@@ -290,8 +289,8 @@ abstract final class MockPaymentCatalog {
       kind: CorridorKind.euro,
       fields: _euroLead,
       fieldsByRecipientType: {
-        PaymentCopy.individual: [RecipientField.firstName, RecipientField.lastName],
-        PaymentCopy.corporate: [RecipientField.accountName],
+        MockMessages.paymentIndividual: [RecipientField.firstName, RecipientField.lastName],
+        MockMessages.paymentCorporate: [RecipientField.accountName],
       },
     ),
     'ZAR': CorridorSpec(kind: CorridorKind.southAfrica, fields: _southAfricaFields),
@@ -306,10 +305,10 @@ abstract final class MockPaymentCatalog {
   static const CorridorSpec fallbackSpec = CorridorSpec(kind: CorridorKind.bank, fields: _bankFields);
 
   static const Map<CorridorKind, List<String>> accountTypes = {
-    CorridorKind.bank: [PaymentCopy.savings, PaymentCopy.checking],
-    CorridorKind.unitedStates: [PaymentCopy.checking, PaymentCopy.current, PaymentCopy.savings],
-    CorridorKind.southAfrica: [PaymentCopy.checking, PaymentCopy.savings],
-    CorridorKind.ghana: [PaymentCopy.checking, PaymentCopy.savings],
+    CorridorKind.bank: [MockMessages.paymentSavings, MockMessages.paymentChecking],
+    CorridorKind.unitedStates: [MockMessages.paymentChecking, MockMessages.paymentCurrent, MockMessages.paymentSavings],
+    CorridorKind.southAfrica: [MockMessages.paymentChecking, MockMessages.paymentSavings],
+    CorridorKind.ghana: [MockMessages.paymentChecking, MockMessages.paymentSavings],
   };
 
   static const Map<CorridorKind, List<String>> networks = {
@@ -317,8 +316,8 @@ abstract final class MockPaymentCatalog {
   };
 
   static const Map<RecipientField, List<String>> options = {
-    RecipientField.recipientType: [PaymentCopy.individual, PaymentCopy.corporate],
-    RecipientField.paymentType: [PaymentCopy.ach, PaymentCopy.wireTransfer],
+    RecipientField.recipientType: [MockMessages.paymentIndividual, MockMessages.paymentCorporate],
+    RecipientField.paymentType: [MockMessages.paymentAch, MockMessages.paymentWireTransfer],
     RecipientField.country: _euroCountries,
     RecipientField.state: _usStates,
   };

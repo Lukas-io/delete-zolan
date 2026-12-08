@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -17,6 +15,8 @@ import 'package:zolan/model/home/date_range_option.dart';
 import 'package:zolan/model/home/transaction_type_option.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
 import 'package:zolan/model/transaction/transaction_filter_options.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
+import 'package:zolan/core/l10n/zl_option_labels.dart';
 
 Future<TransactionFilter?> showTransactionFilterSheet(
   BuildContext context,
@@ -25,7 +25,7 @@ Future<TransactionFilter?> showTransactionFilterSheet(
 ) {
   return showZlSheet<TransactionFilter>(
     context,
-    title: TransactionsCopy.filters,
+    title: context.strings.transactionsFilters,
     padding: const EdgeInsets.fromLTRB(ZlSpace.s4, 0, ZlSpace.s4, ZlSpace.s6),
     builder: (sheetContext) => _FilterSheetBody(
       current: current,
@@ -128,9 +128,9 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _section(TransactionsCopy.currency, [
+        _section(context.strings.transactionsCurrency, [
           ZlChip(
-            label: TransactionsCopy.all,
+            label: context.strings.transactionsAll,
             style: _currency == null ? ZlChipStyle.selected : ZlChipStyle.outlined,
             onTap: () => setState(() => _currency = null),
           ),
@@ -143,19 +143,19 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
             ),
         ]),
         const SizedBox(height: ZlSpace.s4),
-        _section(TransactionsCopy.type, [
+        _section(context.strings.transactionsType, [
           for (final option in _typeOptions)
             ZlChip(
-              label: option.label,
+              label: context.strings.transactionTypeLabel(option),
               style: _type == option ? ZlChipStyle.selected : ZlChipStyle.outlined,
               onTap: () => setState(() => _type = option),
             ),
         ]),
         const SizedBox(height: ZlSpace.s4),
-        _section(TransactionsCopy.date, [
+        _section(context.strings.transactionsDate, [
           for (final option in DateRangeOption.values)
             ZlChip(
-              label: option.label,
+              label: context.strings.dateRangeLabel(option),
               style: _range == option ? ZlChipStyle.selected : ZlChipStyle.outlined,
               onTap: () => _pickRange(option),
             ),
@@ -167,16 +167,16 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
             children: [
               const SizedBox(height: ZlSpace.s4),
               ZlTextField(
-                label: TransactionsCopy.from,
-                placeholder: TransactionsCopy.datePlaceholder,
+                label: context.strings.transactionsFrom,
+                placeholder: context.strings.transactionsDatePlaceholder,
                 controller: _fromText,
                 leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
                 onTap: () => _pickDate(isFrom: true),
               ),
               const SizedBox(height: ZlSpace.s4),
               ZlTextField(
-                label: TransactionsCopy.to,
-                placeholder: TransactionsCopy.datePlaceholder,
+                label: context.strings.transactionsTo,
+                placeholder: context.strings.transactionsDatePlaceholder,
                 controller: _toText,
                 leading: ZlIcon(ZlIcons.calendar, size: ZlSize.iconField, color: c.inkPlaceholder),
                 onTap: () => _pickDate(isFrom: false),
@@ -189,7 +189,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
           children: [
             Expanded(
               child: ZlButton(
-                label: Copy.clearAll,
+                label: context.strings.commonClearAll,
                 variant: ZlButtonVariant.secondary,
                 onPressed: () => widget.onApply(TransactionFilter.empty),
               ),
@@ -197,7 +197,7 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
             const SizedBox(width: ZlSpace.s2h),
             Expanded(
               child: ZlButton(
-                label: TransactionsCopy.applyFilter,
+                label: context.strings.transactionsApplyFilter,
                 onPressed: _hasChanges ? () => widget.onApply(_draft) : null,
               ),
             ),

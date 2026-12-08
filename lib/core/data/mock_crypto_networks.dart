@@ -1,19 +1,19 @@
-import 'package:zolan/core/copy/security_copy.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/core/validation/zl_input_rule.dart';
 import 'package:zolan/model/common/crypto_network.dart';
 
 abstract final class MockCryptoNetworks {
   static const ZlInputRule _solanaAddress = ZlInputRule(
     pattern: r'^[1-9A-HJ-NP-Za-km-z]{32,44}$',
-    message: SecurityCopy.addressMismatch,
+    message: MockMessages.securityAddressMismatch,
   );
   static const ZlInputRule _suiAddress = ZlInputRule(
     pattern: r'^0x[0-9a-fA-F]{64}$',
-    message: SecurityCopy.addressMismatch,
+    message: MockMessages.securityAddressMismatch,
   );
   static const ZlInputRule _evmAddress = ZlInputRule(
     pattern: r'^0x[0-9a-fA-F]{40}$',
-    message: SecurityCopy.addressMismatch,
+    message: MockMessages.securityAddressMismatch,
   );
 
   static const CryptoNetwork solana = CryptoNetwork(

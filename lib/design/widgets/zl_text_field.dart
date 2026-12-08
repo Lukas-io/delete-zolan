@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -132,7 +132,7 @@ class _ZlTextFieldState extends State<ZlTextField> {
 
   Widget _clearButton(BuildContext context) => Semantics(
     button: true,
-    label: Copy.clear,
+    label: context.strings.commonClear,
     excludeSemantics: true,
     child: ZlPressable.text(
       onTap: _clear,
@@ -215,8 +215,8 @@ class _ZlTextFieldState extends State<ZlTextField> {
 class ZlPasswordField extends StatefulWidget {
   const ZlPasswordField({
     super.key,
-    this.label = Copy.passwordLabel,
-    this.placeholder = Copy.passwordPlaceholder,
+    this.label,
+    this.placeholder,
     this.controller,
     this.focusNode,
     this.helper,
@@ -250,8 +250,8 @@ class _ZlPasswordFieldState extends State<ZlPasswordField> {
   @override
   Widget build(BuildContext context) {
     return ZlTextField(
-      label: widget.label,
-      placeholder: widget.placeholder,
+      label: widget.label ?? context.strings.commonPasswordLabel,
+      placeholder: widget.placeholder ?? context.strings.commonPasswordPlaceholder,
       controller: widget.controller,
       focusNode: widget.focusNode,
       helper: widget.helper,
@@ -265,7 +265,7 @@ class _ZlPasswordFieldState extends State<ZlPasswordField> {
       autofocus: widget.autofocus,
       trailing: Semantics(
         button: true,
-        label: _isHidden ? Copy.showPassword : Copy.hidePassword,
+        label: _isHidden ? context.strings.commonShowPassword : context.strings.commonHidePassword,
         excludeSemantics: true,
         child: ZlPressable.text(
           onTap: () => setState(() => _isHidden = !_isHidden),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -32,7 +32,7 @@ class WalletListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final currency = wallet.currency;
-    final title = WalletCopy.walletTitle(currency);
+    final title = currency.accountTitle;
     final card = Container(
       padding: const EdgeInsets.all(ZlSpace.s4),
       decoration: BoxDecoration(
@@ -67,7 +67,9 @@ class WalletListCard extends StatelessWidget {
     final c = context.colors;
     final details = wallet.accountDetails!;
     final address = details.walletAddress;
-    final reference = address != null ? ZlFormat.shortAddress(address, edge: 4) : ZlFormat.maskedAccount(details.accountNumber ?? '');
+    final reference = address != null
+        ? ZlFormat.shortAddress(address, edge: 4)
+        : ZlFormat.maskedAccount(details.accountNumber ?? '');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,21 +92,23 @@ class WalletListCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          currency.isStablecoin ? WalletCopy.requestWalletBody(currency) : WalletCopy.requestAccountBody(currency),
+          currency.isStablecoin
+              ? context.strings.walletRequestWalletBody(currency.code)
+              : context.strings.walletRequestAccountBody(currency.code),
           style: context.type.body.copyWith(color: context.colors.inkSubtle),
         ),
         const SizedBox(height: ZlSpace.s4),
         if (isAvailable)
           ZlButton(
             label: currency.isStablecoin
-                ? WalletCopy.requestWalletButton(currency)
-                : WalletCopy.requestAccountButton(currency),
+                ? context.strings.walletRequestWalletButton(currency.code)
+                : context.strings.walletRequestAccountButton(currency.code),
             onPressed: onRequest,
             size: ZlButtonSize.compact,
             isBlock: false,
           )
         else
-          const ZlBadge(label: WalletCopy.comingSoon, tone: ZlBadgeTone.pending),
+          ZlBadge(label: context.strings.walletComingSoon, tone: ZlBadgeTone.pending),
       ],
     );
   }

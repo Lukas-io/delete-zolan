@@ -1,4 +1,4 @@
-import 'package:zolan/core/copy/kyc_copy.dart';
+import 'package:zolan/core/data/mock_kyc_text.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
 import 'package:zolan/model/kyc/kyc_level.dart';
 
@@ -31,15 +31,15 @@ abstract final class MockKycForms {
   static KycField _country() {
     return const KycField(
       id: 'country',
-      label: KycCopy.country,
+      label: MockKycText.kycCountry,
       kind: KycFieldKind.single,
-      sheetTitle: KycCopy.countrySheet,
+      sheetTitle: MockKycText.kycCountrySheet,
       options: countries,
       initial: nigeria,
     );
   }
 
-  static KycField _text(String id, String label, {String placeholder = KycCopy.enter}) {
+  static KycField _text(String id, String label, {String placeholder = MockKycText.kycEnter}) {
     return KycField(id: id, label: label, kind: KycFieldKind.text, placeholder: placeholder);
   }
 
@@ -50,7 +50,7 @@ abstract final class MockKycForms {
       kind: KycFieldKind.single,
       sheetTitle: sheet,
       options: options,
-      placeholder: placeholder ?? KycCopy.select,
+      placeholder: placeholder ?? MockKycText.kycSelect,
     );
   }
 
@@ -61,7 +61,7 @@ abstract final class MockKycForms {
       kind: KycFieldKind.multi,
       sheetTitle: sheet,
       options: _options(options),
-      placeholder: KycCopy.select,
+      placeholder: MockKycText.kycSelect,
     );
   }
 
@@ -72,7 +72,7 @@ abstract final class MockKycForms {
       title: title,
       body: body,
       shownWhen: KycCondition(documentTypeId, documentLabel),
-      fields: [_text(documentNumberId, label, placeholder: KycCopy.documentNumberPlaceholder)],
+      fields: [_text(documentNumberId, label, placeholder: MockKycText.kycDocumentNumberPlaceholder)],
     );
   }
 
@@ -80,28 +80,42 @@ abstract final class MockKycForms {
     kind: KycLevelKind.identity,
     pages: [
       KycPage(
-        title: KycCopy.identityTitle,
+        title: MockKycText.kycIdentityTitle,
         fields: [
           _country(),
           // TODO(design): N72 the frame labels this field Country
           _single(
             documentTypeId,
-            KycCopy.documentType,
-            KycCopy.documentSheet,
-            _options(const [KycCopy.documentPassport, KycCopy.documentLicense, KycCopy.documentNin]),
-            placeholder: KycCopy.documentTypePlaceholder,
+            MockKycText.kycDocumentType,
+            MockKycText.kycDocumentSheet,
+            _options(const [
+              MockKycText.kycDocumentPassport,
+              MockKycText.kycDocumentLicense,
+              MockKycText.kycDocumentNin,
+            ]),
+            placeholder: MockKycText.kycDocumentTypePlaceholder,
           ),
         ],
       ),
       KycPage(
-        title: KycCopy.ninTitle,
-        body: KycCopy.ninBody,
-        shownWhen: const KycCondition(documentTypeId, KycCopy.documentNin),
-        fields: [_text(documentNumberId, KycCopy.ninLabel, placeholder: KycCopy.ninPlaceholder)],
+        title: MockKycText.kycNinTitle,
+        body: MockKycText.kycNinBody,
+        shownWhen: const KycCondition(documentTypeId, MockKycText.kycDocumentNin),
+        fields: [_text(documentNumberId, MockKycText.kycNinLabel, placeholder: MockKycText.kycNinPlaceholder)],
       ),
       // TODO(design): N70 the passport and driver license number pages are not drawn
-      _documentPage(KycCopy.passportTitle, KycCopy.passportLabel, KycCopy.documentBody, KycCopy.documentPassport),
-      _documentPage(KycCopy.licenseTitle, KycCopy.licenseLabel, KycCopy.documentBody, KycCopy.documentLicense),
+      _documentPage(
+        MockKycText.kycPassportTitle,
+        MockKycText.kycPassportLabel,
+        MockKycText.kycDocumentBody,
+        MockKycText.kycDocumentPassport,
+      ),
+      _documentPage(
+        MockKycText.kycLicenseTitle,
+        MockKycText.kycLicenseLabel,
+        MockKycText.kycDocumentBody,
+        MockKycText.kycDocumentLicense,
+      ),
     ],
   );
 
@@ -109,25 +123,29 @@ abstract final class MockKycForms {
     kind: KycLevelKind.address,
     pages: [
       KycPage(
-        title: KycCopy.addressTitle,
+        title: MockKycText.kycAddressTitle,
         fields: [
           _country(),
-          _text('houseNumber', KycCopy.houseNumber, placeholder: KycCopy.houseNumber),
-          _text('street', KycCopy.streetName, placeholder: KycCopy.streetName),
-          _text('city', KycCopy.city, placeholder: KycCopy.city),
-          _text('state', KycCopy.state, placeholder: KycCopy.state),
-          _text('postalCode', KycCopy.postalCode, placeholder: KycCopy.postalCode),
+          _text('houseNumber', MockKycText.kycHouseNumber, placeholder: MockKycText.kycHouseNumber),
+          _text('street', MockKycText.kycStreetName, placeholder: MockKycText.kycStreetName),
+          _text('city', MockKycText.kycCity, placeholder: MockKycText.kycCity),
+          _text('state', MockKycText.kycState, placeholder: MockKycText.kycState),
+          _text('postalCode', MockKycText.kycPostalCode, placeholder: MockKycText.kycPostalCode),
           // TODO(design): N71 the Proof of address type sheet is not drawn, these options are a stand in
           _single(
             proofTypeId,
-            KycCopy.proofType,
-            KycCopy.proofSheet,
-            _options(const [KycCopy.proofUtilityBill, KycCopy.proofBankStatement, KycCopy.proofTenancy]),
-            placeholder: KycCopy.proofTypePlaceholder,
+            MockKycText.kycProofType,
+            MockKycText.kycProofSheet,
+            _options(const [
+              MockKycText.kycProofUtilityBill,
+              MockKycText.kycProofBankStatement,
+              MockKycText.kycProofTenancy,
+            ]),
+            placeholder: MockKycText.kycProofTypePlaceholder,
           ),
           const KycField(
             id: proofFileId,
-            label: KycCopy.proofUpload,
+            label: MockKycText.kycProofUpload,
             kind: KycFieldKind.upload,
             labelFromField: proofTypeId,
           ),
@@ -141,81 +159,109 @@ abstract final class MockKycForms {
     showsProgress: true,
     pages: [
       KycPage(
-        title: KycCopy.employmentTitle,
+        title: MockKycText.kycEmploymentTitle,
         fields: [
           _single(
             'employmentStatus',
-            KycCopy.employmentStatus,
-            KycCopy.employmentStatusSheet,
-            _options(KycCopy.employmentStatuses),
+            MockKycText.kycEmploymentStatus,
+            MockKycText.kycEmploymentStatusSheet,
+            _options(MockKycText.kycEmploymentStatuses),
           ),
-          _text('occupation', KycCopy.occupation, placeholder: KycCopy.occupationPlaceholder),
-          _text('employer', KycCopy.employer),
+          _text('occupation', MockKycText.kycOccupation, placeholder: MockKycText.kycOccupationPlaceholder),
+          _text('employer', MockKycText.kycEmployer),
           _single(
             'monthlyIncome',
-            KycCopy.monthlyIncome,
-            KycCopy.monthlyIncomeSheet,
-            _options(KycCopy.monthlyIncomes),
-            placeholder: KycCopy.monthlyIncomePlaceholder,
+            MockKycText.kycMonthlyIncome,
+            MockKycText.kycMonthlyIncomeSheet,
+            _options(MockKycText.kycMonthlyIncomes),
+            placeholder: MockKycText.kycMonthlyIncomePlaceholder,
           ),
         ],
       ),
       KycPage(
-        title: KycCopy.fundsTitle,
+        title: MockKycText.kycFundsTitle,
         fields: [
-          _multi('fundsSource', KycCopy.fundsSource, KycCopy.fundsSourceSheet, KycCopy.fundsSources),
+          _multi(
+            'fundsSource',
+            MockKycText.kycFundsSource,
+            MockKycText.kycFundsSourceSheet,
+            MockKycText.kycFundsSources,
+          ),
           // TODO(design): N53 Other (please specify) opens no text input
-          _multi('fundsReceive', KycCopy.fundsReceive, KycCopy.fundsReceiveSheet, KycCopy.fundsReceiveMethods),
-          _yesNo('fundsOwnAccounts', KycCopy.fundsOwnAccounts),
+          _multi(
+            'fundsReceive',
+            MockKycText.kycFundsReceive,
+            MockKycText.kycFundsReceiveSheet,
+            MockKycText.kycFundsReceiveMethods,
+          ),
+          _yesNo('fundsOwnAccounts', MockKycText.kycFundsOwnAccounts),
         ],
       ),
       KycPage(
-        title: KycCopy.wealthTitle,
+        title: MockKycText.kycWealthTitle,
         fields: [
-          _multi('wealthSource', KycCopy.wealthSource, KycCopy.wealthSourceSheet, KycCopy.wealthSources),
+          _multi(
+            'wealthSource',
+            MockKycText.kycWealthSource,
+            MockKycText.kycWealthSourceSheet,
+            MockKycText.kycWealthSources,
+          ),
           _single(
             'wealthYears',
-            KycCopy.wealthYears,
-            KycCopy.wealthYearsSheet,
-            _options(KycCopy.wealthYearsOptions),
+            MockKycText.kycWealthYears,
+            MockKycText.kycWealthYearsSheet,
+            _options(MockKycText.kycWealthYearsOptions),
           ),
         ],
       ),
       KycPage(
-        title: KycCopy.useTitle,
+        title: MockKycText.kycUseTitle,
         fields: [
-          _multi('usePurpose', KycCopy.usePurpose, KycCopy.usePurposeSheet, KycCopy.usePurposes),
-          _single('useCountries', KycCopy.useCountries, KycCopy.countrySheet, countries),
-          _single('useVolume', KycCopy.useVolume, KycCopy.useVolumeSheet, _options(KycCopy.useVolumes)),
+          _multi('usePurpose', MockKycText.kycUsePurpose, MockKycText.kycUsePurposeSheet, MockKycText.kycUsePurposes),
+          _single('useCountries', MockKycText.kycUseCountries, MockKycText.kycCountrySheet, countries),
+          _single(
+            'useVolume',
+            MockKycText.kycUseVolume,
+            MockKycText.kycUseVolumeSheet,
+            _options(MockKycText.kycUseVolumes),
+          ),
           _single(
             'useFrequency',
-            KycCopy.useFrequency,
-            KycCopy.useFrequencySheet,
-            _options(KycCopy.useFrequencies),
+            MockKycText.kycUseFrequency,
+            MockKycText.kycUseFrequencySheet,
+            _options(MockKycText.kycUseFrequencies),
           ),
         ],
       ),
       KycPage(
-        title: KycCopy.recipientTitle,
+        title: MockKycText.kycRecipientTitle,
         fields: [
-          _multi('recipientWho', KycCopy.recipientWho, KycCopy.recipientWhoSheet, KycCopy.recipientWhoOptions),
-          _yesNo('recipientForOthers', KycCopy.recipientForOthers),
-          _yesNo('recipientFromOthers', KycCopy.recipientFromOthers),
+          _multi(
+            'recipientWho',
+            MockKycText.kycRecipientWho,
+            MockKycText.kycRecipientWhoSheet,
+            MockKycText.kycRecipientWhoOptions,
+          ),
+          _yesNo('recipientForOthers', MockKycText.kycRecipientForOthers),
+          _yesNo('recipientFromOthers', MockKycText.kycRecipientFromOthers),
         ],
       ),
       KycPage(
-        title: KycCopy.pepTitle,
-        fields: [_yesNo('pepPosition', KycCopy.pepPosition), _yesNo('pepAssociate', KycCopy.pepAssociate)],
+        title: MockKycText.kycPepTitle,
+        fields: [
+          _yesNo('pepPosition', MockKycText.kycPepPosition),
+          _yesNo('pepAssociate', MockKycText.kycPepAssociate),
+        ],
       ),
       KycPage(
-        title: KycCopy.declarationsTitle,
-        actionLabel: KycCopy.submit,
+        title: MockKycText.kycDeclarationsTitle,
+        actionLabel: MockKycText.kycSubmit,
         fields: [
           KycField(
             id: declarationsId,
             label: '',
             kind: KycFieldKind.checklist,
-            options: _options(KycCopy.declarations),
+            options: _options(MockKycText.kycDeclarations),
           ),
         ],
       ),

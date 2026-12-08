@@ -3,9 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/bank_account_form_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/step_up_copy.dart';
-import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/core/services/zl_money_auth_flow.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
@@ -24,6 +21,7 @@ import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/bank_picker_sheet.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class AddBankAccountScreen extends StatefulWidget {
   const AddBankAccountScreen({super.key});
@@ -34,10 +32,10 @@ class AddBankAccountScreen extends StatefulWidget {
 
 class _AddBankAccountScreenState extends State<AddBankAccountScreen> {
   final BankAccountFormController _form = Get.find<BankAccountFormController>();
-  final ZlMoneyAuthFlow _authFlow = const ZlMoneyAuthFlow(
+  late final ZlMoneyAuthFlow _authFlow = ZlMoneyAuthFlow(
     action: GuardedAction.addBankAccount,
-    title: StepUpCopy.convertPinTitle,
-    subtitle: StepUpCopy.addBankAccountPinSubtitle,
+    title: context.strings.stepUpConvertPinTitle,
+    subtitle: context.strings.stepUpAddBankAccountPinSubtitle,
   );
   late final ZlRxText _name = ZlRxText(_form.accountName);
   late final Worker _landing;
@@ -73,7 +71,11 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> {
     return ZlScaffold(
       appBar: const ZlAppBar(),
       bottom: Obx(
-        () => ZlButton(label: Copy.save, onPressed: _form.canSave ? _save : null, isLoading: _form.isSaving.value),
+        () => ZlButton(
+          label: context.strings.commonSave,
+          onPressed: _form.canSave ? _save : null,
+          isLoading: _form.isSaving.value,
+        ),
       ),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -81,32 +83,32 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ZlLargeTitle(WithdrawCopy.addAccountTitle, style: context.type.h4).zlEnter(context),
+            ZlLargeTitle(context.strings.withdrawAddAccountTitle, style: context.type.h4).zlEnter(context),
             const SizedBox(height: ZlSpace.s1),
             Text(
-              WithdrawCopy.nameNote(_form.fullName),
+              context.strings.withdrawNameNote(_form.fullName),
               style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
             const SizedBox(height: ZlSpace.s6),
             Obx(
               () => ZlTextField(
-                label: WithdrawCopy.accountNumber,
-                placeholder: WithdrawCopy.accountNumberPlaceholder,
+                label: context.strings.withdrawAccountNumber,
+                placeholder: context.strings.withdrawAccountNumberPlaceholder,
                 sensitivity: ZlFieldSensitivity.financial,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.next,
                 maxLength: _form.accountRule.value?.maxLength,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                error: moneyFieldText(_form.accountError.value),
+                error: moneyFieldText(context.strings, _form.accountError.value),
                 onChanged: _form.setAccountNumber,
               ),
             ),
             const SizedBox(height: ZlSpace.s4),
             Obx(
               () => ZlSelectField(
-                label: WithdrawCopy.bankName,
+                label: context.strings.withdrawBankName,
                 value: _form.bank.value,
-                placeholder: WithdrawCopy.bankPlaceholder,
+                placeholder: context.strings.withdrawBankPlaceholder,
                 onTap: _pickBank,
               ),
             ),
@@ -115,8 +117,8 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> {
             // TODO(design) N76: account name lookup loading and failure states
             Obx(
               () => ZlTextField(
-                label: WithdrawCopy.accountName,
-                placeholder: WithdrawCopy.accountNamePlaceholder,
+                label: context.strings.withdrawAccountName,
+                placeholder: context.strings.withdrawAccountNamePlaceholder,
                 sensitivity: ZlFieldSensitivity.personal,
                 readOnly: true,
                 controller: _name.controller,

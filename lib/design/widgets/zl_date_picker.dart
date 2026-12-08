@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -68,7 +68,7 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: Copy.done,
+          label: context.strings.commonDone,
           onPressed: () => Navigator.of(context).pop(DateTime(_selected.year, _selected.month, _selected.day)),
         ),
       ],

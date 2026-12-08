@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_roll.dart';
@@ -36,7 +35,7 @@ class HomeBalanceBlock extends StatelessWidget {
         _TotalLabel(wallets: wallets),
         const SizedBox(height: ZlSpace.s1),
         Obx(() {
-          final text = wallets.isBalanceHidden.value ? HomeCopy.hiddenBalance : total.formatted;
+          final text = wallets.isBalanceHidden.value ? context.strings.homeHiddenBalance : total.formatted;
           return ZlLargeTitle(
             text,
             align: ZlLargeTitleAlign.center,
@@ -50,17 +49,22 @@ class HomeBalanceBlock extends StatelessWidget {
           children: [
             Expanded(
               child: Center(
-                child: ZlActionButton(icon: ZlIcons.arrowUpRight, label: HomeCopy.send, onTap: onSend),
+                child: ZlActionButton(icon: ZlIcons.arrowUpRight, label: context.strings.homeSend, onTap: onSend),
               ),
             ),
             Expanded(
               child: Center(
-                child: ZlActionButton(icon: ZlIcons.plus, label: HomeCopy.add, onTap: onAdd, isPrimary: true),
+                child: ZlActionButton(
+                  icon: ZlIcons.plus,
+                  label: context.strings.homeAdd,
+                  onTap: onAdd,
+                  isPrimary: true,
+                ),
               ),
             ),
             Expanded(
               child: Center(
-                child: ZlActionButton(icon: ZlIcons.convert, label: HomeCopy.convert, onTap: onConvert),
+                child: ZlActionButton(icon: ZlIcons.convert, label: context.strings.homeConvert, onTap: onConvert),
               ),
             ),
           ],
@@ -81,13 +85,13 @@ class _TotalLabel extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(HomeCopy.totalBalance, style: context.type.body.copyWith(color: c.inkSubtle)),
+        Text(context.strings.homeTotalBalance, style: context.type.body.copyWith(color: c.inkSubtle)),
         const SizedBox(width: ZlSpace.s2),
         Obx(() {
           final isHidden = wallets.isBalanceHidden.value;
           return Semantics(
             button: true,
-            label: isHidden ? Copy.showBalance : Copy.hideBalance,
+            label: isHidden ? context.strings.commonShowBalance : context.strings.commonHideBalance,
             excludeSemantics: true,
             child: ZlPressable.text(
               onTap: () {

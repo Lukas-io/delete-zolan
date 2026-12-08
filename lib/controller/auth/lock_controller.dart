@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
@@ -25,7 +25,7 @@ class LockController extends GetxController {
 
   ZlBiometricKind get biometricKind => _biometrics.kind.value;
 
-  String get biometricLabel => LockCopy.unlockWith(_biometrics.kind.value.label);
+  String get biometricLabel => ZlL10n.strings.lockUnlockWith(_biometrics.kind.value.label);
 
   void clearPinError() => pinError.value = null;
 
@@ -37,7 +37,7 @@ class LockController extends GetxController {
     if (!canUseBiometrics.value || isCheckingBiometrics.value || isVerifyingPin) return false;
     isCheckingBiometrics.value = true;
     try {
-      final isMatch = await _biometrics.authenticate(LockCopy.unlockReason);
+      final isMatch = await _biometrics.authenticate(ZlL10n.strings.lockUnlockReason);
       if (isMatch) _session.unlock();
       return isMatch && !_session.isLocked;
     } finally {

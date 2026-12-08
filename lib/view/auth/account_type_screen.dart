@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/auth_onboarding_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
@@ -35,7 +34,7 @@ class AccountTypeScreen extends StatelessWidget {
       appBar: ZlAppBar(onBack: () => context.pop()),
       bottom: Obx(
         () => ZlButton(
-          label: Copy.continueLabel,
+          label: context.strings.commonContinueLabel,
           onPressed: session.accountType.value == null ? null : () => context.push(AuthRoutes.signup),
         ),
       ),
@@ -46,13 +45,13 @@ class AccountTypeScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(AuthOnboardingCopy.pickerTitle, style: context.type.h3),
+              Text(context.strings.authOnboardingPickerTitle, style: context.type.h3),
               const SizedBox(height: ZlSpace.s6),
               _AccountTypeCard(
                 icon: ZlIcons.user,
-                title: AuthOnboardingCopy.individualTitle,
-                body: AuthOnboardingCopy.individualBody,
-                notes: const [_CardNote(ZlIcons.shield, AuthOnboardingCopy.individualNote)],
+                title: context.strings.authOnboardingIndividualTitle,
+                body: context.strings.authOnboardingIndividualBody,
+                notes: [_CardNote(ZlIcons.shield, context.strings.authOnboardingIndividualNote)],
                 isSelected: selected == AccountType.individual,
                 onTap: () => _select(session, AccountType.individual),
               ),
@@ -60,22 +59,22 @@ class AccountTypeScreen extends StatelessWidget {
               _AccountTypeCard(
                 icon: ZlIcons.bank,
                 title: selected == AccountType.business
-                    ? AuthOnboardingCopy.businessSelectedTitle
-                    : AuthOnboardingCopy.businessTitle,
+                    ? context.strings.authOnboardingBusinessSelectedTitle
+                    : context.strings.authOnboardingBusinessTitle,
                 body: selected == AccountType.business
-                    ? AuthOnboardingCopy.businessSelectedBody
-                    : AuthOnboardingCopy.businessBody,
-                notes: const [
-                  _CardNote(ZlIcons.shield, AuthOnboardingCopy.businessVerificationNote),
-                  _CardNote(ZlIcons.users, AuthOnboardingCopy.businessTeamNote),
+                    ? context.strings.authOnboardingBusinessSelectedBody
+                    : context.strings.authOnboardingBusinessBody,
+                notes: [
+                  _CardNote(ZlIcons.shield, context.strings.authOnboardingBusinessVerificationNote),
+                  _CardNote(ZlIcons.users, context.strings.authOnboardingBusinessTeamNote),
                 ],
                 isSelected: selected == AccountType.business,
                 onTap: () => _select(session, AccountType.business),
               ),
               const SizedBox(height: ZlSpace.s6),
               ZlLinkText(
-                text: AuthOnboardingCopy.pickerHintLead,
-                link: AuthOnboardingCopy.businessTitle,
+                text: context.strings.authOnboardingPickerHintLead,
+                link: context.strings.authOnboardingBusinessTitle,
                 onTap: () => _select(session, AccountType.business),
               ),
             ],
@@ -183,7 +182,9 @@ class _Notes extends StatelessWidget {
             children: [
               ZlIcon(note.icon, size: ZlSize.iconNote, color: c.inkSubtle),
               const SizedBox(width: ZlSpace.s2),
-              Expanded(child: Text(note.text, style: context.type.smallMedium.copyWith(color: c.inkSubtle))),
+              Expanded(
+                child: Text(note.text, style: context.type.smallMedium.copyWith(color: c.inkSubtle)),
+              ),
             ],
           ),
         ],

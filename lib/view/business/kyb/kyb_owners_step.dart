@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:zolan/controller/business/kyb_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/kyb_copy.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -23,6 +20,8 @@ import 'package:zolan/view/business/kyb/widgets/kyb_owner_row.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_pickers.dart';
 import 'package:zolan/view/business/kyb/widgets/kyb_step_page.dart';
 import 'package:zolan/view/kyc/widgets/kyc_yes_no.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class KybOwnersStep extends StatelessWidget {
   const KybOwnersStep({super.key, required this.kyb});
@@ -35,7 +34,8 @@ class KybOwnersStep extends StatelessWidget {
 
   void _change(OwnerDraft value) => kyb.owners.change(value);
 
-  String? _answer(bool? value) => value == null ? null : (value ? KycCopy.yes : KycCopy.no);
+  String? _answer(BuildContext context, bool? value) =>
+      value == null ? null : (value ? context.strings.kycYes : context.strings.kycNo);
 
   Future<void> _pickBirthday(BuildContext context) async {
     final today = DateTime.now();
@@ -61,7 +61,7 @@ class KybOwnersStep extends StatelessWidget {
   Future<void> _addNew() async {
     if (await kyb.addOwner()) {
       ZlHaptics.success();
-      ZlToast.success(KybCopy.ownerAdded);
+      ZlToast.success(ZlL10n.strings.kybOwnerAdded);
     } else if (kyb.hasFieldErrors) {
       ZlHaptics.error();
     }
@@ -74,7 +74,7 @@ class KybOwnersStep extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Builder(builder: (context) => Text(KybCopy.addedOwners, style: context.type.bodyBold)),
+          Builder(builder: (context) => Text(context.strings.kybAddedOwners, style: context.type.bodyBold)),
           const SizedBox(height: ZlSpace.s2),
           for (final owner in owners)
             KybOwnerRow(
@@ -100,7 +100,7 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             ..._identityFields(context, initial),
             const SizedBox(height: ZlSpace.s4),
-            ..._roleFields(),
+            ..._roleFields(context),
           ],
         ),
       );
@@ -110,7 +110,7 @@ class KybOwnersStep extends StatelessWidget {
   List<Widget> _personalFields(BuildContext context, OwnerDraft initial) {
     return [
       KybTextField(
-        label: KybCopy.fullName,
+        label: context.strings.kybFullName,
         errors: kyb,
         field: 'fullName',
         initial: initial.fullName,
@@ -119,7 +119,7 @@ class KybOwnersStep extends StatelessWidget {
       ),
       const SizedBox(height: ZlSpace.s4),
       KybTextField(
-        label: KybCopy.emailAddress,
+        label: context.strings.kybEmailAddress,
         errors: kyb,
         field: 'email',
         initial: initial.email,
@@ -130,10 +130,10 @@ class KybOwnersStep extends StatelessWidget {
       const SizedBox(height: ZlSpace.s4),
       Obx(
         () => KybPhoneField(
-          label: KybCopy.phoneNumber,
+          label: context.strings.kybPhoneNumber,
           errors: kyb,
           field: 'phone',
-          placeholder: KybCopy.phonePlaceholder,
+          placeholder: context.strings.kybPhonePlaceholder,
           dial: _draft.phoneDialCode,
           initial: initial.phone,
           onChanged: (value) => _change(_draft.copyWith(phone: value)),
@@ -144,9 +144,9 @@ class KybOwnersStep extends StatelessWidget {
       Obx(() {
         final date = _draft.dateOfBirth;
         return ZlSelectField(
-          label: KybCopy.dateOfBirth,
+          label: context.strings.kybDateOfBirth,
           value: date == null ? null : DateFormat('dd/MM/yyyy').format(date),
-          placeholder: KybCopy.dateOfBirthPlaceholder,
+          placeholder: context.strings.kybDateOfBirthPlaceholder,
           onTap: () => _pickBirthday(context),
         );
       }),
@@ -154,12 +154,12 @@ class KybOwnersStep extends StatelessWidget {
       Obx(() {
         final label = BusinessOptions.labelOf(_options.genders, _draft.genderId);
         return ZlSelectField(
-          label: KybCopy.gender,
+          label: context.strings.kybGender,
           value: label.isEmpty ? null : label,
-          placeholder: KybCopy.gender,
+          placeholder: context.strings.kybGender,
           onTap: () => pickKybOption(
             context,
-            title: KybCopy.genderSheet,
+            title: context.strings.kybGenderSheet,
             options: _options.genders,
             selectedId: _draft.genderId,
             onPicked: (id) => _change(_draft.copyWith(genderId: id)),
@@ -168,7 +168,7 @@ class KybOwnersStep extends StatelessWidget {
       }),
       const SizedBox(height: ZlSpace.s4),
       KybTextField(
-        label: KybCopy.residentialAddress,
+        label: context.strings.kybResidentialAddress,
         errors: kyb,
         field: 'residentialAddress',
         initial: initial.residentialAddress,
@@ -181,7 +181,7 @@ class KybOwnersStep extends StatelessWidget {
   List<Widget> _identityFields(BuildContext context, OwnerDraft initial) {
     return [
       KybTextField(
-        label: KybCopy.ownership,
+        label: context.strings.kybOwnership,
         errors: kyb,
         field: 'ownership',
         initial: initial.ownership,
@@ -192,12 +192,12 @@ class KybOwnersStep extends StatelessWidget {
       Obx(() {
         final label = BusinessOptions.labelOf(_options.idDocumentTypes, _draft.idDocumentTypeId);
         return ZlSelectField(
-          label: KybCopy.idDocumentType,
+          label: context.strings.kybIdDocumentType,
           value: label.isEmpty ? null : label,
-          placeholder: KybCopy.idDocumentTypePlaceholder,
+          placeholder: context.strings.kybIdDocumentTypePlaceholder,
           onTap: () => pickKybOption(
             context,
-            title: KybCopy.idDocumentType,
+            title: context.strings.kybIdDocumentType,
             options: _options.idDocumentTypes,
             selectedId: _draft.idDocumentTypeId,
             onPicked: (id) => _change(_draft.copyWith(idDocumentTypeId: id)),
@@ -205,16 +205,16 @@ class KybOwnersStep extends StatelessWidget {
         );
       }),
       const SizedBox(height: ZlSpace.s4),
-      Text(KybCopy.idDocumentUpload, style: context.type.bodyMedium),
+      Text(context.strings.kybIdDocumentUpload, style: context.type.bodyMedium),
       const SizedBox(height: ZlSpace.s1),
       Obx(() {
         final document = _draft.idDocument;
         return ZlUploadBox(
-          prompt: KybCopy.uploadFile,
-          hint: KybCopy.uploadFormats,
+          prompt: context.strings.kybUploadFile,
+          hint: context.strings.kybUploadFormats,
           fileName: document?.fileName,
           fileSize: document?.sizeLabel,
-          removeLabel: Copy.remove,
+          removeLabel: context.strings.commonRemove,
           onPick: () => _pickId(context),
           onRemove: kyb.owners.removeIdDocument,
         );
@@ -222,20 +222,20 @@ class KybOwnersStep extends StatelessWidget {
     ];
   }
 
-  List<Widget> _roleFields() {
+  List<Widget> _roleFields(BuildContext context) {
     return [
       Obx(
         () => KycYesNo(
-          label: KybCopy.isDirector,
-          value: _answer(_draft.isDirector),
+          label: context.strings.kybIsDirector,
+          value: _answer(context, _draft.isDirector),
           onChanged: (isYes) => _change(_draft.copyWith(isDirector: isYes)),
         ),
       ),
       const SizedBox(height: ZlSpace.s4),
       Obx(
         () => KycYesNo(
-          label: KybCopy.isPoliticallyExposed,
-          value: _answer(_draft.isPoliticallyExposed),
+          label: context.strings.kybIsPoliticallyExposed,
+          value: _answer(context, _draft.isPoliticallyExposed),
           onChanged: (isYes) => _change(_draft.copyWith(isPoliticallyExposed: isYes)),
         ),
       ),
@@ -245,14 +245,14 @@ class KybOwnersStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return KybStepPage(
-      title: KybCopy.ownersTitle,
+      title: context.strings.kybOwnersTitle,
       children: [
-        const ZlNoticeBanner(message: KybCopy.ownersNotice, tone: ZlNoticeTone.warning),
+        ZlNoticeBanner(message: context.strings.kybOwnersNotice, tone: ZlNoticeTone.warning),
         _owners(),
         _form(context),
         Obx(
           () => ZlButton(
-            label: KybCopy.addNew,
+            label: context.strings.kybAddNew,
             variant: ZlButtonVariant.outlined,
             leading: ZlIcons.plus,
             onPressed: kyb.owners.canAddNew && !kyb.isSaving.value ? _addNew : null,

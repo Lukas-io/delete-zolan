@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -20,8 +20,12 @@ class SecuritySwitchesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: DebugCopy.title),
-      bottom: ZlButton(label: DebugCopy.reset, variant: ZlButtonVariant.outlined, onPressed: MockSwitches.reset),
+      appBar: ZlAppBar(title: context.strings.debugTitle),
+      bottom: ZlButton(
+        label: context.strings.debugReset,
+        variant: ZlButtonVariant.outlined,
+        onPressed: MockSwitches.reset,
+      ),
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         children: [
@@ -33,7 +37,7 @@ class SecuritySwitchesScreen extends StatelessWidget {
           const DebugScreenSection(),
           const DebugBusinessSection(),
           const SizedBox(height: ZlSpace.s4),
-          Text(DebugCopy.resetNote, style: context.type.small.copyWith(color: context.colors.inkSubtle)),
+          Text(context.strings.debugResetNote, style: context.type.small.copyWith(color: context.colors.inkSubtle)),
           const SizedBox(height: ZlSpace.s4),
         ],
       ),

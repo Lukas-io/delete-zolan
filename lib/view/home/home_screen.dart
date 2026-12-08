@@ -7,7 +7,6 @@ import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/home_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
-import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/guards/zl_verify_entry.dart';
@@ -33,6 +32,7 @@ import 'package:zolan/view/home/widgets/home_bar_actions.dart';
 import 'package:zolan/view/home/widgets/home_kyc_card.dart';
 import 'package:zolan/view/home/widgets/home_recent_section.dart';
 import 'package:zolan/view/home/widgets/home_wallet_section.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 // TODO(design): N10 loading and error states for balances and transactions
 class HomeScreen extends StatefulWidget {
@@ -103,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: Obx(() {
           final name = _home.greetingName;
           return Text(
-            name.isEmpty ? HomeCopy.greeting : '${HomeCopy.greeting} $name',
+            name.isEmpty ? context.strings.homeGreeting : '${context.strings.homeGreeting} $name',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.type.h6,

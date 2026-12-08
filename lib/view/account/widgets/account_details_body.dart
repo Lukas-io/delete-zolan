@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -30,7 +30,7 @@ class AccountDetailsBody extends StatelessWidget {
         Center(
           child: AccountAvatar(
             profile: profile,
-            semanticLabel: AccountCopy.changePhotoLabel,
+            semanticLabel: context.strings.accountChangePhotoLabel,
             onEdit: () => showPhotoSheet(context, Get.find<AccountController>()),
           ),
         ).zlEnter(context),
@@ -42,7 +42,10 @@ class AccountDetailsBody extends StatelessWidget {
             onTap: () => context.push(AccountRoutes.deleteAccount),
             child: Padding(
               padding: const EdgeInsets.all(ZlSpace.s3),
-              child: Text(AccountCopy.deleteRow, style: context.type.bodyBold.copyWith(color: context.colors.danger)),
+              child: Text(
+                context.strings.accountDeleteRow,
+                style: context.type.bodyBold.copyWith(color: context.colors.danger),
+              ),
             ),
           ),
         ).zlEnter(context, index: sections.length + 1),
@@ -122,13 +125,13 @@ class AccountContactSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AccountDetailsSection(
-      title: AccountCopy.contactSection,
+      title: context.strings.accountContactSection,
       rows: [
-        ZlDetailRow(label: AccountCopy.emailAddress, value: email, showsDivider: true),
-        ZlDetailRow(label: AccountCopy.phoneNumber, value: phone, showsDivider: true),
+        ZlDetailRow(label: context.strings.accountEmailAddress, value: email, showsDivider: true),
+        ZlDetailRow(label: context.strings.accountPhoneNumber, value: phone, showsDivider: true),
         AccountDetailsTapRow(
-          label: AccountCopy.nextOfKin,
-          value: nextOfKin?.fullName ?? AccountCopy.notSet,
+          label: context.strings.accountNextOfKin,
+          value: nextOfKin?.fullName ?? context.strings.accountNotSet,
           onTap: () => context.push(AccountRoutes.editNextOfKin),
         ),
       ],

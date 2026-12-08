@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
-import 'package:zolan/core/copy/auth_forgot_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -15,6 +14,8 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
 import 'package:zolan/view/auth/widgets/auth_scaffold.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ForgotOtpScreen extends StatefulWidget {
   const ForgotOtpScreen({super.key});
@@ -52,14 +53,14 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
   Future<void> _resend() async {
     final result = await _controller.resendCode();
     if (result == null) return;
-    result.sent ? ZlToast.success(AuthForgotCopy.resendSent) : ZlToast.error(result.failureMessage!);
+    result.sent ? ZlToast.success(ZlL10n.strings.authForgotResendSent) : ZlToast.error(result.failureMessage!);
   }
 
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      title: AuthForgotCopy.otpTitle,
-      subtitle: Obx(() => Text(AuthForgotCopy.otpSubtitle(_controller.trimmedEmail))),
+      title: context.strings.authForgotOtpTitle,
+      subtitle: Obx(() => Text(context.strings.authForgotOtpSubtitle(_controller.trimmedEmail))),
       children: [
         AnimatedBuilder(
           animation: _shake,
@@ -71,7 +72,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
             () => ZlOtpInput(
               length: _controller.otpLength.value!,
               controller: _code,
-              error: forgotFieldText(_controller.otpError.value),
+              error: forgotFieldText(context.strings, _controller.otpError.value),
               onChanged: _controller.codeChanged,
               onCompleted: _verify,
             ),
@@ -80,10 +81,10 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> with SingleTickerProv
         const SizedBox(height: ZlSpace.s6),
         Obx(
           () => AuthResendLine(
-            prompt: AuthForgotCopy.resendPrompt,
-            action: AuthForgotCopy.resendAction,
+            prompt: context.strings.authForgotResendPrompt,
+            action: context.strings.authForgotResendAction,
             onResend: _resend,
-            countdownLabel: AuthForgotCopy.resendCountdown,
+            countdownLabel: context.strings.authForgotResendCountdown,
             until: _controller.resend.until.value,
           ),
         ),

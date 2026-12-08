@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -64,7 +64,10 @@ class ZlWalletCard extends StatelessWidget {
               if (account == null)
                 ZlPressable.text(
                   onTap: onGetAccount ?? onTap,
-                  child: Text(Copy.getAccount, style: context.type.bodyMedium.copyWith(color: c.brand)),
+                  child: Text(
+                    context.strings.commonGetAccount,
+                    style: context.type.bodyMedium.copyWith(color: c.brand),
+                  ),
                 )
               else
                 Row(

@@ -1,17 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/payment_safety_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/model/payment/payment_preview.dart';
 
 class ZlServerNotice extends StatelessWidget {
   const ZlServerNotice({super.key, required this.title, required this.message, this.isBlocking = false});
-
-  ZlServerNotice.fromServer(ServerNotice notice, {super.key})
-    : title = PaymentSafetyCopy.noticeTitle(notice.kind),
-      message = notice.message,
-      isBlocking = notice.isBlocking;
 
   final String title;
   final String message;
@@ -42,7 +36,10 @@ class ZlServerNotice extends StatelessWidget {
                   Text(message, style: context.type.bodyMedium.copyWith(color: c.ink)),
                   if (isBlocking) ...[
                     const SizedBox(height: ZlSpace.s1),
-                    Text(PaymentSafetyCopy.blockedHint, style: context.type.bodyMedium.copyWith(color: c.ink)),
+                    Text(
+                      context.strings.paymentSafetyBlockedHint,
+                      style: context.type.bodyMedium.copyWith(color: c.ink),
+                    ),
                   ],
                 ],
               ),

@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:zolan/core/copy/debug_copy.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 
 enum MockCall {
   lookup(150, 300),
@@ -30,13 +30,13 @@ abstract final class MockLatency {
     final sessionCode = _consumeSessionOutcome();
     if (sessionCode != null) {
       onSessionEnd?.call(sessionCode);
-      throw ZlApiException(DebugCopy.messageFor(sessionCode), code: sessionCode);
+      throw ZlApiException(MockMessages.errorMessageFor(sessionCode), code: sessionCode);
     }
     if (MockSwitches.maintenance.value) {
-      throw const ZlApiException(DebugCopy.maintenanceMessage, code: ZlErrorCode.maintenance);
+      throw const ZlApiException(MockMessages.debugMaintenanceMessage, code: ZlErrorCode.maintenance);
     }
     if (MockSwitches.forceUpdate.value) {
-      throw const ZlApiException(DebugCopy.upgradeRequired, code: ZlErrorCode.upgradeRequired);
+      throw const ZlApiException(MockMessages.debugUpgradeRequired, code: ZlErrorCode.upgradeRequired);
     }
   }
 

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
-import 'package:zolan/core/copy/payment_safety_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -42,14 +41,14 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
     final name = held?.payeeName ?? recipient.name;
     final rows = _payment.channel == PaymentChannel.bank
         ? [
-            (PaymentCopy.accountName, name),
-            (PaymentCopy.bankName, recipient.bankName ?? ''),
-            (PaymentCopy.accountNumber, recipient.identifier),
+            (context.strings.paymentAccountName, name),
+            (context.strings.paymentBankName, recipient.bankName ?? ''),
+            (context.strings.paymentAccountNumber, recipient.identifier),
           ]
         : [
-            (PaymentCopy.accountName, name),
-            (PaymentCopy.paymentMethod, PaymentCopy.reviewMethod(_payment.channel)),
-            (PaymentCopy.reviewIdLabel(_payment.channel), recipient.identifier),
+            (context.strings.paymentAccountName, name),
+            (context.strings.paymentPaymentMethod, context.strings.paymentReviewMethod(_payment.channel.name)),
+            (context.strings.paymentReviewIdLabel(_payment.channel.name), recipient.identifier),
           ];
     return [
       for (final row in rows) PaymentInfoRow(label: row.$1, value: row.$2, isInk: true, verticalPadding: ZlSpace.s3),
@@ -60,14 +59,21 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
     if (held == null) return const [];
     return [
       if (!held.isPayeeMatch) ...[
-        const ZlServerNotice(
-          title: PaymentSafetyCopy.payeeMismatchTitle,
-          message: PaymentSafetyCopy.payeeMismatchBody,
+        ZlServerNotice(
+          title: context.strings.paymentSafetyPayeeMismatchTitle,
+          message: context.strings.paymentSafetyPayeeMismatchBody,
           isBlocking: true,
         ),
         const SizedBox(height: ZlSpace.s3),
       ],
-      for (final notice in held.notices) ...[ZlServerNotice.fromServer(notice), const SizedBox(height: ZlSpace.s3)],
+      for (final notice in held.notices) ...[
+        ZlServerNotice(
+          title: context.strings.paymentSafetyNoticeTitle(notice.kind.name),
+          message: notice.message,
+          isBlocking: notice.isBlocking,
+        ),
+        const SizedBox(height: ZlSpace.s3),
+      ],
     ];
   }
 
@@ -77,8 +83,8 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
       final held = _payment.preview.value;
       final canSend = held != null && !held.isBlocked && !_payment.isSubmitting.value;
       return PaymentPage(
-        title: PaymentCopy.reviewTitle,
-        bottom: ZlButton(label: PaymentCopy.send, onPressed: canSend ? _openPin : null),
+        title: context.strings.paymentReviewTitle,
+        bottom: ZlButton(label: context.strings.paymentSend, onPressed: canSend ? _openPin : null),
         children: [
           ..._notices(held),
           ..._recipientRows(_payment.recipient, held),
@@ -88,8 +94,8 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
           ..._amountRows(held),
           const SizedBox(height: ZlSpace.s4),
           ZlTextField(
-            label: PaymentCopy.descriptionLabel,
-            placeholder: PaymentCopy.descriptionPlaceholder,
+            label: context.strings.paymentDescriptionLabel,
+            placeholder: context.strings.paymentDescriptionPlaceholder,
             controller: _description.controller,
             sensitivity: ZlFieldSensitivity.free,
             textCapitalization: TextCapitalization.sentences,
@@ -107,19 +113,19 @@ class _PaymentReviewScreenState extends State<PaymentReviewScreen> {
     final payout = held?.payout.symbol ?? _payment.payout.symbol;
     return [
       PaymentInfoRow(
-        label: PaymentCopy.amountToSend,
+        label: context.strings.paymentAmountToSend,
         value: PaymentFormat.withSymbol(send, held?.amount.amount ?? _payment.amount, trimmed: true),
         isInk: true,
         verticalPadding: ZlSpace.s3,
       ),
       PaymentInfoRow(
-        label: PaymentCopy.fees,
+        label: context.strings.paymentFees,
         value: PaymentFormat.withSymbol(send, held?.fee.amount ?? _payment.fee.value, trimmed: true),
         isInk: true,
         verticalPadding: ZlSpace.s3,
       ),
       PaymentInfoRow(
-        label: PaymentCopy.recipientGets(held?.payeeName ?? recipient.name),
+        label: context.strings.paymentRecipientGets(held?.payeeName ?? recipient.name),
         value: PaymentFormat.withSymbol(payout, held?.receive ?? _payment.receiveAmount, trimmed: true),
         isInk: true,
         verticalPadding: ZlSpace.s3,

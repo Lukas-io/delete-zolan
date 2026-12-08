@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
-import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/router/rates_routes.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -17,6 +16,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/rates/rate_currency.dart';
 import 'package:zolan/view/rates/widgets/rate_sections.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class RatesScreen extends StatefulWidget {
   const RatesScreen({super.key});
@@ -47,7 +47,7 @@ class _RatesScreenState extends State<RatesScreen> {
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: RatesCopy.title, showsBack: false, leadingTitle: true),
+      appBar: ZlAppBar(title: context.strings.ratesTitle, showsBack: false, leadingTitle: true),
       body: ZlPullRefresh(
         onRefresh: _rates.reload,
         child: ListView(
@@ -77,14 +77,14 @@ class _RatesScreenState extends State<RatesScreen> {
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           children: [
             ZlChip(
-              label: RatesCopy.all,
+              label: context.strings.ratesAll,
               style: selected == null ? ZlChipStyle.active : ZlChipStyle.outlined,
               onTap: () => _pickRegion(null),
             ),
             for (final region in RateRegion.values) ...[
               const SizedBox(width: ZlSpace.s2h),
               ZlChip(
-                label: RateSections.titleOf(region),
+                label: RateSections.titleOf(context, region),
                 style: selected == region ? ZlChipStyle.active : ZlChipStyle.outlined,
                 onTap: () => _pickRegion(region),
               ),

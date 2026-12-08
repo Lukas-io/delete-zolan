@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/rates/rates_controller.dart';
-import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -60,7 +60,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
   Future<void> _pickPayout() async {
     final picked = await showZlOptionSheet<RatePayoutOption>(
       context,
-      title: RatesCopy.payout,
+      title: context.strings.ratesPayout,
       options: _rates.payoutOptions.toList(),
       labelOf: (option) => option.label,
       selected: _rates.payout.value,
@@ -85,7 +85,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
         final receive = _rates.receive.value;
         if (pay == null || receive == null) return const ZlScaffold(appBar: ZlAppBar(), body: ZlContentSpinner());
         return ZlScaffold(
-          appBar: ZlAppBar(title: RatesCopy.pair(pay.code, receive.code)),
+          appBar: ZlAppBar(title: context.strings.ratesPair(pay.code, receive.code)),
           body: _rates.isComingSoon ? RateWaitlistView(currency: receive) : _calculator(pay, receive),
           bottom: _rates.isComingSoon ? _waitlistButton() : _sendButton(),
         );
@@ -95,7 +95,9 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
 
   Widget _calculator(RateCurrency pay, RateCurrency receive) {
     final rate = _rates.rate.value;
-    final rateText = rate == null ? null : RatesCopy.rateLine(receive.symbol, pay.symbol, ZlFormat.rate(rate.rate));
+    final rateText = rate == null
+        ? null
+        : context.strings.ratesRateLine(receive.symbol, pay.symbol, ZlFormat.rate(rate.rate));
     final fee = '=${pay.symbol}${ZlFormat.amount(_rates.fee)}';
     final send = '=${pay.symbol}${ZlFormat.amount(_rates.amountWeSend)}';
     // TODO(design) N50: rate loading and error state, and the pay currency picker (the chip is drawn with a chevron)
@@ -108,7 +110,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
           if (rateText != null) _RateBadge(text: rateText),
           const SizedBox(height: ZlSpace.s5),
           RateAmountCard(
-            label: RatesCopy.recipientsGet,
+            label: context.strings.ratesRecipientsGet,
             currency: receive,
             controller: _receive.controller,
             onChanged: _rates.setReceiveText,
@@ -116,7 +118,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
           ),
           const SizedBox(height: ZlSpace.s4),
           RateAmountCard(
-            label: RatesCopy.youPay,
+            label: context.strings.ratesYouPay,
             currency: pay,
             controller: _pay.controller,
             onChanged: _rates.setPayText,
@@ -124,22 +126,22 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
           const SizedBox(height: ZlSpace.s5),
           // TODO(design) N49: Payout select options are not drawn, a sheet of the mock options stands in
           ZlSelectField(
-            label: RatesCopy.payout,
-            placeholder: RatesCopy.payoutPlaceholder,
+            label: context.strings.ratesPayout,
+            placeholder: context.strings.ratesPayoutPlaceholder,
             value: _rates.payout.value?.label,
             onTap: _pickPayout,
           ),
           const SizedBox(height: ZlSpace.s5),
-          _SummaryRow(label: RatesCopy.todaysRate, value: rateText ?? ''),
-          _SummaryRow(label: RatesCopy.fees, value: fee),
-          _SummaryRow(label: RatesCopy.amountWeSend, value: send),
+          _SummaryRow(label: context.strings.ratesTodaysRate, value: rateText ?? ''),
+          _SummaryRow(label: context.strings.ratesFees, value: fee),
+          _SummaryRow(label: context.strings.ratesAmountWeSend, value: send),
         ],
       ).zlEnter(context),
     );
   }
 
   Widget _sendButton() {
-    return Obx(() => ZlButton(label: RatesCopy.sendMoney, onPressed: _rates.canSend ? _send : null));
+    return Obx(() => ZlButton(label: context.strings.ratesSendMoney, onPressed: _rates.canSend ? _send : null));
   }
 
   Widget _waitlistButton() {
@@ -149,7 +151,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
         value: joined,
         scaleFrom: 0.96,
         child: ZlButton(
-          label: joined ? RatesCopy.waitlistJoined : RatesCopy.waitlistButton,
+          label: joined ? context.strings.ratesWaitlistJoined : context.strings.ratesWaitlistButton,
           variant: joined ? ZlButtonVariant.gray : ZlButtonVariant.primary,
           leading: joined ? ZlIcons.check : null,
           onPressed: joined ? null : _rates.joinWaitlist,

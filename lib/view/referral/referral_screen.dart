@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/referral/referral_controller.dart';
-import 'package:zolan/core/copy/referral_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -22,6 +21,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/referral/referral.dart';
 import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/core/services/zl_share.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ReferralScreen extends StatelessWidget {
   const ReferralScreen({super.key});
@@ -39,7 +39,7 @@ class ReferralScreen extends StatelessWidget {
           child: summary != null
               ? _Content(summary: summary)
               : state == LoadState.failed
-              ? ZlStateCard(title: ReferralCopy.loadFailed, onAction: controller.load)
+              ? ZlStateCard(title: context.strings.referralLoadFailed, onAction: controller.load)
               : const ZlContentSpinner(),
         );
       }),
@@ -48,9 +48,9 @@ class ReferralScreen extends StatelessWidget {
         if (summary == null) return const SizedBox.shrink();
         return Builder(
           builder: (buttonContext) => ZlButton(
-            label: ReferralCopy.shareLink,
+            label: context.strings.referralShareLink,
             onPressed: () => ZlShare.text(
-              ReferralCopy.shareMessage(summary.code, summary.link),
+              context.strings.referralShareMessage(summary.code, summary.link),
               origin: zlShareOriginOf(buttonContext),
             ),
           ),
@@ -74,9 +74,13 @@ class _Content extends StatelessWidget {
         const SizedBox(height: ZlSpace.s4),
         _Stats(summary: summary).zlEnter(context, index: 1),
         const SizedBox(height: ZlSpace.group),
-        const ZlSectionHeader(title: ReferralCopy.history),
+        ZlSectionHeader(title: context.strings.referralHistory),
         if (summary.referrals.isEmpty)
-          const ZlEmptyState(title: ReferralCopy.emptyTitle, body: ReferralCopy.emptyBody, height: ZlSize.emptyBlock)
+          ZlEmptyState(
+            title: context.strings.referralEmptyTitle,
+            body: context.strings.referralEmptyBody,
+            height: ZlSize.emptyBlock,
+          )
         else
           for (var i = 0; i < summary.referrals.length; i++)
             _ReferralRow(
@@ -103,20 +107,20 @@ class _Hero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            ReferralCopy.heroTitle(ZlFormat.symbolAmount(summary.maxReward)),
+            context.strings.referralHeroTitle(ZlFormat.symbolAmount(summary.maxReward)),
             textAlign: TextAlign.center,
             style: context.type.h4.copyWith(color: c.onBrand),
           ),
           const SizedBox(height: ZlSpace.s2),
           Text(
-            ReferralCopy.heroBody,
+            context.strings.referralHeroBody,
             textAlign: TextAlign.center,
             style: context.type.body.copyWith(color: c.bannerMuted),
           ),
           const SizedBox(height: ZlSpace.s4),
           const Center(child: _AvatarStack()),
           const SizedBox(height: ZlSpace.s5),
-          Text(ReferralCopy.codeLabel, style: context.type.small.copyWith(color: c.bannerMuted)),
+          Text(context.strings.referralCodeLabel, style: context.type.small.copyWith(color: c.bannerMuted)),
           const SizedBox(height: ZlSpace.s1),
           Container(
             height: ZlSize.button,
@@ -132,9 +136,9 @@ class _Hero extends StatelessWidget {
                 ),
                 _CopyPill(
                   onTap: () => ZlClipboard.copyWithFeedback(
-                    ReferralCopy.codeLabel,
+                    context.strings.referralCodeLabel,
                     summary.code,
-                    toast: ReferralCopy.codeCopied,
+                    toast: context.strings.referralCodeCopied,
                   ),
                 ),
               ],
@@ -188,7 +192,7 @@ class _CopyPill extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: true,
-      label: ReferralCopy.copy,
+      label: context.strings.referralCopyLabel,
       excludeSemantics: true,
       child: ZlPressable.text(
         onTap: onTap,
@@ -202,7 +206,7 @@ class _CopyPill extends StatelessWidget {
             children: [
               ZlIcon(ZlIcons.copy, size: ZlSize.iconNote, color: c.onBrand),
               const SizedBox(width: ZlSpace.s1),
-              Text(ReferralCopy.copy, style: context.type.smallMedium.copyWith(color: c.onBrand)),
+              Text(context.strings.referralCopyLabel, style: context.type.smallMedium.copyWith(color: c.onBrand)),
             ],
           ),
         ),
@@ -231,14 +235,14 @@ class _Stats extends StatelessWidget {
         children: [
           Text('${summary.signups}', textAlign: TextAlign.center, style: context.type.h3),
           Text(
-            ReferralCopy.signups,
+            context.strings.referralSignups,
             textAlign: TextAlign.center,
             style: context.type.smallMedium.copyWith(color: c.inkSubtle),
           ),
           const SizedBox(height: ZlSpace.s3),
           Divider(height: 1, color: c.line),
           ZlDetailRow(
-            label: ReferralCopy.earnings,
+            label: context.strings.referralEarnings,
             value: summary.earnings.formatted,
             showsDivider: false,
             valueColor: c.ink,

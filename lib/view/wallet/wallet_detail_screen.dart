@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/controller/wallet/wallet_detail_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/home_routes.dart';
@@ -31,9 +29,10 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/wallet.dart';
-import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/widgets/wallet_request.dart';
 import 'package:zolan/design/widgets/zl_transaction_row.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
+import 'package:zolan/core/l10n/zl_option_labels.dart';
 
 class WalletDetailScreen extends StatefulWidget {
   const WalletDetailScreen({super.key});
@@ -68,7 +67,11 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       appBar: const ZlAppBar(),
       body: Obx(() {
         if (_wallets.state.value == LoadState.failed) {
-          return ZlStateCard(title: WalletCopy.loadFailed, onAction: _wallets.load, onRefresh: _wallets.load);
+          return ZlStateCard(
+            title: context.strings.walletLoadFailed,
+            onAction: _wallets.load,
+            onRefresh: _wallets.load,
+          );
         }
         final isLoading = _wallets.wallets.isEmpty;
         return ZlHandoff(
@@ -121,14 +124,14 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       children: [
         ZlActionButton(
           icon: ZlIcons.arrowUpRight,
-          label: WalletCopy.send,
+          label: context.strings.walletSend,
           isDimmed: !isActive,
           onTap: isActive ? () => ZlMoneyNav.startSend(context, currency: currency) : () => _onAccountTap(currency),
         ),
         if (currency.isFiat)
           ZlActionButton(
             icon: ZlIcons.minus,
-            label: WalletCopy.withdraw,
+            label: context.strings.walletWithdraw,
             isDimmed: !isActive,
             onTap: isActive
                 ? () => ZlMoneyNav.startWithdraw(context, currency: currency)
@@ -136,13 +139,13 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           ),
         ZlActionButton(
           icon: ZlIcons.plus,
-          label: WalletCopy.add,
+          label: context.strings.walletAdd,
           isDimmed: !isActive,
           onTap: isActive ? () => ZlMoneyNav.startAddMoney(context, currency: currency) : () => _onAccountTap(currency),
         ),
         ZlActionButton(
           icon: ZlIcons.convert,
-          label: WalletCopy.convert,
+          label: context.strings.walletConvert,
           isDimmed: !isActive,
           onTap: isActive ? () => ZlMoneyNav.startConvert(context, currency: currency) : () => _onAccountTap(currency),
         ),
@@ -156,15 +159,15 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ZlSectionHeader(
-          title: WalletCopy.transactions,
-          action: Copy.seeAll,
+          title: context.strings.walletTransactions,
+          action: context.strings.commonSeeAll,
           onAction: () => context.push(HomeRoutes.transactions),
         ),
         const SizedBox(height: ZlSpace.s4),
         if (records.isEmpty)
-          const ZlEmptyState(
-            title: Copy.emptyTransactionsTitle,
-            body: Copy.emptyTransactionsBody,
+          ZlEmptyState(
+            title: context.strings.commonEmptyTransactionsTitle,
+            body: context.strings.commonEmptyTransactionsBody,
             padding: EdgeInsets.zero,
             height: ZlSize.emptyBlock,
           )
@@ -196,9 +199,9 @@ class _BalancePage extends StatelessWidget {
   final VoidCallback onToggleHidden;
   final ZlTapCallback onAccountTap;
 
-  String get _pillLabel {
+  String _pillLabel(BuildContext context) {
     final details = wallet.accountDetails;
-    if (details == null) return wallet.currency.accountActionLabel;
+    if (details == null) return context.strings.walletAccountActionLabel(wallet.currency);
     final address = details.walletAddress;
     return address != null ? ZlFormat.shortAddress(address, edge: 5) : (details.accountNumber ?? '');
   }
@@ -214,11 +217,14 @@ class _BalancePage extends StatelessWidget {
           children: [
             ZlFlag.currency(wallet.currency, size: _BalancePage.flagSize),
             const SizedBox(width: ZlSpace.s2),
-            Text(WalletCopy.balanceOf(wallet.currency), style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
+            Text(
+              context.strings.walletBalanceOf(wallet.currency.code),
+              style: context.type.bodyMedium.copyWith(color: c.inkSubtle),
+            ),
             const SizedBox(width: ZlSpace.s2),
             Semantics(
               button: true,
-              label: isHidden ? Copy.showBalance : Copy.hideBalance,
+              label: isHidden ? context.strings.commonShowBalance : context.strings.commonHideBalance,
               excludeSemantics: true,
               child: ZlPressable.text(
                 onTap: onToggleHidden,
@@ -248,7 +254,7 @@ class _BalancePage extends StatelessWidget {
                   const SizedBox(width: ZlSpace.s1h),
                   Flexible(
                     child: Text(
-                      _pillLabel,
+                      _pillLabel(context),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.type.bodyMedium.copyWith(color: c.brand),

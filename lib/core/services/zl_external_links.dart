@@ -1,5 +1,5 @@
 import 'package:url_launcher/url_launcher.dart';
-import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/security/zl_app_lock.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 
@@ -30,7 +30,7 @@ abstract final class ZlExternalLinks {
     final isOpened = await _tryLaunch(uri);
     if (!isOpened) {
       ZlAppLock.endPause();
-      ZlToast.error(Copy.linkUnavailable);
+      ZlToast.error(ZlL10n.strings.commonLinkUnavailable);
     }
     return isOpened;
   }
@@ -44,7 +44,7 @@ abstract final class ZlExternalLinks {
   }
 
   static Future<bool> _fail() async {
-    ZlToast.error(Copy.linkUnavailable);
+    ZlToast.error(ZlL10n.strings.commonLinkUnavailable);
     return false;
   }
 }

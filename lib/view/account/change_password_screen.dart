@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/change_password_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -15,6 +13,7 @@ import 'package:zolan/design/widgets/zl_tap_away.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -71,34 +70,34 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoti
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ZlLargeTitle(AccountCopy.changePasswordTitle, style: context.type.h4),
+                  ZlLargeTitle(context.strings.accountChangePasswordTitle, style: context.type.h4),
                   const SizedBox(height: ZlSpace.s1),
-                  Text(AccountCopy.changePasswordHint, style: context.type.body.copyWith(color: c.inkMuted)),
+                  Text(context.strings.accountChangePasswordHint, style: context.type.body.copyWith(color: c.inkMuted)),
                   const SizedBox(height: ZlSpace.s6),
                   ZlPasswordField(
-                    label: AccountCopy.currentPasswordLabel,
-                    placeholder: AccountCopy.currentPasswordPlaceholder,
+                    label: context.strings.accountCurrentPasswordLabel,
+                    placeholder: context.strings.accountCurrentPasswordPlaceholder,
                     controller: _current,
                     autofocus: true,
-                    error: accountFieldText(_security.currentPasswordError.value),
+                    error: accountFieldText(context.strings, _security.currentPasswordError.value),
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: ZlSpace.field),
                   ZlPasswordField(
-                    label: AccountCopy.newPasswordLabel,
-                    placeholder: AccountCopy.newPasswordPlaceholder,
+                    label: context.strings.accountNewPasswordLabel,
+                    placeholder: context.strings.accountNewPasswordPlaceholder,
                     controller: _next,
-                    error: accountFieldText(_security.newPasswordError.value),
+                    error: accountFieldText(context.strings, _security.newPasswordError.value),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.next,
                   ),
                   const SizedBox(height: ZlSpace.field),
                   ZlPasswordField(
-                    label: AccountCopy.confirmPasswordLabel,
-                    placeholder: AccountCopy.confirmPasswordPlaceholder,
+                    label: context.strings.accountConfirmPasswordLabel,
+                    placeholder: context.strings.accountConfirmPasswordPlaceholder,
                     controller: _confirm,
-                    error: accountFieldText(_security.confirmPasswordError.value),
+                    error: accountFieldText(context.strings, _security.confirmPasswordError.value),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _isFilled ? _submit() : null,
@@ -110,7 +109,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoti
         ),
         bottom: Obx(
           () => ZlButton(
-            label: Copy.continueLabel,
+            label: context.strings.commonContinueLabel,
             isLoading: _security.isSavingPassword.value,
             onPressed: _isFilled ? _submit : null,
           ),

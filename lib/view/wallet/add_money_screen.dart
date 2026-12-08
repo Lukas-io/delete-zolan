@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/design/motion/zl_morph.dart';
 import 'package:zolan/controller/wallet/add_money_controller.dart';
-import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -19,6 +18,7 @@ import 'package:zolan/core/guards/zl_verify_entry.dart';
 import 'package:zolan/view/kyc/widgets/kyc_incomplete_sheet.dart';
 import 'package:zolan/view/wallet/widgets/bank_details_body.dart';
 import 'package:zolan/view/wallet/widgets/wallet_sheet_header.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class AddMoneyScreen extends StatefulWidget {
   const AddMoneyScreen({super.key});
@@ -79,8 +79,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WalletSheetHeader(title: WalletCopy.addMoneyTitle, onClose: context.pop),
-        _MethodRow(icon: ZlIcons.bank, label: WalletCopy.bankTransfer, onTap: _openBank),
+        WalletSheetHeader(title: context.strings.walletAddMoneyTitle, onClose: context.pop),
+        _MethodRow(icon: ZlIcons.bank, label: context.strings.walletBankTransfer, onTap: _openBank),
       ],
     );
   }
@@ -91,10 +91,10 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WalletSheetHeader(title: WalletCopy.bankTransfer, onClose: context.pop),
+        WalletSheetHeader(title: context.strings.walletBankTransfer, onClose: context.pop),
         BankDetailsBody(
           fields: AccountField.bankTransfer(wallet),
-          actionLabel: WalletCopy.iHavePaid,
+          actionLabel: context.strings.walletIHavePaid,
           onAction: (_) => _confirmPaid(),
         ),
       ],

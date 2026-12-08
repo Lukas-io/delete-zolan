@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
@@ -14,6 +12,7 @@ import 'package:zolan/view/auth/signup/signup_step_actions.dart';
 import 'package:zolan/view/auth/widgets/signup_password_rules.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class SignupPasswordStep extends StatefulWidget {
   const SignupPasswordStep({super.key});
@@ -58,16 +57,16 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
   @override
   Widget build(BuildContext context) {
     return SignupStepLayout(
-      title: AuthSignupCopy.passwordTitle,
-      subtitle: AuthSignupCopy.supporting,
+      title: context.strings.authSignupPasswordTitle,
+      subtitle: context.strings.authSignupSupporting,
       children: [
         AutofillGroup(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ZlPasswordField(
-                label: AuthSignupCopy.passwordLabel,
-                placeholder: Copy.passwordPlaceholder,
+                label: context.strings.authSignupPasswordLabel,
+                placeholder: context.strings.commonPasswordPlaceholder,
                 controller: _password.controller,
                 autofocus: true,
                 textInputAction: TextInputAction.next,
@@ -81,13 +80,16 @@ class _SignupPasswordStepState extends State<SignupPasswordStep> with SignupStep
               const SizedBox(height: ZlSpace.field),
               Obx(
                 () => ZlPasswordField(
-                  label: AuthSignupCopy.confirmPasswordLabel,
-                  placeholder: AuthSignupCopy.confirmPasswordPlaceholder,
+                  label: context.strings.authSignupConfirmPasswordLabel,
+                  placeholder: context.strings.authSignupConfirmPasswordPlaceholder,
                   controller: _confirm.controller,
                   focusNode: _confirmFocus,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
-                  error: signupFieldText(_controller.confirmPasswordError ?? _controller.passwordServerError.value),
+                  error: signupFieldText(
+                    context.strings,
+                    _controller.confirmPasswordError ?? _controller.passwordServerError.value,
+                  ),
                   onChanged: (value) {
                     _controller.confirmPassword.value = value;
                     _controller.passwordServerError.value = null;

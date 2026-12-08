@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/guard_copy.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -32,7 +31,7 @@ class ChannelRow extends StatelessWidget {
     return Semantics(
       button: true,
       label:
-          '${PaymentCopy.channelTitle(channel)}, ${PaymentCopy.channelBody(channel)}${isDisabled ? ', ${GuardCopy.channelUnavailable}' : ''}',
+          '${context.strings.paymentChannelTitle(channel.name)}, ${context.strings.paymentChannelBody(channel.name)}${isDisabled ? ', ${context.strings.guardChannelUnavailable}' : ''}',
       excludeSemantics: true,
       child: ZlPressable.row(
         onTap: onTap,
@@ -48,11 +47,13 @@ class ChannelRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      PaymentCopy.channelTitle(channel),
+                      context.strings.paymentChannelTitle(channel.name),
                       style: context.type.bodyBold.copyWith(color: isDisabled ? c.inkSubtle : null),
                     ),
                     Text(
-                      isDisabled ? GuardCopy.channelUnavailable : PaymentCopy.channelBody(channel),
+                      isDisabled
+                          ? context.strings.guardChannelUnavailable
+                          : context.strings.paymentChannelBody(channel.name),
                       style: context.type.bodyMedium.copyWith(color: c.inkSubtle),
                     ),
                   ],

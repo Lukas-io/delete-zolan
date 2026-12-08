@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/home/notifications_controller.dart';
-import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -21,6 +20,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/design/widgets/zl_entry_row.dart';
 import 'package:zolan/design/widgets/zl_transaction_row.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -30,21 +30,19 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  static const List<String> _tabs = [HomeCopy.forYou, HomeCopy.general];
-
   final NotificationsController _notifications = Get.find<NotificationsController>();
 
   @override
   Widget build(BuildContext context) {
     return ZlScaffold(
-      appBar: const ZlAppBar(title: HomeCopy.notificationsTitle),
+      appBar: ZlAppBar(title: context.strings.homeNotificationsTitle),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
             child: Obx(
               () => ZlSegmented(
-                labels: _tabs,
+                labels: [context.strings.homeForYou, context.strings.homeGeneral],
                 index: _notifications.isGeneral.value ? 1 : 0,
                 onChanged: (index) => _notifications.selectGeneral(index == 1),
               ),
@@ -73,10 +71,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return ZlPullRefresh(
       onRefresh: _notifications.load,
       child: items.isEmpty
-          ? const ZlCenteredScroll(
+          ? ZlCenteredScroll(
               child: ZlEmptyState(
-                title: HomeCopy.noNotifications,
-                body: HomeCopy.noNotificationsBody,
+                title: context.strings.homeNoNotifications,
+                body: context.strings.homeNoNotificationsBody,
                 icon: ZlIcons.bell,
                 padding: EdgeInsets.zero,
               ),

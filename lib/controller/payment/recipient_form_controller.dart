@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
-import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/core/services/zl_account_name_lookup.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
@@ -10,6 +9,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class RecipientFormController extends GetxController with ZlLoads {
   RecipientFormController(this._service, this.channel, {String? payoutCode}) : _requestedPayoutCode = payoutCode;
@@ -120,7 +120,7 @@ class RecipientFormController extends GetxController with ZlLoads {
 
   ZlValidation validateAddress(String value) {
     final network = catalog.value?.cryptoNetworkOfLabel(valueOf(RecipientField.network));
-    if (network == null) return const ZlValidation.invalid(SecurityCopy.addressNetworkUnknown);
+    if (network == null) return ZlValidation.invalid(ZlL10n.strings.securityAddressNetworkUnknown);
     return network.addressRule.validate(value);
   }
 

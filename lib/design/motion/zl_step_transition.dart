@@ -8,9 +8,9 @@ abstract final class ZlStepTransition {
   static const double enterScaleFrom = 0.94;
   static const double exitScaleTo = 0.96;
 
-  static final Interval _fadeIn = Interval(0.14, 0.8, curve: ZlMotion.fadeCurve);
+  static final Interval _fadeIn = const Interval(0.14, 0.8, curve: ZlMotion.fadeCurve);
   static final Interval _scaleIn = Interval(0.14, 0.8, curve: ZlMotion.springSmooth);
-  static final Interval _out = Interval(0, 0.5, curve: ZlMotion.fadeExitCurve);
+  static final Interval _out = const Interval(0, 0.5, curve: ZlMotion.fadeExitCurve);
 
   static Duration duration(BuildContext context) => context.reducesMotion ? ZlMotion.quick : ZlMotion.stepChange;
 

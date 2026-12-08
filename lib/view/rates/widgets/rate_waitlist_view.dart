@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/rates_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
@@ -24,12 +24,12 @@ class RateWaitlistView extends StatelessWidget {
         children: [
           Image.asset(RatesAssets.waitlist, width: _imageSize, height: _imageSize),
           const SizedBox(height: ZlSpace.s4),
-          ZlBalancedText(RatesCopy.waitlistTitle(currency.country), style: context.type.h5),
+          ZlBalancedText(context.strings.ratesWaitlistTitle(currency.country), style: context.type.h5),
           const SizedBox(height: ZlSpace.s1),
           SizedBox(
             width: _bodyWidth,
             child: ZlBalancedText(
-              RatesCopy.waitlistBody(currency.code),
+              context.strings.ratesWaitlistBody(currency.code),
               style: context.type.bodyMedium.copyWith(color: c.inkSubtle),
             ),
           ),

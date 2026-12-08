@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
-import 'package:zolan/core/copy/auth_login_copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -20,6 +19,7 @@ import 'package:zolan/view/auth/widgets/sign_in_completion.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -90,13 +90,13 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const LoginHeader(title: AuthLoginCopy.title, subtitle: AuthLoginCopy.subtitle),
+              LoginHeader(title: context.strings.authLoginTitle, subtitle: context.strings.authLoginSubtitle),
               const SizedBox(height: ZlSpace.s6),
               _form().zlEnter(context, index: 2),
               const SizedBox(height: ZlSpace.s4),
               Center(
                 child: ZlTextLink(
-                  label: AuthLoginCopy.forgotPassword,
+                  label: context.strings.authLoginForgotPassword,
                   onTap: () => context.push(AuthRoutes.forgotEmail),
                 ),
               ).zlEnter(context, index: 3),
@@ -122,8 +122,8 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ZlTextField(
-              label: AuthLoginCopy.identifierLabel,
-              placeholder: AuthLoginCopy.identifierPlaceholder,
+              label: context.strings.authLoginIdentifierLabel,
+              placeholder: context.strings.authLoginIdentifierPlaceholder,
               controller: _identifier.controller,
               autofocus: true,
               keyboardType: TextInputType.emailAddress,
@@ -138,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ZlPasswordField(
               controller: _password.controller,
               focusNode: _passwordFocus,
-              error: loginFieldText(_controller.loginError.value),
+              error: loginFieldText(context.strings, _controller.loginError.value),
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.password],
               onChanged: _controller.setPassword,
@@ -167,15 +167,15 @@ class _LoginScreenState extends State<LoginScreen> {
               : Padding(
                   padding: const EdgeInsets.only(bottom: ZlSpace.s6),
                   child: ZlLinkText(
-                    text: AuthLoginCopy.newUserPrompt,
-                    link: AuthLoginCopy.createAccount,
+                    text: context.strings.authLoginNewUserPrompt,
+                    link: context.strings.authLoginCreateAccount,
                     onTap: _createAccount,
                   ),
                 ),
         ),
         Obx(
           () => ZlButton(
-            label: AuthLoginCopy.logIn,
+            label: context.strings.authLoginLogIn,
             isLoading: _controller.isLoggingIn,
             onPressed: _controller.canSubmit ? _submit : null,
           ),

@@ -3,8 +3,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
-import 'package:zolan/core/copy/copy.dart';
-import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -25,6 +23,7 @@ import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
 import 'package:zolan/view/payment/widgets/payment_toggle_row.dart';
 import 'package:zolan/view/payment/widgets/recipient_text_field.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class RecipientDetailsScreen extends StatefulWidget {
   const RecipientDetailsScreen({super.key});
@@ -99,7 +98,10 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     final options = catalog.countriesOf(_form.channel);
     final picked = await showPaymentOptionSheet<PayoutCurrency>(
       context,
-      title: PaymentCopy.sheetTitle(RecipientField.country),
+      title: context.strings.paymentSheetTitle(
+        RecipientField.country.name,
+        context.strings.paymentFieldLabel(RecipientField.country.name),
+      ),
       selected: _form.selectedPayout,
       options: [for (final item in options) PaymentOption(label: item.country, value: item, flagAsset: item.flagAsset)],
     );
@@ -109,7 +111,10 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   Future<void> _pickCurrency(PaymentCatalog catalog) async {
     final picked = await showPaymentOptionSheet<String>(
       context,
-      title: PaymentCopy.sheetTitle(RecipientField.currency),
+      title: context.strings.paymentSheetTitle(
+        RecipientField.currency.name,
+        context.strings.paymentFieldLabel(RecipientField.currency.name),
+      ),
       selected: _form.selectedPayout.code,
       options: [
         for (final item in catalog.stablecoins)
@@ -122,7 +127,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   Future<void> _pick(RecipientField field) async {
     final picked = await showPaymentOptionSheet<String>(
       context,
-      title: PaymentCopy.sheetTitle(field),
+      title: context.strings.paymentSheetTitle(field.name, context.strings.paymentFieldLabel(field.name)),
       selected: _form.valueOf(field),
       hasSearch: _hasSearch(field),
       options: _optionsOf(field),
@@ -154,9 +159,13 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   Widget _selectField(PaymentCatalog catalog, RecipientField field) {
     return Obx(
       () => ZlSelectField(
-        label: PaymentCopy.fieldLabel(field),
+        label: context.strings.paymentFieldLabel(field.name),
         value: _form.valueOf(field),
-        placeholder: PaymentCopy.fieldPlaceholder(field, kind: _form.corridor.kind),
+        placeholder: context.strings.paymentFieldPlaceholder(
+          field.name,
+          _form.corridor.kind.name,
+          context.strings.paymentFieldLabel(field.name),
+        ),
         leading: _leadingOf(field),
         onTap: _tapOf(catalog, field),
       ),
@@ -177,8 +186,8 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       RecipientField.walletId => RecipientTextField(
         field: field,
         form: _form,
-        label: PaymentCopy.idLabel(_payment.channel),
-        placeholder: PaymentCopy.idPlaceholder(_payment.channel),
+        label: context.strings.paymentIdLabel(_payment.channel.name),
+        placeholder: context.strings.paymentIdPlaceholder(_payment.channel.name),
         validate: _walletIdCheck,
       ),
       RecipientField.walletAddress => RecipientTextField(field: field, form: _form, validate: _form.validateAddress),
@@ -197,10 +206,10 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
 
   Widget _content(PaymentCatalog catalog) {
     return PaymentPage(
-      title: PaymentCopy.detailsTitle,
+      title: context.strings.paymentDetailsTitle,
       bottom: Obx(
         () => ZlButton(
-          label: Copy.continueLabel,
+          label: context.strings.commonContinueLabel,
           onPressed: _form.canContinueDetails && _areFormatsValid
               ? () => context.push(PaymentRoutes.amountOf(_payment.channel.code))
               : null,
@@ -221,12 +230,16 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
         if (_form.corridor.kind == CorridorKind.wallet) ...[
           const PaymentOrDivider(),
           const SizedBox(height: ZlSpace.s4),
-          ZlUploadBox(prompt: PaymentCopy.uploadQr, hint: PaymentCopy.uploadQrHint, onPick: _form.readQrCode),
+          ZlUploadBox(
+            prompt: context.strings.paymentUploadQr,
+            hint: context.strings.paymentUploadQrHint,
+            onPick: _form.readQrCode,
+          ),
         ],
         const SizedBox(height: ZlSpace.s4),
         Obx(
           () => PaymentToggleRow(
-            label: PaymentCopy.saveBeneficiary,
+            label: context.strings.paymentSaveBeneficiary,
             isOn: _form.savesRecipient.value,
             onChanged: _form.setSavesRecipient,
           ),

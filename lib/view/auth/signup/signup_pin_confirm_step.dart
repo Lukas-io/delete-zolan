@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
-import 'package:zolan/core/copy/auth_signup_copy.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
@@ -33,9 +33,9 @@ class _SignupPinConfirmStepState extends State<SignupPinConfirmStep> {
         key: widget.pad,
         isEmbedded: true,
         showsKeypad: false,
-        title: AuthSignupCopy.pinConfirmTitle,
-        subtitle: AuthSignupCopy.pinConfirmSubtitle,
-        error: signupFieldText(_controller.pinError.value),
+        title: context.strings.authSignupPinConfirmTitle,
+        subtitle: context.strings.authSignupPinConfirmSubtitle,
+        error: signupFieldText(context.strings, _controller.pinError.value),
         errorSignal: _controller.pinMismatches.value,
         isLoading: _controller.pinState.value == LoadState.loading,
         onChanged: _controller.clearPinError,

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/onboarding_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/model/account/account_type.dart';
-import 'package:zolan/core/copy/auth_copy.dart';
 import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -16,6 +15,7 @@ import 'package:zolan/design/widgets/zl_segmented.dart';
 import 'package:zolan/view/auth/widgets/onboarding_page.dart';
 import 'package:zolan/view/auth/widgets/onboarding_slide.dart';
 import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -134,7 +134,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s3, ZlSpace.gutter, 0),
                     child: Obx(
                       () => ZlSegmented(
-                        labels: const [AuthOnboardingCopy.personalTab, AuthOnboardingCopy.businessTab],
+                        labels: [context.strings.authOnboardingPersonalTab, context.strings.authOnboardingBusinessTab],
                         index: _controller.side.value == AccountType.individual ? 0 : 1,
                         onChanged: _selectSide,
                       ),
@@ -143,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(
                     child: Obx(() {
                       final side = _controller.side.value;
-                      final slides = OnboardingSlides.of(side);
+                      final slides = OnboardingSlides.of(context, side);
                       return PageView.builder(
                         controller: _pages,
                         onPageChanged: _onPageChanged,
@@ -168,14 +168,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           ZlButton(
                             label: _controller.side.value == AccountType.business
-                                ? AuthOnboardingCopy.openBusiness
-                                : AuthOnboardingCopy.createAccount,
+                                ? context.strings.authOnboardingOpenBusiness
+                                : context.strings.authOnboardingCreateAccount,
                             isLoading: isBusy && exit == OnboardingExit.createAccount,
                             onPressed: isBusy ? null : () => _finish(OnboardingExit.createAccount),
                           ),
                           const SizedBox(height: ZlSpace.s4),
                           ZlButton(
-                            label: AuthOnboardingCopy.logIn,
+                            label: context.strings.authOnboardingLogIn,
                             variant: ZlButtonVariant.gray,
                             isLoading: isBusy && exit == OnboardingExit.logIn,
                             onPressed: isBusy ? null : () => _finish(OnboardingExit.logIn),

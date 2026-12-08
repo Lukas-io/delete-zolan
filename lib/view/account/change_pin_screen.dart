@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/change_pin_controller.dart';
-import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/design/widgets/zl_pin_scaffold.dart';
 import 'package:zolan/model/account/pin_step.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class ChangePinScreen extends StatefulWidget {
   const ChangePinScreen({super.key});
@@ -30,9 +30,9 @@ class _ChangePinScreenState extends State<ChangePinScreen> with ZlNoticeListener
   }
 
   (String, String) _copy(PinStep step) => switch (step) {
-    PinStep.current => (AccountCopy.currentPinTitle, AccountCopy.currentPinBody),
-    PinStep.created => (AccountCopy.newPinTitle, AccountCopy.newPinBody),
-    PinStep.confirm => (AccountCopy.confirmPinTitle, AccountCopy.confirmPinBody),
+    PinStep.current => (context.strings.accountCurrentPinTitle, context.strings.accountCurrentPinBody),
+    PinStep.created => (context.strings.accountNewPinTitle, context.strings.accountNewPinBody),
+    PinStep.confirm => (context.strings.accountConfirmPinTitle, context.strings.accountConfirmPinBody),
   };
 
   @override
@@ -42,7 +42,7 @@ class _ChangePinScreenState extends State<ChangePinScreen> with ZlNoticeListener
       return ZlPinScaffold(
         title: title,
         subtitle: subtitle,
-        error: accountFieldText(_security.pinError.value),
+        error: accountFieldText(context.strings, _security.pinError.value),
         errorSignal: _security.pinErrorCount.value,
         isLoading: _security.isCheckingPin.value,
         onChanged: _security.clearPinError,

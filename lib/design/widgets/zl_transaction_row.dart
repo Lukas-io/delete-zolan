@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
+import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -52,13 +53,13 @@ class ZlTransactionRow extends StatelessWidget {
     return _isCredit ? transaction.amount : transaction.counterAmount;
   }
 
-  String get _title {
+  String _title(BuildContext context) {
     final t = transaction;
-    if (!_isWallet) return _usesInitials ? t.counterparty : TransactionsCopy.titleOf(t);
+    if (!_isWallet) return _usesInitials ? t.counterparty : context.strings.transactionTitle(t);
     return switch (t.type) {
       TransactionType.deposit => t.counterparty,
-      TransactionType.conversion => TransactionsCopy.titleOf(t),
-      _ => TransactionsCopy.toRecipient(t.counterparty),
+      TransactionType.conversion => context.strings.transactionTitle(t),
+      _ => context.strings.transactionsToRecipient(t.counterparty),
     };
   }
 
@@ -86,7 +87,7 @@ class ZlTransactionRow extends StatelessWidget {
     final c = context.colors;
     final t = transaction;
     final amountColor = t.isFailed ? c.inkSubtle : (t.isPending ? c.warning : (_isCredit ? c.success : c.danger));
-    final title = _title;
+    final title = _title(context);
     final signed = ZlFormat.signedMoney(_main, credit: _isCredit);
     final date = ZlFormat.ordinalDate(t.createdAt);
     final sub = _walletSub;
@@ -108,7 +109,10 @@ class ZlTransactionRow extends StatelessWidget {
           ),
           if (t.isPending) ...[
             const SizedBox(height: ZlSpace.s1),
-            Text(TransactionsCopy.statusLabel(t.status), style: context.type.body.copyWith(color: c.warning)),
+            Text(
+              context.strings.transactionsStatusLabel(t.status.name),
+              style: context.type.body.copyWith(color: c.warning),
+            ),
           ] else if (t.isFailed) ...[
             const SizedBox(height: ZlSpace.s1),
             const ZlBadge.failed(),

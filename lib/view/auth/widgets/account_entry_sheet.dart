@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:zolan/core/copy/auth_onboarding_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -13,8 +14,8 @@ Future<bool> showAccountEntrySheet(BuildContext context, AccountEntryKind kind) 
   final isEmail = await showZlSheet<bool>(
     context,
     title: kind == AccountEntryKind.createAccount
-        ? AuthOnboardingCopy.createAccountSheetTitle
-        : AuthOnboardingCopy.logInSheetTitle,
+        ? context.strings.authOnboardingCreateAccountSheetTitle
+        : context.strings.authOnboardingLogInSheetTitle,
     hasClose: false,
     builder: (sheetContext) => _AccountEntryOptions(kind: kind, onEmail: () => Navigator.of(sheetContext).pop(true)),
   );
@@ -33,7 +34,7 @@ class _AccountEntryOptions extends StatelessWidget {
 
   void _socialUnavailable() {
     // TODO(api): Apple and Google sign in have no backend endpoint yet
-    ZlToast.show(AuthOnboardingCopy.socialUnavailable);
+    ZlToast.show(ZlL10n.strings.authOnboardingSocialUnavailable);
   }
 
   @override
@@ -42,21 +43,27 @@ class _AccountEntryOptions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ZlButton(
-          label: _isLogIn ? AuthOnboardingCopy.logInWithApple : AuthOnboardingCopy.continueWithApple,
+          label: _isLogIn
+              ? context.strings.authOnboardingLogInWithApple
+              : context.strings.authOnboardingContinueWithApple,
           variant: ZlButtonVariant.gray,
           leading: ZlIcons.apple,
           onPressed: _socialUnavailable,
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: _isLogIn ? AuthOnboardingCopy.logInWithGoogle : AuthOnboardingCopy.continueWithGoogle,
+          label: _isLogIn
+              ? context.strings.authOnboardingLogInWithGoogle
+              : context.strings.authOnboardingContinueWithGoogle,
           variant: ZlButtonVariant.gray,
           leadingWidget: SvgPicture.asset(_googleAsset, width: ZlSize.iconBar, height: ZlSize.iconBar),
           onPressed: _socialUnavailable,
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
-          label: _isLogIn ? AuthOnboardingCopy.logInWithEmail : AuthOnboardingCopy.continueWithEmail,
+          label: _isLogIn
+              ? context.strings.authOnboardingLogInWithEmail
+              : context.strings.authOnboardingContinueWithEmail,
           variant: ZlButtonVariant.gray,
           leading: ZlIcons.mail,
           onPressed: onEmail,

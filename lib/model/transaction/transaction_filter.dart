@@ -1,4 +1,5 @@
-import 'package:zolan/core/copy/transactions_copy.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
+import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -61,7 +62,7 @@ class TransactionFilter {
     final text = query?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
       final haystack =
-          '${record.counterparty} ${record.reference} ${TransactionsCopy.titleOf(record)} ${record.note ?? ''}'
+          '${record.counterparty} ${record.reference} ${ZlL10n.strings.transactionTitle(record)} ${record.note ?? ''}'
               .toLowerCase();
       if (!haystack.contains(text)) return false;
     }

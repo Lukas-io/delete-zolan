@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/kyc/kyc_flow_controller.dart';
-import 'package:zolan/core/copy/kyc_copy.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_step_pager.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -19,6 +17,7 @@ import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/kyc/widgets/kyc_field_view.dart';
+import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class KycScreen extends StatefulWidget {
   const KycScreen({super.key});
@@ -73,16 +72,16 @@ class _KycScreenState extends State<KycScreen> with ZlNoticeListener<KycScreen> 
 
   Widget _submitted() {
     return ZlResultScreen(
-      title: KycCopy.submittedTitle,
-      body: KycCopy.reviewBody,
-      primaryLabel: Copy.done,
+      title: context.strings.kycSubmittedTitle,
+      body: context.strings.kycReviewBody,
+      primaryLabel: context.strings.commonDone,
       onPrimary: () => context.pop(true),
     );
   }
 
   Widget _action() {
     return ZlButton(
-      label: _flow.page.actionLabel ?? KycCopy.continueLabel,
+      label: _flow.page.actionLabel ?? context.strings.kycContinueLabel,
       isLoading: _flow.isSaving.value,
       onPressed: _flow.canContinue ? _continue : null,
     );
