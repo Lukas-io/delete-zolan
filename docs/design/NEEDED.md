@@ -166,7 +166,7 @@ Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the reci
 | N66 | Team | The Block and Remove confirmations (a confirm sheet stands in) | no code reference | Not drawn. |
 | N67 | Team | Status value on the member sheet reads "Unblock" for an active member (Active and Blocked stand in), and the blocked look of a list row. Same as the Unblock status wording in N240 (now N69) | team_member_sheet | Frame 3791:77136 and the list are drawn for one state only. |
 | N68 | Team | Where Remove team member lives (the row long press More sheet stands in), no result for a search, and loading and error states of the list | team_screen | Remove is not drawn anywhere. |
-| N69 | Add team member | Four filled frames keep a leftover progress bar under the back arrow (not built), and the validation errors (email already used, invalid email) are not drawn. Add team member draws a progress bar under the top bar and Edit team member does not; built with no progress bar (merged with N240) | no code reference | Frames 3932:244471 to 3932:244734. |
+| N69 | Add team member | Four filled frames keep a leftover progress bar under the back arrow (not built), and the validation errors (email already used, invalid email) are not drawn. Add team member draws a progress bar under the top bar and Edit team member does not; built with no progress bar (merged with N240) | lib/view/business/team/team_member_form_screen.dart | Frames 3932:244471 to 3932:244734. |
 
 ## 3. Resolved
 
