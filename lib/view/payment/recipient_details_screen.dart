@@ -13,21 +13,21 @@ import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_route_focus.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
+import 'package:zolan/design/widgets/zl_upload_box.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/model/payment/corridor.dart';
 import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/payment/widgets/payment_catalog_gate.dart';
+import 'package:zolan/view/payment/widgets/payment_or_divider.dart';
 import 'package:zolan/view/payment/widgets/payment_page.dart';
 import 'package:zolan/view/payment/widgets/payment_sheets.dart';
 import 'package:zolan/view/payment/widgets/payment_toggle_row.dart';
 import 'package:zolan/view/payment/widgets/recipient_text_field.dart';
-
-// TODO(off-design): hidden until the new design includes it
-// import 'package:zolan/view/payment/widgets/payment_upload_box.dart';
 
 class RecipientDetailsScreen extends StatefulWidget {
   const RecipientDetailsScreen({super.key});
@@ -40,9 +40,23 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   final PaymentController _payment = Get.find<PaymentController>();
   final RecipientFormController _form = Get.find<RecipientFormController>();
   final FocusNode _numberFocus = FocusNode();
+  late final List<Worker> _landings;
+
+  void _confirmLanding(bool isBusy) {
+    if (!isBusy && _form.accountName.value.isNotEmpty) ZlHaptics.landed();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _landings = [ever(_form.isResolvingName, _confirmLanding), ever(_form.isReadingQr, _confirmLanding)];
+  }
 
   @override
   void dispose() {
+    for (final worker in _landings) {
+      worker.dispose();
+    }
     _numberFocus.dispose();
     super.dispose();
   }
@@ -157,7 +171,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       () => ZlSelectField(
         label: PaymentCopy.fieldLabel(field),
         value: _form.valueOf(field),
-        placeholder: PaymentCopy.fieldPlaceholder(field),
+        placeholder: PaymentCopy.fieldPlaceholder(field, kind: _form.corridor.kind),
         leading: _leadingOf(field),
         onTap: _tapOf(catalog, field),
       ),
@@ -219,7 +233,12 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: ZlSpace.s2),
+        if (_form.corridor.kind == CorridorKind.wallet) ...[
+          const PaymentOrDivider(),
+          const SizedBox(height: ZlSpace.s4),
+          ZlUploadBox(prompt: PaymentCopy.uploadQr, hint: PaymentCopy.uploadQrHint, onPick: _form.readQrCode),
+        ],
+        const SizedBox(height: ZlSpace.s4),
         Obx(
           () => PaymentToggleRow(
             label: PaymentCopy.saveBeneficiary,

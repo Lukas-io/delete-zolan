@@ -5,6 +5,7 @@ import 'package:zolan/controller/payment/payment_controller.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -50,6 +51,7 @@ class _PaymentCurrencyScreenState extends State<PaymentCurrencyScreen> {
   }
 
   void _pick(PayoutCurrency currency) {
+    ZlHaptics.selectionChanged();
     _form.choosePayout(currency);
     context.push(PaymentRoutes.recipientDetailsOf(_payment.channel.code));
   }

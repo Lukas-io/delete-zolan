@@ -21,6 +21,7 @@ class BusinessOptions {
     required this.incomeSources,
     required this.monthlyVolumes,
     required this.payoutCounts,
+    required this.states,
     required this.proofOfAddressTypes,
     required this.idDocumentTypes,
     required this.genders,
@@ -33,6 +34,7 @@ class BusinessOptions {
   final List<BusinessOption> incomeSources;
   final List<BusinessOption> monthlyVolumes;
   final List<BusinessOption> payoutCounts;
+  final List<BusinessOption> states;
   final List<BusinessOption> proofOfAddressTypes;
   final List<BusinessOption> idDocumentTypes;
   final List<BusinessOption> genders;

@@ -11,7 +11,9 @@ import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -26,6 +28,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/beneficiary.dart';
+import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -63,6 +66,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
   }
 
   Future<void> _pick(Beneficiary beneficiary) async {
+    ZlHaptics.selectionChanged();
     _recipients.select(beneficiary);
     await _open(PaymentRoutes.amountOf(beneficiary.channel.code));
   }
@@ -73,9 +77,18 @@ class _RecipientScreenState extends State<RecipientScreen> {
     await _recipients.load(isQuiet: true);
   }
 
+  void _pickCurrency(Currency? currency) {
+    ZlHaptics.selectionChanged();
+    _recipients.pickRecipientCurrency(currency);
+  }
+
   Future<void> _more(Beneficiary beneficiary) async {
     final isRemoved = await showRecipientMoreSheet(context);
-    if (isRemoved == true) _recipients.remove(beneficiary);
+    if (isRemoved != true || !mounted) return;
+    ZlHaptics.warning();
+    _recipients.beginRemoval(beneficiary);
+    await Future<void>.delayed(ZlMotion.of(context, ZlMotion.quick));
+    await _recipients.remove(beneficiary);
   }
 
   @override
@@ -145,7 +158,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
           ZlChip(
             label: PaymentCopy.allCurrencies,
             style: selected == null ? ZlChipStyle.active : ZlChipStyle.outlined,
-            onTap: () => _recipients.pickRecipientCurrency(null),
+            onTap: () => _pickCurrency(null),
           ),
           for (final currency in _recipients.recipientCurrencies) ...[
             const SizedBox(width: ZlSpace.s3),
@@ -153,7 +166,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
               label: currency.code,
               leading: ZlFlag.currency(currency),
               style: selected == currency ? ZlChipStyle.active : ZlChipStyle.outlined,
-              onTap: () => _recipients.pickRecipientCurrency(currency),
+              onTap: () => _pickCurrency(currency),
             ),
           ],
         ],
@@ -187,11 +200,15 @@ class _RecipientScreenState extends State<RecipientScreen> {
           Text(PaymentCopy.allRecipients, style: context.type.bodyMedium.copyWith(color: context.colors.ink)),
           const SizedBox(height: ZlSpace.s2h),
           for (var i = 0; i < visible.length; i++)
-            _RecipientTile(
-              beneficiary: visible[i],
-              onTap: () => _pick(visible[i]),
-              onMore: () => _more(visible[i]),
-            ).zlEnter(context, index: i),
+            ZlPresence(
+              isVisible: !_recipients.removing.contains(visible[i].id),
+              axis: Axis.vertical,
+              child: _RecipientTile(
+                beneficiary: visible[i],
+                onTap: () => _pick(visible[i]),
+                onMore: () => _more(visible[i]),
+              ).zlEnter(context, index: i),
+            ),
         ],
       ),
     );

@@ -25,6 +25,7 @@ extension KycLevelKindView on KycLevelKind {
 }
 
 extension KycLevelView on KycLevel {
+  // TODO(design): N80 the Account verification cards draw Verified and Under review only
   Widget get badge => switch (status) {
     KycLevelStatus.approved => const ZlBadge.success(label: KycCopy.statusApproved),
     KycLevelStatus.inReview => const ZlBadge.pending(label: KycCopy.statusInReview),

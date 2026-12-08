@@ -16,8 +16,8 @@ abstract final class KycCopy {
   static const String dueDiligenceTitle = 'Enhanced Due Diligence';
   static const String dueDiligenceBody = 'Provide additional information for enhanced verification.';
 
-  static const String statusApproved = 'Done';
-  static const String statusInReview = 'In review';
+  static const String statusApproved = 'Verified';
+  static const String statusInReview = 'Under review';
   static const String statusNotVerified = 'Not verified';
   static const String statusRejected = 'Rejected';
   static const String statusLocked = 'Locked';
@@ -29,10 +29,10 @@ abstract final class KycCopy {
   static const String cardBody = 'Verify your identity to unlock secure payments.';
   static const String cardAction = 'Verify';
   static const String cardPendingTitle = 'Pending review';
-  static const String cardPendingBody = 'We will let you know once your details are reviewed';
+  static const String reviewBody = 'We will let you know once your details are reviewed';
   static const String cardFailedTitle = 'Verification failed';
   static const String cardFailedBody = 'We could not verify your details. Try again.';
-  static const String submitted = 'Submitted. We will let you know once your details are reviewed.';
+  static const String submittedTitle = 'Details submitted';
   static const String levelApprovedNotification = 'Verification approved';
 
   static const String country = 'Country';
@@ -76,7 +76,7 @@ abstract final class KycCopy {
   static const String occupation = 'What is your current occupation?';
   static const String occupationPlaceholder = 'Enter occupation';
   static const String employer = 'What is the name of your employer or business?';
-  static const String nationalitySheet = 'Nationality';
+  static const String countrySheet = 'Select Country';
   static const String monthlyIncome = 'What is your estimated average monthly income?';
   static const String monthlyIncomePlaceholder = 'Select monthly income';
   static const String monthlyIncomeSheet = 'Monthly Income';
@@ -104,6 +104,12 @@ abstract final class KycCopy {
   static const String useVolumeSheet = 'Expected Monthly Transaction Volume';
   static const String useFrequency = 'How frequently do you expect to transact on Zolan?';
   static const String useFrequencySheet = 'Expected Transaction Frequency';
+
+  static const String recipientTitle = 'Recipient and Transaction Information';
+  static const String recipientWho = 'Who will typically receive the funds you send through Zolan?';
+  static const String recipientWhoSheet = 'Who Do You Usually Send Funds To?';
+  static const String recipientForOthers = 'Will you transact for anyone other than yourself?';
+  static const String recipientFromOthers = 'Will you regularly receive money from other people?';
 
   static const String pepTitle = 'Politically exposed persons (PEP)';
   static const String pepPosition =
@@ -174,13 +180,22 @@ abstract final class KycCopy {
   ];
   static const List<String> usePurposes = [
     'Family support',
-    'Education expenses',
-    'Medical expenses',
-    'Personal maintenance',
-    'Purchase of goods',
-    'Payment for services',
-    'Business-related payments',
+    'Education',
+    'Medical',
+    'Personal expenses',
+    'Paying for goods',
+    'Paying for services',
+    'Business payments',
     'Investment',
+    'Receiving payments from abroad',
+    'Other',
+  ];
+  static const List<String> recipientWhoOptions = [
+    'Family members',
+    'Friends',
+    'Business partners',
+    'Suppliers',
+    'Service providers',
     'Other (please specify)',
   ];
   static const List<String> useVolumes = [

@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:zolan/controller/business/kyb_controller.dart';
+import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/copy/kyb_copy.dart';
+import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_flag.dart';
+import 'package:zolan/design/widgets/zl_phone_field.dart';
+import 'package:zolan/design/widgets/zl_select_field.dart';
+import 'package:zolan/design/widgets/zl_upload_box.dart';
+import 'package:zolan/model/business/business_address.dart';
+import 'package:zolan/model/business/business_option.dart';
+import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
+import 'package:zolan/view/business/kyb/kyb_file_source_sheet.dart';
+import 'package:zolan/view/business/kyb/widgets/kyb_fields.dart';
+import 'package:zolan/view/business/kyb/widgets/kyb_pickers.dart';
+import 'package:zolan/view/business/kyb/widgets/kyb_step_page.dart';
+
+class KybAddressStep extends StatelessWidget {
+  const KybAddressStep({super.key, required this.kyb});
+
+  final KybController kyb;
+
+  BusinessOptions get _options => kyb.options.value!;
+
+  BusinessAddress get _address => kyb.address.address.value;
+
+  void _change(BusinessAddress value) => kyb.address.change(value);
+
+  Future<void> _pickCountry(BuildContext context) async {
+    final current = ZlDialCode.all.where((code) => code.country == _address.country).firstOrNull;
+    final picked = await showSignupCountrySheet(context, selected: current);
+    if (picked != null) _change(_address.copyWith(country: picked.country));
+  }
+
+  Future<void> _pickProof(BuildContext context) async {
+    final file = await chooseKybFile(context);
+    if (file != null) kyb.address.attachProof(file);
+  }
+
+  Widget _countryField(BuildContext context) {
+    final current = ZlDialCode.all.where((code) => code.country == _address.country).firstOrNull;
+    return ZlSelectField(
+      label: KybCopy.country,
+      value: current?.country,
+      placeholder: KybCopy.countryPlaceholder,
+      leading: current == null ? null : ZlFlag(asset: current.flagAsset, size: ZlSize.flagRow),
+      onTap: () => _pickCountry(context),
+    );
+  }
+
+  Widget _proofUpload(BuildContext context) {
+    final proof = _address.proof;
+    final typeLabel = BusinessOptions.labelOf(_options.proofOfAddressTypes, _address.proofType);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(KybCopy.uploadProof(typeLabel), style: context.type.bodyMedium),
+        const SizedBox(height: ZlSpace.s1),
+        ZlUploadBox(
+          prompt: KybCopy.uploadFile,
+          hint: KybCopy.uploadFormats,
+          fileName: proof?.fileName,
+          fileSize: proof?.sizeLabel,
+          removeLabel: Copy.remove,
+          onPick: () => _pickProof(context),
+          onRemove: kyb.address.removeProof,
+        ),
+        if (proof != null) ...[
+          const SizedBox(height: ZlSpace.s2),
+          Text(KybCopy.proofHelper, style: context.type.body.copyWith(color: context.colors.inkSubtle)),
+        ],
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = _address;
+    return KybStepPage(
+      title: KybCopy.addressTitle,
+      children: [
+        KybTextField(
+          label: KybCopy.street,
+          initial: initial.street,
+          capitalization: TextCapitalization.words,
+          onChanged: (value) => _change(_address.copyWith(street: value)),
+        ),
+        KybTextField(
+          label: KybCopy.city,
+          initial: initial.city,
+          capitalization: TextCapitalization.words,
+          onChanged: (value) => _change(_address.copyWith(city: value)),
+        ),
+        Obx(() {
+          final label = BusinessOptions.labelOf(_options.states, _address.state);
+          return ZlSelectField(
+            label: KybCopy.state,
+            value: label.isEmpty ? null : label,
+            placeholder: KybCopy.state,
+            onTap: () => pickKybOption(
+              context,
+              title: KybCopy.stateSheet,
+              options: _options.states,
+              selectedId: _address.state,
+              isSearchable: true,
+              onPicked: (id) => _change(_address.copyWith(state: id)),
+            ),
+          );
+        }),
+        Obx(() => _countryField(context)),
+        KybTextField(
+          label: KybCopy.postalCode,
+          initial: initial.postalCode,
+          capitalization: TextCapitalization.characters,
+          onChanged: (value) => _change(_address.copyWith(postalCode: value)),
+        ),
+        Obx(() {
+          final label = BusinessOptions.labelOf(_options.proofOfAddressTypes, _address.proofType);
+          return ZlSelectField(
+            label: KybCopy.proofType,
+            value: label.isEmpty ? null : label,
+            placeholder: KybCopy.proofTypePlaceholder,
+            onTap: () => pickKybOption(
+              context,
+              title: KybCopy.proofSheet,
+              options: _options.proofOfAddressTypes,
+              selectedId: _address.proofType,
+              onPicked: kyb.address.changeProofType,
+            ),
+          );
+        }),
+        Obx(() => _address.proofType.isEmpty ? const SizedBox.shrink() : _proofUpload(context)),
+      ],
+    );
+  }
+}

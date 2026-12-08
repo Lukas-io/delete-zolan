@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
+import 'package:zolan/design/widgets/zl_phone_field.dart';
+import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/view/auth/widgets/signup_country_sheet.dart';
+
+class KybTextField extends StatefulWidget {
+  const KybTextField({
+    super.key,
+    required this.label,
+    required this.initial,
+    required this.onChanged,
+    this.placeholder,
+    this.helper,
+    this.keyboardType,
+    this.capitalization = TextCapitalization.sentences,
+    this.sensitivity = ZlFieldSensitivity.personal,
+  });
+
+  final String label;
+  final String initial;
+  final ValueChanged<String> onChanged;
+  final String? placeholder;
+  final String? helper;
+  final TextInputType? keyboardType;
+  final TextCapitalization capitalization;
+  final ZlFieldSensitivity sensitivity;
+
+  @override
+  State<KybTextField> createState() => _KybTextFieldState();
+}
+
+class _KybTextFieldState extends State<KybTextField> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlTextField(
+      label: widget.label,
+      placeholder: widget.placeholder ?? widget.label,
+      helper: widget.helper,
+      controller: _controller,
+      keyboardType: widget.keyboardType,
+      textCapitalization: widget.capitalization,
+      sensitivity: widget.sensitivity,
+      onChanged: widget.onChanged,
+    );
+  }
+}
+
+class KybPhoneField extends StatefulWidget {
+  const KybPhoneField({
+    super.key,
+    required this.label,
+    required this.placeholder,
+    required this.dial,
+    required this.initial,
+    required this.onChanged,
+    required this.onDialChanged,
+  });
+
+  final String label;
+  final String placeholder;
+  final String dial;
+  final String initial;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onDialChanged;
+
+  @override
+  State<KybPhoneField> createState() => _KybPhoneFieldState();
+}
+
+class _KybPhoneFieldState extends State<KybPhoneField> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initial);
+
+  ZlDialCode get _dialCode =>
+      ZlDialCode.all.firstWhere((code) => code.dial == widget.dial, orElse: () => ZlDialCode.nigeria);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDial() async {
+    final picked = await showSignupDialSheet(context, selected: _dialCode);
+    if (picked != null) widget.onDialChanged(picked.dial);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ZlPhoneField(
+      label: widget.label,
+      placeholder: widget.placeholder,
+      controller: _controller,
+      dialCode: _dialCode,
+      onDialTap: _pickDial,
+      sensitivity: ZlFieldSensitivity.personal,
+      onChanged: widget.onChanged,
+    );
+  }
+}

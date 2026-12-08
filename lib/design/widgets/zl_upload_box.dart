@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_spinner.dart';
 
 class ZlUploadBox extends StatelessWidget {
   const ZlUploadBox({
@@ -15,6 +17,7 @@ class ZlUploadBox extends StatelessWidget {
     this.fileSize,
     this.removeLabel,
     this.onRemove,
+    this.isBusy = false,
   });
 
   static const double _dash = 5;
@@ -26,18 +29,24 @@ class ZlUploadBox extends StatelessWidget {
   final String? fileSize;
   final String? removeLabel;
   final VoidCallback? onRemove;
+  final bool isBusy;
 
   bool get _hasFile => fileName != null;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return ZlSwap(
-      value: _hasFile,
-      scaleFrom: 0.96,
-      child: CustomPaint(
-        foregroundPainter: _DashedBorder(color: c.control, radius: ZlRadius.md),
-        child: _hasFile ? _file(context) : _empty(context),
+    return AnimatedSize(
+      duration: ZlMotion.of(context, ZlMotion.standard),
+      curve: ZlMotion.glideCurve,
+      alignment: Alignment.topCenter,
+      child: ZlSwap(
+        value: _hasFile,
+        scaleFrom: 0.96,
+        child: CustomPaint(
+          foregroundPainter: _DashedBorder(color: c.control, radius: ZlRadius.md),
+          child: _hasFile ? _file(context) : _empty(context),
+        ),
       ),
     );
   }
@@ -49,12 +58,12 @@ class ZlUploadBox extends StatelessWidget {
       label: prompt,
       excludeSemantics: true,
       child: ZlPressable.row(
-        onTap: onPick,
+        onTap: isBusy ? null : onPick,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4, horizontal: ZlSpace.s4),
           child: Row(
             children: [
-              ZlIcon(ZlIcons.upload, color: c.brand),
+              isBusy ? ZlSpinner(color: c.brand, size: 24) : ZlIcon(ZlIcons.upload, color: c.brand),
               const SizedBox(width: ZlSpace.s3),
               Expanded(
                 child: Column(
@@ -93,7 +102,10 @@ class ZlUploadBox extends StatelessWidget {
             button: true,
             label: removeLabel,
             excludeSemantics: true,
-            child: ZlPressable.text(onTap: onRemove, child: ZlIcon(ZlIcons.trash, color: c.danger)),
+            child: ZlPressable.text(
+              onTap: isBusy ? null : onRemove,
+              child: isBusy ? ZlSpinner(color: c.danger, size: 24) : ZlIcon(ZlIcons.trash, color: c.danger),
+            ),
           ),
         ],
       ),

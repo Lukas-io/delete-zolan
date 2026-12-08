@@ -44,6 +44,7 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S39 | Withdraw terms: arrival time and fee for a withdrawal to a bank account (the amount screen draws "Arrives In 1-2 business days"). The app asks `getWithdrawTerms(currency)`. | open, Figma: Home 3753 |
 | S40 | Notification tabs (For you, General) and referral rewards (maximum reward in the hero title, referral history with the reward per signup). S2 and S12 cover the lists, neither says which tab a notification belongs to. | open, Figma: Home 3964, 3818 |
 | S17 | Send corridor catalog (added 2026-12-08). The app asks for the payment types, the currency groups, the required recipient fields per corridor and recipient type, bank, account type, network, country and state lists, fees and limits. No endpoint names them; the mock `PaymentCatalogRepository` stands in. | open, Figma: Send 3833:112604 |
+| S30 | Alipay and WeChat QR code decoding. Upload QR Code on the recipient form needs an endpoint (or the app decodes locally) that returns the account id and holder name. The mock returns a sample. | open, Figma: Send 3833:113561 |
 | S18 | Level 2 Proof of Address (country, house number, street, city, state, postal code, proof type and a PDF, JPEG or PNG upload). No endpoint takes the address or the file. | question, Figma: Home KYC Level 2 |
 | S19 | KYC levels 2 and 3 and the review result. Only tier 1 has sessions. Nothing says how a level moves to in review, approved or rejected, whether a rejection carries a reason, or how a rejected level is retried. | question, Figma: Home KYC Level 1 to 3 |
 | S20 | KYC forms are served by the app today (page order, fields, option lists, which pages depend on the document type). They should come from the server so levels and options can change without an app release. | question |
@@ -129,4 +130,8 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | BZ5 | Nothing tells the app when KYB is verified and the NGN bank account is created (push or status). The mock flips the state after a delay. | Verification completed |
 | BZ6 | The Business sign up collects no business name yet and the profile has no account type field (see B5). | Create Account (Business) |
 | BZ7 | Role permissions are not enforced or exposed on the signed in user, so the app cannot hide actions a role may not do. | Team roles |
+<<<<<<< HEAD
 | BZ20 | The Home greeting needs the business name and the verify card needs the KYB status on the signed in user; today Home reads the name from the business profile and the status from the KYC tier the mock sets on approval. | Business Home |
+=======
+| BZ10 | KYB review: no endpoint returns the review outcome (rejection reason, which step to fix) or the estimated time. The mock only goes from in review to verified. | Account verification |
+>>>>>>> main
