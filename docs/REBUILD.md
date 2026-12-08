@@ -135,6 +135,10 @@ States and screens the app needs that the new design does not draw. Not built; l
 | N111 | KYB | Account verification rows while the steps are still open (Not started, Done), and a rejected state with a reason and a way to fix it | Only Verified and Under review are drawn, so the hub shows once the business is submitted. |
 | N112 | KYB | Validation errors per field (email, ownership under 25% or over 100%, file too large or wrong type) and an upload failure state | Not drawn, a toast stands in. |
 | N113 | KYB | State and Country lists (the frames show Lagos and Nigeria only) and what the Choose from file source opens on iOS and Android | Option lists unknown. |
+| N130 | Onboarding | The Personal and Business segment on the carousel and the account type picker overlap: the picker frames start with nothing selected in both sections, so the segment choice does not preselect it | Picker built as drawn, unselected. |
+| N131 | Sign up (Business) | The first Business details frame reads "Select industry" under both selects while the filled frames and sheets read "What do you want to do on Zolan?" and "How did you hear about Zolan?"; the app shows "Select". Validation errors for the business name and the two selects are not drawn | Placeholder mismatch, no error states. |
+| N132 | Onboarding (Business) | The "Get paid in USD, GBP, and EUR" art is vector only in the file, rebuilt in Flutter (cards, flags and amounts are illustrative copy) | No exported asset. |
+| N133 | Sign up (Business) | The Business sign up frames show the Personal subtitle "Create your account to save your business profile and manage cross-border payments." on every step (kept neutral, see N12) | Copy defect. |
 
 | N70 | KYC | Number pages for the Passport and Driver License choices (only the NIN page is drawn) | Stand in pages built from the NIN page. |
 | N71 | KYC | Options of the Proof of address type sheet (only Utility bill is named) | Stand in options. |

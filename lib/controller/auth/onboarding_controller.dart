@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
+import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/common/load_state.dart';
 
-// TODO(design): N16 the design does not say whether Switch to Zolan Business opens a Business carousel first, it opens the picker with Business selected
-enum OnboardingExit { createAccount, logIn, business }
+enum OnboardingExit { createAccount, logIn }
 
 class OnboardingController extends GetxController {
   OnboardingController(this._session);
@@ -18,6 +18,7 @@ class OnboardingController extends GetxController {
 
   final RxInt advanceTick = 0.obs;
   final RxInt page = 0.obs;
+  final Rx<AccountType> side = AccountType.individual.obs;
   final Rx<LoadState> state = LoadState.idle.obs;
   final Rxn<OnboardingExit> exit = Rxn<OnboardingExit>();
 
@@ -45,6 +46,11 @@ class OnboardingController extends GetxController {
   void release() {
     _isHeld = false;
     _schedule();
+  }
+
+  void selectSide(AccountType value) {
+    side.value = value;
+    page.value = 0;
   }
 
   void onPageChanged(int index) {

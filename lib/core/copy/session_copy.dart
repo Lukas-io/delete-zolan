@@ -8,6 +8,8 @@ abstract final class SessionCopy {
   static const String endedPinLocked = 'Too many incorrect PIN attempts. You were signed out to protect your account.';
   static const String endedDeviceRevoked = 'This device was removed from your account. Log in again.';
 
+  static const String businessDetailsIncomplete = 'Complete your business details to continue.';
+
   static const String pinIncorrect = 'Your PIN is incorrect.';
   static const String pinLocked = 'Too many incorrect PIN attempts. You were signed out to protect your account.';
 

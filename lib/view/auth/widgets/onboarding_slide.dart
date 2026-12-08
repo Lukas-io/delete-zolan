@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/controller/auth/onboarding_controller.dart';
 import 'package:zolan/core/copy/auth_copy.dart';
+import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/view/auth/widgets/onboarding_accounts_art.dart';
 
 class OnboardingSlide {
-  const OnboardingSlide({required this.title, required this.body, required this.bodyWidth, required this.art});
+  const OnboardingSlide({
+    required this.title,
+    required this.body,
+    required this.bodyWidth,
+    required this.art,
+    this.titleWidth,
+  });
 
   final String title;
   final String body;
   final double bodyWidth;
+  final double? titleWidth;
   final Widget art;
 }
 
 abstract final class OnboardingSlides {
   static const String _root = 'assets/images/onboarding';
 
-  static final List<OnboardingSlide> all = [
+  static final List<OnboardingSlide> personal = [
     OnboardingSlide(
       title: AuthOnboardingCopy.asiaTitle,
       body: AuthOnboardingCopy.asiaBody,
@@ -53,12 +62,42 @@ abstract final class OnboardingSlides {
     ),
   ];
 
-  static const Size artBox = Size(330, 310);
+  static final List<OnboardingSlide> business = [
+    OnboardingSlide(
+      title: AuthOnboardingCopy.suppliersTitle,
+      body: AuthOnboardingCopy.suppliersBody,
+      bodyWidth: 285,
+      art: Image.asset('$_root/onboarding_suppliers.png', fit: BoxFit.contain),
+    ),
+    OnboardingSlide(
+      title: AuthOnboardingCopy.ratesTitle,
+      body: AuthOnboardingCopy.ratesBody,
+      bodyWidth: 343,
+      titleWidth: 219,
+      art: Image.asset('$_root/onboarding_rates.png', fit: BoxFit.contain),
+    ),
+    const OnboardingSlide(
+      title: AuthOnboardingCopy.accountsTitle,
+      body: AuthOnboardingCopy.accountsBody,
+      bodyWidth: 343,
+      titleWidth: 249,
+      art: OnboardingAccountsArt(),
+    ),
+    OnboardingSlide(
+      title: AuthOnboardingCopy.teamTitle,
+      body: AuthOnboardingCopy.teamBody,
+      bodyWidth: 343,
+      art: Image.asset('$_root/onboarding_team.png', fit: BoxFit.contain),
+    ),
+  ];
 
-  static int get count {
-    assert(all.length == OnboardingController.pageCount);
-    return all.length;
+  static List<OnboardingSlide> of(AccountType side) {
+    final slides = side == AccountType.business ? business : personal;
+    assert(slides.length == OnboardingController.pageCount);
+    return slides;
   }
+
+  static const Size artBox = Size(330, 310);
 }
 
 class _Coin extends StatelessWidget {

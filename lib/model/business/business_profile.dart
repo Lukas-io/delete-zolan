@@ -15,6 +15,8 @@ class BusinessProfile {
     this.monthlyVolumeId,
     this.payoutCountId,
     this.website = '',
+    this.primaryInterestId,
+    this.referralSourceId,
   });
 
   final String businessName;
@@ -32,6 +34,8 @@ class BusinessProfile {
   final String? monthlyVolumeId;
   final String? payoutCountId;
   final String website;
+  final String? primaryInterestId;
+  final String? referralSourceId;
 
   String get fullPhone => phone.isEmpty ? '' : '$phoneDialCode$phone';
 
@@ -51,6 +55,8 @@ class BusinessProfile {
     String? monthlyVolumeId,
     String? payoutCountId,
     String? website,
+    String? primaryInterestId,
+    String? referralSourceId,
   }) {
     return BusinessProfile(
       businessName: businessName ?? this.businessName,
@@ -68,6 +74,8 @@ class BusinessProfile {
       monthlyVolumeId: monthlyVolumeId ?? this.monthlyVolumeId,
       payoutCountId: payoutCountId ?? this.payoutCountId,
       website: website ?? this.website,
+      primaryInterestId: primaryInterestId ?? this.primaryInterestId,
+      referralSourceId: referralSourceId ?? this.referralSourceId,
     );
   }
 }
