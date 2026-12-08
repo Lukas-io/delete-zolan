@@ -5,16 +5,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:zolan/controller/account/account_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/design/icons/zl_icon.dart';
-import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_field_frame.dart';
 import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
-import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
+import 'package:zolan/design/widgets/zl_upload_box.dart';
 import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/view/account/widgets/photo_sheet.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
@@ -114,45 +112,16 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
             _field(AccountCopy.postalCode, _postal, type: TextInputType.text),
             ZlFieldLabel(AccountCopy.utilityBill),
             const SizedBox(height: ZlSpace.s1),
-            Obx(() => _UploadBox(fileName: _billName.value, onTap: _pickBill)),
+            Obx(
+              () => ZlUploadBox(
+                prompt: AccountCopy.uploadFile,
+                hint: AccountCopy.uploadFormats,
+                onPick: _pickBill,
+                fileName: _billName.value,
+                onRemove: () => _billName.value = null,
+              ),
+            ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _UploadBox extends StatelessWidget {
-  const _UploadBox({required this.fileName, required this.onTap});
-
-  final String? fileName;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      button: true,
-      label: AccountCopy.uploadFile,
-      excludeSemantics: true,
-      child: ZlPressable.row(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: ZlSpace.s5, horizontal: ZlSpace.s4),
-          decoration: BoxDecoration(
-            color: c.surface1,
-            borderRadius: BorderRadius.circular(ZlRadius.md),
-            border: Border.all(color: c.control),
-          ),
-          child: Column(
-            children: [
-              ZlIcon(ZlIcons.upload, color: c.brand),
-              const SizedBox(height: ZlSpace.s2),
-              Text(fileName ?? AccountCopy.uploadFile, style: context.type.bodyMedium, maxLines: 1),
-              if (fileName == null)
-                Text(AccountCopy.uploadFormats, style: context.type.small.copyWith(color: c.inkSubtle)),
-            ],
-          ),
         ),
       ),
     );
