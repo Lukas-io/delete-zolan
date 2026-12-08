@@ -37,6 +37,12 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   late final ZlRxText _otherText = ZlRxText(_controller.otherText);
 
   @override
+  void initState() {
+    super.initState();
+    _controller.loadReasons();
+  }
+
+  @override
   void dispose() {
     _otherText.dispose();
     super.dispose();
@@ -86,7 +92,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   style: context.type.body.copyWith(color: c.inkMuted),
                 ),
                 const SizedBox(height: ZlSpace.s4),
-                for (final reason in DeleteReason.values)
+                for (final reason in _controller.reasons)
                   _ReasonRow(
                     reason: reason,
                     isSelected: _controller.reason.value == reason,

@@ -26,6 +26,7 @@ class UserProfile {
     this.address,
     this.nextOfKin,
     this.photoPath,
+    this.isAuthenticatorEnabled = false,
   });
 
   final String id;
@@ -45,6 +46,7 @@ class UserProfile {
   final UserAddress? address;
   final NextOfKin? nextOfKin;
   final String? photoPath;
+  final bool isAuthenticatorEnabled;
 
   static const Map<String, String> _countryNames = {
     'NG': 'Nigeria',
@@ -82,6 +84,7 @@ class UserProfile {
     UserAddress? address,
     NextOfKin? nextOfKin,
     String? photoPath,
+    bool? isAuthenticatorEnabled,
   }) {
     return UserProfile(
       id: id,
@@ -101,6 +104,7 @@ class UserProfile {
       address: address ?? this.address,
       nextOfKin: nextOfKin ?? this.nextOfKin,
       photoPath: photoPath ?? this.photoPath,
+      isAuthenticatorEnabled: isAuthenticatorEnabled ?? this.isAuthenticatorEnabled,
     );
   }
 }

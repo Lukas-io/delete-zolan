@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/account/notification_settings_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
-import 'package:zolan/design/widgets/zl_switch.dart';
-import 'package:zolan/model/account/notification_toggle.dart';
-import 'package:zolan/view/account/widgets/account_rows.dart';
-import 'package:zolan/view/common/zl_notice_listener.dart';
+import 'package:zolan/design/widgets/zl_list.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -17,16 +16,12 @@ class NotificationSettingsScreen extends StatefulWidget {
   State<NotificationSettingsScreen> createState() => _NotificationSettingsScreenState();
 }
 
-class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
-    with ZlNoticeListener<NotificationSettingsScreen> {
-  static const double _rowHeight = 52;
-
+class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> {
   final NotificationSettingsController _controller = Get.find<NotificationSettingsController>();
 
   @override
   void initState() {
     super.initState();
-    listenForNotices(_controller.notice);
     WidgetsBinding.instance.addPostFrameCallback((_) => _controller.load());
   }
 
@@ -34,25 +29,26 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   Widget build(BuildContext context) {
     return ZlScaffold(
       appBar: const ZlAppBar(title: AccountCopy.notificationsTitle),
-      body: Obx(() {
-        final isReady = _controller.prefs.value != null;
-        return ListView(
-          padding: EdgeInsets.zero,
+      body: Obx(
+        () => ListView(
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
           children: [
-            for (final toggle in NotificationToggle.values)
-              AccountSimpleRow(
-                title: toggle.label,
-                height: _rowHeight,
-                trailing: ZlSwitch(
-                  label: toggle.label,
-                  isOn: _controller.isOn(toggle),
-                  onChanged: isReady ? (value) => _controller.set(toggle, value) : null,
-                ),
-                onTap: isReady ? () => _controller.set(toggle, !_controller.isOn(toggle)) : null,
-              ).zlEnter(context, index: toggle.index),
+            for (var i = 0; i < _controller.channels.length; i++)
+              KeyedSubtree(
+                key: ValueKey(_controller.channels[i].id),
+                child: ZlToggleRow(
+                  title: _controller.channels[i].title,
+                  subtitle: _controller.channels[i].detail,
+                  isOn: _controller.channels[i].isOn,
+                  onChanged: (value) {
+                    ZlHaptics.toggled();
+                    _controller.set(_controller.channels[i], value);
+                  },
+                ).zlEnter(context, index: i),
+              ),
           ],
-        );
-      }),
+        ),
+      ),
     );
   }
 }

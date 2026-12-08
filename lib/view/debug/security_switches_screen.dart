@@ -171,6 +171,13 @@ class SecuritySwitchesScreen extends StatelessWidget {
               onChanged: (value) => MockSwitches.configNotice.value = value,
             ),
           ),
+          Obx(
+            () => _ToggleRow(
+              title: DebugCopy.twoFactorInvalidCode,
+              isOn: MockSwitches.twoFactorInvalidCode.value,
+              onChanged: (value) => MockSwitches.twoFactorInvalidCode.value = value,
+            ),
+          ),
           const SizedBox(height: ZlSpace.s2),
           ZlButton(label: DebugCopy.simulateDeposit, variant: ZlButtonVariant.outlined, onPressed: _simulateDeposit),
           const _SectionHeader(DebugCopy.sectionScreen),

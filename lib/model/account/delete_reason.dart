@@ -1,16 +1,7 @@
-import 'package:zolan/core/copy/account_copy.dart';
+class DeleteReason {
+  const DeleteReason({required this.id, required this.label, this.isOthers = false});
 
-enum DeleteReason {
-  noLongerNeeded(AccountCopy.reasonNoLongerNeeded),
-  switching(AccountCopy.reasonSwitching),
-  mistake(AccountCopy.reasonMistake),
-  notSatisfied(AccountCopy.reasonNotSatisfied),
-  trouble(AccountCopy.reasonTrouble),
-  others(AccountCopy.reasonOthers);
-
-  const DeleteReason(this.label);
-
+  final String id;
   final String label;
-
-  bool get isOthers => this == DeleteReason.others;
+  final bool isOthers;
 }

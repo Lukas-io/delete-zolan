@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:zolan/core/data/session_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/services/zl_password_policy.dart';
 import 'package:zolan/core/services/zl_resend_countdown.dart';
 import 'package:zolan/core/validation/zl_email.dart';
-import 'package:zolan/core/validation/zl_password.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_field_failure.dart';
 
@@ -24,6 +26,13 @@ class ForgotController extends GetxController {
   static const int codeLength = 6;
 
   final SessionRepository _repository;
+  late final ZlPasswordPolicy _policy = ZlPasswordPolicy(_repository);
+
+  @override
+  void onInit() {
+    super.onInit();
+    unawaited(_policy.load());
+  }
 
   final RxString email = ''.obs;
   final RxString password = ''.obs;
@@ -52,7 +61,7 @@ class ForgotController extends GetxController {
 
   bool get canRequest => isEmailValid && emailError.value == null && requestState.value != LoadState.loading;
 
-  bool get isPasswordLongEnough => ZlPassword.meetsMinimum(password.value);
+  bool get isPasswordLongEnough => _policy.isSatisfiedBy(password.value);
 
   bool get passwordsMatch => password.value == confirmPassword.value;
 

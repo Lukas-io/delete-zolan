@@ -90,7 +90,7 @@ abstract final class AccountCopy {
   static const String confirmPasswordLabel = 'Confirm Password';
   static const String confirmPasswordPlaceholder = 'Confirm Password';
   static const String passwordMismatch = 'Passwords do not match';
-  static const String passwordTooShort = 'Password must be at least 8 characters.';
+  static const String passwordTooShort = 'Password does not meet the requirements.';
   static const String passwordChanged = 'Password changed';
 
   static const String currentPinTitle = 'Enter your current PIN';

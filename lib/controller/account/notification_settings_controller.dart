@@ -1,38 +1,33 @@
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/user_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/controller/common/zl_notices.dart';
-import 'package:zolan/model/account/notification_prefs.dart';
-import 'package:zolan/model/account/notification_toggle.dart';
+import 'package:zolan/model/account/notification_channel.dart';
 
 class NotificationSettingsController extends GetxController with ZlNotices {
   NotificationSettingsController(this._users);
 
   final UserRepository _users;
 
-  final Rxn<NotificationPrefs> prefs = Rxn<NotificationPrefs>();
-
-  bool isOn(NotificationToggle toggle) {
-    final current = prefs.value;
-    return current != null && toggle.isOn(current);
-  }
+  final RxList<NotificationChannel> channels = <NotificationChannel>[].obs;
 
   Future<void> load() async {
     try {
-      prefs.value = await _users.getNotificationPrefs();
+      channels.assignAll(await _users.getNotificationChannels());
     } on ZlApiException catch (error) {
       notifyFailure(error);
     }
   }
 
-  Future<void> set(NotificationToggle toggle, bool value) async {
-    final previous = prefs.value;
-    if (previous == null) return;
-    prefs.value = toggle.apply(previous, value);
+  Future<void> set(NotificationChannel channel, bool value) async {
+    final index = channels.indexWhere((item) => item.id == channel.id);
+    if (index < 0) return;
+    final previous = channels[index];
+    channels[index] = previous.copyWith(isOn: value);
     try {
-      await _users.updateNotificationPrefs(prefs.value!);
+      channels.assignAll(await _users.setNotificationChannel(channel.id, isOn: value));
     } on ZlApiException catch (error) {
-      prefs.value = previous;
+      channels[index] = previous;
       notifyFailure(error);
     }
   }
