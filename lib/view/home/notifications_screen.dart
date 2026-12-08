@@ -19,8 +19,8 @@ import 'package:zolan/design/widgets/zl_segmented.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
-import 'package:zolan/view/home/widgets/home_entry_row.dart';
-import 'package:zolan/view/home/widgets/home_tx_row.dart';
+import 'package:zolan/design/widgets/zl_entry_row.dart';
+import 'package:zolan/design/widgets/zl_transaction_row.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -111,14 +111,14 @@ class _NotificationRow extends StatelessWidget {
     final n = notification;
     final transaction = n.transaction;
     if (transaction != null) {
-      return HomeTxRow(
+      return ZlTransactionRow.feed(
         transaction: transaction,
         showsDivider: showsDivider,
         onTap: () => context.push(HomeRoutes.transactionDetailOf(transaction.id)),
       );
     }
     final date = ZlFormat.ordinalDate(n.createdAt);
-    return HomeEntryRow(
+    return ZlEntryRow(
       avatar: ZlAvatar(icon: glyphOf(n.kind)),
       title: n.title,
       subtitle: date,

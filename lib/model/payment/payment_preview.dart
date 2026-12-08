@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
@@ -33,8 +35,9 @@ class PaymentPreview {
     required this.payeeName,
     required this.isPayeeMatch,
     required this.expiresAt,
+    required this.isSufficient,
+    required this.proofMethods,
     this.notices = const [],
-    this.proofMethods = const {'pin'},
   });
 
   final String id;
@@ -50,8 +53,9 @@ class PaymentPreview {
   final DateTime expiresAt;
   final List<ServerNotice> notices;
   final Set<String> proofMethods;
+  final bool isSufficient;
 
-  double get receive => receiveMinor / 100;
+  double get receive => receiveMinor / math.pow(10, payout.decimals);
 
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
 

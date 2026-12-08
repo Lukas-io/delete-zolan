@@ -81,7 +81,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
       (TransactionsCopy.recipient, record.counterparty),
       if (rate.isNotEmpty) (TransactionsCopy.exchangeRate, rate),
       (TransactionsCopy.transactionType, HomeFormat.typeLabel(record)),
-      (TransactionsCopy.status, record.status.label),
+      (TransactionsCopy.status, TransactionsCopy.statusLabel(record.status)),
       (TransactionsCopy.dateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
       (TransactionsCopy.reference, record.reference),
       if (note != null) (TransactionsCopy.description, note),

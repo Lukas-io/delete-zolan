@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/bank_account_form_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';
-import 'package:zolan/core/validation/zl_nuban.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -82,15 +81,17 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoti
               style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
             const SizedBox(height: ZlSpace.s6),
-            ZlTextField(
-              label: WithdrawCopy.accountNumber,
-              placeholder: WithdrawCopy.accountNumberPlaceholder,
-              sensitivity: ZlFieldSensitivity.financial,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.next,
-              maxLength: ZlNuban.length,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: _form.setAccountNumber,
+            Obx(
+              () => ZlTextField(
+                label: WithdrawCopy.accountNumber,
+                placeholder: WithdrawCopy.accountNumberPlaceholder,
+                sensitivity: ZlFieldSensitivity.financial,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                maxLength: _form.accountRule.value?.maxLength,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: _form.setAccountNumber,
+              ),
             ),
             const SizedBox(height: ZlSpace.s4),
             Obx(

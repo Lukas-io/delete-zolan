@@ -7,13 +7,6 @@ abstract final class HomeFormat {
   static final RegExp _identifierRun = RegExp(r'\d[\d\s-]{2,}\d');
   static final RegExp _separators = RegExp(r'[\s-]');
 
-  static String titleOf(TransactionRecord record) {
-    return switch (record.type) {
-      TransactionType.transfer || TransactionType.payment => record.counterparty,
-      _ => record.title,
-    };
-  }
-
   static String typeLabel(TransactionRecord record) => TransactionTypeOption.of(record.type).label;
 
   static String rateOf(TransactionRecord record) {
@@ -37,7 +30,7 @@ abstract final class HomeFormat {
       '${TransactionsCopy.recipient}: ${maskedCounterparty(record.counterparty)}',
       if (rate.isNotEmpty) '${TransactionsCopy.exchangeRate}: $rate',
       '${TransactionsCopy.transactionType}: ${typeLabel(record)}',
-      '${TransactionsCopy.status}: ${record.status.label}',
+      '${TransactionsCopy.status}: ${TransactionsCopy.statusLabel(record.status)}',
       '${TransactionsCopy.dateAndTime}: ${ZlFormat.ordinalDateTime(record.createdAt)}',
       '${TransactionsCopy.reference}: ${record.reference}',
     ];

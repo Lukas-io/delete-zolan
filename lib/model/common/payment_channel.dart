@@ -1,12 +1,8 @@
 enum PaymentChannel {
-  bank('Bank transfer'),
-  alipay('Alipay'),
-  wechat('WeChat Pay'),
-  crypto('Crypto wallet');
-
-  const PaymentChannel(this.label);
-
-  final String label;
+  bank,
+  alipay,
+  wechat,
+  crypto;
 
   String get code => name;
 

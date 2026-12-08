@@ -6,7 +6,6 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
-import 'package:zolan/core/validation/zl_crypto_address.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -25,7 +24,7 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/deposit_info.dart';
-import 'package:zolan/view/wallet/widgets/account_details_body.dart';
+import 'package:zolan/core/security/zl_clipboard.dart';
 
 class WalletAddressScreen extends StatelessWidget {
   const WalletAddressScreen({super.key});
@@ -89,15 +88,18 @@ class WalletAddressScreen extends StatelessWidget {
           label: WalletCopy.copyAddress,
           variant: ZlButtonVariant.gray,
           onPressed: isReady
-              ? () => copyToClipboard(WalletCopy.walletAddress, deposit.address, toast: WalletCopy.addressCopied)
+              ? () => ZlClipboard.copyWithFeedback(
+                  WalletCopy.walletAddress,
+                  deposit.address,
+                  toast: WalletCopy.addressCopied,
+                )
               : null,
         );
       }),
     ).shielded('wallet_address');
   }
 
-  static ZlValidation _check(DepositInfo deposit) =>
-      ZlCryptoAddress.validate(address: deposit.address, network: deposit.network.label);
+  static ZlValidation _check(DepositInfo deposit) => deposit.network.addressRule.validate(deposit.address);
 }
 
 class _Content extends StatelessWidget {
@@ -177,7 +179,11 @@ class _Address extends StatelessWidget {
           ],
         ),
         const SizedBox(height: ZlSpace.s4),
-        Text(address, textAlign: TextAlign.center, style: context.type.body.copyWith(color: c.inkSubtle)),
+        Text(
+          address,
+          textAlign: TextAlign.center,
+          style: context.type.body.copyWith(color: c.inkSubtle),
+        ),
       ],
     );
   }

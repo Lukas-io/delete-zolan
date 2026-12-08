@@ -40,7 +40,7 @@ class WalletModule implements ZolanModule {
 
   static Currency _queryCurrency(GoRouterState state) {
     final code = state.uri.queryParameters[WalletRoutes.currencyParam];
-    return code == null ? Currency.ngn : Currency.fromCode(code);
+    return Currency.tryFromCode(code) ?? CurrencyDirectory.primary!;
   }
 
   static ConvertController _convertFor(GoRouterState state) {
@@ -80,8 +80,7 @@ class WalletModule implements ZolanModule {
       pageBuilder: (context, state) {
         final currency = _currencyOf(state);
         final screen = ZlFlowScope<AccountRequestController>(
-          create: () =>
-              AccountRequestController(currency, Get.find<WalletController>(), Get.find<WalletRepository>()),
+          create: () => AccountRequestController(currency, Get.find<WalletController>(), Get.find<WalletRepository>()),
           child: const GetAccountScreen(),
         );
         return WalletSheetPage<bool>(key: state.pageKey, child: screen);

@@ -6,9 +6,6 @@ import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/router/payment_routes.dart';
-import 'package:zolan/core/validation/zl_crypto_address.dart';
-import 'package:zolan/core/validation/zl_cny_payout.dart';
-import 'package:zolan/core/validation/zl_nuban.dart';
 import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -62,32 +59,20 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   }
 
   ZlValidation _accountNumberCheck(String value) {
-    return switch (_form.payout.value) {
-      PayoutCurrency.ngn => ZlNuban.validate(value),
-      PayoutCurrency.cny => ZlCnyPayout.validateAccount(value),
-      _ => const ZlValidation.valid(),
-    };
+    return _form.corridor.accountNumberRule?.validate(value) ?? const ZlValidation.valid();
   }
 
-  int? get _accountNumberLimit {
-    return switch (_form.payout.value) {
-      PayoutCurrency.ngn => ZlNuban.length,
-      PayoutCurrency.cny => ZlCnyPayout.maxAccountLength,
-      _ => null,
-    };
-  }
-
-  ZlValidation _addressCheck(String value) {
-    final network = _form.valueOf(RecipientField.network)?.replaceAll('-', '');
-    return ZlCryptoAddress.validate(address: value, network: network);
+  ZlValidation _walletIdCheck(String value) {
+    return _form.corridor.walletIdRule?.validate(value) ?? const ZlValidation.valid();
   }
 
   bool get _areFormatsValid {
     final corridor = _form.corridor;
     return switch (corridor.kind) {
-      CorridorKind.wallet => ZlCnyPayout.validateWalletId(_form.accountId.value.trim()).isValid,
+      CorridorKind.wallet => _walletIdCheck(_form.accountId.value.trim()).isValid,
       CorridorKind.bank => _accountNumberCheck(_form.accountNumber.value.trim()).isValid,
-      CorridorKind.stablecoin => _addressCheck(_form.valueOf(RecipientField.walletAddress)?.trim() ?? '').isValid,
+      CorridorKind.stablecoin =>
+        _form.validateAddress(_form.valueOf(RecipientField.walletAddress)?.trim() ?? '').isValid,
       _ => true,
     };
   }
@@ -115,7 +100,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     final picked = await showPaymentOptionSheet<PayoutCurrency>(
       context,
       title: PaymentCopy.sheetTitle(RecipientField.country),
-      selected: _form.payout.value,
+      selected: _form.selectedPayout,
       options: [for (final item in options) PaymentOption(label: item.country, value: item, flagAsset: item.flagAsset)],
     );
     if (picked != null) _form.choosePayout(picked);
@@ -125,7 +110,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     final picked = await showPaymentOptionSheet<String>(
       context,
       title: PaymentCopy.sheetTitle(RecipientField.currency),
-      selected: _form.payout.value.code,
+      selected: _form.selectedPayout.code,
       options: [
         for (final item in catalog.stablecoins)
           PaymentOption(label: item.code, value: item.code, flagAsset: item.flagAsset),
@@ -153,7 +138,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       return _form.valueOf(field) == null ? null : const ZlFlag(asset: _globe, size: ZlSize.flagRow);
     }
     if (field == RecipientField.country || field == RecipientField.currency) {
-      return ZlFlag(asset: _form.payout.value.flagAsset, size: ZlSize.flagRow);
+      return ZlFlag(asset: _form.selectedPayout.flagAsset, size: ZlSize.flagRow);
     }
     return null;
   }
@@ -185,7 +170,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
         form: _form,
         focusNode: _numberFocus,
         validate: _accountNumberCheck,
-        maxLength: _accountNumberLimit,
+        maxLength: _form.corridor.accountNumberRule?.maxLength,
         trailingBuilder: (context) =>
             _form.isResolvingName.value ? ZlSpinner(color: context.colors.inkSubtle, size: ZlSize.iconField) : null,
       ),
@@ -194,9 +179,9 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
         form: _form,
         label: PaymentCopy.idLabel(_payment.channel),
         placeholder: PaymentCopy.idPlaceholder(_payment.channel),
-        validate: ZlCnyPayout.validateWalletId,
+        validate: _walletIdCheck,
       ),
-      RecipientField.walletAddress => RecipientTextField(field: field, form: _form, validate: _addressCheck),
+      RecipientField.walletAddress => RecipientTextField(field: field, form: _form, validate: _form.validateAddress),
       _ => RecipientTextField(field: field, form: _form),
     };
   }

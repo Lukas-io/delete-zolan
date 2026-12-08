@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/copy/debug_copy.dart';
+import 'package:zolan/core/copy/payment_copy.dart';
+import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/core/data/mock_kyb_verifier.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/security/zl_integrity_policy.dart';
@@ -20,7 +21,7 @@ import 'package:zolan/model/common/payment_channel.dart';
 
 // TODO(api): deposits arrive by webhook, this only exists to test the mock ledger
 Future<void> _simulateDeposit() async {
-  await Get.find<WalletRepository>().checkForDeposit(Currency.ngn);
+  await Get.find<WalletRepository>().checkForDeposit(MockCurrencies.ngn);
   await Get.find<WalletController>().load(isQuiet: true);
 }
 
@@ -121,7 +122,7 @@ class SecuritySwitchesScreen extends StatelessWidget {
               title: DebugCopy.disabledChannels,
               values: PaymentChannel.values,
               selected: MockSwitches.disabledChannels.value,
-              labelOf: (channel) => channel.label,
+              labelOf: PaymentCopy.channelLabel,
               onToggle: MockSwitches.toggleChannel,
             ),
           ),

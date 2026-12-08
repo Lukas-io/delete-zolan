@@ -58,6 +58,8 @@ class ZlMoneyGuard extends GetxService {
     return {...fromPermission, ..._config.disabledChannels};
   }
 
+  bool requiresPin(GuardedAction action) => permissions.value?.of(action)?.requiresPin ?? true;
+
   bool can(GuardedAction action, {PaymentChannel? channel}) => _decide(action, channel) == null;
 
   Future<void> prefetch() => isFresh ? Future<void>.value() : _refresh();

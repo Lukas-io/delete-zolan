@@ -42,7 +42,7 @@ import 'package:zolan/view/home/widgets/home_banner.dart';
 import 'package:zolan/view/home/widgets/first_deposit_sheet.dart';
 import 'package:zolan/view/home/widgets/home_bar_actions.dart';
 import 'package:zolan/view/home/widgets/home_kyc_card.dart';
-import 'package:zolan/view/home/widgets/home_tx_row.dart';
+import 'package:zolan/design/widgets/zl_transaction_row.dart';
 
 // TODO(design): N10 loading and error states for balances and transactions
 class HomeScreen extends StatefulWidget {
@@ -107,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _convert() => ZlMoneyNav.startConvert(context);
 
   _HomeData _data() => _HomeData(
-    total: _wallets.total.value ?? Money.zero(Currency.usd),
+    total: _wallets.total.value ?? Money.zero(Currency.fromCode('USD')),
     wallets: _wallets.ranked,
     recent: _wallets.recent,
   );
@@ -251,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
             )
           else
             for (var i = 0; i < snapshot.recent.length; i++)
-              HomeTxRow(
+              ZlTransactionRow.feed(
                 transaction: snapshot.recent[i],
                 showsDivider: i < snapshot.recent.length - 1,
                 onTap: () => context.push(HomeRoutes.transactionDetailOf(snapshot.recent[i].id)),

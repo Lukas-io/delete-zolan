@@ -1,5 +1,6 @@
 import 'package:zolan/core/data/mock_copy.dart';
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_payees.dart';
 import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -34,25 +35,9 @@ abstract interface class PayeeRepository {
 class MockPayeeRepository implements PayeeRepository {
   const MockPayeeRepository();
 
-  static const int _saltLimit = 12;
-
-  static const Map<PaymentChannel, String> _sampleQrIds = {
-    PaymentChannel.alipay: '334848383',
-    PaymentChannel.wechat: 'Ebube23',
-  };
-
-  static const List<String> _holderNames = [
-    'Alia Supplier',
-    'Chen Wei Trading',
-    'Amara Okafor',
-    'Kwame Mensah',
-    'Wanjiru Kamau',
-    'Thabo Nkosi',
-  ];
-
   static String _holderFor(String accountNumber) {
     final seed = accountNumber.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
-    return _holderNames[seed % _holderNames.length];
+    return MockPayees.holderNames[seed % MockPayees.holderNames.length];
   }
 
   static ResolvedPayee evaluate({
@@ -75,7 +60,7 @@ class MockPayeeRepository implements PayeeRepository {
   }
 
   static String _otherThan(String claimed, String identifier) {
-    for (var salt = 0; salt < _saltLimit; salt++) {
+    for (var salt = 0; salt < MockPayees.saltLimit; salt++) {
       final candidate = _holderFor('$identifier$salt');
       if (candidate != claimed) return candidate;
     }
@@ -98,7 +83,7 @@ class MockPayeeRepository implements PayeeRepository {
   // TODO(api): GAPS S30 no endpoint decodes an Alipay or WeChat QR code into an id and holder name
   Future<ScannedQr> scanQr(PaymentChannel channel) async {
     await MockLatency.wait(MockCall.action);
-    final id = _sampleQrIds[channel] ?? '';
+    final id = MockPayees.sampleQrIds[channel] ?? '';
     return ScannedQr(id: id, name: _holderFor(id));
   }
 }

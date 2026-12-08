@@ -23,7 +23,7 @@ class PaymentRecipientsController extends GetxController with ZlLoads {
   List<Currency> get recipientCurrencies {
     final present = {for (final item in recipients) item.currency};
     return [
-      for (final currency in Currency.values)
+      for (final currency in CurrencyDirectory.all)
         if (present.contains(currency)) currency,
     ];
   }

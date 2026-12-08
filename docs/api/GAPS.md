@@ -55,6 +55,11 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S22 | Notification channels (Email, Both SMS and Email with monthly charge, SMS) with masked contact details and an on/off toggle each. No endpoint lists or changes them. | open, Figma: Account Notification |
 | S23 | Account name lookup for a bank account (number and bank to holder name) before saving, and the delete account reason list. No endpoint serves either; the mock serves the reasons and the name lookup (`BankAccountRepository.resolveName`). | question, Figma: Account Bank account |
 | S65 | Saved bank accounts must carry the profile holder name ("any other account will be flagged"). Nothing says how a mismatch is reported, refused or flagged, so the app shows the looked up name and does not compare it. | question, Figma: Withdraw Add your bank account |
+| S66 | Served wallet currency list: code, names, symbol, decimals, stablecoin flag, default convert target and funding currency. The app reads `WalletRepository.getCurrencies` at start. | open, Wallets |
+| S67 | Money checks on the server: a conversion quote and a payment preview carry `isSufficient`, the withdraw terms answer it for an amount, and a preview carries the proof methods and the decimals of the payout currency. | open, Convert, Withdraw, Send |
+| S68 | Served payment corridor rules: account number length and pattern per payout currency, wallet id pattern, crypto network list with label and address pattern. The mock serves them from the payment catalog. | open, Send recipient details |
+| S69 | Rates quote with fee, net amount and converted amount for either side, and the Rates defaults (default pay currency, recent currencies and their limit). | open, Rates calculator |
+| S70 | Per action rule whether a PIN is needed (`requiresPin` on each guarded action of the permissions response). | open, Convert, Withdraw, Send |
 | S55 | Turning authenticator two-factor off (Deactivate 2FA on the Two-factor screen). Only setup and confirm are known; the app asks the mock to disable it. | Account, 2FA |
 
 ## Backend features with no screen

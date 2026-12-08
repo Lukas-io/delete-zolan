@@ -37,6 +37,18 @@ class MockPermissionsRepository implements PermissionsRepository {
     GuardedAction.createAccount,
   };
 
+  // TODO(api): GAPS S70
+  static const Map<GuardedAction, bool> _requiresPin = {
+    GuardedAction.send: true,
+    GuardedAction.convert: true,
+    GuardedAction.withdraw: true,
+    GuardedAction.addMoney: false,
+    GuardedAction.createAccount: false,
+    GuardedAction.addBeneficiary: false,
+    GuardedAction.exportStatement: false,
+    GuardedAction.withdrawCrypto: false,
+  };
+
   final MockAccountStore _store;
   final StreamController<void> _invalidations = StreamController<void>.broadcast();
 
@@ -67,6 +79,7 @@ class MockPermissionsRepository implements PermissionsRepository {
       return const ActionPermission(isAllowed: false, reason: ZlErrorCode.kycTierRequired);
     }
     return ActionPermission.allowed(
+      requiresPin: _requiresPin[action] ?? true,
       disabledChannels: action == GuardedAction.send ? MockSwitches.disabledChannels.value : const {},
     );
   }

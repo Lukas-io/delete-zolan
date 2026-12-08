@@ -1,6 +1,7 @@
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payout_currency.dart';
 
 class Beneficiary {
   const Beneficiary({
@@ -8,7 +9,7 @@ class Beneficiary {
     required this.name,
     required this.channel,
     required this.currency,
-    required this.country,
+    required this.payout,
     required this.createdAt,
     this.bankName,
     this.accountNumber,
@@ -30,7 +31,7 @@ class Beneficiary {
       walletAddress: json['walletAddress'] as String?,
       network: json['network'] as String?,
       currency: Currency.fromCode(json['currency'] as String),
-      country: json['country'] as String,
+      payout: PayoutCurrency.fromJson(json['payout'] as Map<String, dynamic>),
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
@@ -45,8 +46,10 @@ class Beneficiary {
   final String? walletAddress;
   final String? network;
   final Currency currency;
-  final String country;
+  final PayoutCurrency payout;
   final DateTime createdAt;
+
+  String get country => payout.country;
 
   String get initials => ZlFormat.initials(name);
 
@@ -91,7 +94,7 @@ class Beneficiary {
     String? walletAddress,
     String? network,
     Currency? currency,
-    String? country,
+    PayoutCurrency? payout,
     DateTime? createdAt,
   }) {
     return Beneficiary(
@@ -105,7 +108,7 @@ class Beneficiary {
       walletAddress: walletAddress ?? this.walletAddress,
       network: network ?? this.network,
       currency: currency ?? this.currency,
-      country: country ?? this.country,
+      payout: payout ?? this.payout,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -121,7 +124,7 @@ class Beneficiary {
     'walletAddress': walletAddress,
     'network': network,
     'currency': currency.code,
-    'country': country,
+    'payout': payout.toJson(),
     'createdAt': createdAt.toIso8601String(),
   };
 }

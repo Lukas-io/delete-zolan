@@ -15,6 +15,7 @@ class AccountDetails {
   });
 
   factory AccountDetails.fromJson(Map<String, dynamic> json) {
+    final network = json['network'] as Map<String, dynamic>?;
     return AccountDetails(
       accountName: json['accountName'] as String,
       bankName: json['bankName'] as String?,
@@ -23,7 +24,7 @@ class AccountDetails {
       routingNumber: json['routingNumber'] as String?,
       reference: json['reference'] as String?,
       walletAddress: json['walletAddress'] as String?,
-      network: CryptoNetwork.fromLabel(json['network'] as String?),
+      network: network == null ? null : CryptoNetwork.fromJson(network),
     );
   }
 
@@ -68,7 +69,7 @@ class AccountDetails {
     'routingNumber': routingNumber,
     'reference': reference,
     'walletAddress': walletAddress,
-    'network': network?.label,
+    'network': network?.toJson(),
   };
 }
 
@@ -93,12 +94,11 @@ class Wallet {
   bool get hasAccount => accountDetails != null;
 
   static List<Wallet> ranked(Iterable<Wallet> wallets) {
-    final order = Currency.values;
     return wallets.toList()..sort((a, b) {
       final byValue = b.usdValue.compareTo(a.usdValue);
       if (byValue != 0) return byValue;
       if (a.hasAccount != b.hasAccount) return a.hasAccount ? -1 : 1;
-      return order.indexOf(a.currency).compareTo(order.indexOf(b.currency));
+      return CurrencyDirectory.rankOf(a.currency).compareTo(CurrencyDirectory.rankOf(b.currency));
     });
   }
 

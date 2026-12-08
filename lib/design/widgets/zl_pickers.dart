@@ -12,22 +12,23 @@ import 'package:zolan/model/common/currency.dart';
 Future<Currency?> showZlCurrencySheet(
   BuildContext context, {
   required Currency selected,
-  List<Currency> options = Currency.values,
+  List<Currency>? options,
   String title = Copy.selectCurrency,
 }) {
+  final choices = options ?? CurrencyDirectory.all;
   return showZlSheet<Currency>(
     context,
     title: title,
     builder: (sheetContext) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < options.length; i++)
+        for (var i = 0; i < choices.length; i++)
           _PickerRow(
-            title: '${options[i].code} · ${options[i].name}',
-            leading: ZlFlag.currency(options[i], size: ZlSize.flagRow),
-            isSelected: options[i] == selected,
-            showsDivider: i < options.length - 1,
-            onTap: () => Navigator.of(sheetContext).pop(options[i]),
+            title: '${choices[i].code} · ${choices[i].name}',
+            leading: ZlFlag.currency(choices[i], size: ZlSize.flagRow),
+            isSelected: choices[i] == selected,
+            showsDivider: i < choices.length - 1,
+            onTap: () => Navigator.of(sheetContext).pop(choices[i]),
           ),
       ],
     ),

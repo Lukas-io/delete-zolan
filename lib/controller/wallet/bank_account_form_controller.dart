@@ -2,37 +2,40 @@ import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
-import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
-import 'package:zolan/core/validation/zl_nuban.dart';
+import 'package:zolan/core/services/zl_account_name_lookup.dart';
+import 'package:zolan/core/validation/zl_input_rule.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
+import 'package:zolan/model/wallet/bank_directory.dart';
 
 class BankAccountFormController extends GetxController with ZlNotices, ZlLoads {
   BankAccountFormController(this._repository, this._session);
 
   final BankAccountRepository _repository;
   final SessionController _session;
-  final ZlStaleGuard _lookups = ZlStaleGuard();
-
-  static const Duration _typingPause = Duration(milliseconds: 350);
+  final ZlAccountNameLookup _lookup = ZlAccountNameLookup();
 
   final Rx<LoadState> banksState = LoadState.idle.obs;
   final RxList<String> banks = <String>[].obs;
   final RxnString bank = RxnString();
   final RxString accountNumber = ''.obs;
   final RxString accountName = ''.obs;
-  final RxBool isResolvingName = false.obs;
-  final RxnString lookupError = RxnString();
+  final Rxn<ZlInputRule> accountRule = Rxn<ZlInputRule>();
   final RxBool isSaving = false.obs;
+
+  RxBool get isResolvingName => _lookup.isResolving;
+
+  RxnString get lookupError => _lookup.error;
+
+  bool get isAccountNumberValid => accountRule.value?.validate(accountNumber.value.trim()).isValid ?? false;
 
   String get fullName => _session.user.value?.fullName ?? '';
 
   bool get canSave =>
-      ZlNuban.validate(accountNumber.value.trim()).isValid &&
+      isAccountNumberValid &&
       bank.value != null &&
       accountName.value.trim().isNotEmpty &&
       !isResolvingName.value &&
@@ -45,7 +48,12 @@ class BankAccountFormController extends GetxController with ZlNotices, ZlLoads {
   }
 
   Future<void> loadBanks() {
-    return trackLoad(banksState, _repository.banks, apply: banks.assignAll, keepsStateOnFailure: banks.isNotEmpty);
+    return trackLoad(banksState, _repository.directory, apply: _applyDirectory, keepsStateOnFailure: banks.isNotEmpty);
+  }
+
+  void _applyDirectory(BankDirectory directory) {
+    banks.assignAll(directory.banks);
+    accountRule.value = directory.accountNumberRule;
   }
 
   void chooseBank(String value) {
@@ -59,33 +67,17 @@ class BankAccountFormController extends GetxController with ZlNotices, ZlLoads {
   }
 
   void _scheduleLookup() {
-    _lookups.cancel();
     accountName.value = '';
-    lookupError.value = null;
-    final isReady = bank.value != null && ZlNuban.validate(accountNumber.value.trim()).isValid;
-    isResolvingName.value = isReady;
-    if (isReady) _lookups.debounce(_typingPause, _lookupName);
-  }
-
-  Future<void> _lookupName() async {
-    final ticket = _lookups.begin();
-    try {
-      final name = await _repository.resolveName(accountNumber: accountNumber.value.trim(), bankName: bank.value!);
-      if (_lookups.isStale(ticket)) return;
-      accountName.value = name;
-    } on ZlApiException catch (error) {
-      if (_lookups.isStale(ticket)) return;
-      lookupError.value = error.message;
-    } on Object {
-      if (_lookups.isStale(ticket)) return;
-      lookupError.value = Copy.somethingWentWrong;
-    }
-    isResolvingName.value = false;
+    _lookup.schedule(
+      isReady: bank.value != null && isAccountNumberValid,
+      resolve: () => _repository.resolveName(accountNumber: accountNumber.value.trim(), bankName: bank.value!),
+      onResolved: (name) => accountName.value = name,
+    );
   }
 
   @override
   void onClose() {
-    _lookups.cancel();
+    _lookup.dispose();
     super.onClose();
   }
 

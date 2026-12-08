@@ -58,6 +58,7 @@ abstract final class PaymentCopy {
   static const String uploadQr = 'Upload QR Code';
   static const String uploadQrHint = 'PDF, JPEG, or PNG less than 5MB';
   static const String saveBeneficiary = 'Save beneficiary';
+  static const String recipientNotSaved = 'Your payment went through, but we could not save this recipient';
 
   static const String amountTitle = 'Amount to Send';
   static const String todaysRate = "Today's rate";
@@ -157,12 +158,21 @@ abstract final class PaymentCopy {
     return "Your funds are on their way to the recipient's ${reviewMethod(channel)} account.";
   }
 
+  static String channelLabel(PaymentChannel channel) {
+    return switch (channel) {
+      PaymentChannel.bank => 'Bank transfer',
+      PaymentChannel.alipay => 'Alipay',
+      PaymentChannel.wechat => 'WeChat Pay',
+      PaymentChannel.crypto => 'Crypto wallet',
+    };
+  }
+
   static String channelTitle(PaymentChannel channel) {
     return switch (channel) {
       PaymentChannel.bank => bankTitle,
       PaymentChannel.alipay => alipayTitle,
       PaymentChannel.wechat => wechatTitle,
-      PaymentChannel.crypto => PaymentChannel.crypto.label,
+      PaymentChannel.crypto => channelLabel(PaymentChannel.crypto),
     };
   }
 
@@ -183,5 +193,5 @@ abstract final class PaymentCopy {
 
   static String reviewIdLabel(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat ID' : 'Alipay ID';
 
-  static String reviewMethod(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat' : channel.label;
+  static String reviewMethod(PaymentChannel channel) => channel == PaymentChannel.wechat ? 'WeChat' : channelLabel(channel);
 }

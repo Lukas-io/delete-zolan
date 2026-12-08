@@ -10,7 +10,8 @@ import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/account_field.dart';
-import 'package:zolan/view/wallet/widgets/account_details_body.dart';
+import 'package:zolan/core/services/zl_share.dart';
+import 'package:zolan/view/wallet/widgets/bank_details_body.dart';
 
 class AccountDetailsScreen extends StatefulWidget {
   const AccountDetailsScreen({super.key, required this.currency});
@@ -50,7 +51,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
     return BankDetailsBody(
       fields: fields,
       actionLabel: WalletCopy.shareDetails,
-      onAction: (origin) => shareText(shareTextOf(wallet, fields), origin: origin),
+      onAction: (origin) => ZlShare.text(shareTextOf(wallet, fields), origin: origin),
     );
   }
 }

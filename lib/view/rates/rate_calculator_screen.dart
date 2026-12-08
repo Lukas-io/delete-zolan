@@ -74,7 +74,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
     final receive = _rates.receive.value;
     final payout = _rates.payout.value;
     if (receive == null || payout == null) return;
-    ZlMoneyNav.startSendTo(context, channel: payout.channel, payout: receive.payout);
+    ZlMoneyNav.startSendTo(context, channel: payout.channel, payoutCode: receive.code);
   }
 
   @override
@@ -198,7 +198,9 @@ class _SummaryRow extends StatelessWidget {
             child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
           ),
           const SizedBox(width: ZlSpace.s3),
-          Flexible(child: ZlRoll(text: value, style: context.type.bodyMedium)),
+          Flexible(
+            child: ZlRoll(text: value, style: context.type.bodyMedium),
+          ),
         ],
       ),
     );

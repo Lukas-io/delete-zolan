@@ -4,10 +4,12 @@ import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/controller/payment/payment_recipients_controller.dart';
 import 'package:zolan/controller/payment/recipient_form_controller.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
+import 'package:zolan/core/copy/payment_copy.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/payment/payment_preview_check.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
+import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -29,7 +31,7 @@ class PaymentController extends GetxController with ZlNotices {
   final WalletController _wallets;
   final ZlStaleGuard _previews = ZlStaleGuard();
 
-  final Rx<Currency> sendCurrency = Currency.ngn.obs;
+  final Rx<Currency> sendCurrency = CurrencyDirectory.primary!.obs;
   final RxString amountText = ''.obs;
   final RxDouble fee = 0.0.obs;
   final RxBool isEstimating = false.obs;
@@ -65,11 +67,7 @@ class PaymentController extends GetxController with ZlNotices {
 
   double get receiveAmount => preview.value?.receive ?? 0;
 
-  bool get isInsufficient {
-    final send = sendMoney;
-    if (!send.isPositive) return false;
-    return send + Money(fee.value, send.currency) > balance;
-  }
+  bool get isInsufficient => preview.value?.isSufficient == false;
 
   bool get canContinueAmount => amount > 0 && !isInsufficient && !isEstimating.value && preview.value != null;
 
@@ -127,6 +125,7 @@ class PaymentController extends GetxController with ZlNotices {
     record.value = result.record;
     isProcessing.value = result.isPending;
     failure.value = result.failure == null ? null : result;
+    if (result.isApproved && !result.isRecipientSaved) ZlToast.error(PaymentCopy.recipientNotSaved);
     return result;
   }
 

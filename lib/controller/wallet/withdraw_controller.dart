@@ -4,11 +4,13 @@ import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
-import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/controller/common/zl_stale_guard.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
+import 'package:zolan/core/services/zl_money_settlement.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/model/common/money_flow_outcome.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -16,8 +18,6 @@ import 'package:zolan/model/wallet/bank_account.dart';
 import 'package:zolan/model/wallet/withdraw_terms.dart';
 
 enum WithdrawStep { methods, accounts }
-
-enum WithdrawOutcome { done, processing, wrongPin, needsStepUp, failed }
 
 class WithdrawController extends GetxController with ZlNotices, ZlLoads {
   WithdrawController(this._accounts, this._repository, this._wallets, this._intent, this.currency, {String? accountId})
@@ -35,6 +35,9 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
   final RxList<BankAccount> accounts = <BankAccount>[].obs;
   final Rxn<BankAccount> selected = Rxn<BankAccount>();
   final Rxn<WithdrawTerms> terms = Rxn<WithdrawTerms>();
+  final ZlStaleGuard _checks = ZlStaleGuard();
+
+  static const Duration _checkDelay = Duration(milliseconds: 300);
   final RxString amountText = ''.obs;
   final RxBool isWithdrawing = false.obs;
   final RxBool isProcessing = false.obs;
@@ -44,7 +47,7 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
 
   Money get balance => _wallets.walletOf(currency).balance;
 
-  bool get isInsufficient => money > balance;
+  bool get isInsufficient => terms.value?.isSufficient == false;
 
   bool get canWithdraw => money.isPositive && !isInsufficient && selected.value != null && !isWithdrawing.value;
 
@@ -70,11 +73,13 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
     );
   }
 
-  Future<void> _loadTerms() async {
+  Future<void> _loadTerms({Money? amount}) async {
+    final ticket = _checks.begin();
     try {
-      terms.value = await _repository.getWithdrawTerms(currency);
+      final fetched = await _repository.getWithdrawTerms(currency, amount: amount);
+      if (!_checks.isStale(ticket)) terms.value = fetched;
     } on Object {
-      terms.value = null;
+      if (!_checks.isStale(ticket) && amount == null) terms.value = null;
     }
   }
 
@@ -84,11 +89,20 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
 
   void select(BankAccount account) => selected.value = account;
 
-  void setAmountText(String value) => amountText.value = value;
+  void setAmountText(String value) {
+    amountText.value = value;
+    _checks.debounce(_checkDelay, () => _loadTerms(amount: money));
+  }
 
-  Future<WithdrawOutcome> withdraw({TransactionAuth? auth}) async {
+  @override
+  void onClose() {
+    _checks.cancel();
+    super.onClose();
+  }
+
+  Future<MoneyFlowOutcome> withdraw({TransactionAuth? auth}) async {
     final account = selected.value;
-    if (!canWithdraw || account == null) return WithdrawOutcome.failed;
+    if (!canWithdraw || account == null) return MoneyFlowOutcome.failed;
     isWithdrawing.value = true;
     try {
       final amount = money;
@@ -103,34 +117,18 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
     }
   }
 
-  Future<WithdrawOutcome> _settle(ZlMoneyOutcome outcome) async {
-    switch (outcome) {
-      case ZlMoneyApproved(:final record):
+  Future<MoneyFlowOutcome> _settle(ZlMoneyOutcome outcome) {
+    return ZlMoneySettlement.settle(
+      outcome,
+      onApproved: (record) async {
         result.value = record;
         await _wallets.load(isQuiet: true);
-        return WithdrawOutcome.done;
-      case ZlMoneyPending():
-        isProcessing.value = true;
-        return WithdrawOutcome.processing;
-      case ZlMoneyRejected(:final error):
-        return _reject(error);
-    }
-  }
-
-  WithdrawOutcome _reject(ZlApiException error) {
-    switch (error.code) {
-      case ZlErrorCode.pinIncorrect:
-        return WithdrawOutcome.wrongPin;
-      case ZlErrorCode.stepUpRequired:
-        final methods = error.details['methods'];
-        if (methods is List && !ZlStepUp.canSatisfy(methods)) {
-          notify(ZlNoticeKind.stepUpMethodUnavailable);
-          return WithdrawOutcome.failed;
-        }
-        return WithdrawOutcome.needsStepUp;
-      default:
+      },
+      onPending: () => isProcessing.value = true,
+      onStepUpUnavailable: () => notify(ZlNoticeKind.stepUpMethodUnavailable),
+      onFailure: (error) {
         if (!error.code.endsSession) notifyFailure(error);
-        return WithdrawOutcome.failed;
-    }
+      },
+    );
   }
 }

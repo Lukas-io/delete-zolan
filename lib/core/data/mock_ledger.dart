@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:zolan/core/copy/transactions_copy.dart';
+import 'package:zolan/core/data/mock_currencies.dart';
+import 'package:zolan/core/data/mock_crypto_networks.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/data/zl_wire.dart';
-import 'package:zolan/model/common/crypto_network.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -120,7 +122,7 @@ class MockLedger {
 
   void provisionNgnAccount({required String holder, required String reference}) {
     putWallet(
-      wallet(Currency.ngn).copyWith(
+      wallet(MockCurrencies.ngn).copyWith(
         accountDetails: AccountDetails(
           accountName: 'Zolan / $holder',
           bankName: 'Wema Bank',
@@ -136,8 +138,8 @@ class MockLedger {
   void _seedWallets() {
     putWallet(
       Wallet(
-        currency: Currency.ngn,
-        balance: ZlWire.money('1250000.00000000', Currency.ngn),
+        currency: MockCurrencies.ngn,
+        balance: ZlWire.money('1250000.00000000', MockCurrencies.ngn),
         accountDetails: const AccountDetails(
           accountName: 'Zolan / Adaeze Okafor',
           bankName: 'Wema Bank',
@@ -148,8 +150,8 @@ class MockLedger {
     );
     putWallet(
       Wallet(
-        currency: Currency.usd,
-        balance: ZlWire.money('2340.50000000', Currency.usd),
+        currency: MockCurrencies.usd,
+        balance: ZlWire.money('2340.50000000', MockCurrencies.usd),
         accountDetails: const AccountDetails(
           accountName: 'Adaeze Okafor',
           bankName: 'Lead Bank',
@@ -160,27 +162,27 @@ class MockLedger {
         ),
       ),
     );
-    putWallet(const Wallet(currency: Currency.gbp, balance: Money.zero(Currency.gbp)));
-    putWallet(const Wallet(currency: Currency.eur, balance: Money.zero(Currency.eur)));
+    putWallet(const Wallet(currency: MockCurrencies.gbp, balance: Money.zero(MockCurrencies.gbp)));
+    putWallet(const Wallet(currency: MockCurrencies.eur, balance: Money.zero(MockCurrencies.eur)));
     putWallet(
       Wallet(
-        currency: Currency.usdt,
-        balance: ZlWire.money('500.00000000', Currency.usdt),
+        currency: MockCurrencies.usdt,
+        balance: ZlWire.money('500.00000000', MockCurrencies.usdt),
         accountDetails: const AccountDetails(
           accountName: 'Zolan USDT Wallet',
           walletAddress: '7QiZKBMTixnrtgdup6xEz621dWYa9vNzaJ1tT13sDfRw',
-          network: CryptoNetwork.solana,
+          network: MockCryptoNetworks.solana,
         ),
       ),
     );
     putWallet(
       Wallet(
-        currency: Currency.usdc,
-        balance: Money.zero(Currency.usdc),
+        currency: MockCurrencies.usdc,
+        balance: Money.zero(MockCurrencies.usdc),
         accountDetails: const AccountDetails(
           accountName: 'Zolan USDC Wallet',
           walletAddress: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
-          network: CryptoNetwork.ethereum,
+          network: MockCryptoNetworks.ethereum,
         ),
       ),
     );
@@ -205,7 +207,7 @@ class MockLedger {
     }) {
       counter++;
       final at = DateTime(now.year, now.month, now.day, hour, minute).subtract(Duration(days: daysAgo));
-      return TransactionRecord(
+      return record(
         id: 'txn_${1000 + counter}',
         type: type,
         status: status,
@@ -220,9 +222,9 @@ class MockLedger {
       );
     }
 
-    Money ngn(double value) => Money(value, Currency.ngn);
-    Money usd(double value) => Money(value, Currency.usd);
-    Money usdt(double value) => Money(value, Currency.usdt);
+    Money ngn(double value) => Money(value, MockCurrencies.ngn);
+    Money usd(double value) => Money(value, MockCurrencies.usd);
+    Money usdt(double value) => Money(value, MockCurrencies.usdt);
 
     const success = TransactionStatus.success;
     const pending = TransactionStatus.pending;
@@ -545,7 +547,7 @@ class MockLedger {
       final record = transactions.firstWhere((item) => item.type == type);
       return AppNotification(
         id: 'ntf_$id',
-        title: record.title,
+        title: TransactionsCopy.titleOf(record),
         createdAt: record.createdAt,
         kind: NotificationKind.transaction,
         transactionId: record.id,
@@ -566,6 +568,37 @@ class MockLedger {
         event(5, const Duration(days: 2), NotificationKind.signIn, 'New sign-in'),
         event(6, const Duration(days: 9), NotificationKind.verified, 'Identity verified'),
       ]);
+  }
+
+  static TransactionRecord record({
+    required String id,
+    required TransactionType type,
+    required TransactionStatus status,
+    required Money amount,
+    required String counterparty,
+    required String reference,
+    required Money fees,
+    required DateTime createdAt,
+    required PaymentChannel channel,
+    Money? counterAmount,
+    String? note,
+  }) {
+    final isCredit = type == TransactionType.deposit;
+    return TransactionRecord(
+      id: id,
+      type: type,
+      status: status,
+      amount: amount,
+      direction: isCredit ? TransactionDirection.credit : TransactionDirection.debit,
+      total: isCredit ? amount : amount + fees,
+      counterparty: counterparty,
+      reference: reference,
+      fees: fees,
+      createdAt: createdAt,
+      channel: channel,
+      counterAmount: counterAmount,
+      note: note,
+    );
   }
 
   static String _two(int value) => value.toString().padLeft(2, '0');

@@ -15,22 +15,11 @@ abstract final class WalletCopy {
 
   static String balanceOf(Currency currency) => '${currency.code} Balance';
 
-  static String walletName(Currency currency) => switch (currency) {
-    Currency.ngn => 'Nigeria Naira',
-    Currency.usd => 'United States Dollar',
-    Currency.eur => 'Euro',
-    Currency.gbp => 'British Pound',
-    Currency.usdt => 'USDT',
-    Currency.usdc => 'USDC',
-  };
+  static String walletName(Currency currency) => currency.walletName;
 
   static const String selectType = 'Select Type';
 
-  static String walletTitle(Currency currency) => switch (currency) {
-    Currency.ngn => 'Naira account',
-    Currency.usdt || Currency.usdc => currency.code,
-    _ => '${currency.code} account',
-  };
+  static String walletTitle(Currency currency) => currency.accountTitle;
 
   static const String maintenanceFee = 'Maintenance Fee';
   static const String comingSoon = 'Coming soon';
@@ -41,7 +30,8 @@ abstract final class WalletCopy {
 
   static String maintenanceFeeValue(Money fee) => '${ZlFormat.symbolAmount(fee)} monthly';
 
-  static String feeRangeValue(double min, double max) => '${ZlFormat.wholeOrFraction(min)}%-${ZlFormat.wholeOrFraction(max)}%';
+  static String feeRangeValue(double min, double max) =>
+      '${ZlFormat.wholeOrFraction(min)}%-${ZlFormat.wholeOrFraction(max)}%';
   static const String accountCreatedTitle = 'Success';
   static const String verify = 'Verify';
 
@@ -50,7 +40,8 @@ abstract final class WalletCopy {
   static String requestAccountBody(Currency currency) =>
       'Get paid in ${currency.code} directly to a dedicated ${currency.code} bank account.';
 
-  static String requestWalletBody(Currency currency) => 'Open a ${currency.code} wallet to start receiving ${currency.code}';
+  static String requestWalletBody(Currency currency) =>
+      'Open a ${currency.code} wallet to start receiving ${currency.code}';
 
   static String accountCreatedBody(Currency currency) =>
       'Your ${currency.code} bank account has been created. You can now view your account details to receive money';

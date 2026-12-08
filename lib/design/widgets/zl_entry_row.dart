@@ -3,8 +3,8 @@ import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 
-class HomeEntryRow extends StatelessWidget {
-  const HomeEntryRow({
+class ZlEntryRow extends StatelessWidget {
+  const ZlEntryRow({
     super.key,
     required this.avatar,
     required this.title,

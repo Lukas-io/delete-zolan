@@ -1,8 +1,9 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
-import 'package:zolan/controller/common/zl_stale_guard.dart';
-import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/core/copy/security_copy.dart';
 import 'package:zolan/core/services/payment/payment_service.dart';
+import 'package:zolan/core/services/zl_account_name_lookup.dart';
+import 'package:zolan/core/validation/zl_validation.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/corridor.dart';
 import 'package:zolan/model/common/load_state.dart';
@@ -11,20 +12,17 @@ import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
 class RecipientFormController extends GetxController with ZlLoads {
-  RecipientFormController(this._service, this.channel, {PayoutCurrency? payout})
-    : payout = (payout ?? (channel == PaymentChannel.bank ? PayoutCurrency.ngn : PayoutCurrency.cny)).obs;
-
-  static const Duration _typingPause = Duration(milliseconds: 350);
-  static const int lookupDigits = 10;
+  RecipientFormController(this._service, this.channel, {String? payoutCode}) : _requestedPayoutCode = payoutCode;
 
   final PaymentService _service;
   final PaymentChannel channel;
-  final ZlStaleGuard _lookups = ZlStaleGuard();
+  final String? _requestedPayoutCode;
+  final ZlAccountNameLookup _lookup = ZlAccountNameLookup();
   final Map<RecipientField, RxString> _texts = {};
 
   final Rx<LoadState> catalogState = LoadState.idle.obs;
   final Rxn<PaymentCatalog> catalog = Rxn<PaymentCatalog>();
-  final Rx<PayoutCurrency> payout;
+  final Rxn<PayoutCurrency> payout = Rxn<PayoutCurrency>();
   final Rxn<String> bank = Rxn<String>();
   final Rxn<String> accountType = Rxn<String>();
   // TODO(api): every recipient field beyond China (bank name, account type, routing, IBAN, IFSC, bank code, network, address) has no known server field (M3, draft 12)
@@ -33,18 +31,22 @@ class RecipientFormController extends GetxController with ZlLoads {
   final RxString accountName = ''.obs;
   final RxString accountId = ''.obs;
   final RxBool savesRecipient = true.obs;
-  final RxBool isResolvingName = false.obs;
-  final RxnString lookupError = RxnString();
   final RxBool isReadingQr = false.obs;
 
   bool get isBank => channel == PaymentChannel.bank;
+
+  PayoutCurrency get selectedPayout => payout.value!;
+
+  RxBool get isResolvingName => _lookup.isResolving;
+
+  RxnString get lookupError => _lookup.error;
 
   Corridor get corridor {
     final loaded = catalog.value;
     if (loaded == null) {
       return Corridor(kind: CorridorKind.bank, channel: channel, currency: payout.value, fields: const []);
     }
-    return loaded.corridorOf(channel, payout.value, recipientType: extras[RecipientField.recipientType]);
+    return loaded.corridorOf(channel, selectedPayout, recipientType: extras[RecipientField.recipientType]);
   }
 
   List<String> optionsOf(RecipientField field) => catalog.value?.optionsOf(field, corridor) ?? const [];
@@ -55,7 +57,12 @@ class RecipientFormController extends GetxController with ZlLoads {
     loadCatalog();
   }
 
-  Future<void> loadCatalog() => trackLoad(catalogState, _service.catalog, apply: (value) => catalog.value = value);
+  Future<void> loadCatalog() => trackLoad(catalogState, _service.catalog, apply: _applyCatalog);
+
+  void _applyCatalog(PaymentCatalog value) {
+    catalog.value = value;
+    payout.value ??= value.payoutOfCode(_requestedPayoutCode) ?? value.defaultPayoutOf(channel);
+  }
 
   String? valueOf(RecipientField field) {
     return switch (field) {
@@ -64,8 +71,8 @@ class RecipientFormController extends GetxController with ZlLoads {
       RecipientField.accountNumber => accountNumber.value,
       RecipientField.accountName => accountName.value,
       RecipientField.walletId => accountId.value,
-      RecipientField.currency => payout.value.code,
-      RecipientField.country => corridor.kind == CorridorKind.euro ? extras[field] : payout.value.country,
+      RecipientField.currency => selectedPayout.code,
+      RecipientField.country => corridor.kind == CorridorKind.euro ? extras[field] : selectedPayout.country,
       _ => extras[field],
     };
   }
@@ -83,7 +90,8 @@ class RecipientFormController extends GetxController with ZlLoads {
       case RecipientField.walletId:
         setAccountId(value);
       case RecipientField.currency:
-        choosePayout(PayoutCurrency.fromCode(value));
+        final next = catalog.value?.payoutOfCode(value);
+        if (next != null) choosePayout(next);
       default:
         extras[field] = value;
         _texts[field]?.value = value;
@@ -104,10 +112,16 @@ class RecipientFormController extends GetxController with ZlLoads {
       channel: channel,
       name: _fullName,
       identifier: _identifier,
-      payout: payout.value,
+      payout: selectedPayout,
       bankName: bank.value ?? extras[RecipientField.network],
       accountType: accountType.value,
     );
+  }
+
+  ZlValidation validateAddress(String value) {
+    final network = catalog.value?.cryptoNetworkOfLabel(valueOf(RecipientField.network));
+    if (network == null) return const ZlValidation.invalid(SecurityCopy.addressNetworkUnknown);
+    return network.addressRule.validate(value);
   }
 
   String _filled(RecipientField field) => (valueOf(field) ?? '').trim();
@@ -134,11 +148,13 @@ class RecipientFormController extends GetxController with ZlLoads {
   bool get canContinueDetails {
     final fields = corridor.fields;
     if (fields.any((field) => _filled(field).isEmpty)) return false;
-    return !corridor.looksUpName || accountNumber.value.trim().length >= lookupDigits;
+    return !corridor.looksUpName || _hasLookupDigits;
   }
 
+  bool get _hasLookupDigits => corridor.accountNumberRule?.hasMinimum(accountNumber.value.trim()) ?? true;
+
   void clear() {
-    _cancelLookup();
+    _lookup.cancel();
     bank.value = null;
     accountType.value = null;
     accountNumber.value = '';
@@ -161,7 +177,7 @@ class RecipientFormController extends GetxController with ZlLoads {
     for (final text in _texts.values) {
       text.value = '';
     }
-    _cancelLookup();
+    _lookup.cancel();
   }
 
   void chooseBank(String name) {
@@ -195,38 +211,22 @@ class RecipientFormController extends GetxController with ZlLoads {
   }
 
   void _scheduleLookup() {
-    _lookups.cancel();
-    final isReady = corridor.looksUpName && bank.value != null && accountNumber.value.trim().length >= lookupDigits;
-    isResolvingName.value = isReady;
-    if (isReady) _lookups.debounce(_typingPause, _lookupName);
-  }
-
-  Future<void> _lookupName() async {
-    final ticket = _lookups.begin();
-    try {
-      final name = await _service.lookupAccountName(
-        payout: payout.value,
+    final isReady =
+        corridor.looksUpName && bank.value != null && _hasLookupDigits && accountNumber.value.trim().isNotEmpty;
+    _lookup.schedule(
+      isReady: isReady,
+      resolve: () => _service.lookupAccountName(
+        payout: selectedPayout,
         accountNumber: accountNumber.value.trim(),
         bankName: bank.value,
-      );
-      if (_lookups.isStale(ticket)) return;
-      accountName.value = name;
-      lookupError.value = null;
-    } on Object catch (error) {
-      if (_lookups.isStale(ticket)) return;
-      lookupError.value = error is ZlApiException ? error.message : error.toString();
-    }
-    isResolvingName.value = false;
-  }
-
-  void _cancelLookup() {
-    _lookups.cancel();
-    isResolvingName.value = false;
+      ),
+      onResolved: (name) => accountName.value = name,
+    );
   }
 
   @override
   void onClose() {
-    _lookups.cancel();
+    _lookup.dispose();
     super.onClose();
   }
 }

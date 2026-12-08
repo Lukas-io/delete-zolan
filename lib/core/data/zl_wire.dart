@@ -62,6 +62,7 @@ abstract final class ZlWire {
       toAmount: money(json['toAmount'] as String, to),
       rate: double.parse(json['rate'].toString()),
       expiresAt: DateTime.parse(json['expiresAt'] as String),
+      isSufficient: json['isSufficient'] as bool,
     );
   }
 }

@@ -19,9 +19,9 @@ import 'package:zolan/design/widgets/zl_share_origin.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/referral/referral.dart';
-import 'package:zolan/view/wallet/widgets/account_details_body.dart';
+import 'package:zolan/core/security/zl_clipboard.dart';
+import 'package:zolan/core/services/zl_share.dart';
 
-// TODO(suggest): shareText and copyToClipboard live in the wallet widgets, move them to core
 class ReferralScreen extends StatelessWidget {
   const ReferralScreen({super.key});
 
@@ -48,7 +48,7 @@ class ReferralScreen extends StatelessWidget {
         return Builder(
           builder: (buttonContext) => ZlButton(
             label: ReferralCopy.shareLink,
-            onPressed: () => shareText(
+            onPressed: () => ZlShare.text(
               ReferralCopy.shareMessage(summary.code, summary.link),
               origin: zlShareOriginOf(buttonContext),
             ),
@@ -130,7 +130,11 @@ class _Hero extends StatelessWidget {
                   child: Text(summary.code, style: context.type.bodyBold.copyWith(color: c.onBrand)),
                 ),
                 _CopyPill(
-                  onTap: () => copyToClipboard(ReferralCopy.codeLabel, summary.code, toast: ReferralCopy.codeCopied),
+                  onTap: () => ZlClipboard.copyWithFeedback(
+                    ReferralCopy.codeLabel,
+                    summary.code,
+                    toast: ReferralCopy.codeCopied,
+                  ),
                 ),
               ],
             ),

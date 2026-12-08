@@ -1,46 +1,51 @@
-import 'package:zolan/model/common/currency.dart';
+class PayoutCurrency {
+  const PayoutCurrency({
+    required this.code,
+    required this.name,
+    required this.symbol,
+    required this.country,
+    required this.flagAsset,
+    required this.settlementCode,
+    required this.decimals,
+    this.isStablecoin = false,
+  });
 
-enum PayoutCurrency {
-  ngn('NGN', 'Nigerian Naira', '₦', 'Nigeria'),
-  usd('USD', 'United States Dollar', r'$', 'United States of America'),
-  eur('EUR', 'Euro', '€', 'Europe'),
-  gbp('GBP', 'British Pound', '£', 'United Kingdom'),
-  cny('CNY', 'Chinese Yuan', '¥', 'China'),
-  inr('INR', 'Indian Rupee', '₹', 'India'),
-  hkd('HKD', 'Hong Kong Dollar', r'HK$', 'Hong Kong'),
-  ghs('GHS', 'Ghanaian Cedis', 'GH₵', 'Ghana'),
-  kes('KES', 'Kenyan Shilling', 'KSh', 'Kenya'),
-  zar('ZAR', 'South African Rand', 'R', 'South Africa'),
-  usdc('USDC', 'USDC', r'$', 'Stablecoin'),
-  usdt('USDT', 'Tether', r'$', 'Stablecoin');
-
-  const PayoutCurrency(this.code, this.name, this.symbol, this.country);
+  factory PayoutCurrency.fromJson(Map<String, dynamic> json) {
+    return PayoutCurrency(
+      code: json['code'] as String,
+      name: json['name'] as String,
+      symbol: json['symbol'] as String,
+      country: json['country'] as String,
+      flagAsset: json['flagAsset'] as String,
+      settlementCode: json['settlementCode'] as String,
+      decimals: json['decimals'] as int,
+      isStablecoin: json['isStablecoin'] as bool? ?? false,
+    );
+  }
 
   final String code;
   final String name;
   final String symbol;
   final String country;
+  final String flagAsset;
+  final String settlementCode;
+  final int decimals;
+  final bool isStablecoin;
 
-  // TODO(design) N35: no flag drawn for India and Hong Kong, the globe stands in
-  String get flagAsset {
-    return switch (this) {
-      PayoutCurrency.inr || PayoutCurrency.hkd => 'assets/flags/globe.svg',
-      _ => 'assets/flags/${code.toLowerCase()}.svg',
-    };
-  }
+  Map<String, dynamic> toJson() => {
+    'code': code,
+    'name': name,
+    'symbol': symbol,
+    'country': country,
+    'flagAsset': flagAsset,
+    'settlementCode': settlementCode,
+    'decimals': decimals,
+    'isStablecoin': isStablecoin,
+  };
 
-  bool get isStablecoin => this == PayoutCurrency.usdc || this == PayoutCurrency.usdt;
+  @override
+  bool operator ==(Object other) => other is PayoutCurrency && other.code == code;
 
-  Currency get walletEquivalent => Currency.fromCode(code);
-
-  static PayoutCurrency fromCode(String? code) {
-    return PayoutCurrency.values.firstWhere((currency) => currency.code == code, orElse: () => PayoutCurrency.cny);
-  }
-
-  static PayoutCurrency fromCountry(String? country) {
-    return PayoutCurrency.values.firstWhere(
-      (currency) => currency.country == country,
-      orElse: () => PayoutCurrency.cny,
-    );
-  }
+  @override
+  int get hashCode => code.hashCode;
 }

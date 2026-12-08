@@ -21,7 +21,6 @@ import 'package:zolan/core/services/payment/payment_service.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/view/payment/payment_amount_screen.dart';
 import 'package:zolan/view/payment/payment_currency_screen.dart';
 import 'package:zolan/view/payment/payment_failed_screen.dart';
@@ -46,16 +45,13 @@ class PaymentModule implements ZolanModule {
 
   static PaymentChannel _channelOf(GoRouterState state) => PaymentChannel.fromCode(state.pathParameters['channel']);
 
-  static PayoutCurrency? _payoutOf(GoRouterState state) {
-    final code = state.uri.queryParameters[PaymentRoutes.payoutParam];
-    return code == null ? null : PayoutCurrency.fromCode(code);
-  }
+  static String? _payoutCodeOf(GoRouterState state) => state.uri.queryParameters[PaymentRoutes.payoutParam];
 
   static ZlRoute _flowRoute(String path, Widget screen) {
     return ZlRoute(
       path: path,
       builder: (context, state) =>
-          _PaymentFlowScope(channel: _channelOf(state), payout: _payoutOf(state), child: screen),
+          _PaymentFlowScope(channel: _channelOf(state), payoutCode: _payoutCodeOf(state), child: screen),
     );
   }
 
@@ -97,10 +93,10 @@ class PaymentModule implements ZolanModule {
 }
 
 class _PaymentFlowScope extends StatelessWidget {
-  const _PaymentFlowScope({required this.channel, required this.payout, required this.child});
+  const _PaymentFlowScope({required this.channel, required this.payoutCode, required this.child});
 
   final PaymentChannel channel;
-  final PayoutCurrency? payout;
+  final String? payoutCode;
   final Widget child;
 
   @override
@@ -108,7 +104,7 @@ class _PaymentFlowScope extends StatelessWidget {
     return ZlFlowScope<PaymentRecipientsController>(
       create: () => PaymentRecipientsController(Get.find<PaymentService>()),
       child: ZlFlowScope<RecipientFormController>(
-        create: () => RecipientFormController(Get.find<PaymentService>(), channel, payout: payout),
+        create: () => RecipientFormController(Get.find<PaymentService>(), channel, payoutCode: payoutCode),
         child: ZlFlowScope<PaymentController>(
           create: () => PaymentController(
             Get.find<PaymentService>(),

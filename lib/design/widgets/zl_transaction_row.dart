@@ -1,20 +1,79 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_avatar.dart';
 import 'package:zolan/design/widgets/zl_badge.dart';
-import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_entry_row.dart';
+import 'package:zolan/model/common/currency.dart';
+import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 
 class ZlTransactionRow extends StatelessWidget {
-  const ZlTransactionRow({super.key, required this.transaction, this.onTap, this.showsDivider = true});
+  const ZlTransactionRow.feed({super.key, required this.transaction, this.onTap, this.showsDivider = true})
+    : perspective = null;
+
+  const ZlTransactionRow.wallet({
+    super.key,
+    required this.transaction,
+    required Currency this.perspective,
+    this.onTap,
+    this.showsDivider = true,
+  });
 
   final TransactionRecord transaction;
+  final Currency? perspective;
   final VoidCallback? onTap;
   final bool showsDivider;
 
-  static ZlIcons iconOf(TransactionType type) => switch (type) {
+  bool get _isWallet => perspective != null;
+
+  bool get _isConversion => transaction.type == TransactionType.conversion;
+
+  bool get _usesInitials {
+    if (_isWallet) return !_isConversion && transaction.isCredit;
+    return transaction.type == TransactionType.transfer || transaction.type == TransactionType.payment;
+  }
+
+  bool get _isCredit {
+    if (_isWallet && _isConversion) return transaction.counterAmount?.currency == perspective;
+    return transaction.isCredit;
+  }
+
+  Money get _main {
+    if (_isWallet && _isConversion && _isCredit) return transaction.counterAmount!;
+    return transaction.amount;
+  }
+
+  Money? get _walletSub {
+    if (!_isWallet || !_isConversion) return null;
+    return _isCredit ? transaction.amount : transaction.counterAmount;
+  }
+
+  String get _title {
+    final t = transaction;
+    if (!_isWallet) return _usesInitials ? t.counterparty : TransactionsCopy.titleOf(t);
+    return switch (t.type) {
+      TransactionType.deposit => t.counterparty,
+      TransactionType.conversion => TransactionsCopy.titleOf(t),
+      _ => TransactionsCopy.toRecipient(t.counterparty),
+    };
+  }
+
+  Widget get _avatar {
+    final t = transaction;
+    if (_isWallet && _isConversion) {
+      final other = _isCredit ? t.amount.currency : t.counterAmount?.currency;
+      return ZlAvatar(icon: ZlIcons.payment, badgeAsset: other?.flagAsset);
+    }
+    if (_usesInitials) return ZlAvatar(initials: ZlFormat.initials(t.counterparty));
+    if (_isWallet) return const ZlAvatar(icon: ZlIcons.arrowUp);
+    return ZlAvatar(icon: _iconOf(t.type));
+  }
+
+  static ZlIcons _iconOf(TransactionType type) => switch (type) {
     TransactionType.deposit => ZlIcons.arrowDown,
     TransactionType.withdrawal => ZlIcons.arrowUp,
     TransactionType.transfer => ZlIcons.arrowUpRight,
@@ -26,71 +85,39 @@ class ZlTransactionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = transaction;
-    final amountColor = t.isFailed ? c.inkSubtle : (t.isCredit ? c.success : c.danger);
-    final row = Row(
-      children: [
-        Container(
-          width: ZlSize.leading,
-          height: ZlSize.leading,
-          decoration: BoxDecoration(color: c.fill, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: ZlIcon(iconOf(t.type), size: ZlSize.iconField, color: c.ink),
-        ),
-        const SizedBox(width: ZlSpace.s3),
-        Expanded(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium),
-                        const SizedBox(height: ZlSpace.s1),
-                        Text(ZlFormat.date(t.createdAt), style: context.type.body.copyWith(color: c.inkMuted)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: ZlSpace.s3),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        ZlFormat.signedMoney(t.amount, credit: t.isCredit),
-                        style: context.type.bodyBold.copyWith(color: amountColor),
-                      ),
-                      const SizedBox(height: ZlSpace.s1),
-                      if (t.isPending)
-                        Text(t.status.label, style: context.type.body.copyWith(color: c.warning))
-                      else if (t.isFailed)
-                        const ZlBadge.failed()
-                      else
-                        Text(t.type.label, style: context.type.body.copyWith(color: c.inkMuted)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+    final amountColor = t.isFailed ? c.inkSubtle : (t.isPending ? c.warning : (_isCredit ? c.success : c.danger));
+    final title = _title;
+    final signed = ZlFormat.signedMoney(_main, credit: _isCredit);
+    final date = ZlFormat.ordinalDate(t.createdAt);
+    final sub = _walletSub;
+    return ZlEntryRow(
+      avatar: _avatar,
+      title: title,
+      subtitle: date,
+      semanticsLabel: '$title, $signed, $date',
+      onTap: onTap,
+      showsDivider: showsDivider,
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            signed,
+            textAlign: TextAlign.right,
+            style: context.type.bodyBold.copyWith(color: amountColor),
           ),
-        ),
-      ],
-    );
-    final body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: ZlSize.row),
-      child: row,
-    );
-    return Semantics(
-      button: onTap != null,
-      excludeSemantics: onTap != null,
-      label: '${t.title}, ${ZlFormat.signedMoney(t.amount, credit: t.isCredit)}, ${ZlFormat.date(t.createdAt)}',
-      child: onTap == null ? body : ZlPressable.row(onTap: onTap, child: body),
+          if (t.isPending) ...[
+            const SizedBox(height: ZlSpace.s1),
+            Text(TransactionsCopy.statusLabel(t.status), style: context.type.body.copyWith(color: c.warning)),
+          ] else if (t.isFailed) ...[
+            const SizedBox(height: ZlSpace.s1),
+            const ZlBadge.failed(),
+          ] else if (sub != null) ...[
+            const SizedBox(height: ZlSpace.s1),
+            Text(sub.formatted, style: context.type.body.copyWith(color: c.inkMuted)),
+          ],
+        ],
+      ),
     );
   }
 }

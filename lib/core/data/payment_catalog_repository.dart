@@ -10,6 +10,7 @@ class MockPaymentCatalogRepository implements PaymentCatalogRepository {
   const MockPaymentCatalogRepository();
 
   @override
+  // TODO(api): GAPS S68
   Future<PaymentCatalog> load() async {
     await MockLatency.wait(MockCall.list);
     return MockPaymentCatalog.catalog;

@@ -3,29 +3,33 @@ import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
 enum TransactionType {
-  deposit('Deposit'),
-  withdrawal('Withdrawal'),
-  transfer('Transfer'),
-  conversion('Conversion'),
-  payment('Payment');
-
-  const TransactionType(this.label);
-
-  final String label;
+  deposit,
+  withdrawal,
+  transfer,
+  conversion,
+  payment;
 
   static TransactionType fromCode(String? code) {
     return TransactionType.values.firstWhere((type) => type.name == code, orElse: () => TransactionType.transfer);
   }
 }
 
+enum TransactionDirection {
+  credit,
+  debit;
+
+  static TransactionDirection fromCode(String? code) {
+    return TransactionDirection.values.firstWhere(
+      (direction) => direction.name == code,
+      orElse: () => TransactionDirection.debit,
+    );
+  }
+}
+
 enum TransactionStatus {
-  pending('Pending'),
-  success('Successful'),
-  failed('Failed');
-
-  const TransactionStatus(this.label);
-
-  final String label;
+  pending,
+  success,
+  failed;
 
   static TransactionStatus fromCode(String? code) {
     return TransactionStatus.values.firstWhere(
@@ -41,6 +45,8 @@ class TransactionRecord {
     required this.type,
     required this.status,
     required this.amount,
+    required this.direction,
+    required this.total,
     required this.counterparty,
     required this.reference,
     required this.fees,
@@ -57,6 +63,8 @@ class TransactionRecord {
       type: TransactionType.fromCode(json['type'] as String?),
       status: TransactionStatus.fromCode(json['status'] as String?),
       amount: Money.fromJson(json['amount'] as Map<String, dynamic>),
+      direction: TransactionDirection.fromCode(json['direction'] as String?),
+      total: Money.fromJson(json['total'] as Map<String, dynamic>),
       counterparty: json['counterparty'] as String,
       reference: json['reference'] as String,
       fees: Money.fromJson(json['fees'] as Map<String, dynamic>),
@@ -71,6 +79,8 @@ class TransactionRecord {
   final TransactionType type;
   final TransactionStatus status;
   final Money amount;
+  final TransactionDirection direction;
+  final Money total;
   final String counterparty;
   final String reference;
   final Money fees;
@@ -81,35 +91,19 @@ class TransactionRecord {
 
   Currency get currency => amount.currency;
 
-  bool get isCredit => type == TransactionType.deposit;
+  bool get isCredit => direction == TransactionDirection.credit;
 
   bool get isPending => status == TransactionStatus.pending;
 
   bool get isFailed => status == TransactionStatus.failed;
-
-  Money get total => isCredit ? amount : amount + fees;
-
-  String get title {
-    switch (type) {
-      case TransactionType.deposit:
-        return 'Deposit from $counterparty';
-      case TransactionType.withdrawal:
-        return 'Withdrawal to $counterparty';
-      case TransactionType.transfer:
-        return 'Sent to $counterparty';
-      case TransactionType.conversion:
-        final target = counterAmount?.currency.code;
-        return target == null ? 'Currency conversion' : '${amount.currency.code} to $target';
-      case TransactionType.payment:
-        return 'Payment to $counterparty';
-    }
-  }
 
   TransactionRecord copyWith({
     String? id,
     TransactionType? type,
     TransactionStatus? status,
     Money? amount,
+    TransactionDirection? direction,
+    Money? total,
     String? counterparty,
     String? reference,
     Money? fees,
@@ -123,6 +117,8 @@ class TransactionRecord {
       type: type ?? this.type,
       status: status ?? this.status,
       amount: amount ?? this.amount,
+      direction: direction ?? this.direction,
+      total: total ?? this.total,
       counterparty: counterparty ?? this.counterparty,
       reference: reference ?? this.reference,
       fees: fees ?? this.fees,
@@ -138,6 +134,8 @@ class TransactionRecord {
     'type': type.name,
     'status': status.name,
     'amount': amount.toJson(),
+    'direction': direction.name,
+    'total': total.toJson(),
     'counterparty': counterparty,
     'reference': reference,
     'fees': fees.toJson(),

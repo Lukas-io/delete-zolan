@@ -32,7 +32,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/wallet_group.dart';
 import 'package:zolan/view/wallet/widgets/wallet_request.dart';
-import 'package:zolan/view/wallet/widgets/wallet_transaction_row.dart';
+import 'package:zolan/design/widgets/zl_transaction_row.dart';
 
 class WalletDetailScreen extends StatefulWidget {
   const WalletDetailScreen({super.key});
@@ -169,8 +169,8 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
           )
         else
           for (var i = 0; i < records.length; i++)
-            WalletTransactionRow(
-              record: records[i],
+            ZlTransactionRow.wallet(
+              transaction: records[i],
               perspective: currency,
               showsDivider: i < records.length - 1,
               onTap: () => context.push(HomeRoutes.transactionDetailOf(records[i].id)),

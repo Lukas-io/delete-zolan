@@ -1,3 +1,4 @@
+import 'package:zolan/core/copy/transactions_copy.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/transaction.dart';
@@ -15,7 +16,7 @@ class TransactionFilter {
     return TransactionFilter(
       type: type == null ? null : TransactionType.fromCode(type),
       status: status == null ? null : TransactionStatus.fromCode(status),
-      currency: currency == null ? null : Currency.fromCode(currency),
+      currency: Currency.tryFromCode(currency),
       channel: channel == null ? null : PaymentChannel.fromCode(channel),
       from: from == null ? null : DateTime.parse(from),
       to: to == null ? null : DateTime.parse(to),
@@ -70,7 +71,9 @@ class TransactionFilter {
     }
     final text = query?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
-      final haystack = '${record.counterparty} ${record.reference} ${record.title} ${record.note ?? ''}'.toLowerCase();
+      final haystack =
+          '${record.counterparty} ${record.reference} ${TransactionsCopy.titleOf(record)} ${record.note ?? ''}'
+              .toLowerCase();
       if (!haystack.contains(text)) return false;
     }
     return true;

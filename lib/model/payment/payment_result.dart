@@ -14,9 +14,17 @@ enum PaymentFailure {
 }
 
 class PaymentResult {
-  const PaymentResult._(this.status, this.record, this.failure, this.detail, this.retryAfter);
+  const PaymentResult._(
+    this.status,
+    this.record,
+    this.failure,
+    this.detail,
+    this.retryAfter, {
+    this.isRecipientSaved = true,
+  });
 
-  const PaymentResult.approved(TransactionRecord record) : this._(PaymentStatus.approved, record, null, null, null);
+  const PaymentResult.approved(TransactionRecord record, {bool isRecipientSaved = true})
+    : this._(PaymentStatus.approved, record, null, null, null, isRecipientSaved: isRecipientSaved);
 
   const PaymentResult.pending() : this._(PaymentStatus.pending, null, null, null, null);
 
@@ -38,6 +46,7 @@ class PaymentResult {
   final PaymentFailure? failure;
   final String? detail;
   final Duration? retryAfter;
+  final bool isRecipientSaved;
 
   bool get isApproved => status == PaymentStatus.approved;
 

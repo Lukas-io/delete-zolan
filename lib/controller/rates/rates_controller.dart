@@ -10,14 +10,16 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/rates/exchange_rate.dart';
 import 'package:zolan/model/rates/rate_currency.dart';
+import 'package:zolan/model/rates/rate_defaults.dart';
+import 'package:zolan/model/rates/rate_quote.dart';
 import 'package:zolan/model/rates/rate_payout_option.dart';
+
+typedef _RatesCatalog = ({List<RateCurrency> currencies, RateDefaults defaults});
 
 class RatesController extends GetxController with ZlLoads {
   RatesController(this._rates);
 
-  static const String _defaultPayCode = 'NGN';
-  static const String _fallbackPayCode = 'USD';
-  static const int _recentLimit = 3;
+  static const Duration _quoteDelay = Duration(milliseconds: 250);
 
   final RatesRepository _rates;
 
@@ -25,11 +27,13 @@ class RatesController extends GetxController with ZlLoads {
   final RxList<RateCurrency> currencies = <RateCurrency>[].obs;
   final Rxn<RateRegion> region = Rxn<RateRegion>();
   // TODO(suggest): persist recent currencies, they are mock and in memory only
-  final RxList<String> recentCodes = <String>['CNY', 'USD', 'GHS'].obs;
+  final RxList<String> recentCodes = <String>[].obs;
 
   final Rxn<RateCurrency> pay = Rxn<RateCurrency>();
   final Rxn<RateCurrency> receive = Rxn<RateCurrency>();
   final Rxn<ExchangeRate> rate = Rxn<ExchangeRate>();
+  final Rxn<RateQuote> quote = Rxn<RateQuote>();
+  final Rxn<RateDefaults> defaults = Rxn<RateDefaults>();
   final RxList<RatePayoutOption> payoutOptions = <RatePayoutOption>[].obs;
   final Rxn<RatePayoutOption> payout = Rxn<RatePayoutOption>();
   final RxString payText = ''.obs;
@@ -38,6 +42,7 @@ class RatesController extends GetxController with ZlLoads {
   final RxBool hasJoined = false.obs;
 
   final ZlStaleGuard _guard = ZlStaleGuard();
+  final ZlStaleGuard _quotes = ZlStaleGuard();
 
   Map<RateRegion, List<RateCurrency>> sections({RateRegion? only, String search = ''}) {
     return {
@@ -60,9 +65,9 @@ class RatesController extends GetxController with ZlLoads {
 
   double get payAmount => ZlAmountEntry.toDouble(payText.value);
 
-  double get fee => rate.value?.feeFor(payAmount) ?? 0;
+  double get fee => quote.value?.fee ?? 0;
 
-  double get amountWeSend => (payAmount - fee).clamp(0, double.infinity);
+  double get amountWeSend => quote.value?.net ?? 0;
 
   bool get canSend => rate.value != null && payAmount > 0 && payout.value != null && !isComingSoon;
 
@@ -73,12 +78,24 @@ class RatesController extends GetxController with ZlLoads {
     final hasData = currencies.isNotEmpty;
     await trackLoad(
       state,
-      _rates.getCurrencies,
-      apply: currencies.assignAll,
+      _fetchCatalog,
+      apply: _applyCatalog,
       showsLoading: !hasData,
       keepsStateOnFailure: hasData,
       isStale: () => _guard.isStale(ticket),
     );
+  }
+
+  Future<_RatesCatalog> _fetchCatalog() async {
+    final fetchedCurrencies = _rates.getCurrencies();
+    final fetchedDefaults = _rates.getDefaults();
+    return (currencies: await fetchedCurrencies, defaults: await fetchedDefaults);
+  }
+
+  void _applyCatalog(_RatesCatalog catalog) {
+    currencies.assignAll(catalog.currencies);
+    defaults.value = catalog.defaults;
+    if (recentCodes.isEmpty) recentCodes.assignAll(catalog.defaults.recentCodes);
   }
 
   Future<void> reload() => load(force: true);
@@ -89,7 +106,7 @@ class RatesController extends GetxController with ZlLoads {
     await load();
     final target = _byCode(code);
     if (target == null) return;
-    pay.value ??= _byCode(_defaultPayCode);
+    pay.value ??= _byCode(defaults.value?.payCode ?? '');
     payText.value = '';
     receiveText.value = '';
     await selectReceive(target);
@@ -98,7 +115,7 @@ class RatesController extends GetxController with ZlLoads {
   Future<void> selectReceive(RateCurrency next) async {
     final current = pay.value;
     if (current == null) return;
-    if (next.code == current.code) pay.value = receive.value ?? _byCode(_fallbackPayCode);
+    if (next.code == current.code) pay.value = receive.value ?? _byCode(defaults.value?.fallbackPayCode ?? '');
     receive.value = next;
     _remember(next.code);
     await Future.wait([_refreshRate(), _refreshPayoutOptions(next), _refreshWaitlist(next)]);
@@ -108,18 +125,12 @@ class RatesController extends GetxController with ZlLoads {
 
   void setPayText(String text) {
     payText.value = text;
-    final current = rate.value;
-    if (current == null) return;
-    final amount = ZlAmountEntry.toDouble(text);
-    receiveText.value = text.isEmpty ? '' : _plain(amount / current.rate, receive.value!.decimals);
+    _requote(RateSide.pay, text);
   }
 
   void setReceiveText(String text) {
     receiveText.value = text;
-    final current = rate.value;
-    if (current == null) return;
-    final amount = ZlAmountEntry.toDouble(text);
-    payText.value = text.isEmpty ? '' : _plain(amount * current.rate, pay.value!.decimals);
+    _requote(RateSide.receive, text);
   }
 
   Future<void> joinWaitlist() async {
@@ -177,10 +188,48 @@ class RatesController extends GetxController with ZlLoads {
     }
   }
 
+  void _requote(RateSide side, String text) {
+    _quotes.cancel();
+    final from = receive.value;
+    final to = pay.value;
+    final amount = ZlAmountEntry.toDouble(text);
+    if (from == null || to == null || text.isEmpty || amount <= 0) {
+      quote.value = null;
+      if (text.isEmpty) _clearOpposite(side);
+      return;
+    }
+    final ticket = _quotes.begin();
+    _quotes.debounce(_quoteDelay, () => _fetchQuote(ticket, from, to, side, amount));
+  }
+
+  Future<void> _fetchQuote(int ticket, RateCurrency from, RateCurrency to, RateSide side, double amount) async {
+    try {
+      final fetched = await _rates.quote(from: from, to: to, amount: amount, side: side);
+      if (_quotes.isStale(ticket)) return;
+      quote.value = fetched;
+      if (side == RateSide.pay) {
+        receiveText.value = _plain(fetched.receiveAmount, from.decimals);
+      } else {
+        payText.value = _plain(fetched.payAmount, to.decimals);
+      }
+    } on ZlApiException catch (error) {
+      if (!_quotes.isStale(ticket)) ZlToast.error(error.message);
+    }
+  }
+
+  void _clearOpposite(RateSide side) {
+    if (side == RateSide.pay) {
+      receiveText.value = '';
+    } else {
+      payText.value = '';
+    }
+  }
+
   void _remember(String code) {
+    final limit = defaults.value?.recentLimit ?? recentCodes.length;
     recentCodes.remove(code);
     recentCodes.insert(0, code);
-    if (recentCodes.length > _recentLimit) recentCodes.removeRange(_recentLimit, recentCodes.length);
+    if (recentCodes.length > limit) recentCodes.removeRange(limit, recentCodes.length);
   }
 
   RateCurrency? _byCode(String code) {
@@ -200,6 +249,7 @@ class RatesController extends GetxController with ZlLoads {
   @override
   void onClose() {
     _guard.cancel();
+    _quotes.cancel();
     super.onClose();
   }
 }

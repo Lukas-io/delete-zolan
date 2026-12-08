@@ -7,8 +7,7 @@ import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
-import 'package:zolan/core/security/zl_pin_policy.dart';
-import 'package:zolan/core/security/zl_step_up.dart';
+import 'package:zolan/core/services/zl_money_auth_flow.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -16,7 +15,6 @@ import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_pickers.dart';
-import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
@@ -32,7 +30,11 @@ class ConvertScreen extends StatefulWidget {
 
 class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<ConvertScreen> {
   final ConvertController _convert = Get.find<ConvertController>();
-  final ZlPinPolicy _pinPolicy = Get.find<ZlPinPolicy>();
+  final ZlMoneyAuthFlow _authFlow = const ZlMoneyAuthFlow(
+    action: GuardedAction.convert,
+    title: StepUpCopy.convertPinTitle,
+    subtitle: StepUpCopy.convertPinSubtitle,
+  );
   late final ZlRxText _amount = ZlRxText(_convert.amountText);
 
   @override
@@ -60,28 +62,8 @@ class _ConvertScreenState extends State<ConvertScreen> with ZlNoticeListener<Con
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
     // TODO(design) N5: convert review step before the PIN
-    var outcome = _pinPolicy.requires(GuardedAction.convert) ? await _confirmWithPin() : await _convert.convert();
-    if (outcome == ConvertOutcome.needsStepUp && mounted) outcome = await _confirmWithPin();
-    final isFinished = outcome == ConvertOutcome.done || outcome == ConvertOutcome.processing;
-    if (isFinished && mounted) context.pushReplacement(WalletRoutes.convertSuccess);
-  }
-
-  Future<ConvertOutcome> _confirmWithPin() async {
-    final confirmed = await ZlStepUp.authorise<ConvertOutcome>(
-      context,
-      title: StepUpCopy.convertPinTitle,
-      subtitle: StepUpCopy.convertPinSubtitle,
-      attempt: (auth) async {
-        final next = await _convert.convert(auth: auth);
-        return switch (next) {
-          ConvertOutcome.done || ConvertOutcome.processing => ZlPinSheetResult.done(next),
-          ConvertOutcome.wrongPin => const ZlPinSheetResult.retry(StepUpCopy.pinIncorrect),
-          ConvertOutcome.needsStepUp => const ZlPinSheetResult.retry(StepUpCopy.stepUpAgain),
-          ConvertOutcome.failed => const ZlPinSheetResult.cancel(),
-        };
-      },
-    );
-    return confirmed ?? ConvertOutcome.failed;
+    final outcome = await _authFlow.submit(context, _convert.convert);
+    if (outcome.isFinished && mounted) context.pushReplacement(WalletRoutes.convertSuccess);
   }
 
   @override

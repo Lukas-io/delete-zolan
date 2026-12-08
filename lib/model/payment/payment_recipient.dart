@@ -20,7 +20,7 @@ class PaymentRecipient {
       channel: beneficiary.channel,
       name: beneficiary.name,
       identifier: beneficiary.identifier,
-      payout: PayoutCurrency.fromCountry(beneficiary.country),
+      payout: beneficiary.payout,
       bankName: beneficiary.bankName,
       beneficiary: beneficiary,
     );

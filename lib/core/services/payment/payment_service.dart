@@ -7,6 +7,7 @@ import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
 import 'package:zolan/core/services/zl_money_intent.dart';
 import 'package:zolan/model/account/beneficiary.dart';
+import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
@@ -81,8 +82,8 @@ class PaymentService {
     );
     switch (outcome) {
       case ZlMoneyApproved(:final record):
-        if (savesRecipient && recipient.beneficiary == null) await _save(recipient);
-        return PaymentResult.approved(record);
+        final isSaved = !savesRecipient || recipient.beneficiary != null || await _save(recipient);
+        return PaymentResult.approved(record, isRecipientSaved: isSaved);
       case ZlMoneyPending():
         return const PaymentResult.pending();
       case ZlMoneyRejected(:final error):
@@ -118,14 +119,14 @@ class PaymentService {
     ].join('|');
   }
 
-  Future<void> _save(PaymentRecipient recipient) async {
+  Future<bool> _save(PaymentRecipient recipient) async {
     final channel = recipient.channel;
     final beneficiary = Beneficiary(
       id: '',
       name: recipient.name,
       channel: channel,
-      currency: recipient.payout.walletEquivalent,
-      country: recipient.payout.country,
+      currency: Currency.fromCode(recipient.payout.settlementCode),
+      payout: recipient.payout,
       createdAt: DateTime.now(),
       bankName: recipient.bankName,
       accountNumber: channel == PaymentChannel.bank ? recipient.identifier : null,
@@ -134,8 +135,9 @@ class PaymentService {
     );
     try {
       await _users.addBeneficiary(beneficiary);
+      return true;
     } on ZlApiException {
-      return;
+      return false;
     }
   }
 }

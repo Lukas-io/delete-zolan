@@ -1,5 +1,4 @@
 import 'package:zolan/core/copy/wallet_copy.dart';
-import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 
 class AccountField {
@@ -14,8 +13,8 @@ class AccountField {
     if (details == null) return const [];
     final number = details.accountNumber ?? '';
     final bank = details.bankName ?? '';
-    return switch (wallet.currency) {
-      Currency.usd => [
+    return switch (wallet.currency.code) {
+      'USD' => [
         AccountField(label: WalletCopy.accountNumber, value: number),
         const AccountField(label: WalletCopy.accountType, value: WalletCopy.accountTypeChecking),
         AccountField(label: WalletCopy.achRouting, value: details.routingNumber ?? ''),
@@ -23,14 +22,14 @@ class AccountField {
         const AccountField(label: WalletCopy.bankAddress, value: WalletCopy.bankAddressValue),
         AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
       ],
-      Currency.gbp => [
+      'GBP' => [
         AccountField(label: WalletCopy.accountNumber, value: number),
         AccountField(label: WalletCopy.bankName, value: bank),
         AccountField(label: WalletCopy.swiftCode, value: details.swiftCode ?? ''),
         const AccountField(label: WalletCopy.bankAddress, value: WalletCopy.bankAddressValue),
         AccountField(label: WalletCopy.accountName, value: details.accountName, isCopyable: false),
       ],
-      Currency.eur => [
+      'EUR' => [
         AccountField(label: WalletCopy.accountNumber, value: number),
         const AccountField(label: WalletCopy.accountType, value: WalletCopy.accountTypeChecking),
         AccountField(label: WalletCopy.bankName, value: bank),

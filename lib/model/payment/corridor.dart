@@ -1,3 +1,4 @@
+import 'package:zolan/core/validation/zl_input_rule.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
 
@@ -59,12 +60,21 @@ extension RecipientFieldKind on RecipientField {
 }
 
 class Corridor {
-  const Corridor({required this.kind, required this.channel, required this.fields, this.currency});
+  const Corridor({
+    required this.kind,
+    required this.channel,
+    required this.fields,
+    this.currency,
+    this.accountNumberRule,
+    this.walletIdRule,
+  });
 
   final CorridorKind kind;
   final PaymentChannel channel;
   final PayoutCurrency? currency;
   final List<RecipientField> fields;
+  final ZlInputRule? accountNumberRule;
+  final ZlInputRule? walletIdRule;
 
   bool has(RecipientField field) => fields.contains(field);
 

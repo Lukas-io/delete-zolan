@@ -13,6 +13,7 @@ class ConversionQuote {
     required this.toAmount,
     required this.rate,
     required this.expiresAt,
+    required this.isSufficient,
   });
 
   final String quoteId;
@@ -25,6 +26,7 @@ class ConversionQuote {
   final Money toAmount;
   final double rate;
   final DateTime expiresAt;
+  final bool isSufficient;
 
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
 

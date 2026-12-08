@@ -1,8 +1,8 @@
+import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_latency.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_temp_files.dart';
-import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
@@ -63,7 +63,14 @@ class MockTransactionRepository implements TransactionRepository {
     // TODO(api): GAPS S38, no endpoint serves the filter options
     await MockLatency.wait();
     return const TransactionFilterOptions(
-      currencies: [Currency.ngn, Currency.usd, Currency.eur, Currency.gbp, Currency.usdc, Currency.usdt],
+      currencies: [
+        MockCurrencies.ngn,
+        MockCurrencies.usd,
+        MockCurrencies.eur,
+        MockCurrencies.gbp,
+        MockCurrencies.usdc,
+        MockCurrencies.usdt,
+      ],
       types: [TransactionType.conversion, TransactionType.withdrawal, TransactionType.deposit],
     );
   }

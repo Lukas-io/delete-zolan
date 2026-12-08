@@ -29,6 +29,7 @@ abstract final class MockRates {
       country: 'United States',
       name: 'United States Dollar',
       region: RateRegion.global,
+      flagAsset: 'assets/flags/usd.svg',
     ),
     RateCurrency(
       code: 'GBP',
@@ -36,26 +37,83 @@ abstract final class MockRates {
       country: 'United Kingdom',
       name: 'British Pounds',
       region: RateRegion.global,
+      flagAsset: 'assets/flags/gbp.svg',
     ),
-    RateCurrency(code: 'EUR', symbol: '€', country: 'Eurozone', name: 'Euro', region: RateRegion.global),
-    RateCurrency(code: 'NGN', symbol: '₦', country: 'Nigeria', name: 'Nigerian Naira', region: RateRegion.africa),
-    RateCurrency(code: 'KES', symbol: 'KSh', country: 'Kenya', name: 'Kenyan Shilling', region: RateRegion.africa, isLive: false),
-    RateCurrency(code: 'GHS', symbol: 'GH₵', country: 'Ghana', name: 'Ghanaian Cedis', region: RateRegion.africa),
+    RateCurrency(
+      code: 'EUR',
+      symbol: '€',
+      country: 'Eurozone',
+      name: 'Euro',
+      region: RateRegion.global,
+      flagAsset: 'assets/flags/eur.svg',
+    ),
+    RateCurrency(
+      code: 'NGN',
+      symbol: '₦',
+      country: 'Nigeria',
+      name: 'Nigerian Naira',
+      region: RateRegion.africa,
+      flagAsset: 'assets/flags/ngn.svg',
+    ),
+    RateCurrency(
+      code: 'KES',
+      symbol: 'KSh',
+      country: 'Kenya',
+      name: 'Kenyan Shilling',
+      region: RateRegion.africa,
+      flagAsset: 'assets/flags/kes.svg',
+      isLive: false,
+    ),
+    RateCurrency(
+      code: 'GHS',
+      symbol: 'GH₵',
+      country: 'Ghana',
+      name: 'Ghanaian Cedis',
+      region: RateRegion.africa,
+      flagAsset: 'assets/flags/ghs.svg',
+    ),
     RateCurrency(
       code: 'ZAR',
       symbol: 'R',
       country: 'South Africa',
       name: 'South African Rand',
       region: RateRegion.africa,
+      flagAsset: 'assets/flags/zar.svg',
     ),
-    RateCurrency(code: 'CNY', symbol: '¥', country: 'China', name: 'Chinese Yuan', region: RateRegion.asia),
-    RateCurrency(code: 'HKD', symbol: r'HK$', country: 'Hong Kong', name: 'Hong Kong dollar', region: RateRegion.asia),
-    RateCurrency(code: 'INR', symbol: '₹', country: 'India', name: 'India rupee', region: RateRegion.asia),
+    RateCurrency(
+      code: 'CNY',
+      symbol: '¥',
+      country: 'China',
+      name: 'Chinese Yuan',
+      region: RateRegion.asia,
+      flagAsset: 'assets/flags/cny.svg',
+    ),
+    RateCurrency(
+      code: 'HKD',
+      symbol: r'HK$',
+      country: 'Hong Kong',
+      name: 'Hong Kong dollar',
+      region: RateRegion.asia,
+      flagAsset: 'assets/flags/globe.svg',
+    ),
+    RateCurrency(
+      code: 'INR',
+      symbol: '₹',
+      country: 'India',
+      name: 'India rupee',
+      region: RateRegion.asia,
+      flagAsset: 'assets/flags/globe.svg',
+    ),
   ];
 
   // TODO(api): GAPS S60, the fee schedule per pay currency comes with the quote
   static const Map<String, double> _flatFeeByPayCode = {'NGN': 100, 'USD': 0.5, 'GBP': 0.4, 'EUR': 0.5, 'CNY': 3};
   static const double feePercent = 1;
+
+  static const String defaultPayCode = 'NGN';
+  static const String fallbackPayCode = 'USD';
+  static const int recentLimit = 3;
+  static const List<String> recentCodes = ['CNY', 'USD', 'GHS'];
 
   static const RatePayoutOption _bank = RatePayoutOption(channel: PaymentChannel.bank, label: 'Bank transfer');
 

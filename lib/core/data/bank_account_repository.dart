@@ -1,15 +1,16 @@
 import 'package:zolan/core/data/mock_latency.dart';
+import 'package:zolan/core/data/mock_payment_catalog.dart';
 import 'package:zolan/core/data/payee_repository.dart';
 import 'package:zolan/model/common/payment_channel.dart';
-import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/model/wallet/bank_account.dart';
+import 'package:zolan/model/wallet/bank_directory.dart';
 
 abstract interface class BankAccountRepository {
   Future<List<BankAccount>> list();
 
-  Future<List<String>> banks();
+  Future<BankDirectory> directory();
 
   Future<String> resolveName({required String accountNumber, required String bankName});
 
@@ -19,18 +20,6 @@ abstract interface class BankAccountRepository {
 }
 
 class MockBankAccountRepository implements BankAccountRepository {
-  static const List<String> _banks = [
-    'Access Bank',
-    'Alat by Wema',
-    'Citibank Nigeria',
-    'First City Monument Bank (FCMB)',
-    'Jaiz Bank',
-    'Providus Bank',
-    'Lotus Bank',
-    'United Bank for Africa (UBA)',
-    'Zenith Bank',
-  ];
-
   final List<BankAccount> _accounts = [];
   int _sequence = 100;
 
@@ -42,10 +31,10 @@ class MockBankAccountRepository implements BankAccountRepository {
   }
 
   @override
-  Future<List<String>> banks() async {
+  Future<BankDirectory> directory() async {
     // TODO(api): GET /transfer/institutions?country_iso_code=NG, GET /kora/banks answers 500 (BACKEND-MAP E2)
     await MockLatency.wait(MockCall.list);
-    return _banks;
+    return const BankDirectory(banks: MockPaymentCatalog.withdrawBanks, accountNumberRule: MockPaymentCatalog.nuban);
   }
 
   @override
@@ -54,7 +43,7 @@ class MockBankAccountRepository implements BankAccountRepository {
     await MockLatency.wait();
     return MockPayeeRepository.evaluate(
       channel: PaymentChannel.bank,
-      payout: PayoutCurrency.ngn,
+      payout: MockPaymentCatalog.ngn,
       identifier: accountNumber,
     ).name;
   }

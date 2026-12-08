@@ -7,8 +7,7 @@ import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
-import 'package:zolan/core/security/zl_pin_policy.dart';
-import 'package:zolan/core/security/zl_step_up.dart';
+import 'package:zolan/core/services/zl_money_auth_flow.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -18,7 +17,6 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
-import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/wallet/withdraw_terms.dart';
@@ -36,7 +34,11 @@ class WithdrawAmountScreen extends StatefulWidget {
 
 class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoticeListener<WithdrawAmountScreen> {
   final WithdrawController _withdraw = Get.find<WithdrawController>();
-  final ZlPinPolicy _pinPolicy = Get.find<ZlPinPolicy>();
+  final ZlMoneyAuthFlow _authFlow = const ZlMoneyAuthFlow(
+    action: GuardedAction.withdraw,
+    title: StepUpCopy.convertPinTitle,
+    subtitle: WithdrawCopy.pinSubtitle,
+  );
   late final ZlRxText _amount = ZlRxText(_withdraw.amountText);
 
   @override
@@ -61,28 +63,10 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
     // TODO(design) N6: withdraw review step before the PIN
-    var outcome = _pinPolicy.requires(GuardedAction.withdraw) ? await _confirmWithPin() : await _withdraw.withdraw();
-    if (outcome == WithdrawOutcome.needsStepUp && mounted) outcome = await _confirmWithPin();
-    final isFinished = outcome == WithdrawOutcome.done || outcome == WithdrawOutcome.processing;
-    if (isFinished && mounted) context.pushReplacement(WalletRoutes.withdrawSuccessOf(_withdraw.currency.code));
-  }
-
-  Future<WithdrawOutcome> _confirmWithPin() async {
-    final confirmed = await ZlStepUp.authorise<WithdrawOutcome>(
-      context,
-      title: StepUpCopy.convertPinTitle,
-      subtitle: WithdrawCopy.pinSubtitle,
-      attempt: (auth) async {
-        final next = await _withdraw.withdraw(auth: auth);
-        return switch (next) {
-          WithdrawOutcome.done || WithdrawOutcome.processing => ZlPinSheetResult.done(next),
-          WithdrawOutcome.wrongPin => const ZlPinSheetResult.retry(StepUpCopy.pinIncorrect),
-          WithdrawOutcome.needsStepUp => const ZlPinSheetResult.retry(StepUpCopy.stepUpAgain),
-          WithdrawOutcome.failed => const ZlPinSheetResult.cancel(),
-        };
-      },
-    );
-    return confirmed ?? WithdrawOutcome.failed;
+    final outcome = await _authFlow.submit(context, _withdraw.withdraw);
+    if (outcome.isFinished && mounted) {
+      context.pushReplacement(WalletRoutes.withdrawSuccessOf(_withdraw.currency.code));
+    }
   }
 
   @override

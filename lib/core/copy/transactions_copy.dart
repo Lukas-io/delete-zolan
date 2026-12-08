@@ -1,3 +1,5 @@
+import 'package:zolan/model/transaction/transaction.dart';
+
 abstract final class TransactionsCopy {
   static const String title = 'Transactions';
   static const String filters = 'Filters';
@@ -30,4 +32,33 @@ abstract final class TransactionsCopy {
   static const String downloadReceipt = 'Download receipt';
   static const String reportTransaction = 'Report Transactions';
   static const String receiptTitle = 'Zolan receipt';
+  static const String conversionFallback = 'Currency conversion';
+
+  static String statusLabel(TransactionStatus status) {
+    return switch (status) {
+      TransactionStatus.pending => 'Pending',
+      TransactionStatus.success => 'Successful',
+      TransactionStatus.failed => 'Failed',
+    };
+  }
+
+  static String conversionPair(String from, String to) => '$from to $to';
+
+  static String toRecipient(String counterparty) => 'To $counterparty';
+
+  static String titleOf(TransactionRecord record) {
+    final counterparty = record.counterparty;
+    return switch (record.type) {
+      TransactionType.deposit => 'Deposit from $counterparty',
+      TransactionType.withdrawal => 'Withdrawal to $counterparty',
+      TransactionType.transfer => 'Sent to $counterparty',
+      TransactionType.conversion => _conversionTitle(record),
+      TransactionType.payment => 'Payment to $counterparty',
+    };
+  }
+
+  static String _conversionTitle(TransactionRecord record) {
+    final target = record.counterAmount?.currency.code;
+    return target == null ? conversionFallback : conversionPair(record.amount.currency.code, target);
+  }
 }

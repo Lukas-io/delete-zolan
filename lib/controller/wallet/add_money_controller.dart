@@ -17,7 +17,7 @@ class AddMoneyController extends GetxController {
   final Rx<AddMoneyStep> step;
   final Rx<Currency> currency;
 
-  Wallet get bankWallet => _wallets.walletOf(currency.value.isStablecoin ? Currency.ngn : currency.value);
+  Wallet get bankWallet => _wallets.walletOf(Currency.fromCode(currency.value.fundingCode));
 
   bool get isBusiness => _session.isBusiness;
 

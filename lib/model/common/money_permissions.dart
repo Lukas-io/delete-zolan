@@ -10,9 +10,10 @@ class ActionPermission {
     this.message,
     this.disabledChannels = const {},
     this.details = const {},
+    this.requiresPin = true,
   });
 
-  const ActionPermission.allowed({this.disabledChannels = const {}})
+  const ActionPermission.allowed({this.disabledChannels = const {}, this.requiresPin = true})
     : isAllowed = true,
       reason = null,
       message = null,
@@ -23,6 +24,7 @@ class ActionPermission {
   final String? message;
   final Set<PaymentChannel> disabledChannels;
   final Map<String, Object?> details;
+  final bool requiresPin;
 }
 
 class MoneyPermissions {

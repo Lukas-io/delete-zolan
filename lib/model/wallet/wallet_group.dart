@@ -3,13 +3,17 @@ import 'package:zolan/core/copy/wallet_copy.dart';
 import 'package:zolan/model/common/currency.dart';
 
 enum WalletGroup {
-  cash(WalletCopy.cash, [Currency.ngn, Currency.usd, Currency.gbp, Currency.eur]),
-  stablecoin(WalletCopy.stablecoin, [Currency.usdt, Currency.usdc]);
+  cash(WalletCopy.cash),
+  stablecoin(WalletCopy.stablecoin);
 
-  const WalletGroup(this.label, this.currencies);
+  const WalletGroup(this.label);
 
   final String label;
-  final List<Currency> currencies;
+
+  List<Currency> get currencies => [
+    for (final currency in CurrencyDirectory.all)
+      if (WalletGroup.of(currency) == this) currency,
+  ];
 
   static WalletGroup of(Currency currency) => currency.isStablecoin ? WalletGroup.stablecoin : WalletGroup.cash;
 }

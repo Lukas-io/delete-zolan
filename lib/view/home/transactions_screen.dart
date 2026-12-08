@@ -24,7 +24,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/home/transaction_type_option.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/transaction/transaction_filter.dart';
-import 'package:zolan/view/home/widgets/home_tx_row.dart';
+import 'package:zolan/design/widgets/zl_transaction_row.dart';
 import 'package:zolan/view/home/widgets/transaction_filter_sheet.dart';
 
 class TransactionsScreen extends StatefulWidget {
@@ -198,7 +198,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, 0, ZlSpace.gutter, ZlSpace.s6),
       sliver: SliverList.builder(
         itemCount: items.length,
-        itemBuilder: (context, index) => HomeTxRow(
+        itemBuilder: (context, index) => ZlTransactionRow.feed(
           transaction: items[index],
           showsDivider: index < items.length - 1,
           onTap: () => context.push(HomeRoutes.transactionDetailOf(items[index].id)),
