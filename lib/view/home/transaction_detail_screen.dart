@@ -18,6 +18,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/core/format/home_format.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
+import 'package:zolan/core/l10n/zl_receipt_labels.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class TransactionDetailScreen extends StatefulWidget {
@@ -83,7 +84,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
     final rows = <(String, String)>[
       (context.strings.transactionsRecipient, record.counterparty),
       if (rate.isNotEmpty) (context.strings.transactionsExchangeRate, rate),
-      (context.strings.transactionsTransactionType, HomeFormat.typeLabel(record)),
+      (context.strings.transactionsTransactionType, context.strings.transactionTypeOf(record)),
       (context.strings.transactionsStatus, context.strings.transactionsStatusLabel(record.status.name)),
       (context.strings.transactionsDateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
       (context.strings.transactionsReference, record.reference),

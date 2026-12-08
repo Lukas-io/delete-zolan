@@ -9,7 +9,6 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/payment/payment_catalog.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
-import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class RecipientFormController extends GetxController with ZlLoads {
   RecipientFormController(this._service, this.channel, {String? payoutCode}) : _requestedPayoutCode = payoutCode;
@@ -118,9 +117,10 @@ class RecipientFormController extends GetxController with ZlLoads {
     );
   }
 
+  bool get hasKnownNetwork => catalog.value?.cryptoNetworkOfLabel(valueOf(RecipientField.network)) != null;
+
   ZlValidation validateAddress(String value) {
-    final network = catalog.value?.cryptoNetworkOfLabel(valueOf(RecipientField.network));
-    if (network == null) return ZlValidation.invalid(ZlL10n.strings.securityAddressNetworkUnknown);
+    final network = catalog.value!.cryptoNetworkOfLabel(valueOf(RecipientField.network))!;
     return network.addressRule.validate(value);
   }
 

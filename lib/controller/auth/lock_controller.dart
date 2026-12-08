@@ -25,7 +25,6 @@ class LockController extends GetxController {
 
   ZlBiometricKind get biometricKind => _biometrics.kind.value;
 
-  String get biometricLabel => ZlL10n.strings.lockUnlockWith(_biometrics.kind.value.label);
 
   void clearPinError() => pinError.value = null;
 

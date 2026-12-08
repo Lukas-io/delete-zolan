@@ -65,13 +65,18 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     return _form.corridor.walletIdRule?.validate(value) ?? const ZlValidation.valid();
   }
 
+  ZlValidation _addressCheck(String value) {
+    if (!_form.hasKnownNetwork) return ZlValidation.invalid(context.strings.securityAddressNetworkUnknown);
+    return _form.validateAddress(value);
+  }
+
   bool get _areFormatsValid {
     final corridor = _form.corridor;
     return switch (corridor.kind) {
       CorridorKind.wallet => _walletIdCheck(_form.accountId.value.trim()).isValid,
       CorridorKind.bank => _accountNumberCheck(_form.accountNumber.value.trim()).isValid,
       CorridorKind.stablecoin =>
-        _form.validateAddress(_form.valueOf(RecipientField.walletAddress)?.trim() ?? '').isValid,
+        _addressCheck(_form.valueOf(RecipientField.walletAddress)?.trim() ?? '').isValid,
       _ => true,
     };
   }
@@ -190,7 +195,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
         placeholder: context.strings.paymentIdPlaceholder(_payment.channel.name),
         validate: _walletIdCheck,
       ),
-      RecipientField.walletAddress => RecipientTextField(field: field, form: _form, validate: _form.validateAddress),
+      RecipientField.walletAddress => RecipientTextField(field: field, form: _form, validate: _addressCheck),
       _ => RecipientTextField(field: field, form: _form),
     };
   }

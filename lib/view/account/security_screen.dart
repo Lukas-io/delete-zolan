@@ -84,13 +84,13 @@ class _SecurityScreenState extends State<SecurityScreen> {
             if (!_security.isBiometricAvailable.value) return const SizedBox.shrink();
             final canChange = _security.isPinLoginEnabled.value && !_security.isChangingBiometrics.value;
             return AccountSimpleRow(
-              title: _security.biometricTitle,
+              title: context.strings.lockLogInWith(_security.biometricKind.label),
               leading: ZlIcon(
                 _security.biometricKind == ZlBiometricKind.fingerprint ? ZlIcons.fingerprint : ZlIcons.faceId,
                 color: brand,
               ),
               trailing: ZlSwitch(
-                label: _security.biometricTitle,
+                label: context.strings.lockLogInWith(_security.biometricKind.label),
                 isOn: _security.isBiometricEnabled.value,
                 onChanged: canChange ? _security.setBiometricUnlock : null,
               ),

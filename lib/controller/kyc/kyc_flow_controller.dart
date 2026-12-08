@@ -81,8 +81,6 @@ class KycFlowController extends GetxController with ZlLoads, ZlNotices {
     }
   }
 
-  void setYesNo(String id, bool isYes) => answers[id] = isYes ? ZlL10n.strings.kycYes : ZlL10n.strings.kycNo;
-
   void toggle(String id, String option) {
     final current = [...listOf(id)];
     current.contains(option) ? current.remove(option) : current.add(option);

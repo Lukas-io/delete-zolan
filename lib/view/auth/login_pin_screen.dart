@@ -73,7 +73,7 @@ class _LoginPinScreenState extends State<LoginPinScreen> {
     final isFace = _controller.biometricKind != ZlBiometricKind.fingerprint;
     return ZlKeypadKey(
       icon: isFace ? ZlIcons.faceId : ZlIcons.fingerprint,
-      semanticLabel: _controller.biometricLabel,
+      semanticLabel: context.strings.lockUnlockWith(_controller.biometricKind.label),
       onTap: _unlockWithBiometrics,
     );
   }

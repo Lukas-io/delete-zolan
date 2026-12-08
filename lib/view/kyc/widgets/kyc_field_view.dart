@@ -29,7 +29,7 @@ class KycFieldView extends StatelessWidget {
       KycFieldKind.yesNo => KycYesNo(
         label: field.label,
         value: flow.textOf(field.id),
-        onChanged: (isYes) => flow.setYesNo(field.id, isYes),
+        onChanged: (isYes) => flow.setText(field.id, isYes ? context.strings.kycYes : context.strings.kycNo),
       ),
       KycFieldKind.single || KycFieldKind.multi => _select(context),
       KycFieldKind.upload => _upload(context),

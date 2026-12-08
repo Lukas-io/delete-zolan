@@ -8,7 +8,6 @@ import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/security/zl_biometrics.dart';
 import 'package:zolan/core/security/zl_pin_login.dart';
 import 'package:zolan/model/common/zl_notice.dart';
-import 'package:zolan/core/l10n/zl_l10n.dart';
 
 class SecurityController extends GetxController with WidgetsBindingObserver, ZlNotices {
   SecurityController({ZlBiometrics? biometrics, ZlPinLogin? pinLogin, SessionRepository? sessions})
@@ -30,7 +29,6 @@ class SecurityController extends GetxController with WidgetsBindingObserver, ZlN
 
   ZlBiometricKind get biometricKind => _biometrics.kind.value;
 
-  String get biometricTitle => ZlL10n.strings.lockLogInWith(_biometrics.kind.value.label);
 
   @override
   void onInit() {
