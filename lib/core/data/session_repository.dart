@@ -1,3 +1,4 @@
+import 'package:zolan/core/copy/account_copy.dart';
 import 'package:zolan/core/copy/session_copy.dart';
 import 'package:zolan/core/data/mock_account_store.dart';
 import 'package:zolan/core/data/mock_latency.dart';
@@ -6,17 +7,22 @@ import 'package:zolan/core/data/mock_switches.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/data/zl_wire.dart';
 import 'package:zolan/core/security/zl_secure_store.dart';
-import 'package:zolan/core/validation/zl_password.dart';
 import 'package:zolan/core/validation/zl_pin.dart';
 import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/auth/login_result.dart';
+import 'package:zolan/model/account/delete_reason.dart';
+import 'package:zolan/model/auth/password_policy.dart';
 import 'package:zolan/model/auth/signup_draft.dart';
 import 'package:zolan/model/business/business_profile.dart';
 
 abstract interface class SessionRepository {
+  Future<List<DeleteReason>> getDeleteReasons();
+
+  Future<PasswordPolicy> getPasswordPolicy();
+
   bool get hasSession;
 
   Future<bool> isOnboarded();
@@ -63,9 +69,37 @@ class MockSessionRepository implements SessionRepository {
   static const String _mockRefreshToken = 'mock-refresh-token';
   static const String _mockChallengeId = 'mock-challenge';
 
+  static const PasswordPolicy _passwordPolicy = PasswordPolicy(minLength: 8, rules: PasswordRule.values);
+  static const String _weakPasswordMessage = 'Password does not meet the requirements.';
+
   final MockAccountStore _store;
   final MockLedger _ledger;
   final ZlTokenStore _tokens;
+
+  @override
+  Future<PasswordPolicy> getPasswordPolicy() async {
+    // TODO(api): GAPS S21 password rules are not served by the backend
+    await MockLatency.wait();
+    return _passwordPolicy;
+  }
+
+  @override
+  Future<List<DeleteReason>> getDeleteReasons() async {
+    // TODO(api): GAPS S4 delete account reasons are not served by the backend
+    await MockLatency.wait();
+    return const [
+      DeleteReason(id: 'no_longer_needed', label: AccountCopy.reasonNoLongerNeeded),
+      DeleteReason(id: 'switching', label: AccountCopy.reasonSwitching),
+      DeleteReason(id: 'mistake', label: AccountCopy.reasonMistake),
+      DeleteReason(id: 'not_satisfied', label: AccountCopy.reasonNotSatisfied),
+      DeleteReason(id: 'trouble', label: AccountCopy.reasonTrouble),
+      DeleteReason(id: 'others', label: AccountCopy.reasonOthers, isOthers: true),
+    ];
+  }
+
+  void _requireStrong(String password) {
+    if (!_passwordPolicy.isSatisfiedBy(password)) throw const ZlApiException(_weakPasswordMessage);
+  }
 
   @override
   bool get hasSession => _store.hasSession;
@@ -115,6 +149,7 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<void> signUp(SignupDraft draft, {AccountType accountType = AccountType.individual}) async {
     await MockLatency.wait(MockCall.action);
+    _requireStrong(draft.password);
     if (draft.email.trim().toLowerCase() == 'exists@zolan.app') {
       throw const ZlApiException(
         'An account with this email already exists.',
@@ -210,9 +245,7 @@ class MockSessionRepository implements SessionRepository {
     if (code == '000000' || code == '0000') {
       throw const ZlApiException('That code is invalid or has expired.');
     }
-    if (!ZlPassword.meetsMinimum(newPassword)) {
-      throw const ZlApiException('Password must be at least 8 characters.');
-    }
+    _requireStrong(newPassword);
     _store.password = newPassword;
   }
 
@@ -222,9 +255,7 @@ class MockSessionRepository implements SessionRepository {
     if (current == 'wrong') {
       throw const ZlApiException('Your current password is incorrect.');
     }
-    if (!ZlPassword.meetsMinimum(next)) {
-      throw const ZlApiException('Password must be at least 8 characters.');
-    }
+    _requireStrong(next);
     _store.password = next;
   }
 

@@ -6,7 +6,9 @@ import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/model/account/kyc_state.dart';
 import 'package:zolan/model/account/next_of_kin.dart';
-import 'package:zolan/model/account/notification_prefs.dart';
+import 'package:zolan/core/data/mock_switches.dart';
+import 'package:zolan/model/account/notification_channel.dart';
+import 'package:zolan/model/account/two_factor_setup.dart';
 import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/kyc/kyc_form.dart';
@@ -30,9 +32,13 @@ abstract interface class UserRepository {
 
   Future<UserProfile> updatePhoto(String path);
 
-  Future<NotificationPrefs> getNotificationPrefs();
+  Future<List<NotificationChannel>> getNotificationChannels();
 
-  Future<NotificationPrefs> updateNotificationPrefs(NotificationPrefs prefs);
+  Future<List<NotificationChannel>> setNotificationChannel(String id, {required bool isOn});
+
+  Future<TwoFactorSetup> startTwoFactorSetup();
+
+  Future<UserProfile> confirmTwoFactor(String code);
 
   Future<List<Beneficiary>> getBeneficiaries({PaymentChannel? channel});
 
@@ -110,16 +116,54 @@ class MockUserRepository implements UserRepository {
   Future<KycState> submitKyc(KycLevelKind kind, KycAnswers answers) => _kyc.submit(kind, answers);
 
   @override
-  Future<NotificationPrefs> getNotificationPrefs() async {
+  Future<List<NotificationChannel>> getNotificationChannels() async {
+    // TODO(api): GAPS S22 notification channels have no endpoint
     await MockLatency.wait();
-    return _store.prefs;
+    return _channels();
   }
 
   @override
-  Future<NotificationPrefs> updateNotificationPrefs(NotificationPrefs prefs) async {
+  Future<List<NotificationChannel>> setNotificationChannel(String id, {required bool isOn}) async {
     await MockLatency.wait(MockCall.action);
-    _store.prefs = prefs;
-    return prefs;
+    _store.notificationChannelState[id] = isOn;
+    return _channels();
+  }
+
+  List<NotificationChannel> _channels() {
+    final user = _store.user;
+    final at = user.email.indexOf('@');
+    final email = '${user.email[0]}******${user.email.substring(at)}';
+    final phone = '*****${user.phoneNumber.substring(user.phoneNumber.length - 4)}';
+    final details = {'email': email, 'both': '₦50.00 Monthly', 'sms': phone};
+    final titles = {'email': 'Email', 'both': 'Both SMS and Email', 'sms': 'SMS'};
+    return [
+      for (final id in details.keys)
+        NotificationChannel(
+          id: id,
+          title: titles[id]!,
+          detail: details[id]!,
+          isOn: _store.notificationChannelState[id] ?? false,
+        ),
+    ];
+  }
+
+  @override
+  Future<TwoFactorSetup> startTwoFactorSetup() async {
+    // TODO(api): GAPS S21 authenticator two-factor setup has no endpoint
+    await MockLatency.wait(MockCall.action);
+    return _store.beginTwoFactorSetup();
+  }
+
+  @override
+  Future<UserProfile> confirmTwoFactor(String code) async {
+    // TODO(api): GAPS S21 authenticator two-factor verification has no endpoint
+    await MockLatency.wait(MockCall.action);
+    final isValid = RegExp(r'^\d{6}$').hasMatch(code) && !MockSwitches.twoFactorInvalidCode.value;
+    if (!isValid || !_store.hasPendingTwoFactor) {
+      throw const ZlApiException('That code is incorrect. Check your authenticator app and try again.');
+    }
+    _store.user = _store.user.copyWith(isAuthenticatorEnabled: true);
+    return _store.user;
   }
 
   @override

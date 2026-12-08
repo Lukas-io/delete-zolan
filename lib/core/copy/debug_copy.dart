@@ -35,6 +35,7 @@ abstract final class DebugCopy {
   static const String usdAccountComingSoon = 'USD account coming soon';
   static const String simulateDeposit = 'Simulate NGN deposit';
   static const String configNotice = 'Server notice';
+  static const String twoFactorInvalidCode = 'Two-factor code invalid';
   static const String sectionBusiness = 'Business';
   static const String kybSubmitFails = 'Business verification submit fails';
   static const String kybAutoVerify = 'Verify business after review delay';

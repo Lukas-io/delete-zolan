@@ -11,6 +11,7 @@ import 'package:zolan/controller/account/delete_account_controller.dart';
 import 'package:zolan/controller/account/notification_settings_controller.dart';
 import 'package:zolan/controller/account/security_controller.dart';
 import 'package:zolan/controller/account/statement_controller.dart';
+import 'package:zolan/controller/account/two_factor_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
 import 'package:zolan/core/config/zl_links.dart';
@@ -26,6 +27,10 @@ import 'package:zolan/core/router/business_module.dart';
 import 'package:zolan/core/router/zl_flow_scope.dart';
 import 'package:zolan/core/router/zolan_module.dart';
 import 'package:zolan/view/account/account_activity_screen.dart';
+import 'package:zolan/view/account/two_factor/two_factor_code_screen.dart';
+import 'package:zolan/view/account/two_factor/two_factor_done_screen.dart';
+import 'package:zolan/view/account/two_factor/two_factor_intro_screen.dart';
+import 'package:zolan/view/account/two_factor/two_factor_scan_screen.dart';
 import 'package:zolan/view/account/account_home_screen.dart';
 import 'package:zolan/view/shell/account_side_view.dart';
 import 'package:zolan/view/home/transactions_screen.dart';
@@ -86,6 +91,26 @@ class AccountModule implements ZolanModule {
       path: AccountRoutes.changePin,
       create: (state) => ChangePinController(Get.find<SessionRepository>()),
       builder: (context, state) => const ChangePinScreen(),
+    ),
+    ZlFlowRoute<TwoFactorController>(
+      path: AccountRoutes.twoFactor,
+      create: (state) => TwoFactorController(Get.find<UserRepository>(), Get.find<SessionController>()),
+      builder: (context, state) => const TwoFactorIntroScreen(),
+    ),
+    ZlFlowRoute<TwoFactorController>(
+      path: AccountRoutes.twoFactorScan,
+      create: (state) => TwoFactorController(Get.find<UserRepository>(), Get.find<SessionController>()),
+      builder: (context, state) => const TwoFactorScanScreen(),
+    ),
+    ZlFlowRoute<TwoFactorController>(
+      path: AccountRoutes.twoFactorCode,
+      create: (state) => TwoFactorController(Get.find<UserRepository>(), Get.find<SessionController>()),
+      builder: (context, state) => const TwoFactorCodeScreen(),
+    ),
+    ZlFlowRoute<TwoFactorController>(
+      path: AccountRoutes.twoFactorDone,
+      create: (state) => TwoFactorController(Get.find<UserRepository>(), Get.find<SessionController>()),
+      builder: (context, state) => const TwoFactorDoneScreen(),
     ),
     // TODO(off-design): hidden until the new design includes it
     // ZlRoute(path: AccountRoutes.devices, builder: (context, state) => const DevicesScreen()),

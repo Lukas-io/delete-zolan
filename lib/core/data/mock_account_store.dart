@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:zolan/model/account/beneficiary.dart';
 import 'package:zolan/core/data/mock_business_catalog.dart';
 import 'package:zolan/core/data/mock_business_store.dart';
@@ -7,7 +9,7 @@ import 'package:zolan/model/business/business_profile.dart';
 import 'package:zolan/model/business/team_member.dart';
 import 'package:zolan/model/account/kyc_status.dart';
 import 'package:zolan/model/account/kyc_tier.dart';
-import 'package:zolan/model/account/notification_prefs.dart';
+import 'package:zolan/model/account/two_factor_setup.dart';
 import 'package:zolan/model/account/user_address.dart';
 import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/model/common/currency.dart';
@@ -91,7 +93,7 @@ class MockAccountStore {
   final MockBusinessStore business = MockBusinessStore();
   late UserProfile user;
   late List<Beneficiary> beneficiaries;
-  NotificationPrefs prefs = const NotificationPrefs();
+  final Map<String, bool> notificationChannelState = {};
   String password = 'Password1!';
   String pin = '123456';
   int failedPinAttempts = 0;
@@ -101,6 +103,22 @@ class MockAccountStore {
     for (final kind in KycLevelKind.values) kind: KycLevel(kind: kind, status: KycLevelStatus.notStarted),
   };
   int _beneficiarySequence = 100;
+  String? _pendingTwoFactorSecret;
+
+  static const String _base32Alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  static const int _twoFactorSecretLength = 32;
+
+  bool get hasPendingTwoFactor => _pendingTwoFactorSecret != null;
+
+  TwoFactorSetup beginTwoFactorSetup() {
+    final random = Random.secure();
+    final secret = String.fromCharCodes(
+      List.generate(_twoFactorSecretLength, (_) => _base32Alphabet.codeUnitAt(random.nextInt(_base32Alphabet.length))),
+    );
+    _pendingTwoFactorSecret = secret;
+    final account = Uri.encodeComponent(user.email);
+    return TwoFactorSetup(secret: secret, otpauthUri: 'otpauth://totp/Zolan:$account?secret=$secret&issuer=Zolan');
+  }
 
   String nextBeneficiaryId() => 'ben_${_beneficiarySequence++}';
 
