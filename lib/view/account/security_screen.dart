@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/security_controller.dart';
+import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
+import 'package:zolan/core/copy/two_factor_copy.dart';
 // TODO(off-design): hidden until the new design includes it
 // import 'package:zolan/core/copy/lock_copy.dart';
 import 'package:zolan/core/router/account_routes.dart';
@@ -68,6 +70,17 @@ class _SecurityScreenState extends State<SecurityScreen> {
             leading: ZlIcon(ZlIcons.dialpad, color: brand),
             onTap: () => context.push(AccountRoutes.changePin),
           ).zlEnter(context, index: 2),
+          Obx(() {
+            final isOn = Get.find<SessionController>().user.value?.isAuthenticatorEnabled ?? false;
+            return AccountSimpleRow(
+              title: TwoFactorCopy.row,
+              leading: ZlIcon(ZlIcons.shield, color: brand),
+              trailing: isOn ? Text(TwoFactorCopy.rowOn, style: context.type.bodyMedium.copyWith(color: brand)) : null,
+              showsChevron: !isOn,
+              // TODO(design): N73 manage or turn off 2FA once enabled
+              onTap: isOn ? null : () => context.push(AccountRoutes.twoFactor),
+            );
+          }).zlEnter(context, index: 3),
           // TODO(off-design): hidden until the new design includes it
           // AccountSimpleRow(
           //   title: LockCopy.devicesRowTitle,

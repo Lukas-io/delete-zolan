@@ -48,6 +48,9 @@ Found by reading the endpoint list only. Each needs a real call before it counts
 | S18 | Level 2 Proof of Address (country, house number, street, city, state, postal code, proof type and a PDF, JPEG or PNG upload). No endpoint takes the address or the file. | question, Figma: Home KYC Level 2 |
 | S19 | KYC levels 2 and 3 and the review result. Only tier 1 has sessions. Nothing says how a level moves to in review, approved or rejected, whether a rejection carries a reason, or how a rejected level is retried. | question, Figma: Home KYC Level 1 to 3 |
 | S20 | KYC forms are served by the app today (page order, fields, option lists, which pages depend on the document type). They should come from the server so levels and options can change without an app release. | question |
+| S21 | Authenticator app two-factor. The app asks to start setup (secret and otpauth URI), verify a six digit code, and turn it off. No endpoint exists; the mock `UserRepository` stands in. The password and PIN policy (minimum length and rules) is served by the mock `SessionRepository` and should come from the server. | open, Figma: Account 2FA |
+| S22 | Notification channels (Email, Both SMS and Email with monthly charge, SMS) with masked contact details and an on/off toggle each. No endpoint lists or changes them. | open, Figma: Account Notification |
+| S23 | Account name lookup for a bank account (number and bank to holder name) before saving, and the delete account reason list. No endpoint serves either; the mock serves the reasons. | question, Figma: Account Bank account |
 
 ## Backend features with no screen
 

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/account/notification_settings_controller.dart';
 import 'package:zolan/core/copy/account_copy.dart';
-import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/widgets/zl_switch.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -36,14 +36,15 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             for (var i = 0; i < _controller.channels.length; i++)
               KeyedSubtree(
                 key: ValueKey(_controller.channels[i].id),
-                child: ZlToggleRow(
+                child: ZlListRow(
                   title: _controller.channels[i].title,
                   subtitle: _controller.channels[i].detail,
-                  isOn: _controller.channels[i].isOn,
-                  onChanged: (value) {
-                    ZlHaptics.toggled();
-                    _controller.set(_controller.channels[i], value);
-                  },
+                  showsChevron: false,
+                  trailing: ZlSwitch(
+                    label: _controller.channels[i].title,
+                    isOn: _controller.channels[i].isOn,
+                    onChanged: (value) => _controller.set(_controller.channels[i], value),
+                  ),
                 ).zlEnter(context, index: i),
               ),
           ],
