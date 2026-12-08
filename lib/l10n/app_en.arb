@@ -625,7 +625,7 @@
   "referralHeroBody": "Send your referral to friends you'd like to invite to Zolan.",
   "referralCodeLabel": "Your referral code",
   "referralCopyLabel": "Copy",
-  "referralCodeCopied": "Code copied",
+  "referralCopiedLabel": "Copied",
   "referralSignups": "REFERRED SIGNUPS",
   "referralEarnings": "Total Earnings",
   "referralHistory": "Referrals History",
@@ -756,7 +756,6 @@
   "twoFactorScanBody": "Open your authenticator app, copy the code or point your camera at the code below.",
   "twoFactorOrScan": "Or scan this QR code",
   "twoFactorCopyKey": "Copy setup key",
-  "twoFactorCopyFailed": "Could not copy the setup key.",
   "twoFactorContinueLabel": "Continue",
   "twoFactorCodeTitle": "Enter your authenticator code",
   "twoFactorCodeBody": "Enter the 6 digit code generated from the authenticator app",
@@ -790,7 +789,6 @@
   "walletIbanCode": "IBAN Code",
   "walletWalletAddress": "Wallet address",
   "walletShareDetails": "Share details",
-  "walletAccountNumberCopied": "Account number copied",
   "walletAddressCopied": "Address copied",
   "walletAddMoneyTitle": "Add Money",
   "walletBankTransfer": "Bank Transfer",
@@ -1299,14 +1297,6 @@
   "@walletAccountDetailsTitle": {
     "placeholders": {
       "currency": {
-        "type": "String"
-      }
-    }
-  },
-  "walletCopied": "{label} copied",
-  "@walletCopied": {
-    "placeholders": {
-      "label": {
         "type": "String"
       }
     }

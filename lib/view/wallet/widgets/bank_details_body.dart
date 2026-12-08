@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/l10n/zl_account_field_labels.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
-import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_share_origin.dart';
@@ -26,15 +25,7 @@ class BankDetailsBody extends StatelessWidget {
           WalletInfoRow(
             label: context.strings.accountFieldLabel(field),
             value: context.strings.accountFieldValue(field),
-            onCopy: field.isCopyable
-                ? () => ZlClipboard.copyWithFeedback(
-                    context.strings.accountFieldLabel(field),
-                    context.strings.accountFieldValue(field),
-                    toast: field.kind == AccountFieldKind.accountNumber
-                        ? context.strings.walletAccountNumberCopied
-                        : null,
-                  )
-                : null,
+            isCopyable: field.isCopyable,
           ),
         const SizedBox(height: ZlSpace.s4),
         Builder(

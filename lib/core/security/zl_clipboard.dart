@@ -1,9 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/log/zl_log.dart';
-import 'package:zolan/design/motion/zl_haptics.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
 
 abstract final class ZlClipboard {
   static const MethodChannel _channel = MethodChannel('zolan/clipboard');
@@ -21,16 +18,6 @@ abstract final class ZlClipboard {
     }
     if (kDebugMode) ZlLog.debug('clipboard.copied', await debugReadout() ?? const {});
     return true;
-  }
-
-  static Future<void> copyWithFeedback(String label, String value, {String? toast}) async {
-    final isCopied = await copySensitive(value);
-    if (isCopied) {
-      ZlHaptics.success();
-      ZlToast.success(toast ?? ZlL10n.strings.walletCopied(label));
-    } else {
-      ZlToast.error(ZlL10n.strings.securityCopyFailed);
-    }
   }
 
   static Future<void> clearIfOurs() async {

@@ -11,6 +11,7 @@ abstract final class ZlMotion {
   static const goFade = Duration(milliseconds: 180);
   static const handoff = Duration(milliseconds: 300);
   static const loaderGrace = Duration(milliseconds: 150);
+  static const copyConfirmation = Duration(milliseconds: 1800);
   static const refreshMinimum = Duration(milliseconds: 800);
   static const morph = Duration(milliseconds: 360);
   static const enter = Duration(milliseconds: 420);

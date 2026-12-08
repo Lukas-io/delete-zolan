@@ -5,6 +5,7 @@ import 'package:zolan/controller/referral/referral_controller.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -12,6 +13,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_copy_action.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
@@ -19,7 +21,6 @@ import 'package:zolan/design/widgets/zl_share_origin.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/referral/referral.dart';
-import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/core/services/zl_share.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
@@ -134,13 +135,7 @@ class _Hero extends StatelessWidget {
                 Expanded(
                   child: Text(summary.code, style: context.type.bodyBold.copyWith(color: c.onBrand)),
                 ),
-                _CopyPill(
-                  onTap: () => ZlClipboard.copyWithFeedback(
-                    context.strings.referralCodeLabel,
-                    summary.code,
-                    toast: context.strings.referralCodeCopied,
-                  ),
-                ),
+                _CopyPill(code: summary.code),
               ],
             ),
           ),
@@ -183,31 +178,40 @@ class _AvatarStack extends StatelessWidget {
 }
 
 class _CopyPill extends StatelessWidget {
-  const _CopyPill({required this.onTap});
+  const _CopyPill({required this.code});
 
-  final VoidCallback onTap;
+  final String code;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Semantics(
-      button: true,
-      label: context.strings.referralCopyLabel,
-      excludeSemantics: true,
-      child: ZlPressable.text(
-        onTap: onTap,
-        child: Container(
-          height: ZlSize.chip,
-          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
-          decoration: ShapeDecoration(color: c.brand, shape: const StadiumBorder()),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ZlIcon(ZlIcons.copy, size: ZlSize.iconNote, color: c.onBrand),
-              const SizedBox(width: ZlSpace.s1),
-              Text(context.strings.referralCopyLabel, style: context.type.smallMedium.copyWith(color: c.onBrand)),
-            ],
+    return ZlCopyAction(
+      value: code,
+      builder: (context, isCopied, copy) => Semantics(
+        button: true,
+        label: context.strings.referralCopyLabel,
+        excludeSemantics: true,
+        child: ZlPressable.text(
+          onTap: copy,
+          child: Container(
+            height: ZlSize.chip,
+            padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
+            decoration: ShapeDecoration(color: c.brand, shape: const StadiumBorder()),
+            alignment: Alignment.center,
+            child: ZlSwap(
+              value: isCopied,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ZlIcon(isCopied ? ZlIcons.check : ZlIcons.copy, size: ZlSize.iconNote, color: c.onBrand),
+                  const SizedBox(width: ZlSpace.s1),
+                  Text(
+                    isCopied ? context.strings.referralCopiedLabel : context.strings.referralCopyLabel,
+                    style: context.type.smallMedium.copyWith(color: c.onBrand),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
