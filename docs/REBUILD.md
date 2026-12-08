@@ -158,4 +158,5 @@ All Personal flows pass on the iOS simulator (mock data). Open items noticed but
 |---|---|---|
 | Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
 | Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
+| KYC | "Details submitted" result after the last level page (in review until the mock decides) | https://mobbin.com/screens/46b7902e-44cb-46c6-91bf-5e436443ff3d (Rover), https://mobbin.com/screens/6d191470-8151-446c-a0ef-00c1a0cac89b (X) |
 - [x] KYC progress bar sits under the top bar, not inline beside the back arrow: now inline in the top bar, as drawn.
