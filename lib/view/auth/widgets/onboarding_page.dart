@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/zl_page_dots.dart';
 import 'package:zolan/view/auth/widgets/onboarding_choreo.dart';
 import 'package:zolan/view/auth/widgets/onboarding_slide.dart';
 
@@ -12,14 +11,12 @@ class OnboardingPage extends StatelessWidget {
   const OnboardingPage({
     super.key,
     required this.slide,
-    required this.count,
     required this.index,
     required this.pages,
     required this.entersOnOpen,
   });
 
   final OnboardingSlide slide;
-  final int count;
   final int index;
   final PageController pages;
   final bool entersOnOpen;
@@ -51,13 +48,6 @@ class OnboardingPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
             child: Column(
               children: [
-                OnboardingChoreo(
-                  pages: pages,
-                  index: index,
-                  beat: OnboardingBeat.dots,
-                  child: ZlPageDots(count: count, index: index % count),
-                ),
-                const SizedBox(height: ZlSpace.s3),
                 OnboardingChoreo(
                   pages: pages,
                   index: index,

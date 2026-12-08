@@ -23,13 +23,6 @@ class OnboardingBeat {
     shift: 52,
     scaleDrop: 0.08,
   );
-  static const dots = OnboardingBeat(
-    enter: Interval(0.25, 0.8, curve: ZlMotion.fadeCurve),
-    exit: Interval(0.05, 0.45, curve: ZlMotion.fadeExitCurve),
-    shift: -10,
-    rise: 8,
-    lift: 4,
-  );
   static const title = OnboardingBeat(
     enter: Interval(0.35, 0.9, curve: ZlMotion.fadeCurve),
     exit: Interval(0.05, 0.5, curve: ZlMotion.fadeExitCurve),

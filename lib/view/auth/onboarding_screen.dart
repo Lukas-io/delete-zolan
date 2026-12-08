@@ -150,7 +150,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         itemBuilder: (context, index) => OnboardingPage(
                           key: ValueKey('${side.name}-$index'),
                           slide: slides[index % slides.length],
-                          count: slides.length,
                           index: index,
                           pages: _pages,
                           entersOnOpen: index == OnboardingSlides.firstPage && !_hasInteracted,
