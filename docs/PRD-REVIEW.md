@@ -46,7 +46,7 @@ The PRD (Google Doc, as of 2026-12-08) was read against the latest Figma file (`
 
 ## Not drawn, so listed as needed designs instead of built
 
-Forgot PIN, change email or phone, two factor backup codes, beneficiary details, send again, convert inside Send when the balance is short, KYB "more information needed", role based Business Home, verified fields locked with a support link.
+Forgot PIN (N250), change email or phone (N251), two factor backup codes (N200), beneficiary details and send again (N252), convert inside Send when the balance is short (N253), KYB "more information needed" (N111), role based Business Home (N255), verified fields locked with a support link (N254). All ids are in [design/NEEDED.md](design/NEEDED.md).
 
 ## Waiting on designs under the contract
 
