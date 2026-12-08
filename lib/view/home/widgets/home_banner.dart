@@ -1,7 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:zolan/core/copy/home_copy.dart';
+import 'package:zolan/core/services/zl_auto_advance.dart';
+import 'package:zolan/core/services/zl_remote_config.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_page_dots.dart';
@@ -20,25 +24,66 @@ class HomeBanners extends StatefulWidget {
 
 class _HomeBannersState extends State<HomeBanners> {
   final PageController _controller = PageController();
+  final ZlAutoAdvance _autoAdvance = ZlAutoAdvance(interval: ZlRemoteConfig.to.timings.bannerAutoplay);
+  late final Worker _advanceWorker;
+  Duration _pageDuration = Duration.zero;
   int _index = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _advanceWorker = ever<int>(_autoAdvance.ticks, (_) => _advance());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageDuration = ZlMotion.of(context, ZlMotion.pageTurn);
+    if (context.reducesMotion) {
+      _autoAdvance.stop();
+    } else {
+      _autoAdvance.start(_pageDuration);
+    }
+  }
+
+  @override
   void dispose() {
+    _advanceWorker.dispose();
+    _autoAdvance.stop();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _advance() {
+    if (!_controller.hasClients) return;
+    _controller.animateToPage(
+      (_index + 1) % widget.kinds.length,
+      duration: _pageDuration,
+      curve: ZlMotion.pageTurnCurve,
+    );
+  }
+
+  void _onPageChanged(int index) {
+    setState(() => _index = index);
+    _autoAdvance.reschedule();
   }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
-          height: ZlBannerMetrics.height,
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: widget.kinds.length,
-            onPageChanged: (index) => setState(() => _index = index),
-            itemBuilder: (context, index) => HomeBanner(kind: widget.kinds[index]),
+        Listener(
+          onPointerDown: (_) => _autoAdvance.hold(),
+          onPointerUp: (_) => _autoAdvance.release(),
+          onPointerCancel: (_) => _autoAdvance.release(),
+          child: SizedBox(
+            height: ZlBannerMetrics.height,
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: widget.kinds.length,
+              onPageChanged: _onPageChanged,
+              itemBuilder: (context, index) => HomeBanner(kind: widget.kinds[index]),
+            ),
           ),
         ),
         const SizedBox(height: ZlSpace.s2),

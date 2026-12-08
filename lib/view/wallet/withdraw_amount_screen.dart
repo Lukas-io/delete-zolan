@@ -20,6 +20,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/wallet/withdraw_terms.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/balance_input_card.dart';
@@ -78,20 +79,20 @@ class _WithdrawAmountScreenState extends State<WithdrawAmountScreen> with ZlNoti
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Obx(() {
-          final isInsufficient = _withdraw.isInsufficient;
+          final amountError = _withdraw.isInsufficient ? ConvertCopy.insufficientBalance : moneyFieldText(_withdraw.amountError.value);
           final account = _withdraw.selected.value;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BalanceInputCard(
                 balance: ConvertCopy.balanceLine(ZlFormat.symbolAmount(_withdraw.balance)),
-                error: isInsufficient ? ConvertCopy.insufficientBalance : null,
+                error: amountError,
                 input: ExchangeInput(
                   label: WithdrawCopy.amount,
                   currency: currency,
                   controller: _amount.controller,
                   autofocus: true,
-                  hasError: isInsufficient,
+                  hasError: amountError != null,
                   onChanged: _withdraw.setAmountText,
                 ),
               ),

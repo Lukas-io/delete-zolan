@@ -13,6 +13,7 @@ abstract final class MockConfig {
     lockTimeout: Duration(seconds: 60),
     externalLinkPause: Duration(minutes: 2),
     verificationPollInterval: Duration(seconds: 3),
+    bannerAutoplay: Duration(seconds: 5),
   );
 
   static const UploadRules uploads = UploadRules(

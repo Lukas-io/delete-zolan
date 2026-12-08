@@ -4,7 +4,11 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/bank_account_form_controller.dart';
 import 'package:zolan/core/copy/copy.dart';
+import 'package:zolan/core/copy/step_up_copy.dart';
 import 'package:zolan/core/copy/withdraw_copy.dart';
+import 'package:zolan/core/services/zl_money_auth_flow.dart';
+import 'package:zolan/model/common/money_permissions.dart';
+import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
@@ -18,7 +22,6 @@ import 'package:zolan/design/widgets/zl_field_sensitivity.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
 import 'package:zolan/design/widgets/zl_spinner.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
-import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/wallet/widgets/bank_picker_sheet.dart';
 
@@ -29,15 +32,19 @@ class AddBankAccountScreen extends StatefulWidget {
   State<AddBankAccountScreen> createState() => _AddBankAccountScreenState();
 }
 
-class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoticeListener<AddBankAccountScreen> {
+class _AddBankAccountScreenState extends State<AddBankAccountScreen> {
   final BankAccountFormController _form = Get.find<BankAccountFormController>();
+  final ZlMoneyAuthFlow _authFlow = const ZlMoneyAuthFlow(
+    action: GuardedAction.addBankAccount,
+    title: StepUpCopy.convertPinTitle,
+    subtitle: StepUpCopy.addBankAccountPinSubtitle,
+  );
   late final ZlRxText _name = ZlRxText(_form.accountName);
   late final Worker _landing;
 
   @override
   void initState() {
     super.initState();
-    listenForNotices(_form.notice);
     _landing = ever(_form.accountName, (name) {
       if (name.isNotEmpty) ZlHaptics.landed();
     });
@@ -57,8 +64,8 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoti
 
   Future<void> _save() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final saved = await _form.save();
-    if (saved != null && mounted) context.pop(true);
+    final outcome = await _authFlow.submit(context, _form.save);
+    if (outcome.isFinished && mounted) context.pop(true);
   }
 
   @override
@@ -90,6 +97,7 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> with ZlNoti
                 textInputAction: TextInputAction.next,
                 maxLength: _form.accountRule.value?.maxLength,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                error: moneyFieldText(_form.accountError.value),
                 onChanged: _form.setAccountNumber,
               ),
             ),

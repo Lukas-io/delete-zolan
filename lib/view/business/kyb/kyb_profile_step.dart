@@ -65,12 +65,16 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.registrationNumber,
+          errors: kyb.fieldErrors,
+          field: 'registrationNumber',
           initial: initial.registrationNumber,
           capitalization: TextCapitalization.characters,
           onChanged: (value) => _change(_profile.copyWith(registrationNumber: value)),
         ),
         KybTextField(
           label: KybCopy.tradingName,
+          errors: kyb.fieldErrors,
+          field: 'tradingName',
           helper: KybCopy.tradingNameHelper,
           initial: initial.tradingName,
           capitalization: TextCapitalization.words,
@@ -78,11 +82,15 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.description,
+          errors: kyb.fieldErrors,
+          field: 'description',
           initial: initial.description,
           onChanged: (value) => _change(_profile.copyWith(description: value)),
         ),
         KybTextField(
           label: KybCopy.email,
+          errors: kyb.fieldErrors,
+          field: 'email',
           initial: initial.email,
           keyboardType: TextInputType.emailAddress,
           capitalization: TextCapitalization.none,
@@ -90,6 +98,8 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.taxId,
+          errors: kyb.fieldErrors,
+          field: 'taxId',
           initial: initial.taxId,
           capitalization: TextCapitalization.characters,
           onChanged: (value) => _change(_profile.copyWith(taxId: value)),
@@ -109,6 +119,8 @@ class KybProfileStep extends StatelessWidget {
         Obx(
           () => KybPhoneField(
             label: KybCopy.phone,
+            errors: kyb.fieldErrors,
+            field: 'phone',
             placeholder: KybCopy.phonePlaceholder,
             dial: _profile.phoneDialCode,
             initial: initial.phone,
@@ -162,6 +174,8 @@ class KybProfileStep extends StatelessWidget {
         ),
         KybTextField(
           label: KybCopy.website,
+          errors: kyb.fieldErrors,
+          field: 'website',
           placeholder: KybCopy.websitePlaceholder,
           initial: initial.website,
           keyboardType: TextInputType.url,

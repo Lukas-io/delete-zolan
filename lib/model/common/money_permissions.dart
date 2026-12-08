@@ -1,7 +1,7 @@
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 
-enum GuardedAction { send, convert, withdraw, addMoney, createAccount, addBeneficiary, exportStatement, withdrawCrypto }
+enum GuardedAction { send, convert, withdraw, addMoney, createAccount, addBeneficiary, addBankAccount, exportStatement, withdrawCrypto }
 
 class ActionPermission {
   const ActionPermission({

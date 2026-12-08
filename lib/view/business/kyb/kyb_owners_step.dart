@@ -62,6 +62,8 @@ class KybOwnersStep extends StatelessWidget {
     if (await kyb.addOwner()) {
       ZlHaptics.success();
       ZlToast.success(KybCopy.ownerAdded);
+    } else if (kyb.fieldErrors.hasAny) {
+      ZlHaptics.error();
     }
   }
 
@@ -97,6 +99,8 @@ class KybOwnersStep extends StatelessWidget {
           children: [
             KybTextField(
               label: KybCopy.fullName,
+              errors: kyb.fieldErrors,
+              field: 'fullName',
               initial: initial.fullName,
               capitalization: TextCapitalization.words,
               onChanged: (value) => _change(_draft.copyWith(fullName: value)),
@@ -104,6 +108,8 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             KybTextField(
               label: KybCopy.emailAddress,
+              errors: kyb.fieldErrors,
+              field: 'email',
               initial: initial.email,
               keyboardType: TextInputType.emailAddress,
               capitalization: TextCapitalization.none,
@@ -113,6 +119,8 @@ class KybOwnersStep extends StatelessWidget {
             Obx(
               () => KybPhoneField(
                 label: KybCopy.phoneNumber,
+                errors: kyb.fieldErrors,
+                field: 'phone',
                 placeholder: KybCopy.phonePlaceholder,
                 dial: _draft.phoneDialCode,
                 initial: initial.phone,
@@ -149,6 +157,8 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             KybTextField(
               label: KybCopy.residentialAddress,
+              errors: kyb.fieldErrors,
+              field: 'residentialAddress',
               initial: initial.residentialAddress,
               capitalization: TextCapitalization.words,
               onChanged: (value) => _change(_draft.copyWith(residentialAddress: value)),
@@ -156,6 +166,8 @@ class KybOwnersStep extends StatelessWidget {
             const SizedBox(height: ZlSpace.s4),
             KybTextField(
               label: KybCopy.ownership,
+              errors: kyb.fieldErrors,
+              field: 'ownership',
               initial: initial.ownership,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (value) => _change(_draft.copyWith(ownership: value)),

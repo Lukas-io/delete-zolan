@@ -5,7 +5,6 @@ enum ZlNoticeKind {
   pinChanged,
   biometricEnableFailed,
   quoteFailed,
-  conversionFailed,
   stepUpMethodUnavailable,
   deviceRevoked,
   otherDevicesRevoked,

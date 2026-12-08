@@ -6,6 +6,7 @@ class AppTimings {
     required this.lockTimeout,
     required this.externalLinkPause,
     required this.verificationPollInterval,
+    required this.bannerAutoplay,
   });
 
   static const AppTimings fallback = AppTimings(
@@ -13,12 +14,14 @@ class AppTimings {
     lockTimeout: Duration(seconds: 60),
     externalLinkPause: Duration(minutes: 2),
     verificationPollInterval: Duration(seconds: 5),
+    bannerAutoplay: Duration(seconds: 5),
   );
 
   final Duration resendWindow;
   final Duration lockTimeout;
   final Duration externalLinkPause;
   final Duration verificationPollInterval;
+  final Duration bannerAutoplay;
 }
 
 class UploadRules {

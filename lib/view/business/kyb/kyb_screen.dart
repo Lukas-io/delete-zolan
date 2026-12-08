@@ -66,7 +66,10 @@ class _KybScreenState extends State<KybScreen> with ZlNoticeListener<KybScreen> 
   Future<void> _continue() async {
     FocusManager.instance.primaryFocus?.unfocus();
     final isSubmitted = await _kyb.next();
-    if (!isSubmitted) return;
+    if (!isSubmitted) {
+      if (_kyb.fieldErrors.hasAny) ZlHaptics.error();
+      return;
+    }
     ZlHaptics.success();
     ZlToast.success(KybCopy.submitted);
   }

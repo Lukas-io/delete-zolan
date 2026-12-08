@@ -95,6 +95,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     value: (state, items.isEmpty),
                     // TODO(design) N10: loading and error states of the list
                     // TODO(design) N26: transactions list loading, error and no results for a search or filter
+                    // TODO(design) N221: paging footer with loading and retry rows, no finance reference found on Mobbin
                     child: switch (state) {
                       LoadState.loaded => _empty(),
                       LoadState.failed => ZlStateCard(onAction: _transactions.load),

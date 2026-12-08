@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:zolan/controller/common/zl_loads.dart';
+import 'package:zolan/controller/common/zl_amount_errors.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
@@ -19,7 +20,7 @@ import 'package:zolan/model/wallet/withdraw_terms.dart';
 
 enum WithdrawStep { methods, accounts }
 
-class WithdrawController extends GetxController with ZlNotices, ZlLoads {
+class WithdrawController extends GetxController with ZlNotices, ZlLoads, ZlAmountErrors {
   WithdrawController(this._accounts, this._repository, this._wallets, this._intent, this.currency, {String? accountId})
     : _initialAccountId = accountId;
 
@@ -91,6 +92,7 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
 
   void setAmountText(String value) {
     amountText.value = value;
+    clearAmountError();
     _checks.debounce(_checkDelay, () => _loadTerms(amount: money));
   }
 
@@ -127,7 +129,7 @@ class WithdrawController extends GetxController with ZlNotices, ZlLoads {
       onPending: () => isProcessing.value = true,
       onStepUpUnavailable: () => notify(ZlNoticeKind.stepUpMethodUnavailable),
       onFailure: (error) {
-        if (!error.code.endsSession) notifyFailure(error);
+        if (!error.code.endsSession) failAmount(error);
       },
     );
   }

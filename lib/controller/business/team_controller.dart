@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:zolan/controller/common/zl_field_errors.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
 import 'package:zolan/core/data/business_repository.dart';
 import 'package:zolan/core/data/team_repository.dart';
@@ -19,6 +20,7 @@ class TeamController extends GetxController with ZlNotices {
   final RxList<BusinessOption> genders = <BusinessOption>[].obs;
   final RxString query = ''.obs;
   final RxnString busyId = RxnString();
+  final ZlFieldErrors fieldErrors = ZlFieldErrors();
 
   List<TeamMember> get visibleMembers {
     final needle = query.value.trim().toLowerCase();
@@ -67,11 +69,12 @@ class TeamController extends GetxController with ZlNotices {
 
   Future<bool> _run(Future<void> Function() action, {String? busy}) async {
     busyId.value = busy;
+    fieldErrors.reset();
     try {
       await action();
       return true;
     } on ZlApiException catch (error) {
-      notifyFailure(error);
+      if (!fieldErrors.apply(error)) notifyFailure(error);
       return false;
     } finally {
       busyId.value = null;

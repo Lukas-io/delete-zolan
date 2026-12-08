@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
+import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/services/zl_stale_guard.dart';
+import 'package:zolan/controller/common/zl_amount_errors.dart';
 import 'package:zolan/controller/wallet/wallet_controller.dart';
 import 'package:zolan/core/data/wallet_repository.dart';
 import 'package:zolan/core/security/zl_step_up.dart';
@@ -13,7 +15,7 @@ import 'package:zolan/model/common/zl_notice.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/quote.dart';
 
-class ConvertController extends GetxController with ZlNotices {
+class ConvertController extends GetxController with ZlNotices, ZlAmountErrors {
   ConvertController(this._repository, this._wallets, this._intent, Currency initial)
     : from = initial.obs,
       to = Currency.fromCode(initial.defaultConvertCode).obs;
@@ -84,6 +86,7 @@ class ConvertController extends GetxController with ZlNotices {
     _quotes.cancel();
     _expiry.cancel();
     quote.value = null;
+    clearAmountError();
     if (!money.isPositive) {
       isQuoting.value = false;
       return;
@@ -100,6 +103,8 @@ class ConvertController extends GetxController with ZlNotices {
       if (_quotes.isStale(ticket)) return;
       quote.value = fresh;
       _expiry.debounce(fresh.remaining, _fetchQuote);
+    } on ZlApiException catch (error) {
+      if (!_quotes.isStale(ticket)) failAmount(error);
     } on Object {
       if (!_quotes.isStale(ticket)) notify(ZlNoticeKind.quoteFailed);
     }
@@ -136,8 +141,8 @@ class ConvertController extends GetxController with ZlNotices {
         _requote();
       },
       onFailure: (error) {
-        if (!error.code.endsSession) notify(ZlNoticeKind.conversionFailed, detail: error.message);
         _requote();
+        if (!error.code.endsSession) failAmount(error);
       },
     );
   }
