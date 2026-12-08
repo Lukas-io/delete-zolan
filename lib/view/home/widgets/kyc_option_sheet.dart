@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/account/kyc_flow_controller.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
@@ -28,14 +29,16 @@ class _OptionList extends StatelessWidget {
 
   bool get _isMulti => field.kind == KycFieldKind.multi;
 
-  void _tap(String option) {
+  void _tap(BuildContext context, String option) {
     ZlHaptics.selectionChanged();
     if (_isMulti) {
       flow.toggle(field.id, option);
       return;
     }
     flow.setText(field.id, option);
-    close();
+    Future<void>.delayed(ZlMotion.of(context, ZlMotion.choiceHold), () {
+      if (context.mounted) close();
+    });
   }
 
   bool _isChecked(String option) => _isMulti ? flow.listOf(field.id).contains(option) : flow.textOf(field.id) == option;
@@ -48,7 +51,7 @@ class _OptionList extends StatelessWidget {
         children: [
           for (final option in field.options)
             ZlPressable.row(
-              onTap: () => _tap(option.label),
+              onTap: () => _tap(context, option.label),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: ZlSize.field + ZlSpace.s4),
                 child: Row(

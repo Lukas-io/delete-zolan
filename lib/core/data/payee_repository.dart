@@ -12,7 +12,16 @@ class ResolvedPayee {
   final bool isMatch;
 }
 
+class ScannedQr {
+  const ScannedQr({required this.id, required this.name});
+
+  final String id;
+  final String name;
+}
+
 abstract interface class PayeeRepository {
+  Future<ScannedQr> scanQr(PaymentChannel channel);
+
   Future<ResolvedPayee> resolve({
     required PaymentChannel channel,
     required PayoutCurrency payout,
@@ -26,6 +35,11 @@ class MockPayeeRepository implements PayeeRepository {
   const MockPayeeRepository();
 
   static const int _saltLimit = 12;
+
+  static const Map<PaymentChannel, String> _sampleQrIds = {
+    PaymentChannel.alipay: '334848383',
+    PaymentChannel.wechat: 'Ebube23',
+  };
 
   static const List<String> _holderNames = [
     'Alia Supplier',
@@ -78,5 +92,13 @@ class MockPayeeRepository implements PayeeRepository {
   }) async {
     await MockLatency.wait();
     return evaluate(channel: channel, payout: payout, identifier: identifier, claimedName: claimedName);
+  }
+
+  @override
+  // TODO(api): GAPS S30 no endpoint decodes an Alipay or WeChat QR code into an id and holder name
+  Future<ScannedQr> scanQr(PaymentChannel channel) async {
+    await MockLatency.wait(MockCall.action);
+    final id = _sampleQrIds[channel] ?? '';
+    return ScannedQr(id: id, name: _holderFor(id));
   }
 }

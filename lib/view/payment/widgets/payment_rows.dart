@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zolan/core/format/money_format.dart';
+import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
@@ -34,10 +35,12 @@ class PaymentInfoRow extends StatelessWidget {
           ),
           const SizedBox(width: ZlSpace.s4),
           Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: type.bodyMedium.copyWith(color: isInk ? c.ink : c.inkSubtle),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ZlRoll(
+                text: value,
+                style: type.bodyMedium.copyWith(color: isInk ? c.ink : c.inkSubtle),
+              ),
             ),
           ),
         ],

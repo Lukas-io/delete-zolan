@@ -93,7 +93,7 @@ abstract final class PaymentCopy {
       RecipientField.routingNumber => 'Routing number',
       RecipientField.ifsc => 'IFSC',
       RecipientField.bankCode => 'Bank code',
-      RecipientField.iban => 'IBAN',
+      RecipientField.iban => 'Iban',
       RecipientField.bankName => bankName,
       RecipientField.accountType => accountType,
       RecipientField.accountNumber => accountNumber,
@@ -112,13 +112,15 @@ abstract final class PaymentCopy {
     };
   }
 
-  static String fieldPlaceholder(RecipientField field) {
+  static String fieldPlaceholder(RecipientField field, {CorridorKind? kind}) {
     return switch (field) {
       RecipientField.country => 'Select recipient country',
       RecipientField.currency => 'Select currency',
       RecipientField.paymentType => 'Select payment type',
-      RecipientField.bankName => bankPlaceholder,
-      RecipientField.accountType => 'Select account type',
+      RecipientField.recipientType =>
+        kind == CorridorKind.euro || kind == CorridorKind.ghana ? 'Select recipient type' : 'Recipient type',
+      RecipientField.bankName => kind == CorridorKind.ghana ? 'Select bank' : bankPlaceholder,
+      RecipientField.accountType => kind == CorridorKind.unitedStates ? 'Account type' : 'Select account type',
       RecipientField.network => 'Select network',
       _ => fieldLabel(field),
     };

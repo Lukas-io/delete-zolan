@@ -3,8 +3,9 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/kyc_flow_controller.dart';
 import 'package:zolan/core/copy/kyc_copy.dart';
-import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_step_pager.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_large_title.dart';
@@ -14,7 +15,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_progress_bar.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
-import 'package:zolan/design/widgets/zl_toast.dart';
+import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/view/home/widgets/kyc_field_view.dart';
@@ -36,17 +37,13 @@ class _KycScreenState extends State<KycScreen> with ZlNoticeListener<KycScreen> 
   }
 
   void _back() {
-    if (!_flow.back() && context.canPop()) context.pop();
+    final isBackInFlow = !_flow.isSubmitted.value && _flow.back();
+    if (!isBackInFlow && context.canPop()) context.pop(_flow.isSubmitted.value);
   }
 
-  Future<void> _continue() async {
+  Future<void> _continue() {
     FocusManager.instance.primaryFocus?.unfocus();
-    final isDone = await _flow.next();
-    if (!isDone || !mounted) return;
-    // TODO(design): N3 submitted, in review, approved and rejected screens, a toast and Home stand in
-    ZlHaptics.success();
-    ZlToast.success(KycCopy.submitted);
-    context.pop(true);
+    return _flow.next();
   }
 
   Widget _content(BuildContext context) {
@@ -54,7 +51,6 @@ class _KycScreenState extends State<KycScreen> with ZlNoticeListener<KycScreen> 
     final fields = _flow.visibleFields;
     final body = page.body;
     return SingleChildScrollView(
-      key: ValueKey(_flow.step.value),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
       child: Column(
@@ -75,6 +71,15 @@ class _KycScreenState extends State<KycScreen> with ZlNoticeListener<KycScreen> 
     );
   }
 
+  Widget _submitted() {
+    return ZlResultScreen(
+      title: KycCopy.submittedTitle,
+      body: KycCopy.reviewBody,
+      primaryLabel: Copy.done,
+      onPrimary: () => context.pop(true),
+    );
+  }
+
   Widget _action() {
     return ZlButton(
       label: _flow.page.actionLabel ?? KycCopy.continueLabel,
@@ -92,11 +97,17 @@ class _KycScreenState extends State<KycScreen> with ZlNoticeListener<KycScreen> 
       },
       child: Obx(() {
         final state = _flow.state.value;
+        // TODO(design): N3 in review, approved and rejected screens, this success state stands in for the submitted one
+        if (_flow.isSubmitted.value) return _submitted();
         return ZlScaffold(
           appBar: _KycAppBar(flow: _flow, onBack: _back),
           bottom: state == LoadState.loaded ? _action() : null,
           body: switch (state) {
-            LoadState.loaded => _content(context),
+            LoadState.loaded => ZlStepPager(
+              turn: ZlPageTurn.step,
+              index: _flow.step.value,
+              child: KeyedSubtree(key: ValueKey(_flow.step.value), child: _content(context)),
+            ),
             LoadState.failed => ZlStateCard(onAction: _flow.load),
             _ => const ZlContentSpinner(),
           },
