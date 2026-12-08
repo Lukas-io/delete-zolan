@@ -51,7 +51,8 @@ class BankDetailsBody extends StatelessWidget {
 
 String shareTextOf(BuildContext context, Wallet wallet, List<AccountField> fields) {
   final details = [
-    for (final field in fields) '${context.strings.accountFieldLabel(field)}: ${context.strings.accountFieldValue(field)}',
+    for (final field in fields)
+      '${context.strings.accountFieldLabel(field)}: ${context.strings.accountFieldValue(field)}',
   ].join('\n');
   return context.strings.walletShareMessage(wallet.currency.code, details);
 }

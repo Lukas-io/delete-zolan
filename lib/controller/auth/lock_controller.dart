@@ -25,7 +25,6 @@ class LockController extends GetxController {
 
   ZlBiometricKind get biometricKind => _biometrics.kind.value;
 
-
   void clearPinError() => pinError.value = null;
 
   Future<void> prepareBiometrics() async {

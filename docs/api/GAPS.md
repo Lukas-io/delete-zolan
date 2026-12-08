@@ -85,6 +85,7 @@ How to read the ids:
 | S3 | Account | Statement export | question | Documentation only, no code reference |
 | S12 | Account | Rewards and referrals ("Rewards", "REFERRED SIGNUPS", "Invite your friends"). No referral code, link or list in the spec. | open, Figma: Home (draft 33) | Mock or app code: mock_referral_repository |
 | S13 | Account | Support screen. Nothing in the spec. | open, Figma: Home 3657 (draft 33) | Mock or app code: zl_support |
+| S92 | Account | Support contact links (phone, email, WhatsApp, Facebook, Instagram, X) are served by the mock `ConfigRepository.load` in `AppConfig.support`. They are business config and should come from the server config. | Account, Support | Mock or app code: mock_config |
 
 ### Notifications
 

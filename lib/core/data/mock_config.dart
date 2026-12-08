@@ -23,6 +23,16 @@ abstract final class MockConfig {
     imageQuality: 85,
   );
 
+  // TODO(api): GAPS S92 support contact links are not served
+  static const SupportContacts support = SupportContacts(
+    phoneUrl: 'tel:+2348144237401',
+    emailUrl: 'mailto:support@zolan.com',
+    whatsappUrl: 'https://wa.me/2348144237401',
+    facebookUrl: 'https://facebook.com/zolan',
+    instagramUrl: 'https://instagram.com/zolan',
+    xUrl: 'https://x.com/zolan',
+  );
+
   static String get defaultDial {
     return countries.countries.firstWhere((country) => country.code == countries.defaultCountryCode).dial;
   }

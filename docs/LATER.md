@@ -9,7 +9,7 @@ Short explanations on tap (for example an "i" next to Fees or Today's rate) and 
 - [ ] Port `ZlPopover` (anchored, arrow, dismiss on tap outside and on scroll, reduced motion fade) into `lib/design/widgets/`.
 - [ ] Build `ZlInfoTip` on it (an "i" glyph that opens a short text popover) and `ZlPopupMenu` (anchored menu with rows and a destructive style).
 - [ ] Use the native menu on iOS where it fits (pull down style) and the Material menu on Android.
-- [ ] Copy for each tip comes from design; add it to `lib/core/copy`.
+- [ ] Copy for each tip comes from design; add it to `lib/l10n/app_en.arb`.
 - [ ] Candidates: payment amount rows (rate, fees, amount we'll send), convert quote, transaction rows, recipient rows (replace the more sheet only if design agrees).
 
 Effort: medium to large. Needs design for where tips appear.

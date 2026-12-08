@@ -14,6 +14,7 @@ class MockConfigRepository implements ConfigRepository {
       minSupportedVersion: MockSwitches.forceUpdate.value ? MockConfig.unsupportedVersion : MockConfig.supportedVersion,
       timings: MockConfig.timings,
       uploads: MockConfig.uploads,
+      support: MockConfig.support,
       disabledChannels: MockSwitches.disabledChannels.value,
       isConvertDisabled: MockSwitches.convertDisabled.value,
       isMaintenance: MockSwitches.maintenance.value,

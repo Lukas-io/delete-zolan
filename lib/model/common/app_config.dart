@@ -45,11 +45,39 @@ class UploadRules {
   final int imageQuality;
 }
 
+class SupportContacts {
+  const SupportContacts({
+    required this.phoneUrl,
+    required this.emailUrl,
+    required this.whatsappUrl,
+    required this.facebookUrl,
+    required this.instagramUrl,
+    required this.xUrl,
+  });
+
+  static const SupportContacts fallback = SupportContacts(
+    phoneUrl: 'tel:+2348144237401',
+    emailUrl: 'mailto:support@zolan.com',
+    whatsappUrl: 'https://wa.me/2348144237401',
+    facebookUrl: 'https://facebook.com/zolan',
+    instagramUrl: 'https://instagram.com/zolan',
+    xUrl: 'https://x.com/zolan',
+  );
+
+  final String phoneUrl;
+  final String emailUrl;
+  final String whatsappUrl;
+  final String facebookUrl;
+  final String instagramUrl;
+  final String xUrl;
+}
+
 class AppConfig {
   const AppConfig({
     required this.minSupportedVersion,
     required this.timings,
     required this.uploads,
+    required this.support,
     this.disabledChannels = const {},
     this.isConvertDisabled = false,
     this.isMaintenance = false,
@@ -60,6 +88,7 @@ class AppConfig {
   final String minSupportedVersion;
   final AppTimings timings;
   final UploadRules uploads;
+  final SupportContacts support;
   final Set<PaymentChannel> disabledChannels;
   final bool isConvertDisabled;
   final bool isMaintenance;

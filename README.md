@@ -66,7 +66,7 @@ Layer first, with one folder per flow inside each layer:
 | `lib/view/shell/` | The four-tab shell: Home, Rates, Payment, Account |
 | `lib/core/data/` | Repository interfaces and mock implementations |
 | `lib/core/router/` | `<flow>_routes.dart` (path constants) and `<flow>_module.dart` (routes and `bind()`) per flow |
-| `lib/core/copy/` | Every user-facing string |
+| `lib/l10n/` | Every user-facing string (app_en.arb, generated ZlStrings) |
 | `lib/core/format/` | Money, date and amount entry formatting, all through `ZlLocale` |
 | `lib/core/security/`, `lib/core/guards/` | Secure storage, session hub, app lock, biometrics, capture shield, clipboard, temp files, money guard |
 | `lib/core/validation/` | Format checks for BVN, NUBAN, IBAN and CNY payouts |
@@ -82,7 +82,7 @@ Flows: `auth`, `home`, `wallet`, `rates`, `payment`, `account`.
 1. Add the path to `lib/core/router/<flow>_routes.dart`.
 2. Add the `GoRoute` in `<flow>_module.dart`. Screens that cover the tab bar use `parentNavigatorKey: rootNavigatorKey`.
 3. Controllers live only while their route is open: wrap the route in `ZlFlowRoute<T>` (or `ZlFlowScope<T>` for sheets), passing flow input from path or query params. App-lifetime controllers (session, home, wallets, rates, account tab) are registered in the module's `bind()` with `Get.lazyPut(..., fenix: true)`.
-4. Put the screen in `lib/view/<flow>/` and its strings in `lib/core/copy/<flow>_copy.dart`.
+4. Put the screen in `lib/view/<flow>/` and its strings in `lib/l10n/app_en.arb`.
 
 ## Conventions
 

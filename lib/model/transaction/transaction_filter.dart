@@ -59,9 +59,8 @@ class TransactionFilter {
     }
     final text = query?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
-      final haystack =
-          '${record.counterparty} ${record.reference} ${titleOf(record)} ${record.note ?? ''}'
-              .toLowerCase();
+      final haystack = '${record.counterparty} ${record.reference} ${titleOf(record)} ${record.note ?? ''}'
+          .toLowerCase();
       if (!haystack.contains(text)) return false;
     }
     return true;

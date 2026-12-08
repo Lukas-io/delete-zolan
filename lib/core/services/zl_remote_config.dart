@@ -41,6 +41,8 @@ class ZlRemoteConfig extends GetxService with WidgetsBindingObserver {
 
   UploadRules get uploads => config.value?.uploads ?? UploadRules.fallback;
 
+  SupportContacts get support => config.value?.support ?? SupportContacts.fallback;
+
   static ZlRemoteConfig get to => Get.find<ZlRemoteConfig>();
 
   String? get notice => config.value?.notice;

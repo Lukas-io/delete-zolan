@@ -75,8 +75,7 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     return switch (corridor.kind) {
       CorridorKind.wallet => _walletIdCheck(_form.accountId.value.trim()).isValid,
       CorridorKind.bank => _accountNumberCheck(_form.accountNumber.value.trim()).isValid,
-      CorridorKind.stablecoin =>
-        _addressCheck(_form.valueOf(RecipientField.walletAddress)?.trim() ?? '').isValid,
+      CorridorKind.stablecoin => _addressCheck(_form.valueOf(RecipientField.walletAddress)?.trim() ?? '').isValid,
       _ => true,
     };
   }

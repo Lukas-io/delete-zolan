@@ -29,7 +29,6 @@ class SecurityController extends GetxController with WidgetsBindingObserver, ZlN
 
   ZlBiometricKind get biometricKind => _biometrics.kind.value;
 
-
   @override
   void onInit() {
     super.onInit();

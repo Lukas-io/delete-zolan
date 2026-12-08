@@ -401,24 +401,6 @@ class ZlStringsEn extends ZlStrings {
   String get accountSupportTwitter => 'Twitter';
 
   @override
-  String get accountSupportPhoneUrl => 'tel:+2348144237401';
-
-  @override
-  String get accountSupportEmailUrl => 'mailto:support@zolan.com';
-
-  @override
-  String get accountSupportWhatsappUrl => 'https://wa.me/2348144237401';
-
-  @override
-  String get accountSupportFacebookUrl => 'https://facebook.com/zolan';
-
-  @override
-  String get accountSupportInstagramUrl => 'https://instagram.com/zolan';
-
-  @override
-  String get accountSupportTwitterUrl => 'https://x.com/zolan';
-
-  @override
   String get accountTermsTitle => 'Terms and Conditions';
 
   @override

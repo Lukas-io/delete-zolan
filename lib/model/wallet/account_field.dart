@@ -1,6 +1,15 @@
 import 'package:zolan/model/wallet/wallet.dart';
 
-enum AccountFieldKind { accountNumber, accountType, achRouting, bankName, bankAddress, accountName, swiftCode, ibanCode }
+enum AccountFieldKind {
+  accountNumber,
+  accountType,
+  achRouting,
+  bankName,
+  bankAddress,
+  accountName,
+  swiftCode,
+  ibanCode,
+}
 
 class AccountField {
   const AccountField({required this.kind, this.value, this.isCopyable = true});

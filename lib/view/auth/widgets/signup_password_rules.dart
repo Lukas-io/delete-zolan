@@ -31,7 +31,10 @@ class SignupPasswordRules extends StatelessWidget {
     return Wrap(
       spacing: ZlSpace.s2,
       runSpacing: ZlSpace.s2,
-      children: [for (final rule in rules) _RuleChip(label: context.strings.passwordRuleLabel(rule), isMet: metRules.contains(rule))],
+      children: [
+        for (final rule in rules)
+          _RuleChip(label: context.strings.passwordRuleLabel(rule), isMet: metRules.contains(rule)),
+      ],
     );
   }
 }

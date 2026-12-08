@@ -861,42 +861,6 @@ abstract class ZlStrings {
   /// **'Twitter'**
   String get accountSupportTwitter;
 
-  /// No description provided for @accountSupportPhoneUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'tel:+2348144237401'**
-  String get accountSupportPhoneUrl;
-
-  /// No description provided for @accountSupportEmailUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'mailto:support@zolan.com'**
-  String get accountSupportEmailUrl;
-
-  /// No description provided for @accountSupportWhatsappUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'https://wa.me/2348144237401'**
-  String get accountSupportWhatsappUrl;
-
-  /// No description provided for @accountSupportFacebookUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'https://facebook.com/zolan'**
-  String get accountSupportFacebookUrl;
-
-  /// No description provided for @accountSupportInstagramUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'https://instagram.com/zolan'**
-  String get accountSupportInstagramUrl;
-
-  /// No description provided for @accountSupportTwitterUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'https://x.com/zolan'**
-  String get accountSupportTwitterUrl;
-
   /// No description provided for @accountTermsTitle.
   ///
   /// In en, this message translates to:
