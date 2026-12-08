@@ -1,4 +1,8 @@
 import 'package:zolan/core/data/zl_api_exception.dart';
+import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payment_format.dart';
+import 'package:zolan/model/payment/payment_recipient.dart';
+import 'package:zolan/model/transaction/transaction.dart';
 
 // TODO(api): mock only messages, the server sends its own
 abstract final class MockMessages {
@@ -120,5 +124,31 @@ abstract final class MockMessages {
     ZlErrorCode.maintenance => debugMaintenanceMessage,
     ZlErrorCode.upgradeRequired => debugUpgradeRequired,
     _ => debugSomethingWentWrong,
+  };
+
+  static String transactionNotification(TransactionRecord record) => switch (record.type) {
+    TransactionType.deposit => 'Deposit from ${record.counterparty}',
+    TransactionType.withdrawal => 'Withdrawal to ${record.counterparty}',
+    TransactionType.transfer => 'Sent to ${record.counterparty}',
+    TransactionType.payment => 'Payment to ${record.counterparty}',
+    TransactionType.conversion => _conversionNotification(record),
+  };
+
+  static String _conversionNotification(TransactionRecord record) {
+    final target = record.counterAmount?.currency.code;
+    if (target == null) return 'Currency conversion';
+    return '${record.amount.currency.code} to $target';
+  }
+
+  static String recipientNote(PaymentRecipient recipient) {
+    final holder = recipient.isBank ? (recipient.bankName ?? '') : _channelName(recipient.channel);
+    return PaymentFormat.pair(holder, recipient.identifier);
+  }
+
+  static String _channelName(PaymentChannel channel) => switch (channel) {
+    PaymentChannel.wechat => 'WeChat',
+    PaymentChannel.alipay => 'Alipay',
+    PaymentChannel.bank => 'Bank transfer',
+    PaymentChannel.crypto => 'Crypto wallet',
   };
 }

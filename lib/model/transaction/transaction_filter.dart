@@ -42,7 +42,7 @@ class TransactionFilter {
       to == null &&
       (query == null || query!.trim().isEmpty);
 
-  bool matches(TransactionRecord record, {required String Function(TransactionRecord) titleOf}) {
+  bool matches(TransactionRecord record) {
     if (type != null && record.type != type) return false;
     if (status != null && record.status != status) return false;
     if (currency != null && record.currency != currency) return false;
@@ -59,8 +59,7 @@ class TransactionFilter {
     }
     final text = query?.trim().toLowerCase();
     if (text != null && text.isNotEmpty) {
-      final haystack = '${record.counterparty} ${record.reference} ${titleOf(record)} ${record.note ?? ''}'
-          .toLowerCase();
+      final haystack = '${record.counterparty} ${record.reference} ${record.note ?? ''}'.toLowerCase();
       if (!haystack.contains(text)) return false;
     }
     return true;

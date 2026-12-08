@@ -34,9 +34,6 @@ import 'package:zolan/model/wallet/deposit_info.dart';
 import 'package:zolan/model/wallet/quote.dart';
 import 'package:zolan/model/wallet/wallet.dart';
 import 'package:zolan/model/wallet/withdraw_terms.dart';
-import 'package:zolan/core/l10n/zl_l10n.dart';
-import 'package:zolan/core/l10n/zl_recipient_labels.dart';
-import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 
 class MockWalletRepository implements WalletRepository {
   MockWalletRepository(this._ledger, this._accounts, this._verifyPin, {ZlSecureStore? store})
@@ -178,7 +175,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: ZlL10n.strings.transactionTitle(record),
+      title: MockMessages.transactionNotification(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -396,11 +393,11 @@ class MockWalletRepository implements WalletRepository {
       fees: preview.fee,
       createdAt: DateTime.now(),
       channel: preview.channel,
-      note: trimmed.isNotEmpty ? trimmed : ZlL10n.strings.recipientFullSubtitle(stored.recipient),
+      note: trimmed.isNotEmpty ? trimmed : MockMessages.recipientNote(stored.recipient),
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: ZlL10n.strings.transactionTitle(record),
+      title: MockMessages.transactionNotification(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -448,7 +445,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: ZlL10n.strings.transactionTitle(record),
+      title: MockMessages.transactionNotification(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
@@ -496,7 +493,7 @@ class MockWalletRepository implements WalletRepository {
     );
     _ledger.addTransaction(record);
     _ledger.addNotification(
-      title: ZlL10n.strings.transactionTitle(record),
+      title: MockMessages.transactionNotification(record),
       kind: NotificationKind.transaction,
       transactionId: record.id,
     );
