@@ -2,11 +2,12 @@ import 'package:get/get.dart';
 import 'package:zolan/core/data/device_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/controller/common/zl_notices.dart';
+import 'package:zolan/controller/common/zl_removals.dart';
 import 'package:zolan/model/account/trusted_device.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/common/zl_notice.dart';
 
-class DevicesController extends GetxController with ZlNotices {
+class DevicesController extends GetxController with ZlNotices, ZlRemovals {
   DevicesController(this._devices);
 
   final DeviceRepository _devices;
@@ -29,8 +30,11 @@ class DevicesController extends GetxController with ZlNotices {
 
   Future<bool> revoke(TrustedDevice device, String pin) {
     return _confirm(() async {
-      await _devices.revoke(device.id, pin);
-      items.removeWhere((item) => item.id == device.id);
+      await removeCollapsing(
+        device.id,
+        delete: () => _devices.revoke(device.id, pin),
+        drop: () => items.removeWhere((item) => item.id == device.id),
+      );
     }, ZlNoticeKind.deviceRevoked);
   }
 

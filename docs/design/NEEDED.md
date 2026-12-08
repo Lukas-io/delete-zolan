@@ -119,7 +119,7 @@ Send pass (2026-12-08, Figma section Send 3833:112604): the Send tab is the reci
 | N9 | Support, Terms | Real screens or confirmation that both open Intercom or a web page | support_screen | Only notes and a stub frame. |
 | N51 | Personal details | Utility bill upload accepting PDF, JPEG and PNG (only images can be picked today) | edit_address_screen | The upload box names three formats. |
 | N54 | Account | Terms & Privacy Policy as one row, and where each page opens | legal_sheet | A sheet with two rows stands in. |
-| N56 | Account | Bank account list loading and error states, confirmation before removing | bank_accounts_screen | Not drawn. |
+| N56 | Account | Bank account list loading and error states | bank_accounts_screen | Not drawn. |
 | N57 | Personal details | Next of Kin validation errors and the phone prefix picker | edit_next_of_kin_screen | The frame shows a prefix dropdown only. |
 | N58 | Account | Delete account failure states and the final entry point (landing menu and Personal details both draw it) | delete_account_screen | Both are built. |
 | N73 | Account | Two-factor authentication once enabled: the Deactivate 2FA screen is drawn (frame 3992:170478, built on the intro screen), the confirmation before turning it off is built from a Mobbin reference (2026-12-08), the wrong-code state is not drawn | no code reference | The code screen shows the mock's message under the boxes and shakes. |
@@ -189,6 +189,7 @@ These are states the design does not draw, built from a Mobbin finance reference
 | X2 | Money forms | Inline field errors from the mock under the field (add bank account, amount fields) instead of toasts | https://mobbin.com/screens/e3f739ff-492c-4508-9eda-18f19a2a8297 (Muse), https://mobbin.com/screens/146b111e-3ab8-4963-b769-fef94c300239 (On) |
 | X3 | Team | Block confirmation sheet | https://mobbin.com/screens/133abeb9-94a7-4356-91e4-c540514c839a |
 | X4 | Team | Remove team member confirmation sheet | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
+| X9 | Account | Remove bank account confirmation sheet (same pattern as X4) | https://mobbin.com/screens/f346fc2b-2ecc-4f28-ace7-89479ced4f03 |
 | X5 | Business KYB | Owners and directors added so far, listed above the owners form with edit and remove (collapses on remove) | https://mobbin.com/screens/b9e45b58-662b-486e-aed2-733bce82bb4e |
 | X6 | KYC | "Details submitted" result after the last level page (in review until the mock decides) | https://mobbin.com/screens/46b7902e-44cb-46c6-91bf-5e436443ff3d (Rover), https://mobbin.com/screens/6d191470-8151-446c-a0ef-00c1a0cac89b (X) |
 | X7 | Account, Security | Confirmation sheet before turning two-factor off (Deactivate 2FA?) | https://mobbin.com/screens/bedd0e09-9ff8-49fb-83b4-83adb154b198 (Phantom, Disable authentication confirm) |

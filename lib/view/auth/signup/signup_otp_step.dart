@@ -7,7 +7,6 @@ import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/view/auth/signup/signup_step_layout.dart';
 import 'package:zolan/view/auth/widgets/auth_resend_line.dart';
-import 'package:zolan/view/auth/widgets/signup_shake.dart';
 import 'package:zolan/view/common/zl_field_failure_text.dart';
 import 'package:zolan/controller/auth/signup_otp_flow.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
@@ -79,15 +78,12 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
         Obx(() {
           final length = _otp.length.value;
           if (length == null) return const SizedBox.shrink();
-          return SignupShake(
-            signal: _otp.failures.value,
-            child: ZlOtpInput(
-              length: length,
-              controller: _code,
-              error: signupFieldText(context.strings, _otp.error.value),
-              onChanged: (_) => _otp.clearError(),
-              onCompleted: _verify,
-            ),
+          return ZlOtpInput(
+            length: length,
+            controller: _code,
+            error: signupFieldText(context.strings, _otp.error.value),
+            onChanged: (_) => _otp.clearError(),
+            onCompleted: _verify,
           );
         }),
         Obx(

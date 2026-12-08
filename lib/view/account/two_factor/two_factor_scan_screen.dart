@@ -30,7 +30,7 @@ class TwoFactorScanScreen extends StatelessWidget {
         onPressed: () => context.push(AccountRoutes.twoFactorCode),
       ),
       children: [
-        TwoFactorKeyField(secret: setup.secret, controller: controller),
+        TwoFactorKeyField(secret: setup.secret),
         const SizedBox(height: ZlSpace.s6),
         Text(
           context.strings.twoFactorOrScan,

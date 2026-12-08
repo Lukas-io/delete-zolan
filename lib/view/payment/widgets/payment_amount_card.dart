@@ -191,7 +191,9 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
                 alignment: Alignment.topCenter,
                 child: SizedBox(
                   height: _stripHeight,
-                  child: Center(child: Text(widget.balance!, style: type.bodyMedium)),
+                  child: Center(
+                    child: ZlRoll(text: widget.balance!, style: type.bodyMedium),
+                  ),
                 ),
               ),
             ),
@@ -207,7 +209,7 @@ class _PaymentAmountCardState extends State<PaymentAmountCard> {
       mainAxisSize: MainAxisSize.min,
       children: [
         stacked,
-        if (widget.error != null) ...[const SizedBox(height: ZlSpace.s1h), ZlFieldHelper(error: widget.error)],
+        ZlFieldHelper(error: widget.error, gap: ZlSpace.s1h),
       ],
     );
   }

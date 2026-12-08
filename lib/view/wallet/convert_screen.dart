@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/design/motion/zl_roll.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/wallet/convert_controller.dart';
@@ -155,7 +156,9 @@ class _RateRow extends StatelessWidget {
             child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
           ),
           const SizedBox(width: ZlSpace.s3),
-          Text(value, textAlign: TextAlign.right, style: context.type.bodyMedium),
+          Flexible(
+            child: ZlRoll(text: value, style: context.type.bodyMedium),
+          ),
         ],
       ),
     );

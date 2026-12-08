@@ -239,6 +239,12 @@ class ZlStringsEn extends ZlStrings {
   String get accountRemoveBankAccount => 'Remove bank account';
 
   @override
+  String get accountRemoveBankAccountTitle => 'Remove this bank account?';
+
+  @override
+  String get accountRemoveBankAccountBody => 'You can add it again later.';
+
+  @override
   String get accountTermsAndPrivacyRow => 'Terms & Privacy Policy';
 
   @override
@@ -1949,7 +1955,7 @@ class ZlStringsEn extends ZlStrings {
   String get referralCopyLabel => 'Copy';
 
   @override
-  String get referralCodeCopied => 'Code copied';
+  String get referralCopiedLabel => 'Copied';
 
   @override
   String get referralSignups => 'REFERRED SIGNUPS';
@@ -2343,9 +2349,6 @@ class ZlStringsEn extends ZlStrings {
   String get twoFactorCopyKey => 'Copy setup key';
 
   @override
-  String get twoFactorCopyFailed => 'Could not copy the setup key.';
-
-  @override
   String get twoFactorContinueLabel => 'Continue';
 
   @override
@@ -2445,9 +2448,6 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String get walletShareDetails => 'Share details';
-
-  @override
-  String get walletAccountNumberCopied => 'Account number copied';
 
   @override
   String get walletAddressCopied => 'Address copied';
@@ -2996,11 +2996,6 @@ class ZlStringsEn extends ZlStrings {
   @override
   String walletAccountDetailsTitle(String currency) {
     return '$currency Account details';
-  }
-
-  @override
-  String walletCopied(String label) {
-    return '$label copied';
   }
 
   @override

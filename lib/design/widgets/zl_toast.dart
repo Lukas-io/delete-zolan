@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -32,6 +33,7 @@ class ZlToast extends StatelessWidget {
   }) {
     final overlay = _navigatorKey?.currentState?.overlay;
     if (overlay == null) return;
+    tone == ZlToastTone.success ? ZlHaptics.success() : ZlHaptics.error();
     _timer?.cancel();
     _discard();
     late final OverlayEntry entry;

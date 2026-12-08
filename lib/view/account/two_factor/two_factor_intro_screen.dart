@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/account/two_factor_controller.dart';
-import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 import 'package:zolan/core/router/account_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
@@ -39,7 +38,6 @@ class TwoFactorIntroScreen extends StatelessWidget {
     if (!isConfirmed || !context.mounted) return;
     final isDeactivated = await controller.deactivate();
     if (!isDeactivated || !context.mounted) return;
-    ZlHaptics.success();
     ZlToast.success(context.strings.twoFactorDeactivated);
     context.pop();
   }

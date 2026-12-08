@@ -9,9 +9,12 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_presence.dart';
+import 'package:zolan/design/motion/zl_swap.dart';
+import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
+import 'package:zolan/design/widgets/zl_badge.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_dim_overlay.dart';
@@ -79,7 +82,6 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
   Future<void> _setBlocked(TeamMember member, {required bool isBlocked}) async {
     final isDone = await _controller.setBlocked(member, isBlocked: isBlocked);
     if (!isDone) return;
-    ZlHaptics.success();
     ZlToast.success(isBlocked ? ZlL10n.strings.teamBlocked : ZlL10n.strings.teamUnblocked);
   }
 
@@ -112,7 +114,6 @@ class _TeamScreenState extends State<TeamScreen> with ZlNoticeListener<TeamScree
     final isRemoved = await _controller.remove(member);
     _collapsing.remove(member.id);
     if (!isRemoved) return;
-    ZlHaptics.success();
     ZlToast.success(ZlL10n.strings.teamRemoved);
   }
 
@@ -224,20 +225,37 @@ class _TeamRow extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
-  String _subtitle(BuildContext context) => member.isBlocked ? '$role · ${context.strings.teamStatusBlocked}' : role;
+  Widget _trailing(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ZlSwap(
+          value: member.isBlocked,
+          child: member.isBlocked
+              ? Padding(
+                  padding: const EdgeInsets.only(right: ZlSpace.s2),
+                  child: ZlBadge.failed(label: context.strings.teamStatusBlocked),
+                )
+              : const SizedBox.shrink(),
+        ),
+        ZlIcon(ZlIcons.chevronRight, color: context.colors.inkPlaceholder),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return KeyedSubtree(
-      key: ValueKey('${member.id}/${member.roleId}/${member.status.name}'),
+      key: ValueKey(member.id),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
         child: ZlListRow(
           title: member.fullName,
-          subtitle: _subtitle(context),
+          subtitle: role,
           isTitleMedium: true,
           showsDivider: showsDivider,
           leading: const AccountSvgIcon(AccountAsset.avatar, size: ZlSize.leading),
+          trailing: _trailing(context),
           onTap: onOpen,
           onLongPress: onMore,
         ),

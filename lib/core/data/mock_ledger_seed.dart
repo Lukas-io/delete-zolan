@@ -2,8 +2,7 @@ import 'package:zolan/core/data/mock_crypto_networks.dart';
 import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_ledger.dart';
 import 'package:zolan/core/data/zl_wire.dart';
-import 'package:zolan/core/l10n/zl_l10n.dart';
-import 'package:zolan/core/l10n/zl_transaction_titles.dart';
+import 'package:zolan/core/data/mock_messages.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/transaction/app_notification.dart';
@@ -413,7 +412,7 @@ abstract final class MockLedgerSeed {
       final record = transactions.firstWhere((item) => item.type == type);
       return AppNotification(
         id: 'ntf_$id',
-        title: ZlL10n.strings.transactionTitle(record),
+        title: MockMessages.transactionNotification(record),
         createdAt: record.createdAt,
         kind: NotificationKind.transaction,
         transactionId: record.id,

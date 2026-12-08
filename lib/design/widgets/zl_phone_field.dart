@@ -152,10 +152,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
             ),
           ),
         ),
-        if (widget.helper != null || widget.error != null) ...[
-          const SizedBox(height: ZlSpace.s1),
-          ZlFieldHelper(helper: widget.helper, error: widget.error),
-        ],
+        ZlFieldHelper(helper: widget.helper, error: widget.error, gap: ZlSpace.s1),
       ],
     );
   }

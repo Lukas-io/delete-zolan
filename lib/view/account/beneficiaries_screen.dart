@@ -6,6 +6,7 @@ import 'package:zolan/core/guards/zl_money_nav.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -13,9 +14,9 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_avatar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
-import 'package:zolan/design/widgets/zl_dim_overlay.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/account/beneficiary.dart';
@@ -53,7 +54,9 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
       title: context.strings.accountBeneficiaryMoreTitle,
       builder: (sheetContext) => _MoreSheetBody(onRemove: () => Navigator.of(sheetContext).pop(true)),
     );
-    if (shouldRemove == true) await _controller.remove(beneficiary);
+    if (shouldRemove != true) return;
+    ZlHaptics.warning();
+    await _controller.remove(beneficiary);
   }
 
   @override
@@ -65,10 +68,10 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
         final phase = _controller.state.value == LoadState.loaded && _controller.items.isEmpty
             ? LoadState.idle
             : _controller.state.value;
-        return ZlDimOverlay(
-          isVisible: _controller.removingId.value != null,
-          showsSpinner: false,
+        return ZlPullRefresh(
+          onRefresh: _controller.load,
           child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + ZlSpace.s4),
             children: [ZlHandoff(value: phase, child: _body(phase))],
           ),
@@ -106,10 +109,14 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> with ZlNotice
             for (var i = 0; i < _controller.items.length; i++)
               KeyedSubtree(
                 key: ValueKey(_controller.items[i].id),
-                child: _BeneficiaryRow(
-                  beneficiary: _controller.items[i],
-                  onMore: () => _showMore(_controller.items[i]),
-                ).zlEnter(context, index: i),
+                child: ZlPresence(
+                  isVisible: !_controller.removing.contains(_controller.items[i].id),
+                  axis: Axis.vertical,
+                  child: _BeneficiaryRow(
+                    beneficiary: _controller.items[i],
+                    onMore: () => _showMore(_controller.items[i]),
+                  ).zlEnter(context, index: i),
+                ),
               ),
           ],
         );

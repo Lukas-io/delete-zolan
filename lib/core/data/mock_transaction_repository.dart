@@ -1,6 +1,4 @@
 import 'package:zolan/core/data/mock_messages.dart';
-import 'package:zolan/core/l10n/zl_l10n.dart';
-import 'package:zolan/core/l10n/zl_transaction_titles.dart';
 import 'package:zolan/core/data/transaction_repository.dart';
 import 'package:zolan/core/data/mock_currencies.dart';
 import 'package:zolan/core/data/mock_latency.dart';
@@ -21,11 +19,8 @@ class MockTransactionRepository implements TransactionRepository {
   Future<List<TransactionRecord>> getTransactions({TransactionFilter? filter, int limit = 50, int offset = 0}) async {
     await MockLatency.wait(MockCall.list);
     final active = filter ?? TransactionFilter.empty;
-    final matching =
-        _ledger.transactions
-            .where((record) => active.matches(record, titleOf: ZlL10n.strings.transactionTitle))
-            .toList()
-          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final matching = _ledger.transactions.where(active.matches).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     if (offset >= matching.length) return const [];
     final end = offset + limit > matching.length ? matching.length : offset + limit;
     return List<TransactionRecord>.unmodifiable(matching.sublist(offset, end));

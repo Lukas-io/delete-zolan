@@ -62,11 +62,11 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
     final isSuccess = widget.tone == ZlResultTone.success;
     final tint = isSuccess ? c.success : c.dangerAction;
     final soft = isSuccess ? c.successSoft : c.dangerRing;
-    final art =
-        widget.art ??
-        ScaleTransition(
-          scale: CurvedAnimation(parent: _pop, curve: ZlMotion.springBouncy),
-          child: Container(
+    final art = ScaleTransition(
+      scale: CurvedAnimation(parent: _pop, curve: ZlMotion.springBouncy),
+      child:
+          widget.art ??
+          Container(
             width: ZlSize.resultArt,
             height: ZlSize.resultArt,
             decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
@@ -79,7 +79,7 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
               child: ZlIcon(isSuccess ? ZlIcons.check : ZlIcons.close, size: 48, color: c.onBrand),
             ),
           ),
-        );
+    );
     return ZlScaffold(
       body: Align(
         alignment: Alignment.topCenter,

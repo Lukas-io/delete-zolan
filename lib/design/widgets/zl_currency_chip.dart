@@ -7,9 +7,14 @@ import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/common/currency.dart';
 
 class ZlCurrencyChip extends StatelessWidget {
-  const ZlCurrencyChip({super.key, required this.currency, this.onTap});
+  const ZlCurrencyChip({super.key, required this.code, required this.flagAsset, this.onTap});
 
-  final Currency currency;
+  ZlCurrencyChip.currency(Currency currency, {super.key, this.onTap})
+    : code = currency.code,
+      flagAsset = currency.flagAsset;
+
+  final String code;
+  final String flagAsset;
   final VoidCallback? onTap;
 
   @override
@@ -17,7 +22,7 @@ class ZlCurrencyChip extends StatelessWidget {
     final c = context.colors;
     return Semantics(
       button: onTap != null,
-      label: currency.code,
+      label: code,
       excludeSemantics: true,
       child: ZlPressable(
         onTap: onTap,
@@ -30,11 +35,11 @@ class ZlCurrencyChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ZlFlag.currency(currency),
+              ZlFlag(asset: flagAsset),
               const SizedBox(width: ZlSpace.s1),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s1),
-                child: Text(currency.code, style: context.type.bodyMedium),
+                child: Text(code, style: context.type.bodyMedium),
               ),
               if (onTap != null) ZlIcon(ZlIcons.chevronDown, size: ZlSize.iconField, color: c.inkSubtle),
             ],

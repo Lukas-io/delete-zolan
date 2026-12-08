@@ -543,6 +543,18 @@ abstract class ZlStrings {
   /// **'Remove bank account'**
   String get accountRemoveBankAccount;
 
+  /// No description provided for @accountRemoveBankAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this bank account?'**
+  String get accountRemoveBankAccountTitle;
+
+  /// No description provided for @accountRemoveBankAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add it again later.'**
+  String get accountRemoveBankAccountBody;
+
   /// No description provided for @accountTermsAndPrivacyRow.
   ///
   /// In en, this message translates to:
@@ -3843,11 +3855,11 @@ abstract class ZlStrings {
   /// **'Copy'**
   String get referralCopyLabel;
 
-  /// No description provided for @referralCodeCopied.
+  /// No description provided for @referralCopiedLabel.
   ///
   /// In en, this message translates to:
-  /// **'Code copied'**
-  String get referralCodeCopied;
+  /// **'Copied'**
+  String get referralCopiedLabel;
 
   /// No description provided for @referralSignups.
   ///
@@ -4569,12 +4581,6 @@ abstract class ZlStrings {
   /// **'Copy setup key'**
   String get twoFactorCopyKey;
 
-  /// No description provided for @twoFactorCopyFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not copy the setup key.'**
-  String get twoFactorCopyFailed;
-
   /// No description provided for @twoFactorContinueLabel.
   ///
   /// In en, this message translates to:
@@ -4772,12 +4778,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'Share details'**
   String get walletShareDetails;
-
-  /// No description provided for @walletAccountNumberCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Account number copied'**
-  String get walletAccountNumberCopied;
 
   /// No description provided for @walletAddressCopied.
   ///
@@ -5348,12 +5348,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'{currency} Account details'**
   String walletAccountDetailsTitle(String currency);
-
-  /// No description provided for @walletCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'{label} copied'**
-  String walletCopied(String label);
 
   /// No description provided for @walletShareMessage.
   ///

@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_handoff.dart';
 import 'package:zolan/controller/wallet/wallet_address_controller.dart';
 import 'package:zolan/core/format/money_format.dart';
@@ -15,6 +16,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_copy_action.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_radio_row.dart';
@@ -24,7 +26,6 @@ import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/wallet/deposit_info.dart';
-import 'package:zolan/core/security/zl_clipboard.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
 class WalletAddressScreen extends StatelessWidget {
@@ -85,16 +86,15 @@ class WalletAddressScreen extends StatelessWidget {
       bottom: Obx(() {
         final deposit = info.value;
         final isReady = deposit != null && _check(deposit).isValid && !controller.isSwitching.value;
-        return ZlButton(
-          label: context.strings.walletCopyAddress,
-          variant: ZlButtonVariant.gray,
-          onPressed: isReady
-              ? () => ZlClipboard.copyWithFeedback(
-                  context.strings.walletWalletAddress,
-                  deposit.address,
-                  toast: context.strings.walletAddressCopied,
-                )
-              : null,
+        return ZlCopyAction(
+          value: deposit?.address ?? '',
+          builder: (context, isCopied, copy) => ZlButton(
+            label: isCopied ? context.strings.walletAddressCopied : context.strings.walletCopyAddress,
+            leading: isCopied ? ZlIcons.check : null,
+            variant: ZlButtonVariant.gray,
+            swapsLabel: true,
+            onPressed: isReady ? copy : null,
+          ),
         );
       }),
     ).shielded('wallet_address');

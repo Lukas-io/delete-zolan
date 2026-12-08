@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_press_scale.dart';
+import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/theme/zl_palette.dart';
@@ -43,6 +44,7 @@ class ZlButton extends StatelessWidget {
     this.isBlock = true,
     this.isLoading = false,
     this.acceptsPressWhileLoading = false,
+    this.swapsLabel = false,
     this.semanticLabel,
   });
 
@@ -56,6 +58,7 @@ class ZlButton extends StatelessWidget {
   final bool isBlock;
   final bool isLoading;
   final bool acceptsPressWhileLoading;
+  final bool swapsLabel;
   final String? semanticLabel;
 
   static ZlButtonColors colorsOf(ZlButtonVariant variant, ZlPalette c) => switch (variant) {
@@ -173,7 +176,10 @@ class _ZlButtonBodyState extends State<_ZlButtonBody> with SingleTickerProviderS
     );
     final content = AnimatedBuilder(
       animation: _loading,
-      child: FadeTransition(opacity: _labelOpacity, child: row),
+      child: FadeTransition(
+        opacity: _labelOpacity,
+        child: widget.button.swapsLabel ? ZlSwap(value: widget.button.label, child: row) : row,
+      ),
       builder: (context, labelled) => Stack(
         alignment: Alignment.center,
         children: [

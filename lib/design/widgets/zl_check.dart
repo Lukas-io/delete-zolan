@@ -31,15 +31,18 @@ class ZlCheckbox extends StatelessWidget {
             border: Border.all(color: isChecked ? c.brand : c.control),
           ),
           alignment: Alignment.center,
-          child: isChecked && isSquare
-              ? ZlIcon(ZlIcons.check, size: size * 0.7, color: c.brand)
-              : isChecked
-              ? Container(
-                  width: size * 0.4,
-                  height: size * 0.4,
-                  decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
-                )
-              : null,
+          child: AnimatedScale(
+            scale: isChecked ? 1 : 0,
+            duration: ZlMotion.of(context, ZlMotion.quick),
+            curve: ZlMotion.springSnappy,
+            child: isSquare
+                ? ZlIcon(ZlIcons.check, size: size * 0.7, color: c.brand)
+                : Container(
+                    width: size * 0.4,
+                    height: size * 0.4,
+                    decoration: BoxDecoration(color: c.brand, shape: BoxShape.circle),
+                  ),
+          ),
         ),
       ),
     );

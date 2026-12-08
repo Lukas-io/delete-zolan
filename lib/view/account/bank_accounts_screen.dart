@@ -6,6 +6,7 @@ import 'package:zolan/controller/account/bank_accounts_controller.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -14,6 +15,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
 import 'package:zolan/design/widgets/zl_empty_state.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
+import 'package:zolan/design/widgets/zl_pull_refresh.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
@@ -21,7 +23,7 @@ import 'package:zolan/model/wallet/bank_account.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
-// TODO(design): N56 bank account list loading and error states, confirmation before removing
+// TODO(design): N56 bank account list loading and error states
 class BankAccountsScreen extends StatefulWidget {
   const BankAccountsScreen({super.key});
 
@@ -49,7 +51,15 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
       title: context.strings.accountBankAccountsTitle,
       builder: (sheetContext) => _DetailSheet(account: account, onRemove: () => Navigator.of(sheetContext).pop(true)),
     );
-    if (shouldRemove == true) await _controller.remove(account);
+    if (shouldRemove != true || !mounted) return;
+    final isConfirmed = await showZlConfirmSheet(
+      context,
+      title: context.strings.accountRemoveBankAccountTitle,
+      body: context.strings.accountRemoveBankAccountBody,
+      confirmLabel: context.strings.commonRemove,
+      isDestructive: true,
+    );
+    if (isConfirmed) await _controller.remove(account);
   }
 
   @override
@@ -84,17 +94,28 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> with ZlNoticeLi
         height: double.infinity,
       );
     }
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-      children: [
-        for (var i = 0; i < items.length; i++)
-          ZlListRow(
-            leading: const _BankLogo(),
-            title: items[i].maskedNumber,
-            subtitle: items[i].accountName,
-            onTap: () => _open(items[i]),
-          ).zlEnter(context, index: i),
-      ],
+    return ZlPullRefresh(
+      onRefresh: _controller.load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
+        children: [
+          for (var i = 0; i < items.length; i++)
+            KeyedSubtree(
+              key: ValueKey(items[i].id),
+              child: ZlPresence(
+                isVisible: !_controller.removing.contains(items[i].id),
+                axis: Axis.vertical,
+                child: ZlListRow(
+                  leading: const _BankLogo(),
+                  title: items[i].maskedNumber,
+                  subtitle: items[i].accountName,
+                  onTap: () => _open(items[i]),
+                ).zlEnter(context, index: i),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

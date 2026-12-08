@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
-import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/design/widgets/zl_copy_action.dart';
 
 class WalletInfoRow extends StatelessWidget {
-  const WalletInfoRow({super.key, required this.label, required this.value, this.onCopy, this.showsDivider = true});
+  const WalletInfoRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.isCopyable = false,
+    this.showsDivider = true,
+  });
 
   final String label;
   final String value;
-  final VoidCallback? onCopy;
+  final bool isCopyable;
   final bool showsDivider;
 
   @override
@@ -34,17 +39,9 @@ class WalletInfoRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (onCopy != null) ...[
+            if (isCopyable) ...[
               const SizedBox(width: ZlSpace.s3),
-              Semantics(
-                button: true,
-                label: label,
-                excludeSemantics: true,
-                child: ZlPressable.text(
-                  onTap: onCopy,
-                  child: ZlIcon(ZlIcons.copy, color: c.brand),
-                ),
-              ),
+              ZlCopyIconButton(value: value, semanticLabel: label),
             ],
           ],
         ),

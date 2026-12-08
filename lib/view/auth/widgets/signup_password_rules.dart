@@ -3,6 +3,7 @@ import 'package:zolan/core/l10n/zl_option_labels.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_check.dart';
@@ -58,15 +59,12 @@ class _RuleChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedSize(
-              duration: ZlMotion.of(context, ZlMotion.quick),
-              curve: ZlMotion.fadeCurve,
-              child: isMet
-                  ? Padding(
-                      padding: const EdgeInsets.only(right: ZlSpace.s1),
-                      child: ZlIcon(ZlIcons.check, size: 14, color: c.success),
-                    )
-                  : const SizedBox.shrink(),
+            ZlPresence(
+              isVisible: isMet,
+              child: Padding(
+                padding: const EdgeInsets.only(right: ZlSpace.s1),
+                child: ZlIcon(ZlIcons.check, size: 14, color: c.success),
+              ),
             ),
             Text(label, style: context.type.small.copyWith(color: c.inkMuted)),
           ],
