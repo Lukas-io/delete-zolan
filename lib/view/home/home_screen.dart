@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import 'package:zolan/core/copy/copy.dart';
 import 'package:zolan/core/copy/home_copy.dart';
 import 'package:zolan/core/guards/zl_money_guard.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/core/guards/zl_verify_entry.dart';
 import 'package:zolan/core/services/zl_support.dart';
 import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/router/wallet_routes.dart';
@@ -34,7 +37,7 @@ import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 import 'package:zolan/model/wallet/wallet.dart';
-import 'package:zolan/view/home/widgets/kyc_sheet.dart';
+import 'package:zolan/view/business/kyb/kyb_verified_sheet.dart';
 import 'package:zolan/view/home/widgets/home_banner.dart';
 import 'package:zolan/view/home/widgets/first_deposit_sheet.dart';
 import 'package:zolan/view/home/widgets/home_bar_actions.dart';
@@ -56,13 +59,26 @@ class _HomeScreenState extends State<HomeScreen> {
   final WalletController _wallets = Get.find<WalletController>();
   final SessionController _session = Get.find<SessionController>();
 
+  StreamSubscription<void>? _kybVerified;
+
   @override
   void initState() {
     super.initState();
+    _kybVerified = _home.kybVerified.listen((_) => _showKybVerified());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Get.find<ZlMoneyGuard>().prefetch();
       _loadAndOffer();
     });
+  }
+
+  @override
+  void dispose() {
+    _kybVerified?.cancel();
+    super.dispose();
+  }
+
+  void _showKybVerified() {
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) showKybVerifiedSheet(context);
   }
 
   Future<void> _loadAndOffer() async {
@@ -73,7 +89,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _verify() async {
-    await showKycSheet(context);
+    await ZlVerifyEntry.open(context);
+    if (!mounted) return;
+    await _home.reload();
     // TODO(suggest): ZlMoneyGuard should listen to SessionController.user instead of being invalidated here
     Get.find<ZlMoneyGuard>().invalidate();
   }
@@ -101,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
         showsBack: false,
         leadingTitle: true,
         bottom: Obx(() {
-          final name = _session.user.value?.firstName ?? '';
+          final name = _home.greetingName;
           return Text(
             name.isEmpty ? HomeCopy.greeting : '${HomeCopy.greeting} $name',
             maxLines: 1,
@@ -150,11 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ).zlEnter(context),
           Obx(() {
-            final status = _home.kyc;
-            if (status.isComplete) return const SizedBox.shrink();
+            if (!_home.showsVerifyCard) return const SizedBox.shrink();
             return Padding(
               padding: const EdgeInsets.only(top: ZlSpace.group, left: ZlSpace.gutter, right: ZlSpace.gutter),
-              child: HomeKycCard(kyc: status, onVerify: _verify),
+              child: HomeKycCard(kyc: _home.kyc, isBusiness: _session.isBusiness, onVerify: _verify),
             ).zlEnter(context, index: 1);
           }),
           const SizedBox(height: ZlSpace.group),

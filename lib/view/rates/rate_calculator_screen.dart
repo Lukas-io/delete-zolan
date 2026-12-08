@@ -4,7 +4,11 @@ import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/copy/rates_copy.dart';
 import 'package:zolan/core/format/money_format.dart';
 import 'package:zolan/core/guards/zl_money_nav.dart';
+import 'package:zolan/design/icons/zl_icon.dart';
+import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_roll.dart';
+import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -12,8 +16,10 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_content_spinner.dart';
+import 'package:zolan/design/widgets/zl_option_sheet.dart';
 import 'package:zolan/design/widgets/zl_select_field.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
+import 'package:zolan/model/rates/rate_payout_option.dart';
 import 'package:zolan/view/common/zl_rx_text.dart';
 import 'package:zolan/view/rates/widgets/rate_amount_card.dart';
 import 'package:zolan/view/rates/widgets/rate_currency_sheet.dart';
@@ -51,6 +57,26 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
     if (picked != null) _rates.selectReceive(picked);
   }
 
+  Future<void> _pickPayout() async {
+    final picked = await showZlOptionSheet<RatePayoutOption>(
+      context,
+      title: RatesCopy.payout,
+      options: _rates.payoutOptions.toList(),
+      labelOf: (option) => option.label,
+      selected: _rates.payout.value,
+    );
+    if (picked == null) return;
+    ZlHaptics.selectionChanged();
+    _rates.selectPayout(picked);
+  }
+
+  void _send() {
+    final receive = _rates.receive.value;
+    final payout = _rates.payout.value;
+    if (receive == null || payout == null) return;
+    ZlMoneyNav.startSendTo(context, channel: payout.channel, payout: receive.payout);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ZlCaptureShield(
@@ -60,7 +86,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
         if (pay == null || receive == null) return const ZlScaffold(appBar: ZlAppBar(), body: ZlContentSpinner());
         return ZlScaffold(
           appBar: ZlAppBar(title: RatesCopy.pair(pay.code, receive.code)),
-          body: _rates.isComingSoon ? const RateWaitlistView() : _calculator(pay, receive),
+          body: _rates.isComingSoon ? RateWaitlistView(currency: receive) : _calculator(pay, receive),
           bottom: _rates.isComingSoon ? _waitlistButton() : _sendButton(),
         );
       }),
@@ -71,7 +97,7 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
     final rate = _rates.rate.value;
     final rateText = rate == null ? null : RatesCopy.rateLine(receive.symbol, pay.symbol, ZlFormat.rate(rate.rate));
     final fee = '=${pay.symbol}${ZlFormat.amount(_rates.fee)}';
-    final send = '=${pay.symbol}${ZlFormat.amount((_rates.payAmount - _rates.fee).clamp(0, double.infinity))}';
+    final send = '=${pay.symbol}${ZlFormat.amount(_rates.amountWeSend)}';
     // TODO(design) N50: rate loading and error state, and the pay currency picker (the chip is drawn with a chevron)
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
@@ -96,11 +122,15 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
             onChanged: _rates.setPayText,
           ),
           const SizedBox(height: ZlSpace.s5),
-          // TODO(design) N49: Payout select options are not drawn
-          const ZlSelectField(label: RatesCopy.payout, placeholder: RatesCopy.payoutPlaceholder),
+          // TODO(design) N49: Payout select options are not drawn, a sheet of the mock options stands in
+          ZlSelectField(
+            label: RatesCopy.payout,
+            placeholder: RatesCopy.payoutPlaceholder,
+            value: _rates.payout.value?.label,
+            onTap: _pickPayout,
+          ),
           const SizedBox(height: ZlSpace.s5),
           _SummaryRow(label: RatesCopy.todaysRate, value: rateText ?? ''),
-          // TODO(api): fees come from the server quote, the mock charges none
           _SummaryRow(label: RatesCopy.fees, value: fee),
           _SummaryRow(label: RatesCopy.amountWeSend, value: send),
         ],
@@ -109,20 +139,24 @@ class _RateCalculatorScreenState extends State<RateCalculatorScreen> {
   }
 
   Widget _sendButton() {
-    return Obx(
-      () =>
-          ZlButton(label: RatesCopy.sendMoney, onPressed: _rates.canSend ? () => ZlMoneyNav.startSend(context) : null),
-    );
+    return Obx(() => ZlButton(label: RatesCopy.sendMoney, onPressed: _rates.canSend ? _send : null));
   }
 
   Widget _waitlistButton() {
-    return Obx(
-      () => ZlButton(
-        label: RatesCopy.waitlistButton,
-        onPressed: _rates.hasJoined.value ? null : _rates.joinWaitlist,
-        isLoading: _rates.isJoining.value,
-      ),
-    );
+    return Obx(() {
+      final joined = _rates.hasJoined.value;
+      return ZlSwap(
+        value: joined,
+        scaleFrom: 0.96,
+        child: ZlButton(
+          label: joined ? RatesCopy.waitlistJoined : RatesCopy.waitlistButton,
+          variant: joined ? ZlButtonVariant.gray : ZlButtonVariant.primary,
+          leading: joined ? ZlIcons.check : null,
+          onPressed: joined ? null : _rates.joinWaitlist,
+          isLoading: _rates.isJoining.value,
+        ),
+      );
+    });
   }
 }
 
@@ -142,7 +176,7 @@ class _RateBadge extends StatelessWidget {
           color: c.brandSoft,
           shape: StadiumBorder(side: BorderSide(color: c.brand)),
         ),
-        child: Text(text, style: context.type.bodyMedium),
+        child: ZlRoll(text: text, style: context.type.bodyMedium),
       ),
     );
   }
@@ -164,7 +198,7 @@ class _SummaryRow extends StatelessWidget {
             child: Text(label, style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle)),
           ),
           const SizedBox(width: ZlSpace.s3),
-          Text(value, textAlign: TextAlign.right, style: context.type.bodyMedium),
+          Flexible(child: ZlRoll(text: value, style: context.type.bodyMedium)),
         ],
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money.dart';
+import 'package:zolan/model/common/payment_channel.dart';
 import 'package:zolan/model/payment/payout_currency.dart';
-import 'package:zolan/model/wallet/rate.dart';
+import 'package:zolan/model/rates/rate_currency.dart';
+import 'package:zolan/model/rates/rate_payout_option.dart';
 
 abstract final class MockRates {
   // TODO(api): fixed rate table, the server sends rates with every quote and preview
@@ -37,7 +39,7 @@ abstract final class MockRates {
     ),
     RateCurrency(code: 'EUR', symbol: '€', country: 'Eurozone', name: 'Euro', region: RateRegion.global),
     RateCurrency(code: 'NGN', symbol: '₦', country: 'Nigeria', name: 'Nigerian Naira', region: RateRegion.africa),
-    RateCurrency(code: 'KES', symbol: 'KSh', country: 'Kenya', name: 'Kenyan Shilling', region: RateRegion.africa),
+    RateCurrency(code: 'KES', symbol: 'KSh', country: 'Kenya', name: 'Kenyan Shilling', region: RateRegion.africa, isLive: false),
     RateCurrency(code: 'GHS', symbol: 'GH₵', country: 'Ghana', name: 'Ghanaian Cedis', region: RateRegion.africa),
     RateCurrency(
       code: 'ZAR',
@@ -47,7 +49,30 @@ abstract final class MockRates {
       region: RateRegion.africa,
     ),
     RateCurrency(code: 'CNY', symbol: '¥', country: 'China', name: 'Chinese Yuan', region: RateRegion.asia),
+    RateCurrency(code: 'HKD', symbol: r'HK$', country: 'Hong Kong', name: 'Hong Kong dollar', region: RateRegion.asia),
+    RateCurrency(code: 'INR', symbol: '₹', country: 'India', name: 'India rupee', region: RateRegion.asia),
   ];
+
+  // TODO(api): GAPS S60, the fee schedule per pay currency comes with the quote
+  static const Map<String, double> _flatFeeByPayCode = {'NGN': 100, 'USD': 0.5, 'GBP': 0.4, 'EUR': 0.5, 'CNY': 3};
+  static const double feePercent = 1;
+
+  static const RatePayoutOption _bank = RatePayoutOption(channel: PaymentChannel.bank, label: 'Bank transfer');
+
+  // TODO(api): GAPS S61, the payout methods each currency can receive
+  static const Map<String, List<RatePayoutOption>> _payoutOptionsByCode = {
+    'CNY': [
+      _bank,
+      RatePayoutOption(channel: PaymentChannel.alipay, label: 'Alipay'),
+      RatePayoutOption(channel: PaymentChannel.wechat, label: 'WeChat Pay'),
+    ],
+  };
+
+  static final Set<String> waitlistCodes = <String>{};
+
+  static double flatFeeOf(String payCode) => _flatFeeByPayCode[payCode] ?? 0;
+
+  static List<RatePayoutOption> payoutOptionsOf(String code) => _payoutOptionsByCode[code] ?? const [_bank];
 
   static double between(Currency from, Currency to) => betweenCodes(from.code, to.code);
 

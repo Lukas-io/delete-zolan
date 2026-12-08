@@ -7,6 +7,7 @@ import 'package:zolan/core/router/wallet_routes.dart';
 import 'package:zolan/model/common/currency.dart';
 import 'package:zolan/model/common/money_permissions.dart';
 import 'package:zolan/model/common/payment_channel.dart';
+import 'package:zolan/model/payment/payout_currency.dart';
 import 'package:zolan/core/router/zl_nav.dart';
 
 abstract final class ZlMoneyNav {
@@ -19,6 +20,15 @@ abstract final class ZlMoneyNav {
   static Future<void> startSend(BuildContext context) async {
     if (!await allows(context, GuardedAction.send) || !context.mounted) return;
     ZlNav.go(context, PaymentRoutes.payment);
+  }
+
+  static Future<void> startSendTo(
+    BuildContext context, {
+    required PaymentChannel channel,
+    required PayoutCurrency payout,
+  }) async {
+    if (!await allows(context, GuardedAction.send, channel: channel) || !context.mounted) return;
+    await context.push(PaymentRoutes.recipientDetailsOf(channel.code, payoutCode: payout.code));
   }
 
   static Future<void> startAddBeneficiary(BuildContext context) async {

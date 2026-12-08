@@ -25,6 +25,7 @@ abstract final class KycCopy {
   static const String lockedBody = 'Complete the previous level first.';
 
   static const String cardTitle = 'Complete your KYC';
+  static const String cardTitleBusiness = 'Complete your KYB';
   static const String cardBody = 'Verify your identity to unlock secure payments.';
   static const String cardAction = 'Verify';
   static const String cardPendingTitle = 'Pending review';

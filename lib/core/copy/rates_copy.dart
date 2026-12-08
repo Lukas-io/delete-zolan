@@ -18,9 +18,9 @@ abstract final class RatesCopy {
   static const String searchPlaceholder = 'Search by country or currency';
   static const String recent = 'Recent';
 
-  static const String waitlistTitle = 'Payouts to Kenya are coming soon';
-  static const String waitlistBody =
-      "Join the waitlist and we'll tell you the day KES payouts go live. Telling us what you'd send helps us open it sooner.";
+  static String waitlistTitle(String country) => 'Payouts to $country are coming soon';
+  static String waitlistBody(String code) =>
+      "Join the waitlist and we'll tell you the day $code payouts go live. Telling us what you'd send helps us open it sooner.";
   static const String waitlistButton = "Notify me when it's live";
   static const String waitlistJoined = "You're on the waitlist";
 
