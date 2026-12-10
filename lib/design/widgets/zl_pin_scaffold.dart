@@ -178,14 +178,9 @@ class ZlPinScaffoldState extends State<ZlPinScaffold> with WidgetsBindingObserve
       child: Semantics(
         container: true,
         value: '$_filled/$_length',
-        child: Row(
-          mainAxisAlignment: widget.isCentered ? MainAxisAlignment.center : MainAxisAlignment.start,
-          children: [
-            for (var i = 0; i < _length; i++) ...[
-              if (i > 0) const SizedBox(width: ZlSpace.s2),
-              ZlOtpBox(isFilledMark: i < _filled, isFocused: _isFocused(i), hasError: hasError),
-            ],
-          ],
+        child: ZlOtpRow(
+          count: _length,
+          itemBuilder: (i) => ZlOtpBox(isFilledMark: i < _filled, isFocused: _isFocused(i), hasError: hasError),
         ),
       ),
     );

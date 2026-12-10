@@ -105,18 +105,14 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _focus.requestFocus,
-                child: Row(
-                  children: [
-                    for (var i = 0; i < widget.length; i++) ...[
-                      if (i > 0) const SizedBox(width: ZlSpace.s2),
-                      ZlOtpBox(
-                        digit: i < code.length ? code[i] : null,
-                        isMasked: widget.isMasked,
-                        isFocused: _focus.hasFocus && i == active,
-                        hasError: hasError,
-                      ),
-                    ],
-                  ],
+                child: ZlOtpRow(
+                  count: widget.length,
+                  itemBuilder: (i) => ZlOtpBox(
+                    digit: i < code.length ? code[i] : null,
+                    isMasked: widget.isMasked,
+                    isFocused: _focus.hasFocus && i == active,
+                    hasError: hasError,
+                  ),
                 ),
               ),
               Positioned.fill(
@@ -150,6 +146,34 @@ class _ZlOtpInputState extends State<ZlOtpInput> {
   }
 }
 
+class ZlOtpRow extends StatelessWidget {
+  const ZlOtpRow({super.key, required this.count, required this.itemBuilder});
+
+  final int count;
+  final Widget Function(int index) itemBuilder;
+
+  static const double _gap = ZlSpace.s2;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fill = (constraints.maxWidth - _gap * (count - 1)) / count;
+        final box = fill.clamp(0.0, ZlSize.otpBoxMax);
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < count; i++) ...[
+              if (i > 0) const SizedBox(width: _gap),
+              SizedBox.square(dimension: box, child: itemBuilder(i)),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 class ZlOtpBox extends StatelessWidget {
   const ZlOtpBox({
     super.key,
@@ -179,8 +203,7 @@ class ZlOtpBox extends StatelessWidget {
             decoration: BoxDecoration(color: c.ink, shape: BoxShape.circle),
           )
         : Text(digit!, style: context.type.bodyBold.copyWith(color: c.banner));
-    return SizedBox.square(
-      dimension: ZlSize.otpBox,
+    return SizedBox.expand(
       child: ZlFieldFrame(
         isFocused: isFocused,
         hasError: hasError,

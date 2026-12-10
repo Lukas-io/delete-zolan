@@ -30,7 +30,7 @@ abstract final class ZlSize {
   static const double button = 48;
   static const double field = 44;
   static const double chip = 32;
-  static const double otpBox = 48;
+  static const double otpBoxMax = 52;
   static const double topBar = 56;
   static const double tabBar = 60;
   static const double iconTab = 24;
