@@ -849,7 +849,6 @@
       }
     }
   },
-  "authVerifyingCode": "Verifying code",
   "authSignupResendCountdown": "Resend code in {seconds}s",
   "@authSignupResendCountdown": {
     "placeholders": {

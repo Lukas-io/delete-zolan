@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
@@ -10,20 +9,15 @@ class AuthVerifyingLine extends StatelessWidget {
 
   final bool isVisible;
 
+  static const double _size = 24;
+
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return ZlReveal(
       isVisible: isVisible,
       child: Padding(
-        padding: const EdgeInsets.only(top: ZlSpace.s2),
-        child: Row(
-          children: [
-            ZlSpinner(color: c.brand),
-            const SizedBox(width: ZlSpace.s2),
-            Text(context.strings.authVerifyingCode, style: context.type.small.copyWith(color: c.inkSubtle)),
-          ],
-        ),
+        padding: const EdgeInsets.only(top: ZlSpace.s4),
+        child: Center(child: ZlSpinner(color: context.colors.brand, size: _size)),
       ),
     );
   }

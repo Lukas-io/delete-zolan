@@ -4941,12 +4941,6 @@ abstract class ZlStrings {
   /// **'Enter the 6-digit code that was sent to your {email}'**
   String authSignupOtpSubtitle(String email);
 
-  /// No description provided for @authVerifyingCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Verifying code'**
-  String get authVerifyingCode;
-
   /// No description provided for @authSignupResendCountdown.
   ///
   /// In en, this message translates to:
