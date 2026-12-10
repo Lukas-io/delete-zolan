@@ -40,7 +40,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountNotificationRow => 'Notification';
 
   @override
-  String get accountNotificationRowBody => 'Transfers, payments and account activities';
+  String get accountNotificationRowBody =>
+      'Transfers, payments and account activities';
 
   @override
   String get accountActivityRow => 'Account';
@@ -94,7 +95,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountSwitchToIndividualRow => 'Switch to Zolan Individual';
 
   @override
-  String get accountSwitchToIndividualRowBody => 'Manage your personal payments';
+  String get accountSwitchToIndividualRowBody =>
+      'Manage your personal payments';
 
   @override
   String get accountBusinessDetailsTitle => 'Business Details';
@@ -106,7 +108,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountBusinessName => 'Business name';
 
   @override
-  String get accountRegistrationNumber => 'Business registration number (CAC number)';
+  String get accountRegistrationNumber =>
+      'Business registration number (CAC number)';
 
   @override
   String get accountIndustry => 'Industry';
@@ -219,7 +222,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountSaveAddress => 'Save address';
 
   @override
-  String get accountAddressReverification => 'Address saved. Proof of address is back in review.';
+  String get accountAddressReverification =>
+      'Address saved. Proof of address is back in review.';
 
   @override
   String get accountEmailLabel => 'Email address';
@@ -258,7 +262,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountDeleteConfirmTitle => 'Delete account?';
 
   @override
-  String get accountDeleteConfirmBody => 'Type \'delete\' below to confirm that you really want to delete your account';
+  String get accountDeleteConfirmBody =>
+      'Type \'delete\' below to confirm that you really want to delete your account';
 
   @override
   String get accountDeleteConfirmWord => 'delete';
@@ -303,7 +308,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountPinLoginOffTitle => 'Enter your PIN';
 
   @override
-  String get accountPinLoginOffBody => 'Confirm your PIN to log in with your password instead.';
+  String get accountPinLoginOffBody =>
+      'Confirm your PIN to log in with your password instead.';
 
   @override
   String get accountChangePasswordTitle => 'Change Password';
@@ -333,7 +339,8 @@ class ZlStringsEn extends ZlStrings {
   String get accountPasswordMismatch => 'Passwords do not match';
 
   @override
-  String get accountPasswordTooShort => 'Password does not meet the requirements.';
+  String get accountPasswordTooShort =>
+      'Password does not meet the requirements.';
 
   @override
   String get accountPasswordChanged => 'Password changed';
@@ -423,13 +430,15 @@ class ZlStringsEn extends ZlStrings {
   String get accountDeleteIntroBefore => 'We\'re sorry to see you go, ';
 
   @override
-  String get accountDeleteIntroAfter => '. To continue, please let us know why you\'d like to delete your account:';
+  String get accountDeleteIntroAfter =>
+      '. To continue, please let us know why you\'d like to delete your account:';
 
   @override
   String get authForgotEmailTitle => 'Forgot Password';
 
   @override
-  String get authForgotEmailSubtitle => 'We\'ll send a 6-digit verification code to this email';
+  String get authForgotEmailSubtitle =>
+      'We\'ll send a 6-digit verification code to this email';
 
   @override
   String get authForgotEmailLabel => 'Email Address';
@@ -477,7 +486,8 @@ class ZlStringsEn extends ZlStrings {
   String get authForgotConfirmPasswordPlaceholder => 'Confirm Password';
 
   @override
-  String get authForgotPasswordTooShort => 'Password does not meet the requirements.';
+  String get authForgotPasswordTooShort =>
+      'Password does not meet the requirements.';
 
   @override
   String get authForgotPasswordMismatch => 'Passwords do not match';
@@ -486,7 +496,8 @@ class ZlStringsEn extends ZlStrings {
   String get authForgotSuccessTitle => 'New password created successfully';
 
   @override
-  String get authForgotSuccessBody => 'You can now log in with your new password.';
+  String get authForgotSuccessBody =>
+      'You can now log in with your new password.';
 
   @override
   String get authLoginTitle => 'Welcome to Zolan';
@@ -541,19 +552,22 @@ class ZlStringsEn extends ZlStrings {
   String get authOnboardingGloballyTitle => 'Send money globally';
 
   @override
-  String get authOnboardingGloballyBody => 'Make international payments and send USD and EUR across borders.';
+  String get authOnboardingGloballyBody =>
+      'Make international payments and send USD and EUR across borders.';
 
   @override
   String get authOnboardingAfricaTitle => 'Send money across Africa';
 
   @override
-  String get authOnboardingAfricaBody => 'Send money from one African country to another quickly and seamlessly.';
+  String get authOnboardingAfricaBody =>
+      'Send money from one African country to another quickly and seamlessly.';
 
   @override
   String get authOnboardingStablecoinsTitle => 'Send and receive Stablecoins';
 
   @override
-  String get authOnboardingStablecoinsBody => 'Hold, convert, send and receive USDT and USDC with ease.';
+  String get authOnboardingStablecoinsBody =>
+      'Hold, convert, send and receive USDT and USDC with ease.';
 
   @override
   String get authOnboardingCreateAccount => 'Create account';
@@ -644,32 +658,38 @@ class ZlStringsEn extends ZlStrings {
   String get authOnboardingLogInWithEmail => 'Login with Email';
 
   @override
-  String get authOnboardingSocialUnavailable => 'This sign in option is not available yet.';
+  String get authOnboardingSocialUnavailable =>
+      'This sign in option is not available yet.';
 
   @override
-  String get authOnboardingPickerTitle => 'What kind of account would you like to open today?';
+  String get authOnboardingPickerTitle =>
+      'What kind of account would you like to open today?';
 
   @override
   String get authOnboardingIndividualTitle => 'Individual';
 
   @override
-  String get authOnboardingIndividualBody => 'Send and receive money in your own name.';
+  String get authOnboardingIndividualBody =>
+      'Send and receive money in your own name.';
 
   @override
-  String get authOnboardingIndividualNote => 'Personal verification (KYC) with your ID';
+  String get authOnboardingIndividualNote =>
+      'Personal verification (KYC) with your ID';
 
   @override
   String get authOnboardingBusinessTitle => 'Registered business';
 
   @override
-  String get authOnboardingBusinessBody => 'Pay and get paid in your company\'s name.';
+  String get authOnboardingBusinessBody =>
+      'Pay and get paid in your company\'s name.';
 
   @override
   String get authOnboardingBusinessVerificationNote =>
       'Business verification (KYB) with company registration documents';
 
   @override
-  String get authOnboardingBusinessTeamNote => 'Invite your team and set payment approvals';
+  String get authOnboardingBusinessTeamNote =>
+      'Invite your team and set payment approvals';
 
   @override
   String get authOnboardingPickerHintLead =>
@@ -680,7 +700,8 @@ class ZlStringsEn extends ZlStrings {
       'Create your account to save your business profile and manage cross-border payments.';
 
   @override
-  String get authSignupGenericError => 'Something went wrong. Please try again.';
+  String get authSignupGenericError =>
+      'Something went wrong. Please try again.';
 
   @override
   String get authSignupNationalityTitle => 'Nationality';
@@ -707,7 +728,8 @@ class ZlStringsEn extends ZlStrings {
   String get authSignupEmailInvalid => 'Enter a valid email address';
 
   @override
-  String get authSignupEmailTaken => 'The email address you entered has been used';
+  String get authSignupEmailTaken =>
+      'The email address you entered has been used';
 
   @override
   String get authSignupOtpTitle => 'Verify your email';
@@ -833,7 +855,8 @@ class ZlStringsEn extends ZlStrings {
   String get authSignupPinConfirmTitle => 'Confirm your PIN';
 
   @override
-  String get authSignupPinConfirmSubtitle => 'Enter the same PIN you just created';
+  String get authSignupPinConfirmSubtitle =>
+      'Enter the same PIN you just created';
 
   @override
   String get authSignupPinMismatch => 'PINs do not match. Try again.';
@@ -864,7 +887,8 @@ class ZlStringsEn extends ZlStrings {
   String get authSignupStartExploring => 'Start exploring';
 
   @override
-  String get authSignupAccountCreatedBody => 'You have successfully created your account';
+  String get authSignupAccountCreatedBody =>
+      'You have successfully created your account';
 
   @override
   String get convertAmountToConvert => 'Amount we\'ll convert';
@@ -891,7 +915,8 @@ class ZlStringsEn extends ZlStrings {
   String get convertSuccessTitle => 'Conversion successful';
 
   @override
-  String get convertSuccessBodyPlain => 'Your money has been converted and is now in your wallet.';
+  String get convertSuccessBodyPlain =>
+      'Your money has been converted and is now in your wallet.';
 
   @override
   String get commonAppName => 'Zolan';
@@ -954,7 +979,8 @@ class ZlStringsEn extends ZlStrings {
   String get commonSomethingWentWrong => 'Something went wrong';
 
   @override
-  String get commonPageLoadFailedBody => 'We could not load this page. Check your connection and try again.';
+  String get commonPageLoadFailedBody =>
+      'We could not load this page. Check your connection and try again.';
 
   @override
   String get commonLinkUnavailable => 'Could not open this link';
@@ -1149,7 +1175,8 @@ class ZlStringsEn extends ZlStrings {
   String get guardKybRequiredTitle => 'Verify your business';
 
   @override
-  String get guardKybRequiredBody => 'In order to proceed, we need you to complete our KYB process';
+  String get guardKybRequiredBody =>
+      'In order to proceed, we need you to complete our KYB process';
 
   @override
   String get guardKybRequiredAction => 'Verify';
@@ -1158,7 +1185,8 @@ class ZlStringsEn extends ZlStrings {
   String get guardChannelDisabledTitle => 'Not available right now';
 
   @override
-  String get guardChannelDisabledBody => 'This option is switched off at the moment. Try again later.';
+  String get guardChannelDisabledBody =>
+      'This option is switched off at the moment. Try again later.';
 
   @override
   String get guardChannelUnavailable => 'Unavailable';
@@ -1181,7 +1209,8 @@ class ZlStringsEn extends ZlStrings {
   String get guardMaintenanceTitle => 'Zolan is down for maintenance';
 
   @override
-  String get guardMaintenanceBody => 'We are making improvements. Please try again shortly.';
+  String get guardMaintenanceBody =>
+      'We are making improvements. Please try again shortly.';
 
   @override
   String get guardUpdateTitle => 'Update Zolan to continue';
@@ -1194,7 +1223,8 @@ class ZlStringsEn extends ZlStrings {
   String get guardUpdateAction => 'Update';
 
   @override
-  String get guardRestrictedBanner => 'This device is restricted. Money actions are not available.';
+  String get guardRestrictedBanner =>
+      'This device is restricted. Money actions are not available.';
 
   @override
   String get homeGreeting => 'Hi,';
@@ -1230,13 +1260,15 @@ class ZlStringsEn extends ZlStrings {
   String get homeBannerAfrica => 'Send money to South Africa, Ghana and Kenya';
 
   @override
-  String get homeBannerUsdChina => 'Send USD to China and other corridors OR send USD';
+  String get homeBannerUsdChina =>
+      'Send USD to China and other corridors OR send USD';
 
   @override
   String get homeBannerIndia => 'Send money to India';
 
   @override
-  String get homeBannerStablecoin => 'You can now hold, send & receive USDT and USDC on Zolan';
+  String get homeBannerStablecoin =>
+      'You can now hold, send & receive USDT and USDC on Zolan';
 
   @override
   String get homeNotificationsTitle => 'Notifications';
@@ -1257,7 +1289,8 @@ class ZlStringsEn extends ZlStrings {
   String get homeFirstDepositTitle => 'The first deposit is free';
 
   @override
-  String get homeFirstDepositBody => 'Add funds by bank transfer with zero charges';
+  String get homeFirstDepositBody =>
+      'Add funds by bank transfer with zero charges';
 
   @override
   String get homeFundWallet => 'Fund my wallet';
@@ -1432,7 +1465,8 @@ class ZlStringsEn extends ZlStrings {
   String get kybProofSheet => 'Proof of Address';
 
   @override
-  String get kybProofHelper => 'Proof of Address must show your business address.';
+  String get kybProofHelper =>
+      'Proof of Address must show your business address.';
 
   @override
   String get kybDocumentsTitle => 'Upload business document';
@@ -1502,7 +1536,8 @@ class ZlStringsEn extends ZlStrings {
   String get kybIsDirector => 'Are you a director?';
 
   @override
-  String get kybIsPoliticallyExposed => 'Are you a politically exposed person (PEP).';
+  String get kybIsPoliticallyExposed =>
+      'Are you a politically exposed person (PEP).';
 
   @override
   String get kybAddedOwners => 'Owners and directors';
@@ -1526,7 +1561,8 @@ class ZlStringsEn extends ZlStrings {
   String get kycSheetTitle => 'Complete your KYC Verification';
 
   @override
-  String get kycSheetBody => 'Verify your details to unlock more features and higher transaction limits.';
+  String get kycSheetBody =>
+      'Verify your details to unlock more features and higher transaction limits.';
 
   @override
   String get kycIdentityTitle => 'ID Verification';
@@ -1538,13 +1574,15 @@ class ZlStringsEn extends ZlStrings {
   String get kycAddressTitle => 'Proof of Address';
 
   @override
-  String get kycAddressBody => 'Confirm your residential address with a supporting document.';
+  String get kycAddressBody =>
+      'Confirm your residential address with a supporting document.';
 
   @override
   String get kycDueDiligenceTitle => 'Enhanced Due Diligence';
 
   @override
-  String get kycDueDiligenceBody => 'Provide additional information for enhanced verification.';
+  String get kycDueDiligenceBody =>
+      'Provide additional information for enhanced verification.';
 
   @override
   String get kycStatusApproved => 'Verified';
@@ -1583,13 +1621,15 @@ class ZlStringsEn extends ZlStrings {
   String get kycCardPendingTitle => 'Pending review';
 
   @override
-  String get kycReviewBody => 'We will let you know once your details are reviewed';
+  String get kycReviewBody =>
+      'We will let you know once your details are reviewed';
 
   @override
   String get kycCardFailedTitle => 'Verification failed';
 
   @override
-  String get kycCardFailedBody => 'We could not verify your details. Try again.';
+  String get kycCardFailedBody =>
+      'We could not verify your details. Try again.';
 
   @override
   String get kycSubmittedTitle => 'Details submitted';
@@ -1622,7 +1662,8 @@ class ZlStringsEn extends ZlStrings {
   String get lockBiometrics => 'biometrics';
 
   @override
-  String get lockEnableReason => 'Confirm it is you to turn on biometric unlock.';
+  String get lockEnableReason =>
+      'Confirm it is you to turn on biometric unlock.';
 
   @override
   String get lockUnlockReason => 'Unlock Zolan';
@@ -1676,7 +1717,8 @@ class ZlStringsEn extends ZlStrings {
   String get paymentCurrencyTitle => 'Select their currency';
 
   @override
-  String get paymentCurrencySearchPlaceholder => 'Search by country or currency';
+  String get paymentCurrencySearchPlaceholder =>
+      'Search by country or currency';
 
   @override
   String get paymentStablecoinGroup => 'Stablecoin';
@@ -1718,7 +1760,8 @@ class ZlStringsEn extends ZlStrings {
   String get paymentSaveBeneficiary => 'Save beneficiary';
 
   @override
-  String get paymentRecipientNotSaved => 'Your payment went through, but we could not save this recipient';
+  String get paymentRecipientNotSaved =>
+      'Your payment went through, but we could not save this recipient';
 
   @override
   String get paymentAmountTitle => 'Amount to Send';
@@ -1778,7 +1821,8 @@ class ZlStringsEn extends ZlStrings {
   String get paymentFailedTitle => 'Transaction failed';
 
   @override
-  String get paymentFailedBody => 'We couldn\'t complete your transfer. Please try again.';
+  String get paymentFailedBody =>
+      'We couldn\'t complete your transfer. Please try again.';
 
   @override
   String get paymentSafetyPayeeMismatchTitle => 'Name does not match';
@@ -1788,7 +1832,8 @@ class ZlStringsEn extends ZlStrings {
       'The name on this account is different from the name you entered. Go back and check the details.';
 
   @override
-  String get paymentSafetyBlockedHint => 'You cannot continue until this is resolved.';
+  String get paymentSafetyBlockedHint =>
+      'You cannot continue until this is resolved.';
 
   @override
   String get ratesTitle => 'Rates';
@@ -1845,7 +1890,8 @@ class ZlStringsEn extends ZlStrings {
   String get ratesWaitlistJoined => 'You\'re on the waitlist';
 
   @override
-  String get referralHeroBody => 'Send your referral to friends you\'d like to invite to Zolan.';
+  String get referralHeroBody =>
+      'Send your referral to friends you\'d like to invite to Zolan.';
 
   @override
   String get referralCodeLabel => 'Your referral code';
@@ -1881,16 +1927,19 @@ class ZlStringsEn extends ZlStrings {
   String get securityCaptureTitle => 'Hidden while your screen is shared';
 
   @override
-  String get securityCaptureBody => 'Sensitive details come back when screen recording or mirroring stops.';
+  String get securityCaptureBody =>
+      'Sensitive details come back when screen recording or mirroring stops.';
 
   @override
-  String get securityScreenshotNotice => 'Screenshot taken. It shows sensitive details, so keep it private.';
+  String get securityScreenshotNotice =>
+      'Screenshot taken. It shows sensitive details, so keep it private.';
 
   @override
   String get securityCopyFailed => 'Could not copy. Try again.';
 
   @override
-  String get securityAddressNetworkUnknown => 'This address has an unknown network, so it is hidden. Contact support.';
+  String get securityAddressNetworkUnknown =>
+      'This address has an unknown network, so it is hidden. Contact support.';
 
   @override
   String get sessionPinIncorrect => 'Your PIN is incorrect.';
@@ -1899,7 +1948,8 @@ class ZlStringsEn extends ZlStrings {
   String get sessionDeletePinTitle => 'Enter your PIN';
 
   @override
-  String get sessionDeletePinBody => 'Confirm your PIN to permanently delete your account. This cannot be undone.';
+  String get sessionDeletePinBody =>
+      'Confirm your PIN to permanently delete your account. This cannot be undone.';
 
   @override
   String get startupAppTitle => 'Zolan';
@@ -1915,37 +1965,45 @@ class ZlStringsEn extends ZlStrings {
   String get stepUpPinIncorrect => 'Your PIN is incorrect. Try again.';
 
   @override
-  String get stepUpPinLocked => 'Too many incorrect PIN attempts. You were signed out to protect your account.';
+  String get stepUpPinLocked =>
+      'Too many incorrect PIN attempts. You were signed out to protect your account.';
 
   @override
-  String get stepUpStepUpAgain => 'Enter your PIN again to confirm this transfer.';
+  String get stepUpStepUpAgain =>
+      'Enter your PIN again to confirm this transfer.';
 
   @override
-  String get stepUpMethodUnavailable => 'This action needs a confirmation method this app does not support yet.';
+  String get stepUpMethodUnavailable =>
+      'This action needs a confirmation method this app does not support yet.';
 
   @override
   String get stepUpProcessingTitle => 'Processing your transfer';
 
   @override
-  String get stepUpProcessingBody => 'We are confirming your transfer with the bank. This can take a moment.';
+  String get stepUpProcessingBody =>
+      'We are confirming your transfer with the bank. This can take a moment.';
 
   @override
   String get stepUpProcessingSubtitle => 'Processing, please wait';
 
   @override
-  String get stepUpPreviousStillProcessing => 'A previous transfer is still processing. Wait for it to finish.';
+  String get stepUpPreviousStillProcessing =>
+      'A previous transfer is still processing. Wait for it to finish.';
 
   @override
-  String get stepUpPreviewChanged => 'The amounts changed. Review the transfer again.';
+  String get stepUpPreviewChanged =>
+      'The amounts changed. Review the transfer again.';
 
   @override
-  String get stepUpPayeeNotVerified => 'The recipient name could not be confirmed. Check the details.';
+  String get stepUpPayeeNotVerified =>
+      'The recipient name could not be confirmed. Check the details.';
 
   @override
   String get stepUpNoticeBlocking => 'This transfer cannot continue right now.';
 
   @override
-  String get stepUpTransferNotExecuted => 'The transfer did not go through. You were not charged.';
+  String get stepUpTransferNotExecuted =>
+      'The transfer did not go through. You were not charged.';
 
   @override
   String get stepUpResumedApproved => 'Your earlier transfer went through.';
@@ -1954,16 +2012,19 @@ class ZlStringsEn extends ZlStrings {
   String get stepUpConvertPinTitle => 'Enter your PIN to confirm';
 
   @override
-  String get stepUpConvertPinSubtitle => 'Confirm this conversion with your PIN.';
+  String get stepUpConvertPinSubtitle =>
+      'Confirm this conversion with your PIN.';
 
   @override
-  String get stepUpAddBankAccountPinSubtitle => 'Confirm this bank account with your PIN.';
+  String get stepUpAddBankAccountPinSubtitle =>
+      'Confirm this bank account with your PIN.';
 
   @override
   String get stepUpConvertProcessingTitle => 'Processing your conversion';
 
   @override
-  String get stepUpConvertProcessingBody => 'We are confirming your conversion. This can take a moment.';
+  String get stepUpConvertProcessingBody =>
+      'We are confirming your conversion. This can take a moment.';
 
   @override
   String get teamTitle => 'Team';
@@ -2014,13 +2075,15 @@ class ZlStringsEn extends ZlStrings {
   String get teamBlockTitle => 'Block this team member?';
 
   @override
-  String get teamBlockBody => 'They will not be able to use the business account until you unblock them.';
+  String get teamBlockBody =>
+      'They will not be able to use the business account until you unblock them.';
 
   @override
   String get teamRemoveTitle => 'Remove this team member?';
 
   @override
-  String get teamRemoveBody => 'They will lose access to the business account. This cannot be undone.';
+  String get teamRemoveBody =>
+      'They will lose access to the business account. This cannot be undone.';
 
   @override
   String get teamRemove => 'Remove';
@@ -2191,7 +2254,8 @@ class ZlStringsEn extends ZlStrings {
   String get twoFactorDownloadTitle => 'Download and Open authenticator';
 
   @override
-  String get twoFactorDownloadBody => 'E.g Google Authenticator, Microsoft Authenticator';
+  String get twoFactorDownloadBody =>
+      'E.g Google Authenticator, Microsoft Authenticator';
 
   @override
   String get twoFactorEnterTitle => 'Enter Verification code';
@@ -2210,7 +2274,8 @@ class ZlStringsEn extends ZlStrings {
   String get twoFactorDeactivateTitle => 'Deactivate 2FA?';
 
   @override
-  String get twoFactorDeactivateBody => 'Your account will be less secure without the extra layer of protection.';
+  String get twoFactorDeactivateBody =>
+      'Your account will be less secure without the extra layer of protection.';
 
   @override
   String get twoFactorDeactivated => 'Two-factor authentication turned off';
@@ -2219,7 +2284,8 @@ class ZlStringsEn extends ZlStrings {
   String get twoFactorScanTitle => 'Scan this QR code';
 
   @override
-  String get twoFactorScanBody => 'Open your authenticator app, copy the code or point your camera at the code below.';
+  String get twoFactorScanBody =>
+      'Open your authenticator app, copy the code or point your camera at the code below.';
 
   @override
   String get twoFactorOrScan => 'Or scan this QR code';
@@ -2234,13 +2300,15 @@ class ZlStringsEn extends ZlStrings {
   String get twoFactorCodeTitle => 'Enter your authenticator code';
 
   @override
-  String get twoFactorCodeBody => 'Enter the 6 digit code generated from the authenticator app';
+  String get twoFactorCodeBody =>
+      'Enter the 6 digit code generated from the authenticator app';
 
   @override
   String get twoFactorEnabledTitle => 'Two-factor authentication enabled!';
 
   @override
-  String get twoFactorEnabledBody => 'Your account is now more secure with an extra layer of protection.';
+  String get twoFactorEnabledBody =>
+      'Your account is now more secure with an extra layer of protection.';
 
   @override
   String get twoFactorDone => 'Done';
@@ -2342,7 +2410,8 @@ class ZlStringsEn extends ZlStrings {
   String get walletKycIncompleteTitle => 'Your KYC is Incomplete';
 
   @override
-  String get walletKycIncompleteBody => 'In order to proceed, we need you to complete our kyc process';
+  String get walletKycIncompleteBody =>
+      'In order to proceed, we need you to complete our kyc process';
 
   @override
   String get walletSelectNetwork => 'Select Network';
@@ -2435,7 +2504,8 @@ class ZlStringsEn extends ZlStrings {
   String get withdrawProcessingTitle => 'Processing your withdrawal';
 
   @override
-  String get withdrawProcessingBody => 'We are confirming your withdrawal with the bank. This can take a moment.';
+  String get withdrawProcessingBody =>
+      'We are confirming your withdrawal with the bank. This can take a moment.';
 
   @override
   String get withdrawAccountsFailed => 'We could not load your bank accounts';
@@ -2444,7 +2514,8 @@ class ZlStringsEn extends ZlStrings {
   String get withdrawBanksFailed => 'We could not load the list of banks';
 
   @override
-  String get withdrawSuccessBodyPlain => 'You have withdrawn your money to your bank account.';
+  String get withdrawSuccessBodyPlain =>
+      'You have withdrawn your money to your bank account.';
 
   @override
   String transactionsConversionPair(String from, String to) {
@@ -2498,7 +2569,8 @@ class ZlStringsEn extends ZlStrings {
   String guardIntegrityBanner(String level) {
     String _temp0 = intl.Intl.selectLogic(level, {
       'suspicious': 'This device looks unusual. Some features may be limited.',
-      'compromised': 'This device is rooted or jailbroken, which puts your money at risk.',
+      'compromised':
+          'This device is rooted or jailbroken, which puts your money at risk.',
       'tampered': 'This copy of Zolan has been modified. Install it again from the official store.',
       'other': '',
     });
@@ -2512,7 +2584,10 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String kybOwnerSummary(String percent, String role) {
-    String _temp0 = intl.Intl.selectLogic(role, {'director': '$percent% · Director', 'other': '$percent%'});
+    String _temp0 = intl.Intl.selectLogic(role, {
+      'director': '$percent% · Director',
+      'other': '$percent%',
+    });
     return '$_temp0';
   }
 
@@ -2573,8 +2648,14 @@ class ZlStringsEn extends ZlStrings {
       'ghana': 'Select recipient type',
       'other': 'Recipient type',
     });
-    String _temp1 = intl.Intl.selectLogic(kind, {'ghana': 'Select bank', 'other': 'Select bank name'});
-    String _temp2 = intl.Intl.selectLogic(kind, {'unitedStates': 'Account type', 'other': 'Select account type'});
+    String _temp1 = intl.Intl.selectLogic(kind, {
+      'ghana': 'Select bank',
+      'other': 'Select bank name',
+    });
+    String _temp2 = intl.Intl.selectLogic(kind, {
+      'unitedStates': 'Account type',
+      'other': 'Select account type',
+    });
     String _temp3 = intl.Intl.selectLogic(field, {
       'country': 'Select recipient country',
       'currency': 'Select currency',
@@ -2620,8 +2701,10 @@ class ZlStringsEn extends ZlStrings {
   String paymentSuccessBody(String channel) {
     String _temp0 = intl.Intl.selectLogic(channel, {
       'bank': 'Your money has been sent successfully to the recipient\'s bank account.',
-      'alipay': 'Your funds are on their way to the recipient\'s Alipay account.',
-      'wechat': 'Your funds are on their way to the recipient\'s WeChat account.',
+      'alipay':
+          'Your funds are on their way to the recipient\'s Alipay account.',
+      'wechat':
+          'Your funds are on their way to the recipient\'s WeChat account.',
       'other': 'Your funds are on their way to the recipient\'s Crypto wallet account.',
     });
     return '$_temp0';
@@ -2630,8 +2713,10 @@ class ZlStringsEn extends ZlStrings {
   @override
   String paymentSubmittedBody(String channel) {
     String _temp0 = intl.Intl.selectLogic(channel, {
-      'alipay': 'Your funds are on their way to the recipient\'s Alipay account.',
-      'wechat': 'Your funds are on their way to the recipient\'s WeChat account.',
+      'alipay':
+          'Your funds are on their way to the recipient\'s Alipay account.',
+      'wechat':
+          'Your funds are on their way to the recipient\'s WeChat account.',
       'bank': 'Your funds are on their way to the recipient\'s Bank transfer account.',
       'other': 'Your funds are on their way to the recipient\'s Crypto wallet account.',
     });
@@ -2682,13 +2767,19 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String paymentIdPlaceholder(String channel) {
-    String _temp0 = intl.Intl.selectLogic(channel, {'wechat': 'WeChat ID', 'other': 'Alipay ID'});
+    String _temp0 = intl.Intl.selectLogic(channel, {
+      'wechat': 'WeChat ID',
+      'other': 'Alipay ID',
+    });
     return '$_temp0';
   }
 
   @override
   String paymentReviewIdLabel(String channel) {
-    String _temp0 = intl.Intl.selectLogic(channel, {'wechat': 'WeChat ID', 'other': 'Alipay ID'});
+    String _temp0 = intl.Intl.selectLogic(channel, {
+      'wechat': 'WeChat ID',
+      'other': 'Alipay ID',
+    });
     return '$_temp0';
   }
 
@@ -2749,7 +2840,8 @@ class ZlStringsEn extends ZlStrings {
       'otherDevice': 'You were signed out because your account was opened on another device.',
       'suspended': 'Your account is suspended. Contact support.',
       'pinLocked': 'Too many incorrect PIN attempts. You were signed out to protect your account.',
-      'deviceRevoked': 'This device was removed from your account. Log in again.',
+      'deviceRevoked':
+          'This device was removed from your account. Log in again.',
       'other': '',
     });
     return '$_temp0';
@@ -2762,7 +2854,11 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String transactionsStatusLabel(String status) {
-    String _temp0 = intl.Intl.selectLogic(status, {'pending': 'Pending', 'success': 'Successful', 'other': 'Failed'});
+    String _temp0 = intl.Intl.selectLogic(status, {
+      'pending': 'Pending',
+      'success': 'Successful',
+      'other': 'Failed',
+    });
     return '$_temp0';
   }
 
