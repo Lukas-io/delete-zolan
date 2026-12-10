@@ -48,7 +48,7 @@ class AccountTypeScreen extends StatelessWidget {
               Text(context.strings.authOnboardingPickerTitle, style: context.type.h3),
               const SizedBox(height: ZlSpace.s6),
               _AccountTypeCard(
-                icon: ZlIcons.user,
+                icon: ZlIcons.userCircle,
                 title: context.strings.authOnboardingIndividualTitle,
                 body: context.strings.authOnboardingIndividualBody,
                 notes: [_CardNote(ZlIcons.shield, context.strings.authOnboardingIndividualNote)],
@@ -57,7 +57,7 @@ class AccountTypeScreen extends StatelessWidget {
               ),
               const SizedBox(height: ZlSpace.s4),
               _AccountTypeCard(
-                icon: ZlIcons.bank,
+                icon: ZlIcons.briefcase,
                 title: selected == AccountType.business
                     ? context.strings.authOnboardingBusinessSelectedTitle
                     : context.strings.authOnboardingBusinessTitle,
@@ -124,6 +124,7 @@ class _AccountTypeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: ZlSpace.s4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(ZlRadius.md),
+            boxShadow: isSelected ? null : context.shadows.small,
             border: Border.all(
               color: isSelected ? c.brand : c.line,
               width: isSelected ? _selectedBorder : ZlSize.hairline,
