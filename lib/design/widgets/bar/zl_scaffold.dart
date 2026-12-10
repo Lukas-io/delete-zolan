@@ -6,6 +6,7 @@ import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_bar_motion.dart';
 import 'package:zolan/design/widgets/bar/zl_bar_scope.dart';
 import 'package:zolan/design/widgets/bar/zl_frosted_surface.dart';
+import 'package:zolan/design/widgets/bar/zl_keyboard_avoider.dart';
 import 'package:zolan/design/widgets/bar/zl_under_bar_region.dart';
 
 class ZlScaffold extends StatefulWidget {
@@ -104,19 +105,19 @@ class _ZlScaffoldState extends State<ZlScaffold> {
         SizedBox(height: barInset),
       ],
     );
+    final page = Stack(
+      fit: StackFit.expand,
+      children: [
+        barInset > 0 ? MediaQuery.removePadding(context: context, removeBottom: true, child: content) : content,
+        if (bar != null) Positioned(top: statusTop, left: 0, right: 0, height: bar.preferredSize.height, child: bar),
+      ],
+    );
     return ZlBarScope(
       hasBar: bar != null,
       child: Scaffold(
         backgroundColor: color,
-        resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            barInset > 0 ? MediaQuery.removePadding(context: context, removeBottom: true, child: content) : content,
-            if (bar != null)
-              Positioned(top: statusTop, left: 0, right: 0, height: bar.preferredSize.height, child: bar),
-          ],
-        ),
+        resizeToAvoidBottomInset: false,
+        body: widget.resizeToAvoidBottomInset ? ZlKeyboardAvoider(child: page) : page,
       ),
     );
   }
