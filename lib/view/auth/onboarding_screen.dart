@@ -88,14 +88,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _openEntrySheet(AccountEntryKind kind) async {
-    final isEmail = await showAccountEntrySheet(context, kind);
-    if (!isEmail || !mounted) return;
+    final method = await showAccountEntrySheet(context, kind);
+    if (method == null || !mounted) return;
     if (kind == AccountEntryKind.logIn) {
       context.push(AuthRoutes.login);
       return;
     }
     _session.accountType.value = null;
-    context.push(AuthRoutes.accountType);
+    context.push(AuthRoutes.accountType, extra: method);
   }
 
   // TODO(design): N14 Terms and Privacy consent is not drawn on onboarding or sign up, the old terms line is removed

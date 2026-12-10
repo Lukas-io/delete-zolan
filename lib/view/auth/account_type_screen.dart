@@ -17,14 +17,25 @@ import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
 import 'package:zolan/model/account/account_type.dart';
+import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
 
 class AccountTypeScreen extends StatelessWidget {
-  const AccountTypeScreen({super.key});
+  const AccountTypeScreen({super.key, required this.method});
+
+  final AccountEntryMethod method;
 
   void _select(SessionController session, AccountType type) {
     if (session.accountType.value == type) return;
     ZlHaptics.selectionChanged();
     session.accountType.value = type;
+  }
+
+  void _continue(BuildContext context) {
+    if (method.isSocial) {
+      showSocialSignInUnavailable();
+      return;
+    }
+    context.push(AuthRoutes.signup);
   }
 
   @override
@@ -35,7 +46,7 @@ class AccountTypeScreen extends StatelessWidget {
       bottom: Obx(
         () => ZlButton(
           label: context.strings.commonContinueLabel,
-          onPressed: session.accountType.value == null ? null : () => context.push(AuthRoutes.signup),
+          onPressed: session.accountType.value == null ? null : () => _continue(context),
         ),
       ),
       body: SingleChildScrollView(

@@ -58,10 +58,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _createAccount() async {
-    final isEmail = await showAccountEntrySheet(context, AccountEntryKind.createAccount);
-    if (!isEmail || !mounted) return;
+    final method = await showAccountEntrySheet(context, AccountEntryKind.createAccount);
+    if (method == null || !mounted) return;
     Get.find<SessionController>().accountType.value = null;
-    context.push(AuthRoutes.accountType);
+    context.push(AuthRoutes.accountType, extra: method);
   }
 
   void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
