@@ -20,9 +20,7 @@ import 'package:zolan/model/account/account_type.dart';
 import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
 
 class AccountTypeScreen extends StatelessWidget {
-  const AccountTypeScreen({super.key, required this.method});
-
-  final AccountEntryMethod method;
+  const AccountTypeScreen({super.key});
 
   void _select(SessionController session, AccountType type) {
     if (session.accountType.value == type) return;
@@ -30,11 +28,9 @@ class AccountTypeScreen extends StatelessWidget {
     session.accountType.value = type;
   }
 
-  void _continue(BuildContext context) {
-    if (method.isSocial) {
-      showSocialSignInUnavailable();
-      return;
-    }
+  Future<void> _continue(BuildContext context) async {
+    final method = await showAccountEntrySheet(context, AccountEntryKind.createAccount);
+    if (method == null || !context.mounted) return;
     context.push(AuthRoutes.signup);
   }
 

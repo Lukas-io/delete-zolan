@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/login_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/view/auth/widgets/account_entry_sheet.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/design/theme/zl_insets.dart';
@@ -57,11 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _createAccount() async {
-    final method = await showAccountEntrySheet(context, AccountEntryKind.createAccount);
-    if (method == null || !mounted) return;
+  void _createAccount() {
     Get.find<SessionController>().accountType.value = null;
-    context.push(AuthRoutes.accountType, extra: method);
+    context.push(AuthRoutes.accountType);
   }
 
   void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();

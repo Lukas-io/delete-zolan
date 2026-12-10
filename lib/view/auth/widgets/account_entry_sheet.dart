@@ -46,7 +46,7 @@ class _AccountEntryOptions extends StatelessWidget {
   bool get _isLogIn => kind == AccountEntryKind.logIn;
 
   void _choose(AccountEntryMethod method) {
-    if (_isLogIn && method.isSocial) {
+    if (method.isSocial) {
       showSocialSignInUnavailable();
       return;
     }
