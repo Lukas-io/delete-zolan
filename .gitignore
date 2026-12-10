@@ -50,3 +50,4 @@ app.*.map.json
 # API exploration session (tokens and persona secrets)
 docs/api/.session*.json
 .claude/worktrees/
+.design-cache/
