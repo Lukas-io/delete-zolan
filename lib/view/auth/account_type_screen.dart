@@ -8,7 +8,6 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
-import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -67,12 +66,8 @@ class AccountTypeScreen extends StatelessWidget {
               const SizedBox(height: ZlSpace.s4),
               _AccountTypeCard(
                 icon: ZlIcons.briefcase,
-                title: selected == AccountType.business
-                    ? context.strings.authOnboardingBusinessSelectedTitle
-                    : context.strings.authOnboardingBusinessTitle,
-                body: selected == AccountType.business
-                    ? context.strings.authOnboardingBusinessSelectedBody
-                    : context.strings.authOnboardingBusinessBody,
+                title: context.strings.authOnboardingBusinessTitle,
+                body: context.strings.authOnboardingBusinessBody,
                 notes: [
                   _CardNote(ZlIcons.shield, context.strings.authOnboardingBusinessVerificationNote),
                   _CardNote(ZlIcons.users, context.strings.authOnboardingBusinessTeamNote),
@@ -150,22 +145,12 @@ class _AccountTypeCard extends StatelessWidget {
                   ZlRowIcon(icon),
                   const SizedBox(width: ZlSpace.s3),
                   Expanded(
-                    child: AnimatedSize(
-                      duration: ZlMotion.of(context, ZlMotion.morph),
-                      curve: ZlMotion.springSmooth,
-                      alignment: Alignment.topLeft,
-                      child: ZlSwap(
-                        value: title,
-                        alignment: Alignment.topLeft,
-                        scaleFrom: 1,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title, style: context.type.bodyBold),
-                            Text(body, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
-                          ],
-                        ),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: context.type.bodyBold),
+                        Text(body, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
+                      ],
                     ),
                   ),
                   const SizedBox(width: ZlSpace.s3),

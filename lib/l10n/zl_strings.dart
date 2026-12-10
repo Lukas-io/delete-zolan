@@ -1389,18 +1389,6 @@ abstract class ZlStrings {
   /// **'Pay and get paid in your company\'s name.'**
   String get authOnboardingBusinessBody;
 
-  /// No description provided for @authOnboardingBusinessSelectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Business Account'**
-  String get authOnboardingBusinessSelectedTitle;
-
-  /// No description provided for @authOnboardingBusinessSelectedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Send money directly to your recipient\'s bank account.'**
-  String get authOnboardingBusinessSelectedBody;
-
   /// No description provided for @authOnboardingBusinessVerificationNote.
   ///
   /// In en, this message translates to:

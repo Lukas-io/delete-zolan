@@ -684,13 +684,6 @@ class ZlStringsEn extends ZlStrings {
       'Pay and get paid in your company\'s name.';
 
   @override
-  String get authOnboardingBusinessSelectedTitle => 'Business Account';
-
-  @override
-  String get authOnboardingBusinessSelectedBody =>
-      'Send money directly to your recipient\'s bank account.';
-
-  @override
   String get authOnboardingBusinessVerificationNote =>
       'Business verification (KYB) with company registration documents';
 

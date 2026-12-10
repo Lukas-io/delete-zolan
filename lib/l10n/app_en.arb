@@ -216,8 +216,6 @@
   "authOnboardingIndividualNote": "Personal verification (KYC) with your ID",
   "authOnboardingBusinessTitle": "Registered business",
   "authOnboardingBusinessBody": "Pay and get paid in your company's name.",
-  "authOnboardingBusinessSelectedTitle": "Business Account",
-  "authOnboardingBusinessSelectedBody": "Send money directly to your recipient's bank account.",
   "authOnboardingBusinessVerificationNote": "Business verification (KYB) with company registration documents",
   "authOnboardingBusinessTeamNote": "Invite your team and set payment approvals",
   "authOnboardingPickerHintLead": "Not sure? If your company is officially registered with the government, choose ",
