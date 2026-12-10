@@ -96,7 +96,7 @@ class _AddBankAccountScreenState extends State<AddBankAccountScreen> {
                 placeholder: context.strings.withdrawAccountNumberPlaceholder,
                 sensitivity: ZlFieldSensitivity.financial,
                 keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
+                textInputAction: TextInputAction.done,
                 maxLength: _form.accountRule.value?.maxLength,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 error: moneyFieldText(context.strings, _form.accountError.value),

@@ -176,12 +176,16 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
     );
   }
 
+  bool _isLastText(RecipientField field) => _form.corridor.fields.lastWhere((item) => !item.isSelect) == field;
+
   Widget _textField(RecipientField field) {
+    final isLast = _isLastText(field);
     return switch (field) {
       RecipientField.accountNumber => RecipientTextField(
         field: field,
         form: _form,
         focusNode: _numberFocus,
+        isLast: isLast,
         validate: _accountNumberCheck,
         maxLength: _form.corridor.accountNumberRule?.maxLength,
         trailingBuilder: (context) =>
@@ -190,12 +194,18 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
       RecipientField.walletId => RecipientTextField(
         field: field,
         form: _form,
+        isLast: isLast,
         label: context.strings.paymentIdLabel(_payment.channel.name),
         placeholder: context.strings.paymentIdPlaceholder(_payment.channel.name),
         validate: _walletIdCheck,
       ),
-      RecipientField.walletAddress => RecipientTextField(field: field, form: _form, validate: _addressCheck),
-      _ => RecipientTextField(field: field, form: _form),
+      RecipientField.walletAddress => RecipientTextField(
+        field: field,
+        form: _form,
+        isLast: isLast,
+        validate: _addressCheck,
+      ),
+      _ => RecipientTextField(field: field, form: _form, isLast: isLast),
     };
   }
 

@@ -20,6 +20,7 @@ class RecipientTextField extends StatefulWidget {
     this.validate,
     this.maxLength,
     this.focusNode,
+    this.isLast = false,
     this.trailingBuilder,
   });
 
@@ -30,6 +31,7 @@ class RecipientTextField extends StatefulWidget {
   final ZlValidation Function(String value)? validate;
   final int? maxLength;
   final FocusNode? focusNode;
+  final bool isLast;
   final Widget? Function(BuildContext context)? trailingBuilder;
 
   @override
@@ -101,7 +103,7 @@ class _RecipientTextFieldState extends State<RecipientTextField> {
           controller: _text.controller,
           focusNode: _focus,
           keyboardType: _keyboard,
-          textInputAction: TextInputAction.next,
+          textInputAction: widget.isLast ? TextInputAction.done : TextInputAction.next,
           textCapitalization: _capitalization,
           inputFormatters: widget.field.isDigits ? [FilteringTextInputFormatter.digitsOnly] : null,
           maxLength: widget.maxLength,
