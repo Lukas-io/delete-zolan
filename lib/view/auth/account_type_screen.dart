@@ -120,7 +120,6 @@ class _AccountTypeCard extends StatelessWidget {
 
   static const double _selectedBorder = 1.5;
   static const double _pressedScale = 0.98;
-  static const double _textScaleFrom = 0.96;
 
   @override
   Widget build(BuildContext context) {
@@ -132,8 +131,8 @@ class _AccountTypeCard extends StatelessWidget {
         onTap: onTap,
         pressedScale: _pressedScale,
         child: AnimatedContainer(
-          duration: ZlMotion.of(context, ZlMotion.quick),
-          curve: ZlMotion.fadeCurve,
+          duration: ZlMotion.of(context, ZlMotion.morph),
+          curve: ZlMotion.springSmooth,
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: ZlSpace.s4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(ZlRadius.md),
@@ -152,13 +151,13 @@ class _AccountTypeCard extends StatelessWidget {
                   const SizedBox(width: ZlSpace.s3),
                   Expanded(
                     child: AnimatedSize(
-                      duration: ZlMotion.of(context, ZlMotion.standard),
+                      duration: ZlMotion.of(context, ZlMotion.morph),
                       curve: ZlMotion.springSmooth,
                       alignment: Alignment.topLeft,
                       child: ZlSwap(
                         value: title,
                         alignment: Alignment.topLeft,
-                        scaleFrom: _textScaleFrom,
+                        scaleFrom: 1,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -173,7 +172,12 @@ class _AccountTypeCard extends StatelessWidget {
                   ExcludeSemantics(child: ZlCheckbox(isChecked: isSelected)),
                 ],
               ),
-              ZlReveal(isVisible: isSelected, child: _Notes(notes: notes)),
+              ZlReveal(
+                isVisible: isSelected,
+                reverseDuration: ZlMotion.morph,
+                exitCurve: ZlMotion.springSmooth.flipped,
+                child: _Notes(notes: notes),
+              ),
             ],
           ),
         ),
