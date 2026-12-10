@@ -7,21 +7,24 @@ class ZlPageTurn {
     required this.duration,
     required this.slide,
     required this.shift,
+    required this.rise,
     required this.enter,
     required this.exit,
   });
 
   static const ZlPageTurn step = ZlPageTurn(
-    duration: ZlMotion.morph,
+    duration: ZlMotion.enter,
     slide: ZlMotion.glideCurve,
-    shift: 0.08,
-    enter: Interval(0.05, 0.75, curve: Curves.easeInOut),
-    exit: Interval(0, 0.7, curve: Curves.easeInOut),
+    shift: 0.18,
+    rise: 2,
+    enter: Interval(0, 0.6, curve: ZlMotion.fadeCurve),
+    exit: Interval(0, 0.5, curve: ZlMotion.fadeExitCurve),
   );
 
   final Duration duration;
   final Curve slide;
   final double shift;
+  final double rise;
   final Curve enter;
   final Curve exit;
 }
@@ -45,6 +48,8 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
   Animation<double> _outFade = kAlwaysDismissedAnimation;
   Animation<Offset> _inSlide = const AlwaysStoppedAnimation(Offset.zero);
   Animation<Offset> _outSlide = const AlwaysStoppedAnimation(Offset.zero);
+  Animation<double> _inRise = const AlwaysStoppedAnimation(0);
+  Animation<double> _outRise = const AlwaysStoppedAnimation(0);
 
   @override
   void didUpdateWidget(ZlStepPager oldWidget) {
@@ -65,6 +70,9 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
     _outFade = ReverseAnimation(CurvedAnimation(parent: _turn, curve: style.exit));
     _inSlide = Tween(begin: Offset(shift, 0), end: Offset.zero).animate(slide);
     _outSlide = Tween(begin: Offset.zero, end: Offset(-shift, 0)).animate(slide);
+    final rise = isStill ? 0.0 : style.rise;
+    _inRise = Tween(begin: rise, end: 0.0).animate(slide);
+    _outRise = Tween(begin: 0.0, end: -rise).animate(slide);
   }
 
   void _settle() {
@@ -85,13 +93,19 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (outgoing != null) _layer(outgoing, _outFade, _outSlide, isLeaving: true),
-        _layer(widget.child, _inFade, _inSlide, isLeaving: false),
+        if (outgoing != null) _layer(outgoing, _outFade, _outSlide, _outRise, isLeaving: true),
+        _layer(widget.child, _inFade, _inSlide, _inRise, isLeaving: false),
       ],
     );
   }
 
-  Widget _layer(Widget child, Animation<double> fade, Animation<Offset> slide, {required bool isLeaving}) {
+  Widget _layer(
+    Widget child,
+    Animation<double> fade,
+    Animation<Offset> slide,
+    Animation<double> rise, {
+    required bool isLeaving,
+  }) {
     return KeyedSubtree(
       key: child.key,
       child: IgnorePointer(
@@ -102,7 +116,11 @@ class _ZlStepPagerState extends State<ZlStepPager> with SingleTickerProviderStat
             opacity: fade,
             child: SlideTransition(
               position: slide,
-              child: RepaintBoundary(child: child),
+              child: AnimatedBuilder(
+                animation: rise,
+                child: RepaintBoundary(child: child),
+                builder: (context, child) => Transform.translate(offset: Offset(0, rise.value), child: child),
+              ),
             ),
           ),
         ),
