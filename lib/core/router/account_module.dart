@@ -13,6 +13,8 @@ import 'package:zolan/controller/account/statement_controller.dart';
 import 'package:zolan/controller/account/two_factor_controller.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
 import 'package:zolan/controller/home/transactions_controller.dart';
+import 'package:zolan/controller/kyc/kyc_controller.dart';
+import 'package:zolan/core/router/home_module.dart';
 import 'package:zolan/core/config/zl_links.dart';
 import 'package:zolan/core/data/bank_account_repository.dart';
 import 'package:zolan/core/data/business_repository.dart';
@@ -90,7 +92,11 @@ class AccountModule implements ZolanModule {
       create: (state) => BeneficiariesController(Get.find<UserRepository>()),
       builder: (context, state) => const BeneficiariesScreen(),
     ),
-    ZlRoute(path: AccountRoutes.verification, builder: (context, state) => const AccountVerificationScreen()),
+    ZlFlowRoute<KycController>(
+      path: AccountRoutes.verification,
+      create: (state) => HomeModule.createKycController(),
+      builder: (context, state) => const AccountVerificationScreen(),
+    ),
     ZlFlowRoute<SecurityController>(
       path: AccountRoutes.security,
       create: (state) => SecurityController(),
