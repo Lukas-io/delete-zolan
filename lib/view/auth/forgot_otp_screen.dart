@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/model/common/load_state.dart';
+import 'package:zolan/view/auth/widgets/auth_verifying_line.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zolan/controller/auth/forgot_controller.dart';
@@ -73,6 +75,7 @@ class _ForgotOtpScreenState extends State<ForgotOtpScreen> {
             until: _controller.resend.until.value,
           ),
         ),
+        Obx(() => AuthVerifyingLine(isVisible: _controller.verifyState.value == LoadState.loading)),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zolan/view/auth/widgets/auth_verifying_line.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/signup_controller.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
@@ -96,6 +97,7 @@ class _SignupOtpStepState extends State<SignupOtpStep> {
             textAlign: TextAlign.start,
           ),
         ),
+        Obx(() => AuthVerifyingLine(isVisible: _otp.verifyState.value == LoadState.loading)),
       ],
     );
   }

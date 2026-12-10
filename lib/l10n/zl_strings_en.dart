@@ -2541,6 +2541,9 @@ class ZlStringsEn extends ZlStrings {
   }
 
   @override
+  String get authVerifyingCode => 'Verifying code';
+
+  @override
   String authSignupResendCountdown(int seconds) {
     return 'Resend code in ${seconds}s';
   }
