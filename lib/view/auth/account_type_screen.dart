@@ -135,7 +135,7 @@ class _AccountTypeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: ZlSpace.s4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(ZlRadius.md),
-            boxShadow: isSelected ? null : context.shadows.small,
+            color: c.surface0,
             border: Border.all(
               color: isSelected ? c.brand : c.line,
               width: isSelected ? _selectedBorder : ZlSize.hairline,
