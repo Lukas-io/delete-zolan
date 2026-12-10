@@ -7,6 +7,8 @@ import 'package:zolan/core/router/auth_routes.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/motion/zl_reveal.dart';
+import 'package:zolan/design/motion/zl_swap.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
@@ -117,6 +119,8 @@ class _AccountTypeCard extends StatelessWidget {
   final VoidCallback onTap;
 
   static const double _selectedBorder = 1.5;
+  static const double _pressedScale = 0.98;
+  static const double _textScaleFrom = 0.96;
 
   @override
   Widget build(BuildContext context) {
@@ -124,10 +128,12 @@ class _AccountTypeCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      child: ZlPressable.text(
+      child: ZlPressable(
         onTap: onTap,
+        pressedScale: _pressedScale,
         child: AnimatedContainer(
           duration: ZlMotion.of(context, ZlMotion.quick),
+          curve: ZlMotion.fadeCurve,
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3, vertical: ZlSpace.s4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(ZlRadius.md),
@@ -145,24 +151,29 @@ class _AccountTypeCard extends StatelessWidget {
                   ZlRowIcon(icon),
                   const SizedBox(width: ZlSpace.s3),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: context.type.bodyBold),
-                        Text(body, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
-                      ],
+                    child: AnimatedSize(
+                      duration: ZlMotion.of(context, ZlMotion.standard),
+                      curve: ZlMotion.springSmooth,
+                      alignment: Alignment.topLeft,
+                      child: ZlSwap(
+                        value: title,
+                        alignment: Alignment.topLeft,
+                        scaleFrom: _textScaleFrom,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: context.type.bodyBold),
+                            Text(body, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: ZlSpace.s3),
                   ExcludeSemantics(child: ZlCheckbox(isChecked: isSelected)),
                 ],
               ),
-              AnimatedSize(
-                duration: ZlMotion.of(context, ZlMotion.quick),
-                curve: ZlMotion.fadeCurve,
-                alignment: Alignment.topCenter,
-                child: isSelected ? _Notes(notes: notes) : const SizedBox(width: double.infinity),
-              ),
+              ZlReveal(isVisible: isSelected, child: _Notes(notes: notes)),
             ],
           ),
         ),
