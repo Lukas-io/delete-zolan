@@ -17,7 +17,9 @@ class AuthVerifyingLine extends StatelessWidget {
       isVisible: isVisible,
       child: Padding(
         padding: const EdgeInsets.only(top: ZlSpace.s4),
-        child: Center(child: ZlSpinner(color: context.colors.brand, size: _size)),
+        child: Center(
+          child: ZlSpinner(color: context.colors.brand, size: _size),
+        ),
       ),
     );
   }

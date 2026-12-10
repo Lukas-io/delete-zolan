@@ -20,14 +20,7 @@ import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/account/kyc_flags.dart';
 
 class HomeController extends GetxController with ZlLoads {
-  HomeController(
-    this._walletRepository,
-    this._wallets,
-    this._transactions,
-    this._users,
-    this._business,
-    this._session,
-  );
+  HomeController(this._walletRepository, this._wallets, this._transactions, this._users, this._business, this._session);
 
   static const String _scopeName = 'home';
 

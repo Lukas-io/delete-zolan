@@ -89,7 +89,14 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
     if (isSaved && mounted) context.pop();
   }
 
-  Widget _field(String label, TextEditingController controller, {TextInputType? type, String? errorField}) {
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    TextInputType? type,
+    TextInputAction action = TextInputAction.next,
+    Iterable<String>? hints,
+    String? errorField,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: ZlSpace.s4),
       child: Obx(
@@ -99,6 +106,8 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
           controller: controller,
           sensitivity: ZlFieldSensitivity.personal,
           keyboardType: type,
+          textInputAction: action,
+          autofillHints: hints,
           textCapitalization: TextCapitalization.words,
           error: errorField == null ? null : widget.fieldErrors?.fieldErrorOf(errorField),
           onChanged: errorField == null ? null : (_) => widget.fieldErrors?.clearFieldError(errorField),
@@ -124,27 +133,36 @@ class _EditAddressScreenState extends State<EditAddressScreen> with ZlNoticeList
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _field(context.strings.accountHouseNumber, _house),
-            _field(context.strings.accountStreetName, _street),
-            _field(context.strings.accountCity, _city),
-            _field(context.strings.accountState, _state),
-            _field(context.strings.accountPostalCode, _postal, type: TextInputType.text, errorField: 'postalCode'),
-            ZlFieldLabel(context.strings.accountUtilityBill),
-            const SizedBox(height: ZlSpace.s1),
-            Obx(
-              () => ZlUploadBox(
-                prompt: context.strings.accountUploadFile,
-                hint: context.strings.accountUploadFormats,
-                onPick: _pickBill,
-                fileName: _bill.value?.name,
-                fileSize: _bill.value?.sizeLabel,
-                onRemove: () => _bill.value = null,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _field(context.strings.accountHouseNumber, _house, hints: const [AutofillHints.streetAddressLine1]),
+              _field(context.strings.accountStreetName, _street, hints: const [AutofillHints.streetAddressLine2]),
+              _field(context.strings.accountCity, _city, hints: const [AutofillHints.addressCity]),
+              _field(context.strings.accountState, _state, hints: const [AutofillHints.addressState]),
+              _field(
+                context.strings.accountPostalCode,
+                _postal,
+                type: TextInputType.text,
+                action: TextInputAction.done,
+                hints: const [AutofillHints.postalCode],
+                errorField: 'postalCode',
               ),
-            ),
-          ],
+              ZlFieldLabel(context.strings.accountUtilityBill),
+              const SizedBox(height: ZlSpace.s1),
+              Obx(
+                () => ZlUploadBox(
+                  prompt: context.strings.accountUploadFile,
+                  hint: context.strings.accountUploadFormats,
+                  onPick: _pickBill,
+                  fileName: _bill.value?.name,
+                  fileSize: _bill.value?.sizeLabel,
+                  onRemove: () => _bill.value = null,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

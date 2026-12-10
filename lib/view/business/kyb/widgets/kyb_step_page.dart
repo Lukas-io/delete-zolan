@@ -14,16 +14,18 @@ class KybStepPage extends StatelessWidget {
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSpace.s2, ZlSpace.gutter, ZlSpace.s6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: context.type.h4).zlEnter(context),
-          const SizedBox(height: ZlSpace.s6),
-          for (var i = 0; i < children.length; i++) ...[
-            children[i].zlEnter(context, index: i + 1),
-            if (i < children.length - 1) const SizedBox(height: ZlSpace.s4),
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: context.type.h4).zlEnter(context),
+            const SizedBox(height: ZlSpace.s6),
+            for (var i = 0; i < children.length; i++) ...[
+              children[i].zlEnter(context, index: i + 1),
+              if (i < children.length - 1) const SizedBox(height: ZlSpace.s4),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

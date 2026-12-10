@@ -38,9 +38,10 @@ class MockBusinessStore {
     return switch (step) {
       MockBusinessCatalog.stepBusinessInfo => _isProfileComplete,
       MockBusinessCatalog.stepAddress => address != null && address!.proof != null && address!.street.isNotEmpty,
-      MockBusinessCatalog.stepDocuments => MockBusinessCatalog.options.documentSlots
-          .where((slot) => slot.isRequired)
-          .every((slot) => documents.containsKey(slot.id)),
+      MockBusinessCatalog.stepDocuments =>
+        MockBusinessCatalog.options.documentSlots
+            .where((slot) => slot.isRequired)
+            .every((slot) => documents.containsKey(slot.id)),
       MockBusinessCatalog.stepOwners => owners.isNotEmpty,
       _ => false,
     };

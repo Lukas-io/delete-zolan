@@ -11,7 +11,6 @@ class BusinessDocument {
     return dot < 0 ? '' : fileName.substring(dot + 1).toLowerCase();
   }
 
-  String get sizeLabel => sizeBytes >= 1048576
-      ? '${(sizeBytes / 1048576).toStringAsFixed(1)}MB'
-      : '${(sizeBytes / 1024).ceil()}KB';
+  String get sizeLabel =>
+      sizeBytes >= 1048576 ? '${(sizeBytes / 1048576).toStringAsFixed(1)}MB' : '${(sizeBytes / 1024).ceil()}KB';
 }

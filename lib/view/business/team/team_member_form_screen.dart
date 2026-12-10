@@ -169,10 +169,22 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _spaced(
-              _textField(context.strings.teamFirstName, _first, 'firstName', capitalization: TextCapitalization.words),
+              _textField(
+                context.strings.teamFirstName,
+                _first,
+                'firstName',
+                capitalization: TextCapitalization.words,
+                keyboardType: TextInputType.name,
+              ),
             ),
             _spaced(
-              _textField(context.strings.teamLastName, _last, 'lastName', capitalization: TextCapitalization.words),
+              _textField(
+                context.strings.teamLastName,
+                _last,
+                'lastName',
+                capitalization: TextCapitalization.words,
+                keyboardType: TextInputType.name,
+              ),
             ),
             _spaced(
               _textField(context.strings.teamEmailAddress, _email, 'email', keyboardType: TextInputType.emailAddress),
@@ -189,6 +201,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
                     country: country,
                     onDialTap: _pickDialCode,
                     sensitivity: ZlFieldSensitivity.personal,
+                    textInputAction: TextInputAction.done,
                     onChanged: (_) => _team.clearFieldError('phone'),
                   ),
                 ),

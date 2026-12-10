@@ -25,6 +25,7 @@ class ZlPhoneField extends StatefulWidget {
     this.error,
     this.onChanged,
     this.onSubmitted,
+    this.textInputAction,
     this.autofocus = false,
     this.sensitivity = ZlFieldSensitivity.financial,
   });
@@ -39,6 +40,7 @@ class ZlPhoneField extends StatefulWidget {
   final String? error;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final TextInputAction? textInputAction;
   final bool autofocus;
   final ZlFieldSensitivity sensitivity;
 
@@ -131,6 +133,7 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                       controller: widget.controller,
                       focusNode: _focus,
                       keyboardType: TextInputType.phone,
+                      textInputAction: widget.textInputAction,
                       autofillHints: widget.sensitivity.allowedHints(const [AutofillHints.telephoneNumberNational]),
                       autocorrect: widget.sensitivity.allowsSuggestions,
                       enableSuggestions: widget.sensitivity.allowsSuggestions,

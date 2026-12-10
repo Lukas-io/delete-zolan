@@ -34,11 +34,7 @@ class AccountRequestController extends GetxController with ZlNotices, ZlLoads {
   }
 
   Future<void> load() {
-    return trackLoad(
-      state,
-      _repository.getAccountTerms,
-      apply: (catalog) => terms.value = catalog[currency],
-    );
+    return trackLoad(state, _repository.getAccountTerms, apply: (catalog) => terms.value = catalog[currency]);
   }
 
   void selectType(String value) => type.value = value;

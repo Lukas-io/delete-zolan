@@ -38,7 +38,9 @@ class ZlRadioRow extends StatelessWidget {
           onTap();
         },
         child: DecoratedBox(
-          decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null),
+          decoration: BoxDecoration(
+            border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
             child: Row(

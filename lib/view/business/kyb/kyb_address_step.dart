@@ -89,6 +89,8 @@ class KybAddressStep extends StatelessWidget {
           field: 'street',
           initial: initial.street,
           capitalization: TextCapitalization.words,
+          keyboardType: TextInputType.streetAddress,
+          autofillHints: const [AutofillHints.streetAddressLine1],
           onChanged: (value) => _change(_address.copyWith(street: value)),
         ),
         KybTextField(
@@ -97,6 +99,7 @@ class KybAddressStep extends StatelessWidget {
           field: 'city',
           initial: initial.city,
           capitalization: TextCapitalization.words,
+          autofillHints: const [AutofillHints.addressCity],
           onChanged: (value) => _change(_address.copyWith(city: value)),
         ),
         Obx(() {
@@ -122,6 +125,8 @@ class KybAddressStep extends StatelessWidget {
           field: 'postalCode',
           initial: initial.postalCode,
           capitalization: TextCapitalization.characters,
+          textInputAction: TextInputAction.done,
+          autofillHints: const [AutofillHints.postalCode],
           onChanged: (value) => _change(_address.copyWith(postalCode: value)),
         ),
         Obx(() {

@@ -143,7 +143,9 @@ class _CheckOptionRow extends StatelessWidget {
         onTap();
       },
       child: DecoratedBox(
-        decoration: BoxDecoration(border: showsDivider ? Border(bottom: BorderSide(color: context.colors.line)) : null),
+        decoration: BoxDecoration(
+          border: showsDivider ? Border(bottom: BorderSide(color: context.colors.line)) : null,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: ZlSpace.s4),
           child: Row(
@@ -151,9 +153,7 @@ class _CheckOptionRow extends StatelessWidget {
               if (leading != null) ...[leading!, const SizedBox(width: ZlSpace.s3)],
               Expanded(child: Text(label, style: context.type.bodyMedium)),
               const SizedBox(width: ZlSpace.s3),
-              IgnorePointer(
-                child: ZlCheckbox(isChecked: isChecked, isSquare: true),
-              ),
+              IgnorePointer(child: ZlCheckbox(isChecked: isChecked, isSquare: true)),
             ],
           ),
         ),

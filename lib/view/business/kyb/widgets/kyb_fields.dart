@@ -20,6 +20,8 @@ class KybTextField extends StatefulWidget {
     this.placeholder,
     this.helper,
     this.keyboardType,
+    this.textInputAction = TextInputAction.next,
+    this.autofillHints,
     this.capitalization = TextCapitalization.sentences,
     this.sensitivity = ZlFieldSensitivity.personal,
   });
@@ -32,6 +34,8 @@ class KybTextField extends StatefulWidget {
   final String? placeholder;
   final String? helper;
   final TextInputType? keyboardType;
+  final TextInputAction textInputAction;
+  final Iterable<String>? autofillHints;
   final TextCapitalization capitalization;
   final ZlFieldSensitivity sensitivity;
 
@@ -58,6 +62,8 @@ class _KybTextFieldState extends State<KybTextField> {
         error: widget.errors.fieldErrorOf(widget.field),
         controller: _controller,
         keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        autofillHints: widget.autofillHints,
         textCapitalization: widget.capitalization,
         sensitivity: widget.sensitivity,
         onChanged: (value) {
@@ -127,6 +133,7 @@ class _KybPhoneFieldState extends State<KybPhoneField> {
         country: _country,
         onDialTap: _pickDial,
         sensitivity: ZlFieldSensitivity.personal,
+        textInputAction: TextInputAction.next,
         onChanged: (value) {
           widget.errors.clearFieldError(widget.field);
           widget.onChanged(value);

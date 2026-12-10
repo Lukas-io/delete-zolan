@@ -114,6 +114,7 @@ class KybOwnersStep extends StatelessWidget {
         field: 'fullName',
         initial: initial.fullName,
         capitalization: TextCapitalization.words,
+        keyboardType: TextInputType.name,
         onChanged: (value) => _change(_draft.copyWith(fullName: value)),
       ),
       const SizedBox(height: ZlSpace.s4),
@@ -172,6 +173,7 @@ class KybOwnersStep extends StatelessWidget {
         field: 'residentialAddress',
         initial: initial.residentialAddress,
         capitalization: TextCapitalization.words,
+        keyboardType: TextInputType.streetAddress,
         onChanged: (value) => _change(_draft.copyWith(residentialAddress: value)),
       ),
     ];
@@ -185,6 +187,7 @@ class KybOwnersStep extends StatelessWidget {
         field: 'ownership',
         initial: initial.ownership,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.done,
         onChanged: (value) => _change(_draft.copyWith(ownership: value)),
       ),
       const SizedBox(height: ZlSpace.s4),

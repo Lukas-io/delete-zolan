@@ -27,6 +27,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoti
   final TextEditingController _current = TextEditingController();
   final TextEditingController _next = TextEditingController();
   final TextEditingController _confirm = TextEditingController();
+  final FocusNode _nextFocus = FocusNode();
+  final FocusNode _confirmFocus = FocusNode();
 
   @override
   void initState() {
@@ -45,6 +47,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoti
     _current.dispose();
     _next.dispose();
     _confirm.dispose();
+    _nextFocus.dispose();
+    _confirmFocus.dispose();
     super.dispose();
   }
 
@@ -82,21 +86,25 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> with ZlNoti
                     error: accountFieldText(context.strings, _security.currentPasswordError.value),
                     autofillHints: const [AutofillHints.password],
                     textInputAction: TextInputAction.next,
+                    onSubmitted: (_) => _nextFocus.requestFocus(),
                   ),
                   const SizedBox(height: ZlSpace.field),
                   ZlPasswordField(
                     label: context.strings.accountNewPasswordLabel,
                     placeholder: context.strings.accountNewPasswordPlaceholder,
                     controller: _next,
+                    focusNode: _nextFocus,
                     error: accountFieldText(context.strings, _security.newPasswordError.value),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.next,
+                    onSubmitted: (_) => _confirmFocus.requestFocus(),
                   ),
                   const SizedBox(height: ZlSpace.field),
                   ZlPasswordField(
                     label: context.strings.accountConfirmPasswordLabel,
                     placeholder: context.strings.accountConfirmPasswordPlaceholder,
                     controller: _confirm,
+                    focusNode: _confirmFocus,
                     error: accountFieldText(context.strings, _security.confirmPasswordError.value),
                     autofillHints: const [AutofillHints.newPassword],
                     textInputAction: TextInputAction.done,

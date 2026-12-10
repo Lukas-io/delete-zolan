@@ -50,6 +50,4 @@ abstract final class MockIdentity {
   static const String bothChannelsDetail = '₦50.00 Monthly';
 
   static const Map<String, String> channelTitles = {'email': 'Email', 'both': 'Both SMS and Email', 'sms': 'SMS'};
-
-
 }
