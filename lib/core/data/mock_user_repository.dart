@@ -49,7 +49,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<AddressUpdate> updateAddress(UserAddress address) async {
-    // TODO(api): S14 draft 34, no address endpoint
+    // TODO(api): GAPS S14, no address endpoint
     // TODO(api): GAPS S80 the address change sends proof of address back to review
     await MockLatency.wait(MockCall.action);
     if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$').hasMatch(address.postalCode)) {
@@ -66,7 +66,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<UserProfile> updateNextOfKin(NextOfKin nextOfKin) async {
-    // TODO(api): S14 draft 34, no next of kin endpoint
+    // TODO(api): GAPS S14, no next of kin endpoint
     await MockLatency.wait(MockCall.action);
     final errors = [
       if (!ZlEmail.isValid(nextOfKin.email))
@@ -83,7 +83,7 @@ class MockUserRepository implements UserRepository {
 
   @override
   Future<UserProfile> updatePhoto(String path) async {
-    // TODO(api): S14 draft 34, no profile photo endpoint
+    // TODO(api): GAPS S14, no profile photo endpoint
     await MockLatency.wait(MockCall.action);
     _store.user = _store.user.copyWith(photoPath: path);
     return _store.user;

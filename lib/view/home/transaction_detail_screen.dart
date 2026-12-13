@@ -67,6 +67,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         ),
         const SizedBox(height: ZlSpace.s4),
         ZlButton(
+          // TODO(api): GAPS S111, reporting should create a support ticket
           label: context.strings.transactionsReportTransaction,
           variant: ZlButtonVariant.destructive,
           onPressed: ZlSupport.open,

@@ -15,6 +15,7 @@ import 'package:zolan/model/wallet/wallet.dart';
 class WalletController extends GetxController with ZlLoads {
   WalletController(this._wallets, this._transactions);
 
+  // TODO(api): GAPS S113, filters and cursor paging should be served, the phone filters the latest 200
   static const int historyLimit = 200;
   static const int recentCount = 5;
   static const String _scopeName = 'wallets';

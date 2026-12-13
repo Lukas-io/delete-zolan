@@ -11,6 +11,7 @@ import 'package:zolan/design/widgets/zl_page_dots.dart';
 import 'package:zolan/view/home/widgets/home_assets.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
+// TODO(api): GAPS S110, the banners are hardcoded
 enum HomeBannerKind { africa, usdChina, india, stablecoin }
 
 class HomeBanners extends StatefulWidget {

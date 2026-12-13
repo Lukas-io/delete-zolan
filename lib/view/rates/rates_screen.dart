@@ -71,7 +71,7 @@ class _RatesScreenState extends State<RatesScreen> {
       height: ZlSize.chip,
       child: Obx(() {
         final selected = _rates.region.value;
-        // TODO(api): M6 / draft 36, the API has no region field, the Global, Africa and Asia tabs are client side
+        // TODO(api): GAPS M6, the API has no region field, the Global, Africa and Asia tabs are client side
         return ListView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),

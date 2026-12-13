@@ -8,7 +8,7 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_sheet.dart';
 import 'package:zolan/design/widgets/zl_toast.dart';
 
-// TODO(api): S14 draft 34, the photo is stored on the device only
+// TODO(api): GAPS S14, the photo is stored on the device only
 Future<void> showPhotoSheet(BuildContext context, AccountController account) async {
   final source = await showZlSheet<ZlDocumentSource>(
     context,
