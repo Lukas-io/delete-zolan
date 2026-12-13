@@ -24,7 +24,7 @@ class RecipientFormController extends GetxController with ZlLoads {
   final Rxn<PayoutCurrency> payout = Rxn<PayoutCurrency>();
   final Rxn<String> bank = Rxn<String>();
   final Rxn<String> accountType = Rxn<String>();
-  // TODO(api): every recipient field beyond China (bank name, account type, routing, IBAN, IFSC, bank code, network, address) has no known server field (M3, draft 12)
+  // TODO(api): GAPS S17 and M3, every recipient field beyond China (bank name, account type, routing, IBAN, IFSC, bank code, network, address) has no known server field (M3, draft 12)
   final RxMap<RecipientField, String> extras = <RecipientField, String>{}.obs;
   final RxString accountNumber = ''.obs;
   final RxString accountName = ''.obs;

@@ -4,7 +4,7 @@ import 'package:zolan/model/payment/payment_format.dart';
 import 'package:zolan/model/payment/payment_recipient.dart';
 import 'package:zolan/model/transaction/transaction.dart';
 
-// TODO(api): mock only messages, the server sends its own
+// TODO(api): GAPS S94, mock only messages, the server sends its own
 abstract final class MockMessages {
   static const String previewFirstPayment = 'This is your first payment to this recipient.';
   static const String previewNewDevice = 'Transfers from a new device may be held for review.';

@@ -9,7 +9,7 @@ class DebugController extends GetxController {
   final WalletRepository _wallets;
   final WalletController _walletList;
 
-  // TODO(api): deposits arrive by webhook, this only exists to test the mock ledger
+  // TODO(api): GAPS S102, deposits arrive by webhook, this only exists to test the mock ledger
   Future<void> simulateDeposit() async {
     await _wallets.checkForDeposit(MockCurrencies.ngn);
     await _walletList.load(isQuiet: true);

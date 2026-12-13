@@ -21,14 +21,14 @@ class MockBankAccountRepository implements BankAccountRepository {
 
   @override
   Future<List<BankAccount>> list() async {
-    // TODO(api): no saved bank account endpoint, nearest is GET /transfer/recipients (BACKEND-MAP issue 3, M3, draft 31)
+    // TODO(api): GAPS S104, no saved bank account endpoint, nearest is GET /transfer/recipients (BACKEND-MAP issue 3, M3, draft 31)
     await MockLatency.wait(MockCall.list);
     return List.unmodifiable(_accounts);
   }
 
   @override
   Future<BankDirectory> directory() async {
-    // TODO(api): GET /transfer/institutions?country_iso_code=NG, GET /kora/banks answers 500 (BACKEND-MAP E2)
+    // TODO(api): GAPS S104, GET /transfer/institutions?country_iso_code=NG, GET /kora/banks answers 500 (BACKEND-MAP E2)
     await MockLatency.wait(MockCall.list);
     return const BankDirectory(banks: MockPaymentCatalog.withdrawBanks, accountNumberRule: MockPaymentCatalog.nuban);
   }
@@ -87,7 +87,7 @@ class MockBankAccountRepository implements BankAccountRepository {
 
   @override
   Future<void> delete(String id) async {
-    // TODO(api): saved bank account delete has no endpoint (BACKEND-MAP issue 3, draft 31)
+    // TODO(api): GAPS S104, saved bank account delete has no endpoint (BACKEND-MAP issue 3, draft 31)
     await MockLatency.wait(MockCall.action);
     _accounts.removeWhere((item) => item.id == id);
   }

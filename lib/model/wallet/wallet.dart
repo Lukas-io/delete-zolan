@@ -86,7 +86,7 @@ class Wallet {
   final Currency currency;
   final Money balance;
   final AccountDetails? accountDetails;
-  // TODO(api): the server sends no dollar value per wallet, GAPS S6 portfolio totals are per currency
+  // TODO(api): the server sends no dollar value per wallet, GAPS S103
   final double usdValue;
 
   bool get hasAccount => accountDetails != null;

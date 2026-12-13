@@ -158,7 +158,7 @@ class MockWalletRepository implements WalletRepository {
   @override
   Future<TransactionRecord?> checkForDeposit(Currency currency) async {
     await MockLatency.wait(MockCall.action);
-    // TODO(api): deposits arrive by webhook, the real call reads the new transaction and balance
+    // TODO(api): GAPS S102, deposits arrive by webhook, the real call reads the new transaction and balance
     final major = currency == MockCurrencies.ngn ? MockWalletPolicy.mockNgnDeposit : MockWalletPolicy.mockDeposit;
     final amount = Money(major.toDouble(), currency);
     _ledger.credit(amount);
@@ -279,7 +279,7 @@ class MockWalletRepository implements WalletRepository {
     required String idempotencyKey,
     TransactionAuth? auth,
   }) async {
-    // TODO(api): there is no withdraw endpoint, nearest are POST /transfer/quote and POST /transfer (BACKEND-MAP issue 3, M3, draft 31)
+    // TODO(api): GAPS S11, there is no withdraw endpoint, nearest are POST /transfer/quote and POST /transfer (BACKEND-MAP issue 3, M3, draft 31)
     await MockLatency.wait(MockCall.action);
     return _once(
       idempotencyKey,
@@ -296,9 +296,9 @@ class MockWalletRepository implements WalletRepository {
     if (from == to) {
       throw const ZlApiException(MockMessages.sameCurrency);
     }
-    // TODO(api): the server converts NGN and CNY only, every other pair answers 400 Unsupported currency pair
+    // TODO(api): GAPS M1, the server converts NGN and CNY only, every other pair answers 400 Unsupported currency pair
     final rate = MockRates.between(from, to);
-    // TODO(api): what totalAmount and netFromAmount mean with a non zero fee is unproven, every logged quote had a zero fee
+    // TODO(api): GAPS S67, what totalAmount and netFromAmount mean with a non zero fee is unproven, every logged quote had a zero fee
     final fee = amount * MockWalletPolicy.conversionFeeRate;
     final net = amount - fee;
     return ZlWire.quote({

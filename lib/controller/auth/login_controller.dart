@@ -48,7 +48,7 @@ class LoginController extends GetxController with ZlAuthenticatorCodeEntry {
     loginState.value = LoadState.loading;
     loginError.value = null;
     try {
-      // TODO(api): login takes an email only, the screen also accepts a phone number
+      // TODO(api): GAPS S107, login takes an email only, the screen also accepts a phone number
       final result = await _repository.login(email: identifier.value.trim(), password: password.value);
       loginState.value = LoadState.loaded;
       return _outcomeOf(result);

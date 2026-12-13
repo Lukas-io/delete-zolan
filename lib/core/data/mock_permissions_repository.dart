@@ -24,7 +24,7 @@ class MockPermissionsRepository implements PermissionsRepository {
   }
 
   static const Duration _lifetime = Duration(seconds: 30);
-  // TODO(api): the server refuses these with 403 KYC_TIER_REQUIRED, permissions are not a server call
+  // TODO(api): GAPS S99, the server refuses these with 403 KYC_TIER_REQUIRED, permissions are not a server call
   static const Set<GuardedAction> _kycGated = {
     GuardedAction.send,
     GuardedAction.convert,

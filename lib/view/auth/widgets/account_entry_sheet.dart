@@ -19,7 +19,7 @@ enum AccountEntryMethod {
 }
 
 void showSocialSignInUnavailable() {
-  // TODO(api): Apple and Google sign in have no backend endpoint yet
+  // TODO(api): GAPS S93, Apple and Google sign in have no backend endpoint yet
   ZlToast.show(ZlL10n.strings.authOnboardingSocialUnavailable);
 }
 

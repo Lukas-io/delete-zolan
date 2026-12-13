@@ -6,7 +6,7 @@ import 'package:zolan/model/rates/rate_currency.dart';
 import 'package:zolan/model/rates/rate_payout_option.dart';
 
 abstract final class MockRates {
-  // TODO(api): fixed rate table, the server sends rates with every quote and preview
+  // TODO(api): GAPS S69, fixed rate table, the server sends rates with every quote and preview
   static const Map<String, double> _usdPerUnit = {
     'NGN': 0.00065,
     'USD': 1.0,

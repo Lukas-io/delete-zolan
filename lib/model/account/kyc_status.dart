@@ -3,7 +3,7 @@ enum KycStatus {
   pending('PENDING'),
   created('CREATED'),
   processing('PROCESSING'),
-  // TODO(api): the names of the verified and failed tier 1 statuses are not recorded yet
+  // TODO(api): GAPS F7, the names of the verified and failed tier 1 statuses are not recorded yet
   verified('VERIFIED'),
   failed('FAILED');
 
