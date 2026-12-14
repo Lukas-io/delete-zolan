@@ -120,7 +120,8 @@ class _WalletDetailScreenState extends State<WalletDetailScreen> {
 
   Widget _actions(Currency currency, {required bool isActive}) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: ZlSpace.s6,
       children: [
         ZlActionButton(
           icon: ZlIcons.arrowUpRight,

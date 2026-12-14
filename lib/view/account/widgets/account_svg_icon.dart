@@ -6,6 +6,8 @@ enum AccountAsset {
   facebook('assets/icons/account_facebook.svg'),
   instagram('assets/icons/account_instagram.svg'),
   x('assets/icons/account_x.svg'),
+  usersGroup('assets/icons/users_group.svg'),
+  shieldKeyhole('assets/icons/shield_keyhole.svg'),
   avatar('assets/images/account/account_avatar.svg');
 
   const AccountAsset(this.path);

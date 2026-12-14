@@ -54,7 +54,7 @@ class ZlPalette extends ThemeExtension<ZlPalette> {
     fillPressed: Color(0xFFE9ECF3),
     ink: Color(0xFF1D2940),
     inkMuted: Color(0xFF4B5364),
-    inkSubtle: Color(0xFF636F89),
+    inkSubtle: Color(0xFF69758F),
     inkPlaceholder: Color(0xFF687691),
     inkBlack: Color(0xFF000000),
     brand: Color(0xFF162AF1),

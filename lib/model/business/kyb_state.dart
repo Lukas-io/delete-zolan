@@ -16,6 +16,8 @@ abstract final class KybStepIds {
   static const String address = 'address';
   static const String documents = 'documents';
   static const String owners = 'owners';
+
+  static const Map<String, double> barFill = {businessInfo: 0.11, address: 0.28, documents: 0.41, owners: 0.68};
 }
 
 class KybStep {

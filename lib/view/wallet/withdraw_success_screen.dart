@@ -9,7 +9,7 @@ import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/view/common/transaction_processing_screen.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
-import 'package:zolan/view/wallet/widgets/wallet_art.dart';
+import 'package:zolan/view/common/result_art.dart';
 
 class WithdrawSuccessScreen extends StatelessWidget {
   const WithdrawSuccessScreen({super.key});
@@ -36,7 +36,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
       child: isProcessing
           ? TransactionProcessingScreen(onDone: finish)
           : ZlResultScreen(
-              art: const WalletArt(WalletArtKind.success),
+              art: const ResultArt(ResultArt.check),
               title: context.strings.withdrawSuccessTitle,
               body: _body(context, withdraw),
               primaryLabel: context.strings.commonDone,

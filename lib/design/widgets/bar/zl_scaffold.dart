@@ -67,6 +67,7 @@ class _ZlScaffoldState extends State<ZlScaffold> {
     return ZlFrostedSurface(
       tint: color,
       reveal: _bottomReveal,
+      hairline: ZlHairlineSide.none,
       padding: EdgeInsets.fromLTRB(
         ZlSpace.s4,
         _actionTop(context),

@@ -17,8 +17,8 @@ class ZlPageTurn {
     slide: ZlMotion.glideCurve,
     shift: 0.18,
     rise: 2,
-    enter: Interval(0, 0.6, curve: ZlMotion.fadeCurve),
-    exit: Interval(0, 0.5, curve: ZlMotion.fadeExitCurve),
+    enter: Interval(0.2, 0.75, curve: ZlMotion.fadeCurve),
+    exit: Interval(0, 0.32, curve: ZlMotion.fadeCurve),
   );
 
   final Duration duration;

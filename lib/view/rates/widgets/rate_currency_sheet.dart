@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:zolan/controller/rates/rates_controller.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_insets.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_chip.dart';
 import 'package:zolan/design/widgets/zl_flag.dart';
@@ -31,6 +34,9 @@ class _RateCurrencySheetBody extends StatefulWidget {
 }
 
 class _RateCurrencySheetBodyState extends State<_RateCurrencySheetBody> {
+  static const double _heightFactor = 0.78;
+  static const double _chromeHeight = 100;
+
   final RatesController _rates = Get.find<RatesController>();
   final TextEditingController _search = TextEditingController();
 
@@ -40,27 +46,34 @@ class _RateCurrencySheetBodyState extends State<_RateCurrencySheetBody> {
     super.dispose();
   }
 
+  double _bodyHeight(BuildContext context) {
+    final target = MediaQuery.sizeOf(context).height * _heightFactor;
+    return math.min(target, ZlInsets.sheetMaxHeight(context)) - _chromeHeight;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: ZlSpace.s2),
-        ZlTextField(
-          controller: _search,
-          placeholder: context.strings.ratesSearchPlaceholder,
-          keyboardType: TextInputType.text,
-          textInputAction: TextInputAction.search,
-          autocorrect: false,
-          enableSuggestions: false,
-          showsClear: true,
-          onChanged: (_) => setState(() {}),
-          leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
-        ),
-        const SizedBox(height: ZlSpace.s4),
-        Obx(() => _content(context)),
-      ],
+    return SizedBox(
+      height: _bodyHeight(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: ZlSpace.s2),
+          ZlTextField(
+            controller: _search,
+            placeholder: context.strings.ratesSearchPlaceholder,
+            keyboardType: TextInputType.text,
+            textInputAction: TextInputAction.search,
+            autocorrect: false,
+            enableSuggestions: false,
+            showsClear: true,
+            onChanged: (_) => setState(() {}),
+            leading: ZlIcon(ZlIcons.search, size: ZlSize.iconField, color: context.colors.inkPlaceholder),
+          ),
+          const SizedBox(height: ZlSpace.s4),
+          Expanded(child: SingleChildScrollView(child: Obx(() => _content(context)))),
+        ],
+      ),
     );
   }
 

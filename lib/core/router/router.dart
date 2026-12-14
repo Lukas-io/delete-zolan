@@ -45,7 +45,7 @@ abstract final class ZolanRouter {
     ..._recoveryPaths,
   };
 
-  static const Set<String> _legalPaths = {AccountRoutes.terms, AccountRoutes.privacy};
+  static const Set<String> _legalPaths = {AccountRoutes.terms, AccountRoutes.privacy, AccountRoutes.support};
 
   static String launchLocation() => switch (Get.find<SessionController>().status.value) {
     AuthStatus.onboardingRequired || AuthStatus.unknown => AuthRoutes.onboarding,

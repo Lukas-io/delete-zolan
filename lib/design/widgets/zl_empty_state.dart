@@ -37,12 +37,12 @@ class ZlEmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ZlIcon(icon, size: 24, color: c.inkPlaceholder),
+              ZlIcon(icon, size: ZlSize.iconField, color: c.inkPlaceholder),
               const SizedBox(height: ZlSpace.s3),
-              ZlBalancedText(title, style: context.type.bodyBold),
+              ZlBalancedText(title, style: context.type.bodyMedium),
               if (body != null) ...[
                 const SizedBox(height: 4),
-                ZlBalancedText(body!, style: context.type.small.copyWith(color: c.inkSubtle)),
+                ZlBalancedText(body!, style: context.type.caption.copyWith(color: c.inkSubtle)),
               ],
               if (actionLabel != null) ...[
                 const SizedBox(height: ZlSpace.s3),

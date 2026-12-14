@@ -5,6 +5,7 @@ import 'package:zolan/design/motion/zl_presence.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/view/home/widgets/home_assets.dart';
 
 class HomeBarActions extends StatelessWidget {
   const HomeBarActions({
@@ -42,6 +43,8 @@ class HomeBarActions extends StatelessWidget {
 class _RewardsChip extends StatelessWidget {
   const _RewardsChip({required this.onTap});
 
+  static const double height = 28;
+
   final VoidCallback onTap;
 
   @override
@@ -54,13 +57,13 @@ class _RewardsChip extends StatelessWidget {
       child: ZlPressable(
         onTap: onTap,
         child: Container(
-          height: ZlSize.chip,
-          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s2),
           decoration: ShapeDecoration(color: c.brandSoft, shape: const StadiumBorder()),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ZlIcon(ZlIcons.coins, size: ZlSize.iconNote, color: c.brand),
+              Image.asset(HomeAssets.rewardsChip, width: ZlSize.iconNote, height: ZlSize.iconNote),
               const SizedBox(width: ZlSpace.s1),
               Text(context.strings.homeRewards, style: context.type.smallMedium.copyWith(color: c.brandPressed)),
             ],

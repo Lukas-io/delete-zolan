@@ -6,7 +6,10 @@ import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 import 'package:zolan/core/services/zl_countries.dart';
 import 'package:zolan/design/motion/zl_haptics.dart';
+import 'package:zolan/design/motion/zl_motion.dart';
+import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/bar/zl_large_title.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
 import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -148,10 +151,7 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
   Widget build(BuildContext context) {
     return ZlScaffold(
       // TODO(design): N69 Add team member draws a progress bar, Edit does not
-      appBar: ZlAppBar(
-        title: _isEditing ? context.strings.teamEditTitle : context.strings.teamAddTitle,
-        leadingTitle: true,
-      ),
+      appBar: const ZlAppBar(),
       bottom: ListenableBuilder(
         listenable: _fields,
         builder: (context, _) => Obx(
@@ -168,6 +168,11 @@ class _TeamMemberFormScreenState extends State<TeamMemberFormScreen> with ZlNoti
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ZlLargeTitle(
+              _isEditing ? context.strings.teamEditTitle : context.strings.teamAddTitle,
+              style: context.type.h4,
+            ).zlEnter(context),
+            const SizedBox(height: ZlSpace.group),
             _spaced(
               _textField(
                 context.strings.teamFirstName,

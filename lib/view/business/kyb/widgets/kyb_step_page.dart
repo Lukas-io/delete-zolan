@@ -18,7 +18,7 @@ class KybStepPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: context.type.h4).zlEnter(context),
+            Text(title, style: context.type.h5).zlEnter(context),
             const SizedBox(height: ZlSpace.s6),
             for (var i = 0; i < children.length; i++) ...[
               children[i].zlEnter(context, index: i + 1),

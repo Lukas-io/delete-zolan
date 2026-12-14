@@ -27,6 +27,8 @@ abstract final class ZlRadius {
 
 abstract final class ZlSize {
   static const double hairline = 1;
+  static const double focusRing = 2;
+  static const double otpFocusRing = 1;
   static const double button = 48;
   static const double field = 44;
   static const double chip = 32;
@@ -42,6 +44,7 @@ abstract final class ZlSize {
   static const double actionCircle = 56;
   static const double flag = 20;
   static const double flagRow = 24;
+  static const double avatarBadge = 14;
   static const double flagLeading = 44;
   static const double keypadRow = 60;
   static const double walletCardWidth = 240;

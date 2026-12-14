@@ -167,7 +167,7 @@ class ZlSheet extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Semantics(header: true, child: Text(title!, style: context.type.h6)),
+                          child: Semantics(header: true, child: Text(title!, style: context.type.bodyLgBold)),
                         ),
                         if (hasClose)
                           Semantics(

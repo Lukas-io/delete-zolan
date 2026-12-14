@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:zolan/controller/auth/session_controller.dart';
-import 'package:zolan/design/theme/zl_metrics.dart';
+import 'package:zolan/design/widgets/zl_result_screen.dart';
 
 class PaymentResultArt extends StatelessWidget {
   const PaymentResultArt({super.key});
@@ -12,6 +12,6 @@ class PaymentResultArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final asset = Get.find<SessionController>().isBusiness ? _businessAsset : _personalAsset;
-    return Image.asset(asset, width: ZlSize.resultArt, height: ZlSize.resultArt);
+    return Image.asset(asset, width: ZlResultScreen.artSize, height: ZlResultScreen.artSize);
   }
 }

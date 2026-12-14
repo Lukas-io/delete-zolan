@@ -34,7 +34,7 @@ class ZlAvatar extends StatelessWidget {
             alignment: Alignment.center,
             child: content,
           ),
-          if (badgeAsset != null) Positioned(right: -2, bottom: -2, child: ZlFlag(asset: badgeAsset!, size: 14)),
+          if (badgeAsset != null) Positioned(right: 0, bottom: 0, child: ZlFlag(asset: badgeAsset!, size: ZlSize.avatarBadge)),
         ],
       ),
     );

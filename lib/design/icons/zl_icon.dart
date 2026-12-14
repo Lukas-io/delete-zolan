@@ -47,7 +47,6 @@ enum ZlIcons {
   lock('assets/icons/lock.svg'),
   logout('assets/icons/logout.svg'),
   mail('assets/icons/mail.svg'),
-  moreHorizontal('assets/icons/more_horizontal.svg'),
   moreVertical('assets/icons/more_vertical.svg'),
   payment('assets/icons/payment.svg'),
   paymentFilled('assets/icons/payment_filled.svg'),
@@ -63,7 +62,7 @@ enum ZlIcons {
   settings('assets/icons/settings.svg'),
   share('assets/icons/share.svg'),
   shield('assets/icons/shield.svg'),
-  support('assets/icons/support.svg'),
+  chat('assets/icons/chat.svg'),
   trash('assets/icons/trash.svg'),
   upload('assets/icons/upload.svg'),
   user('assets/icons/user.svg'),
@@ -82,7 +81,7 @@ enum ZlIcons {
 
   static ZlIcons get platformBack => _isCupertino ? chevronLeft : back;
 
-  static ZlIcons get platformMore => _isCupertino ? moreHorizontal : moreVertical;
+  static ZlIcons get platformMore => moreVertical;
 }
 
 class ZlIcon extends StatelessWidget {

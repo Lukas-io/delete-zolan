@@ -267,7 +267,7 @@ class _ZlPasswordFieldState extends State<ZlPasswordField> {
         child: ZlPressable.text(
           onTap: () => setState(() => _isHidden = !_isHidden),
           child: ZlIcon(
-            _isHidden ? ZlIcons.eyeOff : ZlIcons.eye,
+            _isHidden ? ZlIcons.eye : ZlIcons.eyeOff,
             size: ZlSize.iconField,
             color: context.colors.inkPlaceholder,
           ),

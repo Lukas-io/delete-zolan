@@ -3,6 +3,7 @@ import 'package:zolan/design/motion/zl_haptics.dart';
 import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/motion/zl_reveal.dart';
 import 'package:zolan/design/theme/zl_context.dart';
+import 'package:zolan/design/theme/zl_metrics.dart';
 
 class ZlFieldFrame extends StatelessWidget {
   const ZlFieldFrame({
@@ -14,6 +15,8 @@ class ZlFieldFrame extends StatelessWidget {
     this.height,
     this.padding = const EdgeInsets.all(12),
     this.focusBorder,
+    this.restingBorder,
+    this.ringSpread = ZlSize.focusRing,
   });
 
   final Widget child;
@@ -23,11 +26,13 @@ class ZlFieldFrame extends StatelessWidget {
   final double? height;
   final EdgeInsetsGeometry padding;
   final Color? focusBorder;
+  final Color? restingBorder;
+  final double ringSpread;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final border = hasError ? c.dangerAction : (isFocused ? (focusBorder ?? c.brandAccent) : c.control);
+    final border = hasError ? c.dangerAction : (isFocused ? (focusBorder ?? c.brandAccent) : (restingBorder ?? c.control));
     final ring = hasError ? c.dangerRing : (isFocused ? c.brandRing : null);
     return AnimatedContainer(
       duration: ZlMotion.of(context, ZlMotion.quick),
@@ -38,7 +43,7 @@ class ZlFieldFrame extends StatelessWidget {
         color: c.surface1,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: border),
-        boxShadow: ring == null ? null : [BoxShadow(color: ring, spreadRadius: 2)],
+        boxShadow: ring == null ? null : [BoxShadow(color: ring, spreadRadius: ringSpread)],
       ),
       child: child,
     );

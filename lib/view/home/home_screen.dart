@@ -152,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Obx(() {
             if (!_home.showsVerifyCard) return const SizedBox.shrink();
             return Padding(
-              padding: const EdgeInsets.only(top: ZlSpace.group, left: ZlSpace.gutter, right: ZlSpace.gutter),
+              padding: const EdgeInsets.only(top: ZlSpace.s8 + ZlSpace.s2, left: ZlSpace.gutter, right: ZlSpace.gutter),
               child: HomeKycCard(kyc: _home.kyc, isBusiness: _session.isBusiness, onVerify: _verify),
             ).zlEnter(context, index: 1);
           }),

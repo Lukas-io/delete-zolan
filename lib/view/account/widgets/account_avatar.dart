@@ -16,7 +16,7 @@ class AccountAvatar extends StatelessWidget {
   final String? semanticLabel;
 
   static const double size = 80;
-  static const double badgeSize = 28;
+  static const double badgeSize = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +39,8 @@ class AccountAvatar extends StatelessWidget {
             children: [
               avatar,
               Positioned(
-                right: -4,
-                bottom: -4,
+                right: 0,
+                bottom: 0,
                 child: Container(
                   width: badgeSize,
                   height: badgeSize,
@@ -50,7 +50,7 @@ class AccountAvatar extends StatelessWidget {
                     border: Border.all(color: c.line),
                   ),
                   alignment: Alignment.center,
-                  child: ZlIcon(ZlIcons.edit, size: 16, color: c.ink),
+                  child: ZlIcon(ZlIcons.edit, size: 14, color: c.ink),
                 ),
               ),
             ],

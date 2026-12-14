@@ -77,7 +77,6 @@ class OnboardingPage extends StatelessWidget {
               ],
             ),
           ),
-          const Spacer(),
         ],
       ),
     );

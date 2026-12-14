@@ -8,7 +8,7 @@ import 'package:zolan/core/services/zl_flow_origin.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/view/common/transaction_processing_screen.dart';
-import 'package:zolan/view/wallet/widgets/wallet_art.dart';
+import 'package:zolan/view/common/result_art.dart';
 
 class ConvertSuccessScreen extends StatelessWidget {
   const ConvertSuccessScreen({super.key});
@@ -34,7 +34,7 @@ class ConvertSuccessScreen extends StatelessWidget {
       child: isProcessing
           ? TransactionProcessingScreen(onDone: finish)
           : ZlResultScreen(
-              art: const WalletArt(WalletArtKind.convert),
+              art: const ResultArt(ResultArt.convert),
               title: context.strings.convertSuccessTitle,
               body: _body(context, convert),
               primaryLabel: context.strings.commonDone,

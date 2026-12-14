@@ -51,7 +51,7 @@ class KybController extends GetxController with ZlNotices, ZlLoads, ZlFormErrors
 
   bool get isLastStep => stepIndex.value == steps.length - 1;
 
-  double get progress => (stepIndex.value + 1) / steps.length;
+  double get progress => KybStepIds.barFill[stepId] ?? (stepIndex.value + 1) / steps.length;
 
   KybSection get section => switch (stepId) {
     KybStepIds.businessInfo => profile,

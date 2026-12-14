@@ -3,11 +3,13 @@ import 'package:zolan/design/icons/zl_icon.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/zl_pressable.dart';
+import 'package:zolan/view/account/widgets/account_svg_icon.dart';
 
 class AccountMenuRow extends StatelessWidget {
   const AccountMenuRow({
     super.key,
-    required this.icon,
+    this.icon,
+    this.asset,
     required this.title,
     required this.subtitle,
     this.onTap,
@@ -16,9 +18,10 @@ class AccountMenuRow extends StatelessWidget {
     this.hasDestructiveTitle = false,
     this.showsChevron = true,
     this.badge,
-  });
+  }) : assert(icon != null || asset != null);
 
-  final ZlIcons icon;
+  final ZlIcons? icon;
+  final AccountAsset? asset;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
@@ -28,12 +31,18 @@ class AccountMenuRow extends StatelessWidget {
   final bool showsChevron;
   final Widget? badge;
 
+  Widget _leading(Color color) {
+    final asset = this.asset;
+    if (asset != null) return AccountSvgIcon(asset, size: ZlSize.iconBar, color: color);
+    return ZlIcon(icon!, size: ZlSize.iconBar, color: color);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final row = Row(
       children: [
-        ZlIcon(icon, size: ZlSize.iconBar, color: isDestructive ? c.danger : c.brand),
+        _leading(isDestructive ? c.danger : c.brand),
         const SizedBox(width: ZlSpace.s3),
         Expanded(
           child: DecoratedBox(

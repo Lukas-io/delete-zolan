@@ -125,7 +125,6 @@ class _ZlPhoneFieldState extends State<ZlPhoneField> {
                     ),
                   ),
                 ),
-                Container(width: 1, color: c.control),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: ZlSpace.s3),

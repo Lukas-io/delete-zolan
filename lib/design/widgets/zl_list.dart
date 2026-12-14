@@ -172,6 +172,8 @@ class ZlDetailRow extends StatelessWidget {
     this.valueColor,
   });
 
+  static const double _labelMaxShare = 0.45;
+
   final String label;
   final String? value;
   final Widget? valueWidget;
@@ -187,24 +189,29 @@ class ZlDetailRow extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
-            const SizedBox(width: ZlSpace.s4),
-            Expanded(
-              child: Align(
-                alignment: Alignment.topRight,
-                child:
-                    valueWidget ??
-                    Text(
-                      value ?? '',
-                      textAlign: TextAlign.right,
-                      style: context.type.bodyMedium.copyWith(color: valueColor ?? c.ink),
-                    ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth * _labelMaxShare),
+                child: Text(label, style: context.type.bodyMedium.copyWith(color: c.inkSubtle)),
               ),
-            ),
-          ],
+              const SizedBox(width: ZlSpace.s4),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child:
+                      valueWidget ??
+                      Text(
+                        value ?? '',
+                        textAlign: TextAlign.right,
+                        style: context.type.bodyMedium.copyWith(color: valueColor ?? c.ink),
+                      ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

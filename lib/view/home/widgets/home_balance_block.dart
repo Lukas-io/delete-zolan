@@ -44,7 +44,7 @@ class HomeBalanceBlock extends StatelessWidget {
             child: ZlRoll(text: text, style: context.type.h2),
           );
         }),
-        const SizedBox(height: ZlSpace.s4),
+        const SizedBox(height: ZlSpace.s6),
         Row(
           children: [
             Expanded(

@@ -15,6 +15,7 @@ import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_pin_sheet.dart';
 import 'package:zolan/design/widgets/zl_switch.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
+import 'package:zolan/view/account/widgets/account_svg_icon.dart';
 import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
 
@@ -101,11 +102,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
             final isOn = Get.find<SessionController>().user.value?.isAuthenticatorEnabled ?? false;
             return AccountSimpleRow(
               title: context.strings.twoFactorRow,
-              leading: ZlIcon(ZlIcons.shield, color: brand),
+              leading: AccountSvgIcon(AccountAsset.shieldKeyhole, color: brand),
               trailing: isOn
                   ? Text(context.strings.twoFactorRowOn, style: context.type.bodyMedium.copyWith(color: brand))
                   : null,
-              showsChevron: !isOn,
               onTap: () => context.push(AccountRoutes.twoFactor),
             );
           }).zlEnter(context, index: 4),

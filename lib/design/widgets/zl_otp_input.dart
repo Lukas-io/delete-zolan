@@ -208,6 +208,8 @@ class ZlOtpBox extends StatelessWidget {
         isFocused: isFocused,
         hasError: hasError,
         focusBorder: c.brand,
+        restingBorder: c.line,
+        ringSpread: ZlSize.otpFocusRing,
         padding: EdgeInsets.zero,
         child: Center(child: content),
       ),

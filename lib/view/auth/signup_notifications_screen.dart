@@ -41,7 +41,7 @@ class _SignupNotificationsScreenState extends State<SignupNotificationsScreen> {
       context,
       hasClose: false,
       isDismissible: false,
-      padding: const EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s6, ZlSpace.s4, ZlSpace.s4),
+      padding: const EdgeInsets.fromLTRB(ZlSpace.s4, ZlSpace.s6, ZlSpace.s4, ZlSpace.s8),
       builder: (sheetContext) => _AccountCreatedBody(onContinue: () => _enterHome(sheetContext)),
     );
   }

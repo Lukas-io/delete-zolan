@@ -44,7 +44,7 @@ class AccountDetailsBody extends StatelessWidget {
               padding: const EdgeInsets.all(ZlSpace.s3),
               child: Text(
                 context.strings.accountDeleteRow,
-                style: context.type.bodyBold.copyWith(color: context.colors.danger),
+                style: context.type.bodyMedium.copyWith(color: context.colors.dangerAction),
               ),
             ),
           ),
@@ -81,13 +81,13 @@ class AccountDetailsTapRow extends StatelessWidget {
 
   final String label;
   final String value;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Semantics(
-      button: true,
+      button: onTap != null,
       label: '$label, $value',
       excludeSemantics: true,
       child: ZlPressable.row(

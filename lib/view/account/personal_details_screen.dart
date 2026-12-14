@@ -53,10 +53,10 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> with ZlNo
                   onTap: () => context.push(AccountRoutes.editAddress),
                 ),
                 // TODO(design): N141 Country draws a chevron, destination unknown
-                ZlDetailRow(
+                AccountDetailsTapRow(
                   label: context.strings.accountCountry,
                   value: ZlCountries.to.nameOfCode(profile.country),
-                  showsDivider: true,
+                  onTap: null,
                 ),
               ],
             ),

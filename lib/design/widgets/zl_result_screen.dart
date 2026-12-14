@@ -5,6 +5,7 @@ import 'package:zolan/design/motion/zl_motion.dart';
 import 'package:zolan/design/theme/zl_context.dart';
 import 'package:zolan/design/theme/zl_metrics.dart';
 import 'package:zolan/design/widgets/bar/zl_scaffold.dart';
+import 'package:zolan/design/widgets/zl_app_bar.dart';
 import 'package:zolan/design/widgets/zl_async_tap.dart';
 import 'package:zolan/design/widgets/zl_balanced_text.dart';
 import 'package:zolan/design/widgets/zl_button.dart';
@@ -22,6 +23,7 @@ class ZlResultScreen extends StatefulWidget {
     this.onSecondary,
     this.tone = ZlResultTone.success,
     this.art,
+    this.onBack,
   });
 
   final String title;
@@ -32,6 +34,9 @@ class ZlResultScreen extends StatefulWidget {
   final ZlTapCallback? onSecondary;
   final ZlResultTone tone;
   final Widget? art;
+  final VoidCallback? onBack;
+
+  static const double artSize = 140;
 
   @override
   State<ZlResultScreen> createState() => _ZlResultScreenState();
@@ -67,8 +72,8 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
       child:
           widget.art ??
           Container(
-            width: ZlSize.resultArt,
-            height: ZlSize.resultArt,
+            width: ZlResultScreen.artSize,
+            height: ZlResultScreen.artSize,
             decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: Container(
@@ -80,24 +85,27 @@ class _ZlResultScreenState extends State<ZlResultScreen> with SingleTickerProvid
             ),
           ),
     );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        art,
+        const SizedBox(height: ZlSpace.s6),
+        ZlBalancedText(widget.title, style: context.type.h4),
+        const SizedBox(height: ZlSpace.s1),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 280),
+          child: ZlBalancedText(widget.body, style: context.type.body.copyWith(color: c.inkSubtle)),
+        ),
+      ],
+    ).zlEnter(context);
+    final hasBack = widget.onBack != null;
     return ZlScaffold(
+      appBar: hasBack ? ZlAppBar(onBack: widget.onBack) : null,
       body: Align(
-        alignment: Alignment.topCenter,
+        alignment: hasBack ? Alignment.topCenter : Alignment.center,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(ZlSpace.gutter, ZlSize.topBar + ZlSize.resultTopGap, ZlSpace.gutter, 0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              art,
-              const SizedBox(height: ZlSpace.s6),
-              ZlBalancedText(widget.title, style: context.type.h4),
-              const SizedBox(height: ZlSpace.s1),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
-                child: ZlBalancedText(widget.body, style: context.type.body.copyWith(color: c.inkSubtle)),
-              ),
-            ],
-          ).zlEnter(context),
+          padding: EdgeInsets.fromLTRB(ZlSpace.gutter, hasBack ? ZlSize.resultTopGap : 0, ZlSpace.gutter, 0),
+          child: content,
         ),
       ),
       bottom: Column(

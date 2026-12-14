@@ -25,7 +25,7 @@ class RateSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < entries.length; i++) ...[
-          if (i > 0) const SizedBox(height: ZlSpace.s4),
+          if (i > 0) const SizedBox(height: ZlSpace.s5),
           Semantics(
             header: true,
             child: Text(
@@ -33,7 +33,7 @@ class RateSections extends StatelessWidget {
               style: context.type.bodyMedium.copyWith(color: context.colors.inkSubtle),
             ),
           ),
-          const SizedBox(height: ZlSpace.s2),
+          const SizedBox(height: ZlSpace.s3),
           for (final currency in entries[i].value)
             ZlListRow(
               title: currency.country,

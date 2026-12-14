@@ -221,13 +221,26 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
   Widget _content(PaymentCatalog catalog) {
     return PaymentPage(
       title: context.strings.paymentDetailsTitle,
-      bottom: Obx(
-        () => ZlButton(
-          label: context.strings.commonContinueLabel,
-          onPressed: _form.canContinueDetails && _areFormatsValid
-              ? () => context.push(PaymentRoutes.amountOf(_payment.channel.code))
-              : null,
-        ),
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Obx(
+            () => PaymentToggleRow(
+              label: context.strings.paymentSaveBeneficiary,
+              isOn: _form.savesRecipient.value,
+              onChanged: _form.setSavesRecipient,
+            ),
+          ),
+          const SizedBox(height: ZlSpace.s2),
+          Obx(
+            () => ZlButton(
+              label: context.strings.commonContinueLabel,
+              onPressed: _form.canContinueDetails && _areFormatsValid
+                  ? () => context.push(PaymentRoutes.amountOf(_payment.channel.code))
+                  : null,
+            ),
+          ),
+        ],
       ),
       children: [
         Obx(
@@ -250,14 +263,6 @@ class _RecipientDetailsScreenState extends State<RecipientDetailsScreen> {
             onPick: _form.readQrCode,
           ),
         ],
-        const SizedBox(height: ZlSpace.s4),
-        Obx(
-          () => PaymentToggleRow(
-            label: context.strings.paymentSaveBeneficiary,
-            isOn: _form.savesRecipient.value,
-            onChanged: _form.setSavesRecipient,
-          ),
-        ),
         const SizedBox(height: ZlSpace.s4),
       ],
     );

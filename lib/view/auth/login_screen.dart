@@ -14,6 +14,7 @@ import 'package:zolan/design/widgets/zl_button.dart';
 import 'package:zolan/design/widgets/zl_link_text.dart';
 import 'package:zolan/design/widgets/zl_text_field.dart';
 import 'package:zolan/core/router/auth_routes.dart';
+import 'package:zolan/view/auth/widgets/auth_support_button.dart';
 import 'package:zolan/view/auth/widgets/login_header.dart';
 import 'package:zolan/view/auth/widgets/sign_in_completion.dart';
 import 'package:zolan/core/router/zl_nav.dart';
@@ -74,10 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // TODO(design): N15 the design draws a support chat icon top right, signed out users cannot reach support yet
   Widget _scaffold() {
     return ZlScaffold(
-      appBar: ZlAppBar(onBack: _goBack),
+      appBar: ZlAppBar(onBack: _goBack, trailing: const AuthSupportButton()),
       bottom: _bottom(),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,

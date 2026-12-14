@@ -38,7 +38,7 @@ class ZlEntryRow extends StatelessWidget {
                 border: showsDivider ? Border(bottom: BorderSide(color: c.line)) : null,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: ZlSpace.s3),
+                padding: const EdgeInsets.only(top: ZlSpace.s3, bottom: ZlSpace.s3 - ZlSize.hairline),
                 child: Row(
                   children: [
                     Expanded(

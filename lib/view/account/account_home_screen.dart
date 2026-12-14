@@ -21,6 +21,7 @@ import 'package:zolan/model/account/user_profile.dart';
 import 'package:zolan/view/account/legal_sheet.dart';
 import 'package:zolan/view/account/logout_sheet.dart';
 import 'package:zolan/view/account/widgets/account_rows.dart';
+import 'package:zolan/view/account/widgets/account_svg_icon.dart';
 import 'package:zolan/view/account/widgets/account_avatar.dart';
 import 'package:zolan/view/common/zl_notice_listener.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
@@ -77,7 +78,7 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
 
   List<_MenuItem> _personalItems() => [
     _push(
-      ZlIcons.user,
+      ZlIcons.userCircle,
       context.strings.accountPersonalDetailsRow,
       context.strings.accountPersonalDetailsRowBody,
       AccountRoutes.personalDetails,
@@ -127,7 +128,12 @@ class _AccountHomeScreenState extends State<AccountHomeScreen> with ZlNoticeList
     _bankAccount(),
     _security(),
     _notification(),
-    _push(ZlIcons.users, context.strings.accountTeamRow, context.strings.accountTeamRowBody, BusinessRoutes.team),
+    _MenuItem.asset(
+      AccountAsset.usersGroup,
+      context.strings.accountTeamRow,
+      context.strings.accountTeamRowBody,
+      (context) => context.push(BusinessRoutes.team),
+    ),
     _push(
       ZlIcons.scroll,
       context.strings.accountStatementRow,
@@ -241,9 +247,16 @@ class _Header extends StatelessWidget {
 }
 
 class _MenuItem {
-  const _MenuItem(this.icon, this.title, this.subtitle, this.onTap, {this.isDestructive = false, this.badge});
+  const _MenuItem(ZlIcons this.icon, this.title, this.subtitle, this.onTap, {this.isDestructive = false, this.badge})
+    : asset = null;
 
-  final ZlIcons icon;
+  const _MenuItem.asset(AccountAsset this.asset, this.title, this.subtitle, this.onTap)
+    : icon = null,
+      isDestructive = false,
+      badge = null;
+
+  final ZlIcons? icon;
+  final AccountAsset? asset;
   final String title;
   final String subtitle;
   final void Function(BuildContext context) onTap;
@@ -263,6 +276,7 @@ class _Menu extends StatelessWidget {
         for (var i = 0; i < items.length; i++)
           AccountMenuRow(
             icon: items[i].icon,
+            asset: items[i].asset,
             title: items[i].title,
             subtitle: items[i].subtitle,
             isDestructive: items[i].isDestructive,
