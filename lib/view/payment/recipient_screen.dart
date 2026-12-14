@@ -68,6 +68,7 @@ class _RecipientScreenState extends State<RecipientScreen> {
 
   Future<void> _pick(Beneficiary beneficiary) async {
     ZlHaptics.selectionChanged();
+    if (!await ZlMoneyNav.allows(context, GuardedAction.send, channel: beneficiary.channel) || !mounted) return;
     _recipients.select(beneficiary);
     await _open(PaymentRoutes.amountOf(beneficiary.channel.code));
   }

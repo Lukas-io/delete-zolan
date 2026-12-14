@@ -8,18 +8,17 @@ import 'package:zolan/model/transaction/transaction.dart';
 extension ZlReceiptLabels on ZlStrings {
   String transactionTypeOf(TransactionRecord record) => transactionTypeLabel(TransactionTypeOption.of(record.type));
 
-  String receiptOf(TransactionRecord record) {
+  List<(String, String)> receiptRowsOf(TransactionRecord record) {
     final rate = HomeFormat.rateOf(record);
-    final lines = <String>[
-      transactionsReceiptTitle,
-      ZlFormat.signedMoney(record.amount, credit: record.isCredit),
-      '$transactionsRecipient: ${HomeFormat.maskedCounterparty(record.counterparty)}',
-      if (rate.isNotEmpty) '$transactionsExchangeRate: $rate',
-      '$transactionsTransactionType: ${transactionTypeOf(record)}',
-      '$transactionsStatus: ${transactionsStatusLabel(record.status.name)}',
-      '$transactionsDateAndTime: ${ZlFormat.ordinalDateTime(record.createdAt)}',
-      '$transactionsReference: ${record.reference}',
+    final note = record.note;
+    return [
+      (transactionsRecipient, record.counterparty),
+      if (rate.isNotEmpty) (transactionsExchangeRate, rate),
+      (transactionsTransactionType, transactionTypeOf(record)),
+      (transactionsStatus, transactionsStatusLabel(record.status.name)),
+      (transactionsDateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
+      (transactionsReference, record.reference),
+      if (note != null) (transactionsDescription, note),
     ];
-    return lines.join('\n');
   }
 }

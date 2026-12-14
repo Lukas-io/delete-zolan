@@ -1977,13 +1977,6 @@ class ZlStringsEn extends ZlStrings {
       'This action needs a confirmation method this app does not support yet.';
 
   @override
-  String get stepUpProcessingTitle => 'Processing your transfer';
-
-  @override
-  String get stepUpProcessingBody =>
-      'We are confirming your transfer with the bank. This can take a moment.';
-
-  @override
   String get stepUpProcessingSubtitle => 'Processing, please wait';
 
   @override
@@ -2018,13 +2011,6 @@ class ZlStringsEn extends ZlStrings {
   @override
   String get stepUpAddBankAccountPinSubtitle =>
       'Confirm this bank account with your PIN.';
-
-  @override
-  String get stepUpConvertProcessingTitle => 'Processing your conversion';
-
-  @override
-  String get stepUpConvertProcessingBody =>
-      'We are confirming your conversion. This can take a moment.';
 
   @override
   String get teamTitle => 'Team';
@@ -2240,6 +2226,21 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String get transactionsReceiptTitle => 'Zolan receipt';
+
+  @override
+  String get receiptImageTitle => 'Transaction receipt';
+
+  @override
+  String receiptImageFooter(String year) {
+    return '© $year Zolan Global Technologies Limited. All rights reserved.';
+  }
+
+  @override
+  String get transactionProcessingTitle => 'Transaction processing';
+
+  @override
+  String get transactionProcessingBody =>
+      'Your transaction is being processed. We\'ll notify you once it\'s complete.';
 
   @override
   String get twoFactorRow => 'Two-factor Authentication';
@@ -2499,13 +2500,6 @@ class ZlStringsEn extends ZlStrings {
 
   @override
   String get withdrawShareReceipt => 'Share receipt';
-
-  @override
-  String get withdrawProcessingTitle => 'Processing your withdrawal';
-
-  @override
-  String get withdrawProcessingBody =>
-      'We are confirming your withdrawal with the bank. This can take a moment.';
 
   @override
   String get withdrawAccountsFailed => 'We could not load your bank accounts';

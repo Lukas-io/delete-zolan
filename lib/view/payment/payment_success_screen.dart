@@ -7,6 +7,7 @@ import 'package:zolan/core/router/payment_routes.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
 import 'package:zolan/model/transaction/transaction.dart';
+import 'package:zolan/view/common/transaction_processing_screen.dart';
 import 'package:zolan/view/payment/widgets/payment_result_art.dart';
 import 'package:zolan/core/services/zl_flow_origin.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
@@ -16,6 +17,7 @@ class PaymentSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void finish() => ZlFlowOrigin.finish(context, PaymentRoutes.payment);
     final payment = Get.find<PaymentController>();
     final record = payment.record.value;
     final isProcessing = payment.isProcessing.value;
@@ -23,25 +25,21 @@ class PaymentSuccessScreen extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) ZlFlowOrigin.finish(context, PaymentRoutes.payment);
+        if (!didPop) finish();
       },
-      child: ZlResultScreen(
-        art: const PaymentResultArt(),
-        title: isProcessing
-            ? context.strings.stepUpProcessingTitle
-            : isSettled
-            ? context.strings.paymentSuccessTitle
-            : context.strings.paymentSubmittedTitle,
-        body: isProcessing
-            ? context.strings.stepUpProcessingBody
-            : isSettled
-            ? context.strings.paymentSuccessBody(payment.channel.name)
-            : context.strings.paymentSubmittedBody(payment.channel.name),
-        primaryLabel: context.strings.commonDone,
-        onPrimary: () => ZlFlowOrigin.finish(context, PaymentRoutes.payment),
-        secondaryLabel: record == null ? null : context.strings.paymentShareReceipt,
-        onSecondary: record == null ? null : () => context.push(HomeRoutes.transactionDetailOf(record.id)),
-      ),
+      child: isProcessing
+          ? TransactionProcessingScreen(onDone: finish)
+          : ZlResultScreen(
+              art: const PaymentResultArt(),
+              title: isSettled ? context.strings.paymentSuccessTitle : context.strings.paymentSubmittedTitle,
+              body: isSettled
+                  ? context.strings.paymentSuccessBody(payment.channel.name)
+                  : context.strings.paymentSubmittedBody(payment.channel.name),
+              primaryLabel: context.strings.commonDone,
+              onPrimary: finish,
+              secondaryLabel: record == null ? null : context.strings.paymentShareReceipt,
+              onSecondary: record == null ? null : () => context.push(HomeRoutes.transactionDetailOf(record.id)),
+            ),
     ).shielded('payment_success');
   }
 }

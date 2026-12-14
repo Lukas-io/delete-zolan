@@ -632,8 +632,6 @@
   "stepUpPinLocked": "Too many incorrect PIN attempts. You were signed out to protect your account.",
   "stepUpStepUpAgain": "Enter your PIN again to confirm this transfer.",
   "stepUpMethodUnavailable": "This action needs a confirmation method this app does not support yet.",
-  "stepUpProcessingTitle": "Processing your transfer",
-  "stepUpProcessingBody": "We are confirming your transfer with the bank. This can take a moment.",
   "stepUpProcessingSubtitle": "Processing, please wait",
   "stepUpPreviousStillProcessing": "A previous transfer is still processing. Wait for it to finish.",
   "stepUpPreviewChanged": "The amounts changed. Review the transfer again.",
@@ -644,8 +642,6 @@
   "stepUpConvertPinTitle": "Enter your PIN to confirm",
   "stepUpConvertPinSubtitle": "Confirm this conversion with your PIN.",
   "stepUpAddBankAccountPinSubtitle": "Confirm this bank account with your PIN.",
-  "stepUpConvertProcessingTitle": "Processing your conversion",
-  "stepUpConvertProcessingBody": "We are confirming your conversion. This can take a moment.",
   "teamTitle": "Team",
   "teamSearchPlaceholder": "Search",
   "teamAddMember": "Add team member",
@@ -724,6 +720,17 @@
   "transactionsDownloadReceipt": "Download receipt",
   "transactionsReportTransaction": "Report Transactions",
   "transactionsReceiptTitle": "Zolan receipt",
+  "receiptImageTitle": "Transaction receipt",
+  "receiptImageFooter": "© {year} Zolan Global Technologies Limited. All rights reserved.",
+  "@receiptImageFooter": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionProcessingTitle": "Transaction processing",
+  "transactionProcessingBody": "Your transaction is being processed. We'll notify you once it's complete.",
   "twoFactorRow": "Two-factor Authentication",
   "twoFactorRowOn": "On",
   "twoFactorTitle": "Two-factor Authentication",
@@ -808,8 +815,6 @@
   "withdrawPinSubtitle": "Confirm this withdrawal with your PIN.",
   "withdrawSuccessTitle": "Transfer successful!",
   "withdrawShareReceipt": "Share receipt",
-  "withdrawProcessingTitle": "Processing your withdrawal",
-  "withdrawProcessingBody": "We are confirming your withdrawal with the bank. This can take a moment.",
   "withdrawAccountsFailed": "We could not load your bank accounts",
   "withdrawBanksFailed": "We could not load the list of banks",
   "withdrawSuccessBodyPlain": "You have withdrawn your money to your bank account.",

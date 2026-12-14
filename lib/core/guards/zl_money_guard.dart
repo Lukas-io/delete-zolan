@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:zolan/core/data/permissions_repository.dart';
 import 'package:zolan/core/data/zl_api_exception.dart';
 import 'package:zolan/core/guards/zl_denial_presenter.dart';
+import 'package:zolan/core/l10n/zl_l10n.dart';
 import 'package:zolan/core/security/zl_device_signals.dart';
 import 'package:zolan/core/services/zl_remote_config.dart';
 import 'package:zolan/model/common/money_permissions.dart';
@@ -104,10 +105,22 @@ class ZlMoneyGuard extends GetxService {
     final denial = await check(action, channel: channel);
     if (denial == null) return;
     throw ZlApiException(
-      denial.message ?? denial.code.wire,
+      denial.message ?? _readableReason(denial.code),
       code: ZlErrorCode.guardRefused,
       details: {'reason': denial.code.wire, 'action': action.name},
     );
+  }
+
+  String _readableReason(ZlErrorCode code) {
+    final strings = ZlL10n.strings;
+    return switch (code) {
+      ZlErrorCode.kycTierRequired => strings.kycCardBody,
+      ZlErrorCode.channelDisabled => strings.guardChannelDisabledBody,
+      ZlErrorCode.deviceRestricted => strings.guardDeviceRestrictedBody,
+      ZlErrorCode.maintenance => strings.guardMaintenanceBody,
+      ZlErrorCode.upgradeRequired => strings.guardUpdateBody,
+      _ => strings.guardUnavailableBody,
+    };
   }
 
   Future<void> _refresh() {

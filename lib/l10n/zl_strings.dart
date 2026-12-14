@@ -3885,18 +3885,6 @@ abstract class ZlStrings {
   /// **'This action needs a confirmation method this app does not support yet.'**
   String get stepUpMethodUnavailable;
 
-  /// No description provided for @stepUpProcessingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing your transfer'**
-  String get stepUpProcessingTitle;
-
-  /// No description provided for @stepUpProcessingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We are confirming your transfer with the bank. This can take a moment.'**
-  String get stepUpProcessingBody;
-
   /// No description provided for @stepUpProcessingSubtitle.
   ///
   /// In en, this message translates to:
@@ -3956,18 +3944,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'Confirm this bank account with your PIN.'**
   String get stepUpAddBankAccountPinSubtitle;
-
-  /// No description provided for @stepUpConvertProcessingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing your conversion'**
-  String get stepUpConvertProcessingTitle;
-
-  /// No description provided for @stepUpConvertProcessingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We are confirming your conversion. This can take a moment.'**
-  String get stepUpConvertProcessingBody;
 
   /// No description provided for @teamTitle.
   ///
@@ -4376,6 +4352,30 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'Zolan receipt'**
   String get transactionsReceiptTitle;
+
+  /// No description provided for @receiptImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction receipt'**
+  String get receiptImageTitle;
+
+  /// No description provided for @receiptImageFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'© {year} Zolan Global Technologies Limited. All rights reserved.'**
+  String receiptImageFooter(String year);
+
+  /// No description provided for @transactionProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction processing'**
+  String get transactionProcessingTitle;
+
+  /// No description provided for @transactionProcessingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transaction is being processed. We\'ll notify you once it\'s complete.'**
+  String get transactionProcessingBody;
 
   /// No description provided for @twoFactorRow.
   ///
@@ -4880,18 +4880,6 @@ abstract class ZlStrings {
   /// In en, this message translates to:
   /// **'Share receipt'**
   String get withdrawShareReceipt;
-
-  /// No description provided for @withdrawProcessingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing your withdrawal'**
-  String get withdrawProcessingTitle;
-
-  /// No description provided for @withdrawProcessingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We are confirming your withdrawal with the bank. This can take a moment.'**
-  String get withdrawProcessingBody;
 
   /// No description provided for @withdrawAccountsFailed.
   ///

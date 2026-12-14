@@ -7,6 +7,7 @@ import 'package:zolan/core/router/home_routes.dart';
 import 'package:zolan/core/services/zl_flow_origin.dart';
 import 'package:zolan/design/widgets/zl_capture_shield.dart';
 import 'package:zolan/design/widgets/zl_result_screen.dart';
+import 'package:zolan/view/common/transaction_processing_screen.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
 import 'package:zolan/view/wallet/widgets/wallet_art.dart';
 
@@ -32,15 +33,17 @@ class WithdrawSuccessScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) finish();
       },
-      child: ZlResultScreen(
-        art: const WalletArt(WalletArtKind.success),
-        title: isProcessing ? context.strings.withdrawProcessingTitle : context.strings.withdrawSuccessTitle,
-        body: isProcessing ? context.strings.withdrawProcessingBody : _body(context, withdraw),
-        primaryLabel: context.strings.commonDone,
-        onPrimary: finish,
-        secondaryLabel: record == null ? null : context.strings.withdrawShareReceipt,
-        onSecondary: record == null ? null : () => shareReceipt(context, context, record),
-      ),
+      child: isProcessing
+          ? TransactionProcessingScreen(onDone: finish)
+          : ZlResultScreen(
+              art: const WalletArt(WalletArtKind.success),
+              title: context.strings.withdrawSuccessTitle,
+              body: _body(context, withdraw),
+              primaryLabel: context.strings.commonDone,
+              onPrimary: finish,
+              secondaryLabel: record == null ? null : context.strings.withdrawShareReceipt,
+              onSecondary: record == null ? null : () => shareReceipt(context, context, record),
+            ),
     ).shielded('withdraw_success');
   }
 }

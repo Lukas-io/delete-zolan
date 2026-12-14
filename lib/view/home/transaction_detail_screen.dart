@@ -16,7 +16,6 @@ import 'package:zolan/design/widgets/zl_list.dart';
 import 'package:zolan/design/widgets/zl_state_card.dart';
 import 'package:zolan/model/common/load_state.dart';
 import 'package:zolan/model/transaction/transaction.dart';
-import 'package:zolan/core/format/home_format.dart';
 import 'package:zolan/view/home/widgets/receipt_share.dart';
 import 'package:zolan/core/l10n/zl_receipt_labels.dart';
 import 'package:zolan/core/l10n/zl_strings_context.dart';
@@ -78,19 +77,9 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
 
   Widget _summary(TransactionRecord record) {
     final c = context.colors;
-    final rate = HomeFormat.rateOf(record);
     final amountColor = record.isFailed ? c.inkSubtle : (record.isCredit ? c.success : c.danger);
-    final note = record.note;
     // TODO(design): N4 transaction detail fields and pending, failed and reversed variants
-    final rows = <(String, String)>[
-      (context.strings.transactionsRecipient, record.counterparty),
-      if (rate.isNotEmpty) (context.strings.transactionsExchangeRate, rate),
-      (context.strings.transactionsTransactionType, context.strings.transactionTypeOf(record)),
-      (context.strings.transactionsStatus, context.strings.transactionsStatusLabel(record.status.name)),
-      (context.strings.transactionsDateAndTime, ZlFormat.ordinalDateTime(record.createdAt)),
-      (context.strings.transactionsReference, record.reference),
-      if (note != null) (context.strings.transactionsDescription, note),
-    ];
+    final rows = context.strings.receiptRowsOf(record);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: ZlSpace.gutter),
       children: [
