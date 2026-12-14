@@ -43,6 +43,7 @@ class MockWalletRepository implements WalletRepository {
   static const Duration _quoteLifetime = Duration(minutes: 30);
   static const Duration _previewLifetime = Duration(minutes: 5);
   static const Duration _commitLag = Duration(seconds: 5);
+  static const Duration _processingLag = Duration(seconds: 20);
   static const int _retryAfterSeconds = 30;
   static const String _journalKey = 'zl_mock_money_journal';
 
@@ -348,11 +349,15 @@ class MockWalletRepository implements WalletRepository {
     }
   }
 
+  bool get _timesOutAfterCommit =>
+      MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit ||
+      MockSwitches.sendOutcome.value == MockSendOutcome.stillProcessing;
+
   Future<TransactionRecord> _record(Future<MockJournalEntry> Function() commit) async {
     final entry = await commit();
     _journal[entry.key] = entry;
     await _persistJournal();
-    if (MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit) {
+    if (_timesOutAfterCommit) {
       throw const ZlApiException(MockMessages.timedOut, code: ZlErrorCode.timeout);
     }
     return entry.record;
@@ -508,14 +513,18 @@ class MockWalletRepository implements WalletRepository {
     List<Money> debits = const [],
     List<Money> credits = const [],
   }) {
-    final lags = MockSwitches.sendOutcome.value == MockSendOutcome.timeoutAfterCommit;
+    final lag = switch (MockSwitches.sendOutcome.value) {
+      MockSendOutcome.timeoutAfterCommit => _commitLag,
+      MockSendOutcome.stillProcessing => _processingLag,
+      _ => Duration.zero,
+    };
     return MockJournalEntry(
       key: key,
       requestHash: requestHash,
       record: record,
       debits: debits,
       credits: credits,
-      visibleAt: DateTime.now().add(lags ? _commitLag : Duration.zero),
+      visibleAt: DateTime.now().add(lag),
     );
   }
 
@@ -543,6 +552,7 @@ class MockWalletRepository implements WalletRepository {
         throw const ZlApiException(MockMessages.limitExceeded, code: ZlErrorCode.limitExceeded);
       case MockSendOutcome.approve:
       case MockSendOutcome.timeoutAfterCommit:
+      case MockSendOutcome.stillProcessing:
       case MockSendOutcome.stepUpRequired:
         return;
     }

@@ -7,7 +7,7 @@ enum MockSessionOutcome { ok, expireNext, revokeNext, suspendNext }
 
 enum MockDeviceIntegrity { clean, suspicious, compromised, tampered }
 
-enum MockSendOutcome { approve, fail, timeoutAfterCommit, rateLimited, limitExceeded, stepUpRequired }
+enum MockSendOutcome { approve, fail, timeoutAfterCommit, stillProcessing, rateLimited, limitExceeded, stepUpRequired }
 
 enum MockPayeeName { match, mismatch, unresolved }
 

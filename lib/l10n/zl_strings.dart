@@ -61,8 +61,7 @@ import 'zl_strings_en.dart';
 /// be consistent with the languages listed in the ZlStrings.supportedLocales
 /// property.
 abstract class ZlStrings {
-  ZlStrings(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZlStrings(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,13 +81,12 @@ abstract class ZlStrings {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
@@ -5262,7 +5260,7 @@ abstract class ZlStrings {
   /// No description provided for @debugLabel.
   ///
   /// In en, this message translates to:
-  /// **'{value, select, ok{OK} expireNext{Expire next} revokeNext{Revoke next} suspendNext{Suspend next} clean{Clean} suspicious{Suspicious} compromised{Compromised} tampered{Tampered} approve{Approve} reject{Reject} fail{Fail} timeoutAfterCommit{Timeout after commit} rateLimited{Rate limited} limitExceeded{Limit exceeded} stepUpRequired{Step-up required} match{Match} mismatch{Mismatch} unresolved{Unresolved} available{Available} unavailable{Unavailable} changed{Changed} send{Send} convert{Convert} addMoney{Add money} createAccount{Create account} addBeneficiary{Add beneficiary} exportStatement{Export statement} withdrawCrypto{Withdraw crypto} kycTierRequired{KYC tier required} channelDisabled{Channel disabled} deviceRestricted{Device restricted} upgradeRequired{Upgrade required} other{{value}}}'**
+  /// **'{value, select, ok{OK} expireNext{Expire next} revokeNext{Revoke next} suspendNext{Suspend next} clean{Clean} suspicious{Suspicious} compromised{Compromised} tampered{Tampered} approve{Approve} reject{Reject} fail{Fail} timeoutAfterCommit{Timeout after commit} stillProcessing{Still processing} rateLimited{Rate limited} limitExceeded{Limit exceeded} stepUpRequired{Step-up required} match{Match} mismatch{Mismatch} unresolved{Unresolved} available{Available} unavailable{Unavailable} changed{Changed} send{Send} convert{Convert} addMoney{Add money} createAccount{Create account} addBeneficiary{Add beneficiary} exportStatement{Export statement} withdrawCrypto{Withdraw crypto} kycTierRequired{KYC tier required} channelDisabled{Channel disabled} deviceRestricted{Device restricted} upgradeRequired{Upgrade required} other{{value}}}'**
   String debugLabel(String value);
 
   /// No description provided for @accountRelationshipSpouse.
@@ -5317,8 +5315,7 @@ class _ZlStringsDelegate extends LocalizationsDelegate<ZlStrings> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZlStringsDelegate old) => false;
